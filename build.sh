@@ -442,6 +442,10 @@ if (( TEST )); then
     test_status=0
     ./build/metrics-tests || test_status=$?
     ./Tests/PreferenceCleanupTests.sh || test_status=1
+    # Nexwall's engine keeps the swift-testing suite it arrived with; the
+    # harness above cannot run `#expect`, so it runs as its own package.
+    echo "▸ Nexwall engine tests…"
+    swift test --package-path Tests/NexwallCore 2>&1 | tail -1 || test_status=1
     discard_test_preferences || test_status=1
     exit $test_status
 fi
