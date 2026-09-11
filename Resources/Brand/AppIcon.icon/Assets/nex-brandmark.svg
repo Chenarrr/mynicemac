@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="308 272 462 498" width="462" height="498">
+  <title>Nex brandmark</title>
+  <!-- The mark from Nex.dev, as real geometry: the slash and the accent dot.
+       The previous file was a bitmap wrapped in an <svg>, so it went soft at
+       large sizes and could not be recoloured by the adaptive icon. -->
+  <polygon points="548,272 716,272 476,752 308,752" fill="#F4F4F5"/>
+  <circle cx="728" cy="728" r="42" fill="#7C5CFF"/>
+</svg>

@@ -112,13 +112,13 @@ func renderAppIcon(px: Int) -> Data? {
 
 // MARK: - Menu bar glyph (template)
 
-// The mark is ~1.97:1, so fitting it into a fixed box made the width the
-// limiting side and left the height unused, rendering it far shorter than the
-// menu bar icons around it. Size from the height and let the width follow.
+// Size from the height and let the width follow. The old mark was ~1.97:1, so a
+// fixed box made width the limiting side and left the height unused, rendering
+// it far shorter than its neighbours; the Nex slash is ~0.93:1, where the same
+// height-first rule is what keeps it the same visual weight as the rest.
 let menuBarGlyphHeight: CGFloat = 12.5
-// Centered geometrically the mark reads high, since the thin ring tails carry
-// the bounding box below the planet body. Drop it onto the same visual floor
-// as its neighbours.
+// Centered geometrically the mark reads high. Drop it onto the same visual
+// floor as its neighbours.
 let menuBarGlyphDrop: CGFloat = 1
 // Taller than the mark needs: the same canvas holds the compact Keep Awake
 // symbols. Keep in sync with BlackHoleGlyph.pointSize in
