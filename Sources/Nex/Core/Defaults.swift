@@ -279,6 +279,7 @@ enum DefaultsKey {
     // Show/hide whole panel sections that have no monitorShow* key of their own.
     static let panelShowKeepAwake = "panelShowKeepAwake"
     static let panelShowClaude = "panelShowClaude"
+    static let panelShowNexwall = "panelShowNexwall"
     static let displayHiDPIOnly = "displayHiDPIOnly"
     static let displayAdjustments = "displayAdjustments"
     static let nexpadShortcut = "nexpadShortcut"
