@@ -32,10 +32,11 @@ final class DisplayResolutionService: ObservableObject {
         var active: [CGDirectDisplayID: DisplayResolution] = [:]
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
-            found[id] = DisplayModesSupport.selectable(all.map(\.resolution), hiDPIOnly: hiDPIOnly)
-            if let mode = CGDisplayCopyDisplayMode(id) {
-                active[id] = Self.resolution(from: mode)
-            }
+            let live = CGDisplayCopyDisplayMode(id).map(Self.resolution(from:))
+            found[id] = DisplayModesSupport.selectable(all.map(\.resolution),
+                                                      hiDPIOnly: hiDPIOnly,
+                                                      keeping: live)
+            if let live { active[id] = live }
         }
         resolutions = found
         current = active
@@ -74,11 +75,15 @@ final class DisplayResolutionService: ObservableObject {
         return list.filter { $0.isUsableForDesktopGUI() }.map { ($0, resolution(from: $0)) }
     }
 
+    /// kDisplayModeNativeFlag from IOGraphicsTypes.h — the panel's own timing.
+    private static let nativeModeFlag: UInt32 = 0x02000000
+
     private static func resolution(from mode: CGDisplayMode) -> DisplayResolution {
         DisplayResolution(width: mode.width,
                           height: mode.height,
                           pixelWidth: mode.pixelWidth,
                           pixelHeight: mode.pixelHeight,
-                          refreshRate: mode.refreshRate == 0 ? 60 : mode.refreshRate)
+                          refreshRate: mode.refreshRate == 0 ? 60 : mode.refreshRate,
+                          isNative: mode.ioFlags & Self.nativeModeFlag != 0)
     }
 }

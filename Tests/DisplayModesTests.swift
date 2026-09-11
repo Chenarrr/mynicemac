@@ -33,5 +33,48 @@ enum DisplayModesTests {
                "a mode not in the list should land on the nearest size")
         expect(DisplayModesSupport.index(of: nil, in: list) == 0, "no current mode should sit at the start")
         expect(DisplayModesSupport.index(of: mode(1512, 982), in: []) == 0, "an empty list should not trap")
+
+        // A real monitor (P27FBB, 1080p at 165Hz) answers with a synthesized
+        // ladder: one scaled size every sixteen points, forty-seven of them.
+        // A slider with forty-seven stops is a hunt, not a choice.
+        func scaled(_ w: Int, _ h: Int, native: Bool = false) -> DisplayResolution {
+            DisplayResolution(width: w, height: h, pixelWidth: w * 2, pixelHeight: h * 2,
+                              refreshRate: 165, isNative: native)
+        }
+        var ladder = [scaled(800, 600), scaled(840, 525), scaled(936, 527),
+                      scaled(944, 531), scaled(952, 536), scaled(960, 540, native: true),
+                      scaled(1024, 576), scaled(1280, 720)]
+        ladder += stride(from: 1296, through: 1904, by: 16).map { scaled($0, $0 * 9 / 16) }
+        ladder.append(DisplayResolution(width: 1920, height: 1080, pixelWidth: 1920,
+                                        pixelHeight: 1080, refreshRate: 165, isNative: true))
+        let live = scaled(1504, 846)
+
+        let trimmed = DisplayModesSupport.selectable(ladder, hiDPIOnly: true, keeping: live)
+        expect(trimmed.count <= 8,
+               "a forty-seven step ladder should thin to a usable list, got \(trimmed.count)")
+        expect(trimmed.contains { $0.width == 1504 },
+               "the mode in use must survive thinning")
+        expect(trimmed.filter(\.isNative).count == 2,
+               "both native modes must survive thinning")
+        expect(trimmed.contains { $0.width == 1920 && $0.pixelWidth == 1920 },
+               "the panel's own 1x mode is sharp, not soft, so hiDPIOnly must not hide it")
+        expect(trimmed.contains { $0.width == 1280 },
+               "a round size should win its slot over the filler beside it")
+        expect(!trimmed.contains { $0.width == 1296 || $0.width == 1312 },
+               "the sixteen-point filler should be gone")
+        expect(trimmed.map(\.width) == trimmed.map(\.width).sorted(),
+               "the thinned list stays in order")
+
+        // A list that is already short is somebody's real set of choices.
+        let short = [scaled(960, 600), scaled(1280, 800), scaled(1470, 918), scaled(1710, 1068)]
+        expect(DisplayModesSupport.selectable(short, hiDPIOnly: true).count == 4,
+               "a short list must be left exactly as it is")
+
+        // Same width, two shapes: the one shaped like the screen wins.
+        var shapes = [scaled(1280, 720), scaled(1280, 1024), scaled(960, 540, native: true)]
+        shapes += stride(from: 1296, through: 1904, by: 16).map { scaled($0, $0 * 9 / 16) }
+        let picked = DisplayModesSupport.selectable(shapes, hiDPIOnly: true, keeping: scaled(1280, 720))
+        expect(picked.contains { $0.width == 1280 && $0.height == 720 },
+               "a 4:3 size should not take the slot from the 16:9 one on a 16:9 screen")
     }
 }
