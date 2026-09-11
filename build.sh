@@ -1,0 +1,746 @@
+#!/bin/zsh
+
+# Builds Nex, assembles the .app bundle, signs it and (with --install)
+# installs it into /Applications.
+#
+# The bundle is staged in a temporary directory outside ~/Documents: folders synced
+# by File Provider gain xattrs (com.apple.provenance etc.) that invalidate codesign.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# The icon catalog and the bundle are staged in temp dirs; sweep both however
+# the script ends.
+ICON_TMP=""
+STAGE_TMP=""
+
+cleanup() {
+    [[ -n "$ICON_TMP" ]] && rm -rf "$ICON_TMP"
+    [[ -n "$STAGE_TMP" ]] && rm -rf "$STAGE_TMP"
+    return 0
+}
+trap cleanup EXIT
+# zsh runs the EXIT trap when the script is hung up, but not when it is
+# interrupted or terminated; route those through exit so a Ctrl-C partway
+# into the build sweeps like any other ending.
+trap 'exit 1' INT TERM HUP
+
+# Flags: --dev builds the local-only "Nex (Developer)" variant (its own
+# bundle id, so it coexists with the official app); --install puts it in /Applications.
+DEV=0
+INSTALL=0
+TEST=0
+for arg in "$@"; do
+    case "$arg" in
+        --dev)     DEV=1 ;;
+        --install) INSTALL=1 ;;
+        --test)    TEST=1 ;;
+    esac
+done
+
+if (( DEV )); then
+    APP_NAME="Nex (Developer)"
+    EXECUTABLE="NexDeveloper"
+    APP_BUNDLE_ID="com.nex.app.dev"
+    BUILD_VARIANT_FLAGS=(-D NEX_DEVELOPMENT)
+    APP_OPTIMIZATION_FLAGS=(-Onone)
+    BUILD_CONFIGURATION="debug"
+else
+    APP_NAME="Nex"
+    EXECUTABLE="Nex"
+    APP_BUNDLE_ID="com.nex.app"
+    BUILD_VARIANT_FLAGS=()
+    APP_OPTIMIZATION_FLAGS=(-O)
+    BUILD_CONFIGURATION="release"
+fi
+FAN_HELPER_ID="$APP_BUNDLE_ID.fan-control"
+# Now Playing is read through /usr/bin/perl loading this library; see
+# Sources/NowPlayingAdapter. Staged under Contents/Frameworks, signed on its own.
+NOW_PLAYING_ADAPTER_ID="$APP_BUNDLE_ID.now-playing"
+NOW_PLAYING_ADAPTER="libNexNowPlaying.dylib"
+TARGET="arm64-apple-macosx14.0"
+ENTITLEMENTS="Resources/Nex.entitlements"
+LEGACY_IDENTITY="Nex Signing"
+
+developer_id_identity() {
+    security find-identity -v -p codesigning 2>/dev/null \
+        | grep 'Developer ID Application' \
+        | head -1 \
+        | sed -E 's/.*"(.*)".*/\1/' || true
+}
+
+# A find-identity listing also names certificates codesign then rejects (an
+# expired one fails the build with errSecInternalComponent), and -v excludes
+# every self-signed one; ask codesign itself with a throwaway copy of /bin/echo.
+legacy_identity_installed() {
+    local probe signed=1
+    # A locked keychain still lists its identities but cannot sign with them,
+    # and this one is locked after every reboot; unlock it before asking.
+    security unlock-keychain -p nex-signing \
+        "$HOME/Library/Keychains/nex-signing.keychain-db" 2>/dev/null || true
+    probe="$(mktemp)"
+    cp /bin/echo "$probe"
+    /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$probe" \
+        >/dev/null 2>&1 && signed=0
+    rm -f "$probe"
+    return $signed
+}
+
+# Any build that lands in /Applications needs a stable signature, not just the
+# Developer one: macOS ties Accessibility and Screen Recording grants to the
+# exact binary hash, so an ad-hoc rebuild orphans them while System Settings
+# keeps showing them as granted, and no new prompt ever appears. A plain
+# --install strands them under the released bundle id, on the app the user
+# actually relies on. When no identity is installed, create the stable local one
+# up front instead of falling through to ad-hoc — setup-signing.sh is free,
+# offline and idempotent. Gating on the install rather than the variant keeps
+# this off CI, where neither ci.yml nor release.yml passes --install.
+if (( DEV || INSTALL )) && [[ -z "$(developer_id_identity)" ]] \
+    && ! legacy_identity_installed; then
+    echo "▸ No signing identity installed; creating the stable local one…"
+    if ! ./Tools/setup-signing.sh; then
+        echo "  ⚠ Tools/setup-signing.sh failed; signing ad-hoc instead." >&2
+        echo "    Accessibility and Screen Recording grants will not survive rebuilds:" >&2
+        echo "    System Settings will show them as granted while the app is not trusted." >&2
+        echo "    After fixing the identity, clear the stale grant once with:" >&2
+        echo "      tccutil reset Accessibility $APP_BUNDLE_ID" >&2
+    fi
+fi
+
+codesign_with_timestamp_retry() {
+    local attempt
+    for attempt in 1 2 3; do
+        if /usr/bin/codesign "$@"; then
+            return 0
+        fi
+        if (( attempt < 3 )); then
+            echo "  Developer ID signing failed; retrying ($((attempt + 1))/3)"
+            sleep "$attempt"
+        fi
+    done
+    return 1
+}
+
+write_swift_output_file_map() {
+    local output_file="$1"
+    local object_dir="$2"
+    shift 2
+    local source artifact
+
+    {
+        print -r -- "{"
+        print -r -- "  \"\": {"
+        print -r -- "    \"swift-dependencies\": \"$object_dir/master.swiftdeps\""
+        print -r -- "  }"
+        for source in "$@"; do
+            artifact="${source//\//__}"
+            artifact="${artifact%.swift}"
+            print -r -- ","
+            print -r -- "  \"$source\": {"
+            print -r -- "    \"object\": \"$object_dir/$artifact.o\","
+            print -r -- "    \"swift-dependencies\": \"$object_dir/$artifact.swiftdeps\""
+            print -r -- "  }"
+        done
+        print -r -- "}"
+    } > "$output_file"
+}
+
+finalize_installed_bundle_after_child() {
+    local bundle="$1"
+    local helper="$bundle/Contents/Library/LaunchServices/$FAN_HELPER_ID"
+    local adapter="$bundle/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+    local devid
+    devid="$(developer_id_identity)"
+
+    echo "▸ Finalizing installed signature…"
+    sleep 3
+    if [[ -n "$devid" ]]; then
+        [[ -f "$helper" ]] && codesign_with_timestamp_retry --force --strip-disallowed-xattrs \
+            --options runtime --timestamp --identifier "$FAN_HELPER_ID" --sign "$devid" "$helper"
+        [[ -f "$adapter" ]] && codesign_with_timestamp_retry --force --strip-disallowed-xattrs \
+            --options runtime --timestamp --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$devid" "$adapter"
+        codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
+            --entitlements "$ENTITLEMENTS" --sign "$devid" "$bundle"
+    elif legacy_identity_installed; then
+        [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
+            --identifier "$FAN_HELPER_ID" --sign "$LEGACY_IDENTITY" "$helper"
+        [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
+            --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$LEGACY_IDENTITY" "$adapter"
+        /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$bundle"
+    else
+        [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
+            --identifier "$FAN_HELPER_ID" --sign - "$helper"
+        [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
+            --identifier "$NOW_PLAYING_ADAPTER_ID" --sign - "$adapter"
+        /usr/bin/codesign --force --strip-disallowed-xattrs --sign - "$bundle"
+    fi
+    [[ -f "$helper" ]] && /usr/bin/codesign --verify --strict "$helper"
+    [[ -f "$adapter" ]] && /usr/bin/codesign --verify --strict "$adapter"
+    /usr/bin/codesign --verify --deep --strict "$bundle"
+    echo "✓ Signature ready: $bundle"
+}
+
+if (( INSTALL && ! TEST )) && [[ "${NEX_INSTALL_CHILD:-0}" != "1" ]]; then
+    NEX_INSTALL_CHILD=1 "$0" "$@"
+    child_status=$?
+    if (( child_status != 0 )); then
+        exit "$child_status"
+    fi
+    finalize_installed_bundle_after_child "/Applications/$APP_NAME.app"
+    exit 0
+fi
+
+# Prefer the macOS 26 SDK when present: the 27 SDK turns SwiftUI property wrappers
+# into macros (SwiftUIMacros plugin) that the Command Line Tools cannot load yet.
+PINNED_SDK="/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk"
+if [[ -n "${DEVELOPER_DIR:-}" ]]; then
+    SDK="$(xcrun --show-sdk-path)"
+elif [[ -d "$PINNED_SDK" ]]; then
+    SDK="$PINNED_SDK"
+else
+    SDK="$(xcrun --show-sdk-path)"
+fi
+SDK_COMPAT_FLAGS=()
+VM_STATISTICS_COMPAT_FLAGS=(-I Sources/VMStatisticsCompat)
+HID_EVENT_SYSTEM_FLAGS=(-I Sources/HIDEventSystem)
+if [[ "$SDK" == "$PINNED_SDK" ]]; then
+    # Swift 6.4 can read the SDK 26 interfaces when given their compiler version.
+    SDK_COMPAT_FLAGS=(-Xfrontend -interface-compiler-version -Xfrontend 6.3.2)
+fi
+
+# The defaults migrations under test need a real UserDefaults suite, and every
+# suite leaves an empty plist in ~/Library/Preferences. The tests already clear
+# the domains, but cfprefsd writes the emptied file back out around the time the
+# process that owned it exits, so only a caller that outlives the run can remove
+# them. `MetricsTests` keeps every suite name inside these two namespaces (a
+# check in the test file holds it to that), which is what makes this sweep
+# complete rather than a list to keep in step by hand.
+discard_test_preferences() {
+    local preferences="${1:-$HOME/Library/Preferences}" name attempt
+    local survivors=0 quiet_passes=0
+    # cfprefsd can recreate an emptied domain after the first removal. Require
+    # two quiet checks, but keep a hard limit so persistent failures still fail CI.
+    for attempt in {1..10}; do
+        for name in "nex.tests." "com.nex.tests."; do
+            rm -f "$preferences"/$name*.plist(N)
+        done
+        rm -f "$preferences/metrics-tests.plist"
+        sleep 0.2
+        survivors=$(find "$preferences" -maxdepth 1 \
+            \( -name "nex.tests.*.plist" -o -name "com.nex.tests.*.plist" \
+               -o -name "metrics-tests.plist" \) 2>/dev/null | wc -l | tr -d ' ')
+        if [[ "$survivors" == "0" ]]; then
+            quiet_passes=$((quiet_passes + 1))
+            if (( quiet_passes == 2 )); then return 0; fi
+        else
+            quiet_passes=0
+        fi
+    done
+    echo "✗ test preferences did not settle in $preferences ($survivors remaining)" >&2
+    return 1
+}
+
+# --test: compile and run the standalone unit tests (pure helpers only: metrics,
+# Homebrew parsing, defaults, localization contracts; no app, no UI, no IOKit),
+# then exit. Fast and deterministic; no XCTest needed.
+if (( TEST )); then
+    echo "▸ Building & running unit tests against $(basename "$SDK")…"
+    rm -rf build
+    mkdir -p build
+    # The full app build below remains optimized and is the optimizer gate.
+    # Unit assertions do not need optimization; avoiding it cuts most of the
+    # test harness compile time without reducing the code the tests exercise.
+    swiftc -Onone -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
+        "${VM_STATISTICS_COMPAT_FLAGS[@]}" \
+        Sources/Nex/Services/Media/MediaSupport.swift \
+        Sources/Nex/Core/QuitProtectionSupport.swift \
+        Sources/Nex/Core/QuitProtectionStrings.swift \
+        Sources/Nex/Core/Defaults.swift \
+        Sources/Nex/Core/FeatureCatalog.swift \
+        Sources/Nex/Core/FeaturePresets.swift \
+        Sources/Nex/Core/FeatureHubStrings.swift \
+        Sources/Nex/Core/ShortcutSettingsStrings.swift \
+        Sources/Nex/Core/SettingsBackupSupport.swift \
+        Sources/Nex/Core/BackupStrings.swift \
+        Sources/Nex/Core/SnippetStrings.swift \
+        Sources/Nex/Core/BrightnessStrings.swift \
+        Sources/Nex/Core/MediaImageStrings.swift \
+        Sources/Nex/Core/QuickToggleStrings.swift \
+        Sources/Nex/Core/ScreenshotStrings.swift \
+        Sources/Nex/Core/RecentCaptureStrings.swift \
+        Sources/Nex/Core/RecorderStrings.swift \
+        Sources/Nex/Core/RecorderShareStrings.swift \
+        Sources/Nex/Core/CameraPreviewStrings.swift \
+        Sources/Nex/Core/ScratchpadStrings.swift \
+        Sources/Nex/Core/FinderRenameStrings.swift \
+        Sources/Nex/Core/CommandBarStrings.swift \
+        Sources/Nex/Core/FeedbackStrings.swift \
+        Sources/Nex/Core/RadialMenuStrings.swift \
+        Sources/Nex/Core/MenuBarAppearanceStrings.swift \
+        Sources/Nex/Core/AppAppearance.swift \
+        Sources/Nex/Core/AppearanceStrings.swift \
+        Sources/Nex/Core/BatteryTimeStrings.swift \
+        Sources/Nex/Core/KeepAwakeStrings.swift \
+        Sources/Nex/Core/BluetoothSleepStrings.swift \
+        Sources/Nex/Core/PermissionGuideStrings.swift \
+        Sources/Nex/Core/FanControlStrings.swift \
+        Sources/Nex/Services/FanControl/FanControlSupport.swift \
+        Sources/Nex/Services/Snippets/TextSnippetSupport.swift \
+        Sources/Nex/Services/RadialMenu/RadialMenuSupport.swift \
+        Sources/Nex/Services/QuickTools/ScratchpadSupport.swift \
+        Sources/Nex/Services/QuickTools/ScratchpadStore.swift \
+        Sources/Nex/Services/KillProcess/KillProcessSupport.swift \
+        Sources/Nex/Services/Recorder/RecorderSupport.swift \
+        Sources/Nex/Services/Recorder/RecordingSharingSupport.swift \
+        Sources/Nex/Services/PrivateFileStore.swift \
+        Sources/Nex/Services/Recorder/RecorderTakeStore.swift \
+        Sources/Nex/Services/Recorder/RecorderPresetImageStore.swift \
+        Sources/Nex/Services/Recorder/RecorderMotion.swift \
+        Sources/Nex/Services/Recorder/RecorderPointerTrack.swift \
+        Sources/Nex/Services/Recorder/RecorderTypingTrack.swift \
+        Sources/Nex/Services/Recorder/RecorderTimeline.swift \
+        Sources/Nex/Services/Recorder/RecorderTextOverlay.swift \
+        Sources/Nex/Services/Recorder/RecorderImageOverlay.swift \
+        Sources/Nex/Services/Recorder/RecorderBlurRegion.swift \
+        Sources/Nex/Services/Recorder/RecorderEditDocument.swift \
+        Sources/Nex/Core/AppInfo.swift \
+        Sources/Nex/Core/GlobalShortcut.swift \
+        Sources/Nex/Core/SymbolicHotKeys.swift \
+        Sources/Nex/Services/SystemShortcutTakeoverSupport.swift \
+        Sources/Nex/Core/Localization.swift \
+        Sources/Nex/Core/Localizations/Strings+*.swift \
+        Sources/Nex/Core/FeatureStrings.swift \
+        Sources/Nex/Core/KillProcessStrings.swift \
+        Sources/Nex/Core/WhatsAppDownloadStrings.swift \
+        Sources/Nex/Core/WhatsAppOrganizerStrings.swift \
+        Sources/Nex/Core/ReleaseNotes.swift \
+        Sources/Nex/Core/URLCleaning.swift \
+        Sources/Nex/Services/GeneralPasteboardAccess.swift \
+        Sources/Nex/Services/Audio/MixerRoutingSupport.swift \
+        Sources/Nex/Services/Audio/MusicLaunchSupport.swift \
+        Sources/Nex/Services/Bluetooth/BluetoothSleepSupport.swift \
+        Sources/Nex/UI/MenuPanel/MixerPercentNativeTextField.swift \
+        Sources/Nex/Services/Audio/BoostLimiter.swift \
+        Sources/Nex/Services/Audio/MixerRender.swift \
+        Sources/Nex/Services/Audio/PreciseVolumeRollerSupport.swift \
+        Sources/Nex/Services/DockPreview/DockPreviewSupport.swift \
+        Sources/Nex/Services/Homebrew/HomebrewSupport.swift \
+        Sources/Nex/Services/AppUpdates/AppUpdatesSupport.swift \
+        Sources/Nex/Services/AppUpdates/AppUpdateFeedSupport.swift \
+        Sources/Nex/Core/AppUpdateStrings.swift \
+        Sources/Nex/Core/DiskImageInstallerStrings.swift \
+        Sources/Nex/Services/DiskImageInstaller/DiskImageInstallerSupport.swift \
+        Sources/Nex/Services/Clipboard/ClipboardHistorySupport.swift \
+        Sources/Nex/Services/Clipboard/ClipboardAutoClearSupport.swift \
+        Sources/Nex/Services/AutoQuit/AutoQuitSupport.swift \
+        Sources/Nex/Services/Shelf/ShelfSupport.swift \
+        Sources/Nex/Services/Finder/FinderRenameSupport.swift \
+        Sources/Nex/Services/Update/UpdateInstallerSupport.swift \
+        Sources/Nex/Services/Update/UpdateServiceSupport.swift \
+        Sources/Nex/Services/InstalledApps.swift \
+        Sources/Nex/Services/LaunchAtLoginSupport.swift \
+        Sources/Nex/UI/Settings/SettingsSearchSupport.swift \
+        Sources/Nex/UI/Settings/FeatureVisibilitySupport.swift \
+        Sources/Nex/App/MenuBarSpacingSupport.swift \
+        Sources/Nex/App/StatusItemAnchorSupport.swift \
+        Sources/Nex/Services/DockClick/DockClickSupport.swift \
+        Sources/Nex/Services/Finder/CutPasteProgressSupport.swift \
+        Sources/Nex/Services/Finder/CutPastePrivilegeSupport.swift \
+        Sources/Nex/Services/Finder/FinderPasteImageSupport.swift \
+        Sources/Nex/Services/MiddleClick/MiddleClickSupport.swift \
+        Sources/Nex/Services/MouseNavigation/MouseNavigationSupport.swift \
+        Sources/Nex/Services/MouseButtons/MouseButtonShortcutSupport.swift \
+        Sources/Nex/Services/MouseButtons/MouseSpacesGestureSupport.swift \
+        Sources/Nex/Services/MouseClickDebounce/MouseClickDebounceSupport.swift \
+        Sources/Nex/Services/MouseExceptions/MouseAppExceptionSupport.swift \
+        Sources/Nex/Services/MouseExceptions/MouseAppExceptions.swift \
+        Sources/Nex/Services/WindowServerSupport.swift \
+        Sources/Nex/Core/MouseButtonStrings.swift \
+        Sources/Nex/Core/MouseClickDebounceStrings.swift \
+        Sources/Nex/Core/MouseExceptionStrings.swift \
+        Sources/Nex/Core/ClipboardIgnoredAppsStrings.swift \
+        Sources/Nex/Core/WindowPreviewExclusionStrings.swift \
+        Sources/Nex/Core/DiskExclusionStrings.swift \
+        Sources/Nex/Core/SwitcherAppRulesStrings.swift \
+        Sources/Nex/Services/QuickTools/QuickToolsSupport.swift \
+        Sources/Nex/Services/CommandBar/CommandBarSupport.swift \
+        Sources/Nex/Services/CommandBar/CommandBarPreferences.swift \
+        Sources/Nex/Services/CommandBar/CommandBarMath.swift \
+        Sources/Nex/Services/CommandBar/CommandBarUnits.swift \
+        Sources/Nex/Services/CommandBar/CommandBarEmoji.swift \
+        Sources/Nex/Services/CommandBar/CommandBarLinks.swift \
+        Sources/Nex/Services/CommandBar/CommandBarDates.swift \
+        Sources/Nex/Services/CommandBar/CommandBarRowShortcuts.swift \
+        Sources/Nex/Services/CommandBar/CommandBarSystemSettingsSupport.swift \
+        Sources/Nex/Services/CommandBar/CommandBarFileSearchSupport.swift \
+        Sources/Nex/Services/CommandBar/CommandBarQueryMemory.swift \
+        Sources/Nex/Services/SpotlightNamesSupport.swift \
+        Sources/Nex/Services/QuickTools/MicMuteSupport.swift \
+        Sources/Nex/Services/QuickTools/QuickTogglesSupport.swift \
+        Sources/Nex/Services/QuickTools/ScreenshotCapturePolicy.swift \
+        Sources/Nex/Services/QuickTools/ScreenshotSupport.swift \
+        Sources/Nex/Services/QuickTools/RecentCaptureStore.swift \
+        Sources/Nex/Services/QuickTools/ScreenshotSharingSupport.swift \
+        Sources/Nex/Services/QuickTools/WindowActivationPolicy.swift \
+        Sources/Nex/Services/KeyboardDebounce/KeyboardDebounceSupport.swift \
+        Sources/Nex/Services/SuperKey/SuperKeySupport.swift \
+        Sources/Nex/Services/SuperKey/SuperKeyMappingGuard.swift \
+        Sources/Nex/Core/SuperKeyStrings.swift \
+        Sources/Nex/Services/SessionActivity.swift \
+        Sources/Nex/Services/SessionActivitySupport.swift \
+        Sources/Nex/Services/ScrollWheelSupport.swift \
+        Sources/Nex/Services/SmoothScrollSupport.swift \
+        Sources/Nex/Services/MouseAcceleration/MouseAccelerationSupport.swift \
+        Sources/Nex/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift \
+        Sources/Nex/Services/Switcher/SwitcherModels.swift \
+        Sources/Nex/Services/Switcher/SwitcherSupport.swift \
+        Sources/Nex/Services/Switcher/SpaceHopSupport.swift \
+        Sources/Nex/Services/Switcher/WindowUseOrder.swift \
+        Sources/Nex/Services/Metrics/MetricFormat.swift \
+        Sources/Nex/Services/Metrics/VMStatisticsDecoder.swift \
+        Sources/Nex/Services/KeepAwakeAutomationSupport.swift \
+        Sources/Nex/Services/SudoersSupport.swift \
+        Sources/Nex/Services/Metrics/BatteryTimeSupport.swift \
+        Sources/Nex/Services/BoundedProcessRunner.swift \
+        Sources/Nex/Services/DetachedProcess.swift \
+        Sources/Nex/Services/ShellSupport.swift \
+        Sources/Nex/Services/Metrics/NetworkProcessSupport.swift \
+        Sources/Nex/Services/Metrics/NetworkSampler.swift \
+        Sources/Nex/Services/Metrics/SpeedTest.swift \
+        Sources/Nex/Services/Metrics/PeripheralBatterySupport.swift \
+        Sources/Nex/Services/Metrics/DiskSupport.swift \
+        Sources/Nex/Services/Metrics/MonitorSamplingPolicy.swift \
+        Sources/Nex/Services/Metrics/MaxCapacityProbe.swift \
+        Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
+        Sources/Nex/Services/Metrics/SustainedAlertGate.swift \
+        Sources/Nex/Services/WindowLayout/WindowLayoutSupport.swift \
+        Sources/Nex/Services/WindowLayout/WindowGestureSupport.swift \
+        Sources/Nex/Core/WindowDirectionalStrings.swift \
+        Sources/Nex/Services/CleaningMode/CleaningUnlockCounter.swift \
+        Sources/Nex/Services/Display/ExtraBrightnessSupport.swift \
+        Sources/Nex/Services/Display/BrightnessSupport.swift \
+        Sources/Nex/Services/Cleaner/CleanerSupport.swift \
+        Sources/Nex/Services/Cleaner/CleanerPolicy.swift \
+        Sources/Nex/Services/Cleaner/CleanerSchedule.swift \
+        Sources/Nex/Services/Uninstall/UninstallerSupport.swift \
+        Sources/Nex/Services/ManagedDownloads/WhatsAppDownloadSupport.swift \
+        Sources/Nex/Services/ClaudeUsage/ClaudeUsageModels.swift \
+        Sources/Nex/Services/ClaudeUsage/ClaudeUsageClient.swift \
+        Sources/Nex/Services/Nexpad/NexpadLayout.swift \
+        Sources/Nex/Services/Nexpad/NexpadFolders.swift \
+        Sources/Nex/Services/Display/DisplayModesSupport.swift \
+        Sources/Nex/Services/Display/DisplayAdjustmentsSupport.swift \
+        Tests/MetricsTests.swift \
+        Tests/RecentCaptureStoreTests.swift \
+        Tests/RecorderPresetImageStoreTests.swift \
+        Tests/SpeedTestTests.swift \
+        Tests/ClaudeUsageTests.swift \
+        Tests/NexpadTests.swift \
+        Tests/DisplayModesTests.swift \
+        Tests/DisplayAdjustmentsTests.swift \
+        -o build/metrics-tests
+    # `set -e` would end the script on a failing run before the sweep below.
+    test_status=0
+    ./build/metrics-tests || test_status=$?
+    ./Tests/PreferenceCleanupTests.sh || test_status=1
+    discard_test_preferences || test_status=1
+    exit $test_status
+fi
+
+echo "▸ Compiling ($BUILD_CONFIGURATION) against $(basename "$SDK")…"
+APP_SOURCES=(Sources/Nex/**/*.swift)
+if (( DEV )); then
+    APP_OBJECT_DIR="build/objects/$EXECUTABLE"
+    mkdir -p build "$APP_OBJECT_DIR"
+    APP_OUTPUT_FILE_MAP="$APP_OBJECT_DIR/output-file-map.json"
+    write_swift_output_file_map "$APP_OUTPUT_FILE_MAP" "$APP_OBJECT_DIR" "${APP_SOURCES[@]}"
+    swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -j "$(sysctl -n hw.logicalcpu)" \
+        -output-file-map "$APP_OUTPUT_FILE_MAP" \
+        -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" \
+        "${BUILD_VARIANT_FLAGS[@]}" \
+        "${APP_SOURCES[@]}" -o "build/$EXECUTABLE"
+else
+    rm -rf build
+    mkdir -p build
+    swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -target "$TARGET" -sdk "$SDK" \
+        "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
+        "${APP_SOURCES[@]}" -o "build/$EXECUTABLE"
+fi
+
+echo "▸ Compiling protected fan helper…"
+swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
+    Sources/Nex/Services/FanControl/FanControlSupport.swift \
+    Sources/Nex/Services/FanControl/FanControlXPC.swift \
+    Sources/Nex/Services/SystemMonitor/SMCClient.swift \
+    Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
+    Sources/Nex/Services/FanControl/FanControlHardware.swift \
+    Sources/FanControlHelper/main.swift \
+    -o "build/$FAN_HELPER_ID"
+"build/$FAN_HELPER_ID" --selftest
+
+echo "▸ Compiling Now Playing adapter…"
+swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
+    -module-name NexNowPlaying \
+    Sources/NowPlayingAdapter/NowPlayingAdapter.swift \
+    -o "build/$NOW_PLAYING_ADAPTER"
+
+echo "▸ Generating app icon…"
+swift Tools/MakeIcon.swift build/AppIcon.iconset
+xattr -c -r build/AppIcon.iconset build/AppIcon.icns build/MenuBarIcon.png build/MenuBarIcon@2x.png build/BrandMark.png 2>/dev/null || true
+ACTOOL_BIN="$(xcrun --find actool 2>/dev/null || true)"
+ICON_TMP="$(mktemp -d)"
+ADAPTIVE_SKIP=""
+if [[ -z "$ACTOOL_BIN" ]]; then
+    ADAPTIVE_SKIP="actool not found (adaptive icons need Xcode 26+)"
+else
+    echo "▸ Compiling adaptive icon catalog…"
+    # actool crashes on File Provider-synced paths, so compile a local copy.
+    ditto "Resources/Brand/AppIcon.icon" "$ICON_TMP/AppIcon.icon"
+    # Xcode 27 beta actool requires the --compile target directory to already exist.
+    mkdir -p "$ICON_TMP/catalog"
+    if "$ACTOOL_BIN" "$ICON_TMP/AppIcon.icon" \
+            --compile "$ICON_TMP/catalog" \
+            --app-icon AppIcon \
+            --platform macosx \
+            --target-device mac \
+            --minimum-deployment-target 14.0 \
+            --enable-on-demand-resources NO \
+            --output-partial-info-plist "$ICON_TMP/partial-info.plist" \
+            >"$ICON_TMP/actool.log" 2>&1 && [[ -s "$ICON_TMP/catalog/Assets.car" ]]; then
+        mv "$ICON_TMP/catalog/Assets.car" build/Assets.car
+    else
+        ADAPTIVE_SKIP="actool could not compile the catalog"
+    fi
+fi
+if [[ -n "$ADAPTIVE_SKIP" ]]; then
+    cp "$ICON_TMP/actool.log" build/actool-failure.log 2>/dev/null || true
+    echo "  adaptive icon skipped: $ADAPTIVE_SKIP (Dock falls back to AppIcon.icns)"
+fi
+echo "▸ Assembling and signing bundle…"
+STAGE_TMP="$(mktemp -d)"
+STAGE="$STAGE_TMP/$APP_NAME.app"
+mkdir -p "$STAGE/Contents/MacOS" "$STAGE/Contents/Resources" \
+    "$STAGE/Contents/Library/LaunchDaemons" "$STAGE/Contents/Library/LaunchServices"
+cp "build/$EXECUTABLE" "$STAGE/Contents/MacOS/$EXECUTABLE"
+cp "build/$FAN_HELPER_ID" "$STAGE/Contents/Library/LaunchServices/$FAN_HELPER_ID"
+mkdir -p "$STAGE/Contents/Frameworks"
+cp "build/$NOW_PLAYING_ADAPTER" "$STAGE/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+cp Resources/now-playing.pl "$STAGE/Contents/Resources/now-playing.pl"
+cp Resources/com.nex.app.fan-control.plist \
+    "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
+cp Resources/Info.plist "$STAGE/Contents/Info.plist"
+cp CHANGELOG.md "$STAGE/Contents/Resources/CHANGELOG.md"
+for lproj in Resources/*.lproj(N); do
+    cp -R "$lproj" "$STAGE/Contents/Resources/"
+done
+if (( DEV )); then
+    # A distinct identity so the Developer build installs and runs next to the
+    # official app, with its own permissions, preferences and login item.
+    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.nex.app.dev" "$STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleName Nex (Developer)" "$STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nex (Developer)" "$STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $EXECUTABLE" "$STAGE/Contents/Info.plist"
+    FAN_PLIST="$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
+    /usr/libexec/PlistBuddy -c "Set :Label $FAN_HELPER_ID" "$FAN_PLIST"
+    /usr/libexec/PlistBuddy -c "Set :BundleProgram Contents/Library/LaunchServices/$FAN_HELPER_ID" "$FAN_PLIST"
+    /usr/libexec/PlistBuddy -c "Delete :MachServices:com.nex.app.fan-control" "$FAN_PLIST"
+    /usr/libexec/PlistBuddy -c "Add :MachServices:$FAN_HELPER_ID bool true" "$FAN_PLIST"
+    # Stamp the source commit + build time so the running dev app shows (in About)
+    # exactly which code it was compiled from. Lets you verify it matches HEAD before
+    # testing, instead of unknowingly running a stale build. Dev-only; never shipped.
+    SHA="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    [[ -n "$(git status --porcelain 2>/dev/null)" ]] && SHA="$SHA-dirty"
+    /usr/libexec/PlistBuddy -c "Add :NexBuildCommit string '$SHA · $(date '+%Y-%m-%d %H:%M')'" "$STAGE/Contents/Info.plist"
+    echo "  stamped dev build: $SHA"
+fi
+FAN_HELPER_VERSION="$(
+    export LC_ALL=C
+    /usr/bin/shasum -a 256 \
+        "$STAGE/Contents/Library/LaunchServices/$FAN_HELPER_ID" \
+        "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist" \
+        | /usr/bin/awk '{print $1}' | /usr/bin/shasum -a 256 \
+        | /usr/bin/awk '{print $1}'
+)"
+/usr/libexec/PlistBuddy -c "Add :NexFanControlHelperVersion string '$FAN_HELPER_VERSION'" \
+    "$STAGE/Contents/Info.plist"
+printf 'APPL????' > "$STAGE/Contents/PkgInfo"
+cp build/AppIcon.icns "$STAGE/Contents/Resources/AppIcon.icns"
+cp build/MenuBarIcon.png build/MenuBarIcon@2x.png build/BrandMark.png "$STAGE/Contents/Resources/"
+if [[ -f build/Assets.car ]]; then
+    cp build/Assets.car "$STAGE/Contents/Resources/Assets.car"
+fi
+if [[ -d Resources/Gifs ]]; then
+    mkdir -p "$STAGE/Contents/Resources/Gifs"
+    cp Resources/Gifs/*.gif "$STAGE/Contents/Resources/Gifs/"
+fi
+if [[ -d Resources/Images ]]; then
+    mkdir -p "$STAGE/Contents/Resources/Images"
+    cp Resources/Images/* "$STAGE/Contents/Resources/Images/"
+fi
+xattr -c -r "$STAGE" 2>/dev/null || true
+
+# Signing, in order of preference:
+#   1. Developer ID Application — the real, Apple-issued identity used for
+#      notarized releases. Signed with the hardened runtime (required for
+#      notarization), the app's entitlements and a secure timestamp. Gives a
+#      stable, team-based designated requirement, so permissions persist across
+#      updates AND Gatekeeper shows no "unverified developer" warning.
+#   2. "Nex Signing" — the legacy stable self-signed identity, kept
+#      as a fallback so contributors without a Developer ID still get a constant
+#      designated requirement across their local builds.
+#   3. Ad-hoc — fresh clone with no identity at all.
+DEVID="$(developer_id_identity)"
+codesign_app() {
+    local target="$1"
+    if [[ -n "$DEVID" ]]; then
+        codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
+            --entitlements "$ENTITLEMENTS" --sign "$DEVID" "$target"
+    elif legacy_identity_installed; then
+        codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$target"
+    else
+        codesign --force --strip-disallowed-xattrs --sign - "$target"
+    fi
+}
+
+codesign_fan_helper() {
+    local target="$1"
+    if [[ -n "$DEVID" ]]; then
+        codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
+            --identifier "$FAN_HELPER_ID" --sign "$DEVID" "$target"
+    elif legacy_identity_installed; then
+        codesign --force --strip-disallowed-xattrs --identifier "$FAN_HELPER_ID" \
+            --sign "$LEGACY_IDENTITY" "$target"
+    else
+        codesign --force --strip-disallowed-xattrs --identifier "$FAN_HELPER_ID" --sign - "$target"
+    fi
+}
+
+codesign_now_playing_adapter() {
+    local target="$1"
+    if [[ -n "$DEVID" ]]; then
+        codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
+            --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$DEVID" "$target"
+    elif legacy_identity_installed; then
+        codesign --force --strip-disallowed-xattrs --identifier "$NOW_PLAYING_ADAPTER_ID" \
+            --sign "$LEGACY_IDENTITY" "$target"
+    else
+        codesign --force --strip-disallowed-xattrs --identifier "$NOW_PLAYING_ADAPTER_ID" --sign - "$target"
+    fi
+}
+
+sign_bundle() {
+    local bundle="$1"
+    local executable="$bundle/Contents/MacOS/$EXECUTABLE"
+    local helper="$bundle/Contents/Library/LaunchServices/$FAN_HELPER_ID"
+    local adapter="$bundle/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+
+    if [[ -n "$DEVID" ]]; then
+        echo "  signing with Developer ID (hardened runtime): $DEVID"
+    elif legacy_identity_installed; then
+        echo "  signing with legacy self-signed identity: $LEGACY_IDENTITY"
+    else
+        echo "  signing ad-hoc (no identity installed — run Tools/setup-signing.sh)"
+    fi
+    [[ -f "$helper" ]] && codesign_fan_helper "$helper"
+    [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
+    codesign_app "$bundle"
+
+    # If local filesystem metadata invalidates the first signature, sign once
+    # more. The installed Developer bundle is signed again after the final copy.
+    if ! codesign --verify --deep --strict "$bundle" >/dev/null 2>&1; then
+        echo "  re-signing after filesystem metadata settled"
+        xattr -c -r "$bundle" 2>/dev/null || true
+        [[ -f "$helper" ]] && codesign_fan_helper "$helper"
+        [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
+        codesign_app "$bundle"
+    fi
+    [[ -f "$executable" ]] && codesign --verify --strict "$executable"
+    [[ -f "$helper" ]] && codesign --verify --strict "$helper"
+    [[ -f "$adapter" ]] && codesign --verify --strict "$adapter"
+    codesign --verify --deep --strict "$bundle"
+}
+
+sign_installed_bundle() {
+    local bundle="$1"
+    wait_for_install_metadata "$bundle"
+    sign_bundle "$bundle"
+}
+
+sign_bundle "$STAGE"
+
+process_is_running() {
+    local proc="$1"
+    if (( ${#proc} > 15 )); then
+        pgrep -f "/Contents/MacOS/$proc" >/dev/null 2>&1
+    else
+        pgrep -x "$proc" >/dev/null 2>&1
+    fi
+}
+
+stop_process() {
+    local proc="$1"
+    if (( ${#proc} > 15 )); then
+        pkill -f "/Contents/MacOS/$proc" 2>/dev/null || true
+    else
+        pkill -x "$proc" 2>/dev/null || true
+    fi
+    for _ in {1..50}; do
+        if ! process_is_running "$proc"; then
+            return 0
+        fi
+        sleep 0.1
+    done
+    echo "✗ $proc is still running — quit it and retry" >&2
+    return 1
+}
+
+wait_for_install_metadata() {
+    local bundle="$1"
+    local missing
+    for _ in {1..50}; do
+        missing=0
+        while IFS= read -r file; do
+            if ! xattr -p com.apple.provenance "$file" >/dev/null 2>&1; then
+                missing=1
+                break
+            fi
+        done < <(find "$bundle/Contents" -type f ! -path "*/_CodeSignature/*")
+        if (( missing == 0 )); then
+            return 0
+        fi
+        sleep 0.1
+    done
+}
+
+mkdir -p "build/stage"
+BUILD_STAGE="build/stage/$APP_NAME.app"
+rm -rf "$BUILD_STAGE"
+ditto --noextattr --noqtn "$STAGE" "$BUILD_STAGE"
+xattr -c -r "$BUILD_STAGE" 2>/dev/null || true
+if ! codesign --verify --deep --strict "$BUILD_STAGE" >/dev/null 2>&1; then
+    if xattr -lr "$BUILD_STAGE" 2>/dev/null | grep -Eq 'com\.apple\.(FinderInfo|ResourceFork|provenance|fileprovider)'; then
+        echo "  build/stage copy has local filesystem metadata; temp bundle was verified"
+    else
+        codesign --verify --deep --strict "$BUILD_STAGE"
+    fi
+fi
+echo "✓ Bundle ready: $BUILD_STAGE"
+
+if (( INSTALL )); then
+    echo "▸ Installing into /Applications…"
+    stop_process "$EXECUTABLE"
+    # Remove the pre-rename apps so two menu bar items never coexist. Same bundle
+    # id, so macOS keeps the granted permissions for the new bundle.
+    for legacy in "Nex:Nex" "Nex:Nex"; do
+        name="${legacy%%:*}"; proc="${legacy##*:}"
+        if [[ -d "/Applications/$name.app" ]]; then
+            stop_process "$proc"
+            rm -rf "/Applications/$name.app"
+            echo "  (legacy $name.app removed)"
+        fi
+    done
+    INSTALL_DEST="/Applications/$APP_NAME.app"
+    rm -rf "$INSTALL_DEST"
+    ditto --noextattr --noqtn "$STAGE" "$INSTALL_DEST"
+    sign_installed_bundle "$INSTALL_DEST"
+    echo "✓ Installed: $INSTALL_DEST"
+fi
