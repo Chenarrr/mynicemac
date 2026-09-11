@@ -181,34 +181,70 @@ func appDelegate() -> AppDelegate? {
     NSApp.delegate as? AppDelegate
 }
 
-/// The official mark (Resources/Brand/logo.png, trimmed at build time),
-/// tintable for light or dark surfaces.
+/// The Nex mark as geometry: the slash and the accent dot from
+/// Nex.dev/assets/nex-app-icon.svg, in a unit square the view scales.
+///
+/// Drawn rather than loaded so it is crisp at 22pt in the command bar and at
+/// 150pt in onboarding from the same source, and so it can be animated —
+/// a bitmap can only fade.
+struct NexSlash: Shape {
+    func path(in rect: CGRect) -> Path {
+        // The four corners of the slash, normalised to the mark's own bounds.
+        let corners: [(CGFloat, CGFloat)] = [
+            (0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639),
+        ]
+        var path = Path()
+        for (index, point) in corners.enumerated() {
+            let at = CGPoint(x: rect.minX + point.0 * rect.width,
+                             y: rect.minY + point.1 * rect.height)
+            index == 0 ? path.move(to: at) : path.addLine(to: at)
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// The official mark, tintable for light or dark surfaces. The slash takes the
+/// tint; the dot stays the brand accent, which is the one colour that never
+/// changes with the surface. Pass `animated: true` for the entrance the
+/// onboarding and About badge use: the slash sweeps in, then the dot lands.
 struct BrandMark: View {
     var width: CGFloat
     var tint: Color = .white
+    var animated: Bool = false
 
-    private static let mark: NSImage? = {
-        guard let url = Bundle.main.url(forResource: "BrandMark", withExtension: "png") else { return nil }
-        return NSImage(contentsOf: url)
-    }()
+    /// The mark's own proportions: 462 wide by 498 tall in the source.
+    static let aspect: CGFloat = 462.0 / 498.0
+    static let accent = Color(red: 0x7C / 255, green: 0x5C / 255, blue: 0xFF / 255)
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var entered = false
 
     var body: some View {
-        if let mark = Self.mark {
-            Image(nsImage: mark)
-                .renderingMode(.template)
-                .interpolation(.high)
-                .antialiased(true)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(tint)
-                .frame(width: width)
-        } else {
-            Image(systemName: "circle.fill")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(tint)
-                .frame(width: width * 0.5)
+        let height = width / Self.aspect
+        let dotSide = width * 0.1818
+        let shown = entered || !animated || reduceMotion
+        ZStack(alignment: .bottomTrailing) {
+            NexSlash()
+                .fill(tint)
+                .offset(x: shown ? 0 : -width * 0.25)
+                .opacity(shown ? 1 : 0)
+            Circle()
+                .fill(Self.accent)
+                .frame(width: dotSide, height: dotSide)
+                // The dot sits just past the slash's foot, as in the source.
+                .offset(x: dotSide * 0.15, y: dotSide * 0.15)
+                .scaleEffect(shown ? 1 : 0.2)
+                .opacity(shown ? 1 : 0)
         }
+        .frame(width: width, height: height)
+        .onAppear {
+            guard animated, !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 0.38)) { entered = true }
+        }
+        .animation(.spring(response: 0.42, dampingFraction: 0.62).delay(0.22),
+                   value: entered)
+        .accessibilityLabel("Nex")
     }
 }
 
@@ -241,7 +277,7 @@ struct BrandBadge: View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
                 .fill(Theme.spaceGradient)
-            BrandMark(width: size * 0.8)
+            BrandMark(width: size * 0.62, animated: true)
         }
         .frame(width: size, height: size)
     }
