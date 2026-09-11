@@ -6,7 +6,7 @@ One menu bar icon doing the job of a dozen paid Mac apps. Runs entirely on your 
 
 ```sh
 ./build.sh                  # build the bundle
-./build/Nex --selftest      # health check → SELFTEST OK
+./build.sh --test           # run every test
 ./build.sh --install        # install to /Applications and launch
 ```
 
@@ -14,6 +14,31 @@ Needs macOS 14+, Apple Silicon, Xcode Command Line Tools. Plain `swiftc`, no Xco
 
 Run `./Tools/setup-signing.sh` once before developing — it makes a local self-signed identity so Accessibility and Screen Recording grants survive rebuilds.
 
+`./build/Nex --selftest` prints `SELFTEST OK` for a quick health check.
+
 ## What it does
 
-Per-app volume mixer, system monitor (CPU/GPU/RAM/disk/network/power), app switcher with live previews, window snapping, Dock previews, clipboard history, text snippets, file shelf, app uninstaller, and more. Install only the features you want from Settings → Features; uninstalled ones stop loading entirely.
+60 features, each installable on its own from **Settings → Features**. Uninstalled ones stop loading entirely, so the app costs only what you turn on.
+
+| | |
+|---|---|
+| **Desktop** | Nexwall living wallpapers, Nexpad app grid, window snapping, Dock previews, app switcher with live previews |
+| **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments |
+| **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse |
+| **Clipboard** | History with previews, text snippets, file shelf |
+| **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
+| **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage |
+
+## Layout
+
+```
+Sources/Nex/App          lifecycle, menu bar, feature runtime
+Sources/Nex/Core         catalog, defaults, localisation
+Sources/Nex/Services     one directory per feature
+Sources/Nex/UI           panel, settings, per-feature views
+Tests/MetricsTests.swift the app suite (~11k checks)
+Tests/NexwallCore        the wallpaper engine suite (swift-testing)
+Tools/                   icon and brand generators, smoke scripts
+```
+
+More in [docs/](docs/): [architecture](docs/ARCHITECTURE.md), [Nexwall](docs/NEXWALL.md), [permissions](docs/PERMISSIONS.md), [privacy](docs/PRIVACY.md), [troubleshooting](docs/TROUBLESHOOTING.md).
