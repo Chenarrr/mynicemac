@@ -159,7 +159,7 @@ struct NexpadView: View {
         switch element {
         case .app(let app):
             NexpadTile(label: app.name, iconSide: iconSide) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: app.path))
+                Image(nsImage: AppIconCache.icon(forPath: app.path))
                     .resizable().interpolation(.high)
                     .frame(width: iconSide, height: iconSide)
             } action: {
@@ -202,7 +202,7 @@ struct NexpadView: View {
                                          count: 2),
                           spacing: side * 0.05) {
                     ForEach(folder.items.prefix(4)) { item in
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: item.path))
+                        Image(nsImage: AppIconCache.icon(forPath: item.path))
                             .resizable()
                             .frame(width: inner, height: inner)
                     }
@@ -227,7 +227,7 @@ struct NexpadView: View {
                       spacing: 12) {
                 ForEach(folder.items) { item in
                     NexpadTile(label: item.name, iconSide: 60) {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: item.path))
+                        Image(nsImage: AppIconCache.icon(forPath: item.path))
                             .resizable().interpolation(.high)
                             .frame(width: 60, height: 60)
                     } action: {

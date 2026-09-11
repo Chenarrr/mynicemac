@@ -223,6 +223,12 @@ final class NexpadService: ObservableObject {
                               name: $0.name,
                               path: $0.url.path,
                               isSystem: $0.isSystem) }
+        // An app that was installed, removed or updated since the last open
+        // may have a different icon; the cache is only trusted while the set
+        // of paths is the one it was filled from.
+        if Set(scanned.map(\.path)) != Set(items.map(\.path)) {
+            AppIconCache.invalidate()
+        }
         items = scanned
         elements = NexpadArrangement.merged(saved: savedArrangement, installed: scanned)
     }
