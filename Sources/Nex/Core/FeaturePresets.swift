@@ -82,6 +82,9 @@ enum FeatureEnergyProfile: String {
     case inputs
     /// Samples or polls on an interval while active or visible.
     case periodic
+    /// Decodes video for as long as it is on — the heaviest thing here, and the
+    /// one label that would be a lie if it were folded into `periodic`.
+    case continuous
 }
 
 extension AppFeature {
@@ -101,6 +104,9 @@ extension AppFeature {
         // One Carbon hotkey; the window and its scan only exist while open.
         case .nexpad:
             return .keyboard
+        // A video decoder per display for as long as a wallpaper is moving.
+        case .nexwall:
+            return .continuous
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(

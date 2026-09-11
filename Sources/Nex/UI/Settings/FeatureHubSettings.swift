@@ -317,6 +317,8 @@ private struct FeatureHubRow: View {
         case .keyboard: return hub.energyKeyboard
         case .inputs: return hub.energyInputs
         case .periodic: return hub.energyPeriodic
+        // ponytail: English only, like the rest of what this fork adds.
+        case .continuous: return "Plays video while on"
         }
     }
 
@@ -699,6 +701,7 @@ extension AppFeature {
         // language tables; this one is ours and not worth translating.
         case .claudeUsage: return "Claude usage"
         case .nexpad: return "Nexpad"
+        case .nexwall: return "Nexwall"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -767,6 +770,8 @@ extension AppFeature {
             return "Live session and weekly limits for your Claude accounts, with an optional menu bar readout."
         case .nexpad:
             return "A full screen grid of every app, opened from one menu bar button or a shortcut."
+        case .nexwall:
+            return "Video and still wallpapers that play on the desktop, chosen per display."
         case .switcher: return hub.descSwitcher
         case .dockPreview: return hub.descDockPreview
         case .dockClick: return hub.descDockClick

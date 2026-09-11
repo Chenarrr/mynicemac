@@ -14577,7 +14577,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 59, "feature catalog has 59 features")
+        expect(AppFeature.allCases.count == 60, "feature catalog has 60 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14593,7 +14593,7 @@ struct MetricsTests {
             "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess",
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
-            "claudeUsage", "nexpad",
+            "claudeUsage", "nexpad", "nexwall",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -15996,13 +15996,17 @@ struct MetricsTests {
                 && AppFeature.diskImageInstaller.settingsDestination
                 == FeatureSettingsDestination(.features),
                "features without dedicated pages use explicit nearest Settings destinations")
-        // Claude usage keeps its accounts in the panel section itself, so
-        // like the disk image installer it has nowhere else to link to.
+        // Claude usage keeps its accounts in the panel section itself, and
+        // Nexwall keeps its library in its own window, so like the disk image
+        // installer they have nowhere else to link to.
         expect(!AppFeature.diskImageInstaller.hasNavigableSettingsDestination
                 && !AppFeature.claudeUsage.hasNavigableSettingsDestination
                 && !AppFeature.nexpad.hasNavigableSettingsDestination
+                // Nexwall is configured in its own window, not in Settings.
+                && !AppFeature.nexwall.hasNavigableSettingsDestination
                 && AppFeature.allCases.filter {
                     $0 != .diskImageInstaller && $0 != .claudeUsage && $0 != .nexpad
+                        && $0 != .nexwall
                 }
                     .allSatisfy(\.hasNavigableSettingsDestination),
                "a feature without a separate configuration surface does not show a dead-end link")

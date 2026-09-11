@@ -34,6 +34,8 @@ enum AppFeature: String, CaseIterable {
     case claudeUsage
     // Full screen app grid, in the shape the old Launchpad had
     case nexpad
+    // Living wallpaper: video and stills on the desktop, per display
+    case nexwall
 }
 
 /// Hub sections, in display order.
@@ -118,6 +120,8 @@ extension AppFeature {
             return .monitor
         case .claudeUsage, .nexpad:
             return .tools
+        case .nexwall:
+            return .energyDisplay
         }
     }
 
@@ -125,6 +129,7 @@ extension AppFeature {
         switch self {
         case .claudeUsage: return "gauge.with.needle"
         case .nexpad: return "square.grid.3x3.fill"
+        case .nexwall: return "play.rectangle.on.rectangle.fill"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -206,6 +211,9 @@ extension AppFeature {
         switch self {
         // Engaged as soon as it is installed: the panel tile is the feature.
         case .claudeUsage: return []
+        // Nexwall keeps its own on/off inside its library preferences, not in
+        // UserDefaults, so installing it is what counts as engaging it.
+        case .nexwall: return []
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -258,7 +266,7 @@ extension AppFeature {
     /// monitor only notifies when an alert is on, and so on).
     var permissions: [AppPermission] {
         switch self {
-        case .mouseAcceleration, .claudeUsage, .nexpad:
+        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall:
             return []
         case .scrollInverter, .focusFollowsMouse, .smoothScroll, .mouseNavigation, .mouseButtonShortcuts, .middleClick,
              .keyboardDebounce, .textSnippets, .superKey, .mouseClickDebounce,

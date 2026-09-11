@@ -201,6 +201,7 @@ extension AppFeature {
         // row has nowhere else to send you.
         case .claudeUsage: return FeatureSettingsDestination(.features)
         case .nexpad: return FeatureSettingsDestination(.features)
+        case .nexwall: return FeatureSettingsDestination(.features)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
