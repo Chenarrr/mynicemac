@@ -1,0 +1,84 @@
+import AppKit
+import Combine
+import CoreGraphics
+
+/// Reads and changes the resolution a display is running at.
+///
+/// Everything here is public CoreGraphics: the mode list comes from
+/// `CGDisplayCopyAllDisplayModes` (asking for the low-resolution duplicates so
+/// the scaled sizes appear) and the switch goes through a display
+/// configuration transaction, which is what System Settings itself does.
+@MainActor
+final class DisplayResolutionService: ObservableObject {
+    static let shared = DisplayResolutionService()
+
+    /// Selectable resolutions per display, newest scan.
+    @Published private(set) var resolutions: [CGDirectDisplayID: [DisplayResolution]] = [:]
+    @Published private(set) var current: [CGDirectDisplayID: DisplayResolution] = [:]
+
+    private init() {}
+
+    /// Whether to hide the sizes that would run at 1x and look soft.
+    var hiDPIOnly: Bool {
+        get { UserDefaults.standard.object(forKey: DefaultsKey.displayHiDPIOnly) as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: DefaultsKey.displayHiDPIOnly)
+            refresh()
+        }
+    }
+
+    func refresh() {
+        var found: [CGDirectDisplayID: [DisplayResolution]] = [:]
+        var active: [CGDirectDisplayID: DisplayResolution] = [:]
+        for id in Self.onlineDisplays() {
+            let all = Self.modes(for: id)
+            found[id] = DisplayModesSupport.selectable(all.map(\.resolution), hiDPIOnly: hiDPIOnly)
+            if let mode = CGDisplayCopyDisplayMode(id) {
+                active[id] = Self.resolution(from: mode)
+            }
+        }
+        resolutions = found
+        current = active
+    }
+
+    /// Switches one display, inside a configuration transaction so the change
+    /// applies atomically and reverts on its own if it cannot be completed.
+    @discardableResult
+    func apply(_ resolution: DisplayResolution, to id: CGDirectDisplayID) -> Bool {
+        guard let mode = Self.modes(for: id).first(where: { $0.resolution.id == resolution.id })?.mode else {
+            return false
+        }
+        var configuration: CGDisplayConfigRef?
+        guard CGBeginDisplayConfiguration(&configuration) == .success, let configuration else { return false }
+        CGConfigureDisplayWithDisplayMode(configuration, id, mode, nil)
+        let result = CGCompleteDisplayConfiguration(configuration, .permanently)
+        refresh()
+        return result == .success
+    }
+
+    // MARK: Reading CoreGraphics
+
+    private static func onlineDisplays() -> [CGDirectDisplayID] {
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return [] }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetOnlineDisplayList(count, &ids, &count) == .success else { return [] }
+        return Array(ids.prefix(Int(count)))
+    }
+
+    private static func modes(for id: CGDirectDisplayID) -> [(mode: CGDisplayMode, resolution: DisplayResolution)] {
+        // The scaled sizes macOS offers are the "duplicate low resolution"
+        // modes; without this option only the panel's native size comes back.
+        let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
+        guard let list = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] else { return [] }
+        return list.filter { $0.isUsableForDesktopGUI() }.map { ($0, resolution(from: $0)) }
+    }
+
+    private static func resolution(from mode: CGDisplayMode) -> DisplayResolution {
+        DisplayResolution(width: mode.width,
+                          height: mode.height,
+                          pixelWidth: mode.pixelWidth,
+                          pixelHeight: mode.pixelHeight,
+                          refreshRate: mode.refreshRate == 0 ? 60 : mode.refreshRate)
+    }
+}
