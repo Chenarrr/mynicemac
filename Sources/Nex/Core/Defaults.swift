@@ -659,6 +659,22 @@ enum DefaultsKey {
     static let windowLayoutShortcutBottomLeftSixth = "windowLayoutShortcutBottomLeftSixth"
     static let windowLayoutShortcutBottomCenterSixth = "windowLayoutShortcutBottomCenterSixth"
     static let windowLayoutShortcutBottomRightSixth = "windowLayoutShortcutBottomRightSixth"
+    static let windowLayoutShortcutCenterTwoThirds = "windowLayoutShortcutCenterTwoThirds"
+    static let windowLayoutShortcutFirstFourth = "windowLayoutShortcutFirstFourth"
+    static let windowLayoutShortcutSecondFourth = "windowLayoutShortcutSecondFourth"
+    static let windowLayoutShortcutThirdFourth = "windowLayoutShortcutThirdFourth"
+    static let windowLayoutShortcutLastFourth = "windowLayoutShortcutLastFourth"
+    static let windowLayoutShortcutFirstThreeFourths = "windowLayoutShortcutFirstThreeFourths"
+    static let windowLayoutShortcutLastThreeFourths = "windowLayoutShortcutLastThreeFourths"
+    static let windowLayoutShortcutMaximizeHeight = "windowLayoutShortcutMaximizeHeight"
+    static let windowLayoutShortcutLarger = "windowLayoutShortcutLarger"
+    static let windowLayoutShortcutSmaller = "windowLayoutShortcutSmaller"
+    static let windowLayoutShortcutMoveUp = "windowLayoutShortcutMoveUp"
+    static let windowLayoutShortcutMoveDown = "windowLayoutShortcutMoveDown"
+    static let windowLayoutShortcutMoveLeft = "windowLayoutShortcutMoveLeft"
+    static let windowLayoutShortcutMoveRight = "windowLayoutShortcutMoveRight"
+    static let windowLayoutCustomLayouts = "windowLayoutCustomLayouts"
+    static let windowLayoutMenuBarItem = "windowLayoutMenuBarItem"
 
     // Text snippets: type a trigger, get the expansion.
     static let textSnippetsEnabled = "textSnippetsEnabled"
@@ -1391,6 +1407,21 @@ enum Defaults {
         DefaultsKey.windowLayoutShortcutPreviousDisplay: WindowLayoutAction.clearedShortcutStorageValue,
         DefaultsKey.windowLayoutShortcutNextDisplay: GlobalShortcut.windowLayoutNextDisplayDefault.storageValue,
         DefaultsKey.windowLayoutShortcutTopLeftSixth: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutCenterTwoThirds: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutFirstFourth: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutSecondFourth: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutThirdFourth: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutLastFourth: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutFirstThreeFourths: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutLastThreeFourths: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutMaximizeHeight: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutLarger: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutSmaller: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutMoveUp: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutMoveDown: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutMoveLeft: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutShortcutMoveRight: WindowLayoutAction.clearedShortcutStorageValue,
+        DefaultsKey.windowLayoutMenuBarItem: true,
         DefaultsKey.windowLayoutShortcutTopCenterSixth: WindowLayoutAction.clearedShortcutStorageValue,
         DefaultsKey.windowLayoutShortcutTopRightSixth: WindowLayoutAction.clearedShortcutStorageValue,
         DefaultsKey.windowLayoutShortcutBottomLeftSixth: WindowLayoutAction.clearedShortcutStorageValue,

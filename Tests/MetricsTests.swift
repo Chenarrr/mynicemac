@@ -4311,6 +4311,20 @@ struct MetricsTests {
             DefaultsKey.windowLayoutShortcutBottomRightSixth,
             DefaultsKey.windowLayoutShortcutPreviousDisplay,
             DefaultsKey.windowLayoutShortcutMarginMaximize,
+            DefaultsKey.windowLayoutShortcutCenterTwoThirds,
+            DefaultsKey.windowLayoutShortcutFirstFourth,
+            DefaultsKey.windowLayoutShortcutSecondFourth,
+            DefaultsKey.windowLayoutShortcutThirdFourth,
+            DefaultsKey.windowLayoutShortcutLastFourth,
+            DefaultsKey.windowLayoutShortcutFirstThreeFourths,
+            DefaultsKey.windowLayoutShortcutLastThreeFourths,
+            DefaultsKey.windowLayoutShortcutMaximizeHeight,
+            DefaultsKey.windowLayoutShortcutLarger,
+            DefaultsKey.windowLayoutShortcutSmaller,
+            DefaultsKey.windowLayoutShortcutMoveUp,
+            DefaultsKey.windowLayoutShortcutMoveDown,
+            DefaultsKey.windowLayoutShortcutMoveLeft,
+            DefaultsKey.windowLayoutShortcutMoveRight,
         ]
         expect(unassignedLayoutShortcutKeys.allSatisfy {
                    registeredDefaults[$0] as? String == WindowLayoutAction.clearedShortcutStorageValue
@@ -14136,6 +14150,7 @@ struct MetricsTests {
         ClaudeUsageTests.runCredentialCache { expect($0, $1) }
         ClaudeUsageTests.runInstalledAppsFilter { expect($0, $1) }
         ClaudeUsageTests.runLocalUsage { expect($0, $1) }
+        WindowLayoutCustomTests.run { expect($0, $1) }
         NexpadTests.run { expect($0, $1) }
         DisplayModesTests.run { expect($0, $1) }
         DisplayAdjustmentsTests.run { expect($0, $1) }

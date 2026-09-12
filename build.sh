@@ -438,6 +438,7 @@ if (( TEST )); then
         Tests/NexpadTests.swift \
         Tests/DisplayModesTests.swift \
         Tests/DisplayAdjustmentsTests.swift \
+        Tests/WindowLayoutCustomTests.swift \
         -o build/metrics-tests
     # `set -e` would end the script on a failing run before the sweep below.
     test_status=0

@@ -16,6 +16,12 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
     case topLeft, topRight, bottomLeft, bottomRight
     case maximize, marginMaximize, fullScreen, center
     case previousDisplay, nextDisplay, restore
+    // Rectangle's remaining menu, so that app can go: fourths, the middle
+    // two thirds, height only, grow, shrink, and push to an edge.
+    case centerTwoThirds
+    case firstFourth, secondFourth, thirdFourth, lastFourth, firstThreeFourths, lastThreeFourths
+    case maximizeHeight, larger, smaller
+    case moveUp, moveDown, moveLeft, moveRight
 
     var id: String { rawValue }
 
@@ -27,6 +33,7 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         .topLeft, .topRight, .bottomLeft, .bottomRight,
         .maximize, .marginMaximize, .fullScreen, .center, .restore,
         .previousDisplay, .nextDisplay,
+        .centerTwoThirds, .firstFourth, .secondFourth, .thirdFourth, .lastFourth, .firstThreeFourths, .lastThreeFourths, .maximizeHeight, .larger, .smaller, .moveUp, .moveDown, .moveLeft, .moveRight,
     ]
 
     var supportsShortcut: Bool {
@@ -73,6 +80,20 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         case .previousDisplay: return 54
         case .marginMaximize: return 55
         case .centerHalf: return 57
+        case .centerTwoThirds: return 60
+        case .firstFourth: return 61
+        case .secondFourth: return 62
+        case .thirdFourth: return 63
+        case .lastFourth: return 64
+        case .firstThreeFourths: return 65
+        case .lastThreeFourths: return 66
+        case .maximizeHeight: return 67
+        case .larger: return 68
+        case .smaller: return 69
+        case .moveUp: return 70
+        case .moveDown: return 71
+        case .moveLeft: return 72
+        case .moveRight: return 73
         }
     }
 
@@ -110,6 +131,20 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         case .bottomLeftSixth: return DefaultsKey.windowLayoutShortcutBottomLeftSixth
         case .bottomCenterSixth: return DefaultsKey.windowLayoutShortcutBottomCenterSixth
         case .bottomRightSixth: return DefaultsKey.windowLayoutShortcutBottomRightSixth
+        case .centerTwoThirds: return DefaultsKey.windowLayoutShortcutCenterTwoThirds
+        case .firstFourth: return DefaultsKey.windowLayoutShortcutFirstFourth
+        case .secondFourth: return DefaultsKey.windowLayoutShortcutSecondFourth
+        case .thirdFourth: return DefaultsKey.windowLayoutShortcutThirdFourth
+        case .lastFourth: return DefaultsKey.windowLayoutShortcutLastFourth
+        case .firstThreeFourths: return DefaultsKey.windowLayoutShortcutFirstThreeFourths
+        case .lastThreeFourths: return DefaultsKey.windowLayoutShortcutLastThreeFourths
+        case .maximizeHeight: return DefaultsKey.windowLayoutShortcutMaximizeHeight
+        case .larger: return DefaultsKey.windowLayoutShortcutLarger
+        case .smaller: return DefaultsKey.windowLayoutShortcutSmaller
+        case .moveUp: return DefaultsKey.windowLayoutShortcutMoveUp
+        case .moveDown: return DefaultsKey.windowLayoutShortcutMoveDown
+        case .moveLeft: return DefaultsKey.windowLayoutShortcutMoveLeft
+        case .moveRight: return DefaultsKey.windowLayoutShortcutMoveRight
         }
     }
 
@@ -137,7 +172,8 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         case .nextDisplay: return .windowLayoutNextDisplayDefault
         case .topLeftSixth, .topCenterSixth, .topRightSixth,
                 .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth,
-                .marginMaximize, .fullScreen, .previousDisplay, .centerHalf:
+                .marginMaximize, .fullScreen, .previousDisplay, .centerHalf,
+                .centerTwoThirds, .firstFourth, .secondFourth, .thirdFourth, .lastFourth, .firstThreeFourths, .lastThreeFourths, .maximizeHeight, .larger, .smaller, .moveUp, .moveDown, .moveLeft, .moveRight:
             // New actions must never claim a system-wide combination unasked.
             return nil
         }
@@ -208,6 +244,21 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         case .bottomRightSixth: return text.bottomRightSixth
         case .previousDisplay: return text.previousDisplay
         case .nextDisplay: return text.nextDisplay
+        // ponytail: English only, like the rest of what this fork adds.
+        case .centerTwoThirds: return "Center Two Thirds"
+        case .firstFourth: return "First Fourth"
+        case .secondFourth: return "Second Fourth"
+        case .thirdFourth: return "Third Fourth"
+        case .lastFourth: return "Last Fourth"
+        case .firstThreeFourths: return "First Three Fourths"
+        case .lastThreeFourths: return "Last Three Fourths"
+        case .maximizeHeight: return "Maximize Height"
+        case .larger: return "Larger"
+        case .smaller: return "Smaller"
+        case .moveUp: return "Move Up"
+        case .moveDown: return "Move Down"
+        case .moveLeft: return "Move Left"
+        case .moveRight: return "Move Right"
         }
     }
 
@@ -237,6 +288,20 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         case .previousDisplay: return "arrow.left.to.line"
         case .nextDisplay: return "arrow.right.to.line"
         case .restore: return "arrow.uturn.backward"
+        case .centerTwoThirds: return "rectangle.center.inset.filled"
+        case .firstFourth: return "rectangle.leftthird.inset.filled"
+        case .secondFourth: return "rectangle.center.inset.filled"
+        case .thirdFourth: return "rectangle.center.inset.filled"
+        case .lastFourth: return "rectangle.rightthird.inset.filled"
+        case .firstThreeFourths: return "rectangle.leadinghalf.filled"
+        case .lastThreeFourths: return "rectangle.trailinghalf.filled"
+        case .maximizeHeight: return "arrow.up.and.down"
+        case .larger: return "plus.rectangle"
+        case .smaller: return "minus.rectangle"
+        case .moveUp: return "arrow.up.to.line"
+        case .moveDown: return "arrow.down.to.line"
+        case .moveLeft: return "arrow.left.to.line.compact"
+        case .moveRight: return "arrow.right.to.line.compact"
         }
     }
 }
@@ -323,7 +388,8 @@ enum WindowLayoutGeometry {
         // actions that return the current frame.
         let frame: CGRect
         switch action {
-        case .marginMaximize, .center, .restore, .previousDisplay, .nextDisplay, .fullScreen:
+        case .marginMaximize, .center, .restore, .previousDisplay, .nextDisplay, .fullScreen,
+                .maximizeHeight, .larger, .smaller, .moveUp, .moveDown, .moveLeft, .moveRight:
             frame = visibleFrame
         default:
             frame = screenGapFrame(visibleFrame, screenGap: screenGap)
@@ -355,7 +421,8 @@ enum WindowLayoutGeometry {
         guard windowGap > 0 else { return rect }
         switch action {
         case .maximize, .marginMaximize, .fullScreen, .center, .restore,
-                .previousDisplay, .nextDisplay:
+                .previousDisplay, .nextDisplay,
+                .maximizeHeight, .larger, .smaller, .moveUp, .moveDown, .moveLeft, .moveRight:
             return rect
         default:
             break
@@ -449,6 +516,47 @@ enum WindowLayoutGeometry {
         case .bottomRight:
             return CGRect(x: visibleFrame.midX, y: visibleFrame.minY,
                           width: halfWidth, height: halfHeight).integral
+        case .centerTwoThirds:
+            return CGRect(x: visibleFrame.minX + thirdWidth / 2, y: visibleFrame.minY,
+                          width: twoThirdsWidth, height: visibleFrame.height).integral
+        case .firstFourth, .secondFourth, .thirdFourth, .lastFourth:
+            let quarter = visibleFrame.width / 4
+            let index: CGFloat = action == .firstFourth ? 0 : action == .secondFourth ? 1 : action == .thirdFourth ? 2 : 3
+            return CGRect(x: visibleFrame.minX + quarter * index, y: visibleFrame.minY,
+                          width: quarter, height: visibleFrame.height).integral
+        case .firstThreeFourths:
+            return CGRect(x: visibleFrame.minX, y: visibleFrame.minY,
+                          width: visibleFrame.width * 0.75, height: visibleFrame.height).integral
+        case .lastThreeFourths:
+            return CGRect(x: visibleFrame.maxX - visibleFrame.width * 0.75, y: visibleFrame.minY,
+                          width: visibleFrame.width * 0.75, height: visibleFrame.height).integral
+        case .maximizeHeight:
+            let width = min(current.width, visibleFrame.width)
+            let x = min(max(current.minX, visibleFrame.minX), visibleFrame.maxX - width)
+            return CGRect(x: x, y: visibleFrame.minY, width: width, height: visibleFrame.height).integral
+        case .larger, .smaller:
+            // A tenth of the screen per press, around the window's own centre,
+            // never past the screen and never below a usable size.
+            let step: CGFloat = action == .larger ? 1 : -1
+            let width = min(visibleFrame.width, max(200, current.width + visibleFrame.width * 0.1 * step))
+            let height = min(visibleFrame.height, max(150, current.height + visibleFrame.height * 0.1 * step))
+            var rect = CGRect(x: current.midX - width / 2, y: current.midY - height / 2, width: width, height: height)
+            rect.origin.x = min(max(rect.minX, visibleFrame.minX), visibleFrame.maxX - width)
+            rect.origin.y = min(max(rect.minY, visibleFrame.minY), visibleFrame.maxY - height)
+            return rect.integral
+        case .moveUp, .moveDown, .moveLeft, .moveRight:
+            let width = min(current.width, visibleFrame.width)
+            let height = min(current.height, visibleFrame.height)
+            var rect = CGRect(origin: current.origin, size: CGSize(width: width, height: height))
+            switch action {
+            case .moveUp: rect.origin.y = visibleFrame.maxY - height
+            case .moveDown: rect.origin.y = visibleFrame.minY
+            case .moveLeft: rect.origin.x = visibleFrame.minX
+            default: rect.origin.x = visibleFrame.maxX - width
+            }
+            rect.origin.x = min(max(rect.minX, visibleFrame.minX), visibleFrame.maxX - width)
+            rect.origin.y = min(max(rect.minY, visibleFrame.minY), visibleFrame.maxY - height)
+            return rect.integral
         case .maximize:
             return visibleFrame.integral
         case .marginMaximize:
@@ -490,19 +598,19 @@ enum WindowLayoutGeometry {
         case .rightHalf:
             origin.x = targetRect.maxX - size.width
             origin.y = targetRect.minY
-        case .topHalf:
+        case .topHalf, .moveUp:
             origin.x = targetRect.minX
             origin.y = targetRect.maxY - size.height
-        case .bottomHalf:
+        case .bottomHalf, .moveDown, .maximizeHeight, .larger, .smaller:
             origin.x = targetRect.minX
             origin.y = targetRect.minY
-        case .leftThird, .leftTwoThirds:
+        case .leftThird, .leftTwoThirds, .firstFourth, .secondFourth, .thirdFourth, .firstThreeFourths, .moveLeft:
             origin.x = targetRect.minX
             origin.y = targetRect.minY
-        case .centerThird, .centerHalf:
+        case .centerThird, .centerHalf, .centerTwoThirds:
             origin.x = targetRect.midX - size.width / 2
             origin.y = targetRect.minY
-        case .rightThird, .rightTwoThirds:
+        case .rightThird, .rightTwoThirds, .lastFourth, .lastThreeFourths, .moveRight:
             origin.x = targetRect.maxX - size.width
             origin.y = targetRect.minY
         case .topLeftSixth:
@@ -578,26 +686,30 @@ enum WindowLayoutGeometry {
             return abs(actualRect.maxX - targetRect.maxX) <= anchorTolerance
                 && fullHeight
                 && overlap > 0.45
-        case .topHalf:
+        case .topHalf, .moveUp:
             return abs(actualRect.maxY - targetRect.maxY) <= anchorTolerance
                 && fullWidth
                 && overlap > 0.45
-        case .bottomHalf:
+        case .bottomHalf, .moveDown:
             return abs(actualRect.minY - targetRect.minY) <= anchorTolerance
                 && fullWidth
                 && overlap > 0.45
-        case .leftThird, .leftTwoThirds:
+        case .leftThird, .leftTwoThirds, .firstFourth, .secondFourth, .thirdFourth, .firstThreeFourths,
+                .moveLeft, .maximizeHeight:
             return abs(actualRect.minX - targetRect.minX) <= anchorTolerance
                 && fullHeight
                 && overlap > 0.45
-        case .centerThird, .centerHalf:
+        case .centerThird, .centerHalf, .centerTwoThirds:
             return abs(actualRect.midX - targetRect.midX) <= anchorTolerance
                 && fullHeight
                 && overlap > 0.45
-        case .rightThird, .rightTwoThirds:
+        case .rightThird, .rightTwoThirds, .lastFourth, .lastThreeFourths, .moveRight:
             return abs(actualRect.maxX - targetRect.maxX) <= anchorTolerance
                 && fullHeight
                 && overlap > 0.45
+        case .larger, .smaller:
+            // A resize has no edge to anchor on; landing mostly where asked is enough.
+            return overlap > 0.45
         case .topLeftSixth:
             return abs(actualRect.minX - targetRect.minX) <= anchorTolerance
                 && abs(actualRect.maxY - targetRect.maxY) <= anchorTolerance
@@ -830,3 +942,55 @@ struct WindowLayoutHistory {
         framesByWindow = framesByWindow.filter { activeWindows.contains($0.key) }
     }
 }
+
+/// A layout the person made from a window they had already placed by hand:
+/// the window's frame as fractions of its screen's visible area, so it lands
+/// in the same place on any display, with an optional shortcut of its own.
+struct WindowLayoutCustom: Codable, Identifiable, Equatable {
+    var id: UUID = UUID()
+    var name: String
+    var x: Double
+    var y: Double
+    var width: Double
+    var height: Double
+    /// `GlobalShortcut.storageValue`, or nil for none.
+    var shortcut: String?
+
+    static func capturing(_ frame: CGRect, in visible: CGRect, named name: String) -> WindowLayoutCustom {
+        let w = max(visible.width, 1), h = max(visible.height, 1)
+        func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
+        return WindowLayoutCustom(name: name,
+                                  x: clamp((frame.minX - visible.minX) / w),
+                                  y: clamp((frame.minY - visible.minY) / h),
+                                  width: clamp(frame.width / w),
+                                  height: clamp(frame.height / h))
+    }
+
+    func rect(in visible: CGRect) -> CGRect {
+        CGRect(x: visible.minX + x * visible.width,
+               y: visible.minY + y * visible.height,
+               width: max(1, width * visible.width),
+               height: max(1, height * visible.height)).integral
+    }
+
+    var savedShortcut: GlobalShortcut? {
+        shortcut.flatMap(GlobalShortcut.init(storageValue:))
+    }
+}
+
+enum WindowLayoutCustomStore {
+    static func load(from defaults: UserDefaults = .standard) -> [WindowLayoutCustom] {
+        guard let data = defaults.data(forKey: DefaultsKey.windowLayoutCustomLayouts),
+              let layouts = try? JSONDecoder().decode([WindowLayoutCustom].self, from: data) else { return [] }
+        return layouts
+    }
+
+    static func save(_ layouts: [WindowLayoutCustom], to defaults: UserDefaults = .standard) {
+        guard let data = try? JSONEncoder().encode(layouts) else { return }
+        defaults.set(data, forKey: DefaultsKey.windowLayoutCustomLayouts)
+    }
+
+    /// Carbon hot key ids for custom layouts sit well above the actions'.
+    static let hotKeyBase: UInt32 = 2000
+}
+
