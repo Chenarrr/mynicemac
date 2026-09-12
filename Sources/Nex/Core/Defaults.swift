@@ -285,6 +285,8 @@ enum DefaultsKey {
     static let nexpadShortcut = "nexpadShortcut"
     static let nexpadShortcutEnabled = "nexpadShortcutEnabled"
     static let nexpadMenuBarButton = "nexpadMenuBarButton"
+    static let nexwallShortcut = "nexwallShortcut"
+    static let nexwallShortcutEnabled = "nexwallShortcutEnabled"
     static let nexpadIncludeSystemApps = "nexpadIncludeSystemApps"
     static let nexpadColumns = "nexpadColumns"
     static let nexpadRows = "nexpadRows"
@@ -539,6 +541,7 @@ enum DefaultsKey {
     static let panelUtilityScreenOCR = "panelUtilityScreenOCR"
     static let panelUtilityCameraPreview = "panelUtilityCameraPreview"
     static let panelUtilityScratchpad = "panelUtilityScratchpad"
+    static let panelUtilityNexpad = "panelUtilityNexpad"
     static let clipboardHistoryShortcutEnabled = "clipboardHistoryShortcutEnabled"
     static let clipboardHistoryShortcut = "clipboardHistoryShortcut"
     // Mode chooser visibility for dedicated capture shortcuts.
@@ -722,25 +725,6 @@ enum SupportUpdateIntroInfo {
 
     static func shouldShow(appVersion: String, lastSeenVersion: String?) -> Bool {
         appVersion == releaseVersion && lastSeenVersion != releaseVersion
-    }
-}
-
-enum SupportUpdateIntroStep: CaseIterable, Hashable {
-    case support
-    case social
-
-    var next: SupportUpdateIntroStep? {
-        switch self {
-        case .support: return .social
-        case .social: return nil
-        }
-    }
-
-    var previous: SupportUpdateIntroStep? {
-        switch self {
-        case .support: return nil
-        case .social: return .support
-        }
     }
 }
 
@@ -1293,12 +1277,20 @@ enum Defaults {
         DefaultsKey.micMuteMenuBarIndicator: true,  // owner's call: on by default in 0.21.8 (badge only shows while muted)
         DefaultsKey.quickLauncherShortcutEnabled: true,
         DefaultsKey.quickLauncherShortcut: GlobalShortcut.quickLauncherDefault.storageValue,
+        DefaultsKey.nexpadShortcut: GlobalShortcut.nexpadDefault.storageValue,
+        DefaultsKey.nexpadShortcutEnabled: true,
+        // The grid lives in the panel's Utilities now; the extra status
+        // item is opt-in, so the menu bar keeps its one-icon promise.
+        DefaultsKey.nexpadMenuBarButton: false,
+        DefaultsKey.nexwallShortcut: GlobalShortcut.nexwallDefault.storageValue,
+        DefaultsKey.nexwallShortcutEnabled: true,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,
         DefaultsKey.panelUtilityScreenOCR: true,
         DefaultsKey.panelUtilityCameraPreview: true,
         DefaultsKey.panelUtilityScratchpad: true,
+        DefaultsKey.panelUtilityNexpad: true,
         DefaultsKey.clipboardHistoryShortcutEnabled: true,
         DefaultsKey.clipboardHistoryShortcut: GlobalShortcut.clipboardDefault.storageValue,
         DefaultsKey.recorderShortcutEnabled: false,
@@ -1314,7 +1306,7 @@ enum Defaults {
         DefaultsKey.recorderGIFSize: RecorderSupport.GIFSize.medium.rawValue,
         DefaultsKey.recorderGIFFrameRate: 12,
         DefaultsKey.recorderEditorPresets: Data(),
-        DefaultsKey.recorderSharingEnabled: true,
+        DefaultsKey.recorderSharingEnabled: false,
         DefaultsKey.panelUtilityScreenRecorder: true,
         DefaultsKey.screenshotShowCaptureMenuOnShortcut: true,
         DefaultsKey.recorderShowCaptureMenuOnShortcut: true,
@@ -1362,7 +1354,7 @@ enum Defaults {
         DefaultsKey.screenshotCopyToClipboard: false,
         DefaultsKey.screenshotPreviewPosition: ScreenshotSupport.QuickPreviewPosition.automatic.rawValue,
         DefaultsKey.screenshotPreviewTakesFocus: false,
-        DefaultsKey.screenshotSharingEnabled: true,
+        DefaultsKey.screenshotSharingEnabled: false,
         DefaultsKey.panelUtilityScreenshot: true,
         DefaultsKey.windowLayoutShortcutsEnabled: false,
         DefaultsKey.windowDirectionalEnabled: false,

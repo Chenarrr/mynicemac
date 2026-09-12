@@ -210,6 +210,9 @@ enum SettingsDirectory {
                                       keywords: ["force quit", "process", "cpu", "memory", "kill"]),
             ]),
             (categories.utilities, [
+                // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
+                                      keywords: ["Nexpad", "Nexwall", "wallpaper", "app grid", "launchpad", "shortcut"]),
                 SettingsDirectoryItem(page: .commandBar,
                                       title: FeatureStrings.commandBar(language).pageTitle,
                                       icon: "command",

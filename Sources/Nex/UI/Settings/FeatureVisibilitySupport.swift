@@ -8,6 +8,7 @@ enum SettingsPage: Hashable {
     case general, features, energy, monitor
     case mouse, switcher, keyDebounce, superKey, cutPaste, autoQuit, quitProtection, cleaner, uninstaller, urlCleaner, homebrew, appUpdates, media, clipboard, windowLayout, shelf, quickTools, textSnippets, screenshot, radialMenu, commandBar, killProcess
     case shortcuts, advanced, about, releaseNotes, support
+    case desktop
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -200,8 +201,7 @@ extension AppFeature {
         // Accounts and options live in the panel section itself, so the hub
         // row has nowhere else to send you.
         case .claudeUsage: return FeatureSettingsDestination(.features)
-        case .nexpad: return FeatureSettingsDestination(.features)
-        case .nexwall: return FeatureSettingsDestination(.features)
+        case .nexpad, .nexwall: return FeatureSettingsDestination(.desktop)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -293,6 +293,7 @@ enum FeatureVisibilitySupport {
         case .textSnippets: return [.textSnippets]
         case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
         case .radialMenu: return [.radialMenu]
+        case .desktop: return [.nexpad, .nexwall]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
             return []

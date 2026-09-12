@@ -3604,20 +3604,11 @@ struct MetricsTests {
                && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.1", lastSeenVersion: nil)
                && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: nil),
                "support prompt never leaks into another release")
-        expect(SupportUpdateIntroStep.support.next == .social
-               && SupportUpdateIntroStep.social.next == nil,
-               "update intro moves from support to social updates")
-        expect(SupportUpdateIntroStep.support.previous == nil
-               && SupportUpdateIntroStep.social.previous == .support,
-               "update intro navigates back without closing")
-        expect(SupportUpdateIntroStep.allCases == [.support, .social],
-               "update intro page indicators follow the navigation order")
-        expect(AppInfo.discordURL.absoluteString == "https://github.com/Chenarrr/mynicemac/discussions",
-               "the community action uses the permanent Discord invitation")
-        expect(AppInfo.coffeeURL.absoluteString == "https://github.com/Chenarrr/mynicemac",
-               "financial support uses Buy Me a Coffee")
-        expect(AppInfo.socialURL.absoluteString == "https://x.com/nex",
-               "social previews keep the official X profile")
+        expect(AppInfo.repositoryURL.absoluteString == "https://github.com/NexDevKRD/mynicemac",
+               "the repository link is ours")
+        expect(AppInfo.newIssueURL.absoluteString.hasPrefix(AppInfo.repositoryURL.absoluteString + "/issues/new"),
+               "feedback opens an issue on our repository, not a stranger's server")
+        expect(AppInfo.websiteURL.absoluteString == "https://nex.dev", "the website link is ours")
         // AppInfo.version falls back to "dev" in this bare harness, so read
         // the plist the shipped app will actually carry. The pin is a
         // per-release decision: this check fails on every version bump so the
@@ -14144,6 +14135,7 @@ struct MetricsTests {
         ClaudeUsageTests.run { expect($0, $1) }
         ClaudeUsageTests.runCredentialCache { expect($0, $1) }
         ClaudeUsageTests.runInstalledAppsFilter { expect($0, $1) }
+        ClaudeUsageTests.runLocalUsage { expect($0, $1) }
         NexpadTests.run { expect($0, $1) }
         DisplayModesTests.run { expect($0, $1) }
         DisplayAdjustmentsTests.run { expect($0, $1) }
@@ -15996,17 +15988,15 @@ struct MetricsTests {
                 && AppFeature.diskImageInstaller.settingsDestination
                 == FeatureSettingsDestination(.features),
                "features without dedicated pages use explicit nearest Settings destinations")
-        // Claude usage keeps its accounts in the panel section itself, and
-        // Nexwall keeps its library in its own window, so like the disk image
-        // installer they have nowhere else to link to.
+        // Claude usage keeps its accounts in the panel section itself, so
+        // like the disk image installer it has nowhere else to link to. The
+        // desktop features share one Settings page.
         expect(!AppFeature.diskImageInstaller.hasNavigableSettingsDestination
                 && !AppFeature.claudeUsage.hasNavigableSettingsDestination
-                && !AppFeature.nexpad.hasNavigableSettingsDestination
-                // Nexwall is configured in its own window, not in Settings.
-                && !AppFeature.nexwall.hasNavigableSettingsDestination
+                && AppFeature.nexpad.settingsDestination == FeatureSettingsDestination(.desktop)
+                && AppFeature.nexwall.settingsDestination == FeatureSettingsDestination(.desktop)
                 && AppFeature.allCases.filter {
-                    $0 != .diskImageInstaller && $0 != .claudeUsage && $0 != .nexpad
-                        && $0 != .nexwall
+                    $0 != .diskImageInstaller && $0 != .claudeUsage
                 }
                     .allSatisfy(\.hasNavigableSettingsDestination),
                "a feature without a separate configuration surface does not show a dead-end link")
@@ -19029,7 +19019,8 @@ struct MetricsTests {
                "screenshot preview placement preserves the existing automatic behavior by default")
         expect(Defaults.registeredDefaults[DefaultsKey.screenshotPreviewTakesFocus] as? Bool == false,
                "the screenshot preview leaves the keyboard where it was by default; taking it is the opt-in")
-        expect(Defaults.registeredDefaults[DefaultsKey.screenshotSharingEnabled] as? Bool == true,
+        // Off at the source until a sharing server of our own exists.
+        expect(Defaults.registeredDefaults[DefaultsKey.screenshotSharingEnabled] as? Bool == false,
                "temporary screenshot links preserve their existing availability by default")
         expect(Defaults.registeredDefaults[DefaultsKey.screenshotToolOrder] as? String
                 == ScreenshotSupport.Tool.defaultOrderStorage,
@@ -22994,7 +22985,8 @@ struct MetricsTests {
                "a recording carries the sound of the Mac unless the person turns it off")
         expect(Defaults.registeredDefaults[DefaultsKey.recorderMicrophone] as? Bool == false,
                "microphone recording is optional and ships off")
-        expect(Defaults.registeredDefaults[DefaultsKey.recorderSharingEnabled] as? Bool == true,
+        // Off at the source until a sharing server of our own exists.
+        expect(Defaults.registeredDefaults[DefaultsKey.recorderSharingEnabled] as? Bool == false,
                "temporary recording links stay visible but do nothing until explicitly used")
         expect(Defaults.registeredDefaults[DefaultsKey.recorderQuality] as? String == "balanced"
                 && Defaults.registeredDefaults[DefaultsKey.recorderFrameRate] as? Int == 60

@@ -78,7 +78,7 @@ final class NexpadService: ObservableObject {
     /// The menu bar button is the point of the thing: one icon, the whole Mac
     /// behind it.
     private func syncStatusItem() {
-        let wanted = UserDefaults.standard.object(forKey: DefaultsKey.nexpadMenuBarButton) as? Bool ?? true
+        let wanted = UserDefaults.standard.object(forKey: DefaultsKey.nexpadMenuBarButton) as? Bool ?? false
         guard wanted else { return removeStatusItem() }
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -216,13 +216,25 @@ final class NexpadService: ObservableObject {
     /// Rescans on every open rather than watching the disk: opening is rare,
     /// the scan is milliseconds, and a watcher would be one more thing kept
     /// alive for a grid nobody is looking at.
+    /// The last scan is shown at once; the disk is walked in the background
+    /// and the grid updates if anything changed. Opening used to wait on the
+    /// walk — three folders and a Spotlight query — every single time.
     func reload() {
         let includeSystem = UserDefaults.standard.object(forKey: DefaultsKey.nexpadIncludeSystemApps) as? Bool ?? true
-        let scanned = InstalledApps.installedApplications(includeSystemApplications: includeSystem)
-            .map { NexpadItem(id: $0.bundleID ?? $0.url.path,
-                              name: $0.name,
-                              path: $0.url.path,
-                              isSystem: $0.isSystem) }
+        if !items.isEmpty {
+            elements = NexpadArrangement.merged(saved: savedArrangement, installed: items)
+        }
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let scanned = InstalledApps.installedApplications(includeSystemApplications: includeSystem)
+                .map { NexpadItem(id: $0.bundleID ?? $0.url.path,
+                                  name: $0.name,
+                                  path: $0.url.path,
+                                  isSystem: $0.isSystem) }
+            await self?.apply(scan: scanned)
+        }
+    }
+
+    private func apply(scan scanned: [NexpadItem]) {
         // An app that was installed, removed or updated since the last open
         // may have a different icon; the cache is only trusted while the set
         // of paths is the one it was filled from.

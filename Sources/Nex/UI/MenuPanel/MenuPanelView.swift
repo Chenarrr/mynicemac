@@ -506,7 +506,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
-         commandBar, screenRecorder
+         commandBar, screenRecorder, nexpad
 
     var id: String { rawValue }
 
@@ -531,6 +531,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .cameraPreview: return .cameraPreview
         case .scratchpad: return .scratchpad
         case .commandBar: return .commandBar
+        case .nexpad: return .nexpad
         }
     }
 }
@@ -564,6 +565,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCameraPreview) private var showCameraPreview = true
     @AppStorage(DefaultsKey.panelUtilityScratchpad) private var showScratchpad = true
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
+    @AppStorage(DefaultsKey.panelUtilityNexpad) private var showNexpad = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
     @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
@@ -720,6 +722,7 @@ struct UtilitiesSection: View {
         case .cameraPreview: return showCameraPreview
         case .scratchpad: return showScratchpad
         case .commandBar: return showCommandBar
+        case .nexpad: return showNexpad
         case .quickLauncher: return showQuickLauncher
         case .screenshot: return showScreenshot
         case .screenRecorder: return showScreenRecorder
@@ -927,6 +930,21 @@ struct UtilitiesSection: View {
                                     appDelegate()?.closePopover()
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                                         ScratchpadService.shared.show()
+                                    }
+                                })
+        case .nexpad:
+            // ponytail: English only, like the rest of what this fork adds.
+            UtilityActionButton(title: "Nexpad",
+                                caption: "Every app, in a grid",
+                                systemImage: "square.grid.3x3.fill",
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showNexpad,
+                                shortcutHint: shortcutHint(.nexpad),
+                                action: {
+                                    appDelegate()?.closePopover()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                                        NexpadService.shared.show()
                                     }
                                 })
         case .quickLauncher:
