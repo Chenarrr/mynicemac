@@ -13,7 +13,7 @@ struct RecorderEditorView: View {
     /// The area being drawn for a blur, in the stage's own points, while the
     /// mouse is down.
     @State private var blurDraft: CGRect?
-    @AppStorage(DefaultsKey.recorderSharingEnabled) private var sharingEnabled = true
+    private let sharingEnabled = ScreenshotSharingSupport.hasServer
 
     private var strings: RecorderFeatureStrings {
         FeatureStrings.recorder(l10n.language)

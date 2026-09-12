@@ -402,7 +402,7 @@ private struct ScreenshotQuickPreviewView: View {
     let deleteSharedLink: () -> Void
     let showQR: () -> Void
     let hoverChanged: (Bool) -> Void
-    @AppStorage(DefaultsKey.screenshotSharingEnabled) private var sharingEnabled = true
+    private let sharingEnabled = ScreenshotSharingSupport.hasServer
 
     var body: some View {
         VStack(spacing: 10) {
