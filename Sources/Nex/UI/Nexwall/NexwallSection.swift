@@ -12,7 +12,12 @@ struct NexwallSection: View {
     var body: some View {
         PanelSection(.nexwall, title: "Nexwall", collapsible: collapsible) {
             VStack(alignment: .leading, spacing: 10) {
-                if let model = service.model {
+                if let reason = service.blockedReason {
+                    Text(reason)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let model = service.model {
                     controls(model)
                 } else {
                     // The model is built when the feature is switched on; the
