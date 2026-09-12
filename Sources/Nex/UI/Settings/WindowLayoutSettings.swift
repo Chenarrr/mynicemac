@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WindowLayoutSettings: View {
     @ObservedObject private var l10n = L10n.shared
+    @AppStorage(DefaultsKey.windowLayoutMenuBarItem) private var menuBarItem = true
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var service = WindowLayoutService.shared
     @AppStorage(DefaultsKey.panelUtilityWindowLayout) private var showInPanel = true
@@ -164,7 +165,28 @@ struct WindowLayoutSettings: View {
                 actionRow(.centerThird)
                 actionRow(.rightThird)
                 actionRow(.leftTwoThirds)
+                actionRow(.centerTwoThirds)
                 actionRow(.rightTwoThirds)
+            }
+
+            // ponytail: English only, like the rest of what this fork adds.
+            Section("Fourths") {
+                actionRow(.firstFourth)
+                actionRow(.secondFourth)
+                actionRow(.thirdFourth)
+                actionRow(.lastFourth)
+                actionRow(.firstThreeFourths)
+                actionRow(.lastThreeFourths)
+            }
+
+            Section("Size and move") {
+                actionRow(.maximizeHeight)
+                actionRow(.larger)
+                actionRow(.smaller)
+                actionRow(.moveUp)
+                actionRow(.moveDown)
+                actionRow(.moveLeft)
+                actionRow(.moveRight)
             }
 
             Section(text.sixths) {
@@ -182,6 +204,15 @@ struct WindowLayoutSettings: View {
                 actionRow(.bottomLeft)
                 actionRow(.bottomRight)
             }
+
+            Section("Menu bar") {
+                Toggle("Show a layout menu in the menu bar", isOn: $menuBarItem)
+                    .onChange(of: menuBarItem) { _, _ in service.syncWithPreferences() }
+                Text("Every layout with its shortcut, your saved layouts, and a way to save the front window as one.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            WindowLayoutCustomSection()
 
             Section(text.other) {
                 actionRow(.maximize)
@@ -428,3 +459,70 @@ private struct WindowLayoutActionRow: View {
         WindowLayoutService.shared.syncWithPreferences()
     }
 }
+
+/// The person's own layouts: saved from the front window, each with a
+/// shortcut of its own, gone with one click.
+///
+/// ponytail: English only, like the rest of what this fork adds.
+struct WindowLayoutCustomSection: View {
+    @ObservedObject private var service = WindowLayoutService.shared
+    @ObservedObject private var l10n = L10n.shared
+    @State private var newName = ""
+    @State private var message: String?
+
+    var body: some View {
+        Section("Your layouts") {
+            ForEach(service.customLayouts) { layout in
+                HStack(spacing: 8) {
+                    Image(systemName: "star").foregroundStyle(.secondary).frame(width: 16)
+                    Text(layout.name).lineLimit(1)
+                    Spacer()
+                    ShortcutRecorderButton(
+                        shortcut: layout.savedShortcut ?? GlobalShortcut(keyCode: 0, modifiers: []),
+                        isEnabled: true,
+                        waitingTitle: l10n.s.shortcutPressKeys,
+                        emptyTitle: "None",
+                        clearAction: { service.setShortcut(nil, for: layout) },
+                        notCapturedAction: { message = l10n.s.shortcutNotCaptured },
+                        recordingChanged: { recording in if recording { message = nil; service.suspendShortcuts() } else { service.syncWithPreferences() } },
+                        invalidAction: { message = l10n.s.shortcutInvalid },
+                        captureAction: { candidate in
+                            if let conflict = service.shortcutConflictTitle(candidate) {
+                                message = String(format: l10n.s.shortcutConflictFormat, conflict); return
+                            }
+                            message = nil
+                            service.setShortcut(candidate, for: layout)
+                        }
+                    )
+                    .frame(width: 108)
+                    Button { service.applyCustom(layout) } label: { Image(systemName: "play.fill") }
+                        .buttonStyle(.borderless).help("Apply to the front window")
+                    Button(role: .destructive) { service.removeCustom(layout) } label: { Image(systemName: "trash") }
+                        .buttonStyle(.borderless).help("Delete")
+                }
+            }
+            HStack(spacing: 8) {
+                TextField("Name for the front window's layout", text: $newName)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit(save)
+                Button("Save current window", action: save)
+                    .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            Text("Place a window the way you like, name it, save. It comes back at the same spot on any screen.")
+                .font(.caption).foregroundStyle(.secondary)
+            if let message {
+                Text(message).font(.caption).foregroundStyle(.red)
+            }
+        }
+    }
+
+    private func save() {
+        if service.saveCurrentWindow(named: newName) {
+            newName = ""
+            message = nil
+        } else {
+            message = "Could not read the front window. Bring the window you want to the front, then save."
+        }
+    }
+}
+

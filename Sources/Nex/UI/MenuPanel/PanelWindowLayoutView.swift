@@ -36,6 +36,10 @@ struct PanelWindowLayoutView: View {
                 .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth,
             ])
             actionGroup(title: text.corners, actions: [.topLeft, .topRight, .bottomLeft, .bottomRight])
+            // ponytail: English only, like the rest of what this fork adds.
+            actionGroup(title: "Fourths", actions: [.firstFourth, .secondFourth, .thirdFourth, .lastFourth, .firstThreeFourths, .lastThreeFourths])
+            actionGroup(title: "Size and move", actions: [.maximizeHeight, .larger, .smaller, .moveUp, .moveDown, .moveLeft, .moveRight])
+            customGroup
             actionGroup(title: text.other, actions: [
                 .maximize, .marginMaximize, .fullScreen, .center, .previousDisplay, .nextDisplay, .restore,
             ])
@@ -85,6 +89,30 @@ struct PanelWindowLayoutView: View {
             .buttonStyle(.plain)
             .help(l10n.s.uninstallerCancel)
             .accessibilityLabel(l10n.s.menuClose)
+        }
+    }
+
+    /// The person's own layouts, one tap each; saving them lives in Settings.
+    @ViewBuilder
+    private var customGroup: some View {
+        if !service.customLayouts.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Your layouts").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(.secondary)
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 7) {
+                    ForEach(service.customLayouts) { layout in
+                        Button { service.applyCustom(layout) } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "star").font(.system(size: 10))
+                                Text(layout.name).font(.system(size: 10.5)).lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .help(layout.name)
+                    }
+                }
+            }
         }
     }
 

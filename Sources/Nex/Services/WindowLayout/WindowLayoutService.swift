@@ -36,6 +36,11 @@ final class WindowLayoutService: ObservableObject {
     private var frameHistory = WindowLayoutHistory()
     private var lastActions: [WindowLayoutWindowKey: WindowLayoutAction] = [:]
     private var hotKeyRefs: [WindowLayoutAction: EventHotKeyRef] = [:]
+    private var customHotKeyRefs: [UUID: EventHotKeyRef] = [:]
+    private var registeredCustomShortcuts: [UUID: GlobalShortcut] = [:]
+    /// The layouts the person saved from windows they placed by hand.
+    @Published private(set) var customLayouts: [WindowLayoutCustom] = WindowLayoutCustomStore.load()
+    private let menuBar = WindowLayoutMenuController()
     private var eventHandler: EventHandlerRef?
     private var registeredShortcuts: [WindowLayoutAction: GlobalShortcut] = [:]
     private var directionalHotKeyRef: EventHotKeyRef?
@@ -92,6 +97,7 @@ final class WindowLayoutService: ObservableObject {
             && UserDefaults.standard.bool(forKey: DefaultsKey.windowLayoutShortcutsEnabled)
             && trusted
         wantsShortcuts ? registerHotkeys() : unregisterHotkeys()
+        menuBar.sync(shown: available && UserDefaults.standard.bool(forKey: DefaultsKey.windowLayoutMenuBarItem))
 
         let wantsDirectional = available
             && UserDefaults.standard.bool(forKey: DefaultsKey.windowDirectionalEnabled)
@@ -647,7 +653,10 @@ final class WindowLayoutService: ObservableObject {
         let shortcuts = Dictionary(uniqueKeysWithValues: WindowLayoutAction.shortcutActions.compactMap { action in
             action.savedShortcut.map { (action, $0) }
         })
-        if !hotKeyRefs.isEmpty, shortcuts == registeredShortcuts { return }
+        let customShortcuts = Dictionary(uniqueKeysWithValues: customLayouts.compactMap { layout in
+            layout.savedShortcut.map { (layout.id, $0) }
+        })
+        if !hotKeyRefs.isEmpty, shortcuts == registeredShortcuts, customShortcuts == registeredCustomShortcuts { return }
         unregisterHotkeys()
 
         ensureHotKeyEventHandler()
@@ -671,6 +680,72 @@ final class WindowLayoutService: ObservableObject {
         }
         registeredShortcuts = shortcuts
         failedShortcutActions = failures
+
+        for (index, layout) in customLayouts.enumerated() {
+            guard let shortcut = customShortcuts[layout.id] else { continue }
+            let id = EventHotKeyID(signature: 0x5655_574C,
+                                   id: WindowLayoutCustomStore.hotKeyBase + UInt32(index))
+            var ref: EventHotKeyRef?
+            if RegisterEventHotKey(shortcut.carbonKeyCode, shortcut.carbonModifiers, id,
+                                   GetEventDispatcherTarget(), 0, &ref) == noErr, let ref {
+                customHotKeyRefs[layout.id] = ref
+            }
+        }
+        registeredCustomShortcuts = customShortcuts
+    }
+
+    // MARK: - Custom layouts
+
+    /// Remembers the front window's frame as a named layout, relative to its
+    /// screen, so it can be brought back with a click or a shortcut.
+    @discardableResult
+    func saveCurrentWindow(named rawName: String) -> Bool {
+        let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, AXIsProcessTrusted(),
+              let target = focusedTarget(for: .maximize),
+              let screen = bestScreen(for: target.frame, screens: NSScreen.screens) else { return false }
+        let frame = appKitFrame(fromAX: target.frame)
+        let layout = WindowLayoutCustom.capturing(frame, in: screen.visibleFrame, named: name)
+        customLayouts.append(layout)
+        WindowLayoutCustomStore.save(customLayouts)
+        return true
+    }
+
+    func removeCustom(_ layout: WindowLayoutCustom) {
+        customLayouts.removeAll { $0.id == layout.id }
+        WindowLayoutCustomStore.save(customLayouts)
+        syncWithPreferences()
+    }
+
+    func setShortcut(_ shortcut: GlobalShortcut?, for layout: WindowLayoutCustom) {
+        guard let index = customLayouts.firstIndex(where: { $0.id == layout.id }) else { return }
+        customLayouts[index].shortcut = shortcut?.storageValue
+        WindowLayoutCustomStore.save(customLayouts)
+        syncWithPreferences()
+    }
+
+    func applyCustom(index: Int) {
+        guard customLayouts.indices.contains(index) else { return }
+        applyCustom(customLayouts[index])
+    }
+
+    @discardableResult
+    func applyCustom(_ layout: WindowLayoutCustom) -> WindowLayoutResult {
+        guard AXIsProcessTrusted() else { return finish(.failure(.missingAccessibility)) }
+        guard let target = focusedTarget(for: .maximize) else { return finish(.failure(.noWindow)) }
+        guard let screen = bestScreen(for: target.frame, screens: NSScreen.screens) else {
+            return finish(.failure(.failed))
+        }
+        pruneWindowState(keeping: target.key)
+        let rect = layout.rect(in: screen.visibleFrame)
+        frameHistory.record(target.frame, for: target.key)
+        if setFrame(axFrame(fromAppKit: rect), targetRect: rect, screenVisibleFrame: screen.visibleFrame,
+                    action: .maximize, on: target.window, windowKey: target.key) {
+            lastActions.removeValue(forKey: target.key)
+            return finish(.success(restored: false))
+        }
+        frameHistory.discardLatest(for: target.key)
+        return finish(.failure(.failed))
     }
 
     private func ensureHotKeyEventHandler() {
@@ -697,6 +772,12 @@ final class WindowLayoutService: ObservableObject {
                     }
                     return noErr
                 }
+                if id.signature == 0x5655_574C, kind == UInt32(kEventHotKeyPressed),
+                   id.id >= WindowLayoutCustomStore.hotKeyBase {
+                    let index = Int(id.id - WindowLayoutCustomStore.hotKeyBase)
+                    DispatchQueue.main.async { service.applyCustom(index: index) }
+                    return noErr
+                }
                 guard id.signature == 0x5655_574C,
                       kind == UInt32(kEventHotKeyPressed),
                       let action = WindowLayoutAction(shortcutID: id.id) else {
@@ -721,6 +802,9 @@ final class WindowLayoutService: ObservableObject {
         hotKeyRefs.removeAll()
         registeredShortcuts.removeAll()
         failedShortcutActions.removeAll()
+        for ref in customHotKeyRefs.values { UnregisterEventHotKey(ref) }
+        customHotKeyRefs.removeAll()
+        registeredCustomShortcuts.removeAll()
     }
 
     private func registerDirectionalHotkey() {
