@@ -17,7 +17,10 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: macos-26
-    timeout-minutes: 45
+    # A hosted macOS runner compiles this tree two to three times slower
+    # than a laptop: tests then the app is well over an hour there. The
+    # first run was cut off at 45 minutes mid-compile.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v6
 
