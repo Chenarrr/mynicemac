@@ -25,7 +25,7 @@ final class UpdateService: ObservableObject {
     /// preview. Set alongside `.available`; cleared otherwise.
     @Published private(set) var availableNotes: String?
 
-    private let repository = "Chenarrr/mynicemac"
+    private let repository = "NexDevKRD/mynicemac"
     private var downloadURL: URL?
     /// Size the release advertises for the asset, used to bound the download.
     private var downloadExpectedBytes: Int64?
@@ -59,6 +59,7 @@ final class UpdateService: ObservableObject {
 
     /// Called at launch: checks shortly after start and then daily, if enabled.
     func startAutomaticChecks() {
+        guard Self.hasReleaseChannel else { return }
         consumeInstallResult()
         if AppInfo.isBeta && UserDefaults.standard.object(forKey: DefaultsKey.includeBetaUpdates) == nil {
             UserDefaults.standard.set(true, forKey: DefaultsKey.includeBetaUpdates)
@@ -97,7 +98,17 @@ final class UpdateService: ObservableObject {
 
     // MARK: - Check
 
+    /// Whether there is anything to update from. The repository has no
+    /// releases yet, and the installer verifies against a signing identity
+    /// that is not ours, so a check could only ever fail or lie. Flip this
+    /// when a release channel exists; everything else is already wired.
+    static let hasReleaseChannel = false
+
     func check(manual: Bool) {
+        guard Self.hasReleaseChannel else {
+            state = .idle
+            return
+        }
         if AppInfo.isDeveloperBuild {
             // No real update target; reflect the simulation default so the
             // notification UI can be exercised locally.
