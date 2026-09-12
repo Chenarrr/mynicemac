@@ -425,6 +425,7 @@ if (( TEST )); then
         Sources/Nex/Services/ManagedDownloads/WhatsAppDownloadSupport.swift \
         Sources/Nex/Services/ClaudeUsage/ClaudeUsageModels.swift \
         Sources/Nex/Services/ClaudeUsage/ClaudeUsageClient.swift \
+        Sources/Nex/Services/ClaudeUsage/ClaudeLocalUsage.swift \
         Sources/Nex/Services/Nexpad/NexpadLayout.swift \
         Sources/Nex/Services/Nexpad/NexpadFolders.swift \
         Sources/Nex/Services/Display/DisplayModesSupport.swift \

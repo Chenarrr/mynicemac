@@ -105,6 +105,29 @@ enum ClaudeUsageTests {
         let now = Date(timeIntervalSince1970: 1_760_000_000)
         var reads = 0
 
+        // The keychain is asked at most once a month. An expired cache inside
+        // the month reads nothing; the manual refresh is the one way past it.
+        ClaudeCodeCredentialReader.forgetCachedToken()
+        ClaudeCodeCredentialReader.keychainRead = {
+            reads += 1
+            return ("live", now.addingTimeInterval(3600))
+        }
+        _ = ClaudeCodeCredentialReader.token(now: now)
+        expect(reads == 1, "the first ask reads the keychain, got \(reads)")
+        let later = now.addingTimeInterval(2 * 3600)   // token expired, month not up
+        expect(ClaudeCodeCredentialReader.token(now: later) == nil,
+               "inside the month an expired token is not re-read")
+        expect(reads == 1, "no keychain read inside the month, got \(reads)")
+        expect(ClaudeCodeCredentialReader.nextKeychainRead(now: later) != nil,
+               "the panel can say when the next ask is due")
+        let nextMonth = now.addingTimeInterval(ClaudeCodeCredentialReader.keychainReadInterval + 1)
+        _ = ClaudeCodeCredentialReader.token(now: nextMonth)
+        expect(reads == 2, "a month later the keychain is asked again, got \(reads)")
+        ClaudeCodeCredentialReader.forgetCachedToken()
+        _ = ClaudeCodeCredentialReader.token(now: nextMonth.addingTimeInterval(60))
+        expect(reads == 3, "refresh by hand asks regardless of the month, got \(reads)")
+        reads = 0
+
         // A live token is read once and reused for the rest of its life.
         ClaudeCodeCredentialReader.forgetCachedToken()
         ClaudeCodeCredentialReader.keychainRead = {
@@ -129,10 +152,12 @@ enum ClaudeUsageTests {
                    "a refused read should report no token")
         }
         expect(reads == 1, "a refusal should not be retried each poll, got \(reads)")
-        // ...and is retried once the backoff is over.
+        // A refused dialog was still a dialog: it is honoured for the month.
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(24 * 3600))
+        expect(reads == 1, "a refusal is not retried inside the month, got \(reads)")
         _ = ClaudeCodeCredentialReader.token(
-            now: now.addingTimeInterval(ClaudeCodeCredentialReader.failureBackoff + 1))
-        expect(reads == 2, "the backoff should expire, got \(reads)")
+            now: now.addingTimeInterval(ClaudeCodeCredentialReader.keychainReadInterval + 1))
+        expect(reads == 2, "a month later the keychain is asked again, got \(reads)")
 
         // An expired token is not handed out, and does not storm either.
         ClaudeCodeCredentialReader.forgetCachedToken()
@@ -145,7 +170,7 @@ enum ClaudeUsageTests {
             expect(ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(Double(step) * 15)) == nil,
                    "an expired token should not be used")
         }
-        expect(reads <= 10, "an expired token should back off too, got \(reads)")
+        expect(reads == 1, "an expired token is read once, then left for the month, got \(reads)")
 
         // Asking by hand clears the backoff on the spot.
         ClaudeCodeCredentialReader.forgetCachedToken()
@@ -177,4 +202,31 @@ enum ClaudeUsageTests {
                "a visible link should be listed")
     }
 
+
+    /// The local session logs: one JSON object per line, only assistant turns
+    /// carry usage, and the totals are the four token counters added up.
+    static func runLocalUsage(expect: (Bool, String) -> Void) {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nex-local-usage-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("session.jsonl")
+        let lines = [
+            #"{"type":"user","timestamp":"2026-09-11T09:00:00.000Z","message":{"role":"user"}}"#,
+            #"{"type":"assistant","timestamp":"2026-09-11T09:26:20.854Z","message":{"usage":{"input_tokens":2,"output_tokens":499,"cache_creation_input_tokens":1749,"cache_read_input_tokens":74346}}}"#,
+            #"{"type":"assistant","timestamp":"2026-09-11T10:00:00Z","message":{"usage":{"input_tokens":10,"output_tokens":20}}}"#,
+            "not json at all",
+        ]
+        try? lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
+        let turns = ClaudeLocalUsage.parse(file)
+        expect(turns.count == 2, "only assistant turns with usage count, got \(turns.count)")
+        expect(turns.first?.tokens == 2 + 499 + 1749 + 74346,
+               "all four token counters add up, got \(turns.first?.tokens ?? -1)")
+        expect(turns.last?.tokens == 30, "a turn without cache counters still counts")
+        expect(ClaudeLocalUsage.date("2026-09-11T10:00:00Z") != nil,
+               "timestamps without fractional seconds parse too")
+        expect(ClaudeLocalUsage.compact(76_596) == "77k" && ClaudeLocalUsage.compact(2_100_000) == "2.1M"
+                && ClaudeLocalUsage.compact(900) == "900",
+               "token counts read at a glance")
+    }
 }

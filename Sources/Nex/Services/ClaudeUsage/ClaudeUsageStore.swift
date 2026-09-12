@@ -155,15 +155,32 @@ final class ClaudeUsageStore: ObservableObject {
         timer = nil
     }
 
+    private static let dueFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter
+    }()
+
     func refreshAll() async {
         for account in accounts { await refresh(account) }
     }
 
     func refresh(_ account: ClaudeAccount) async {
         guard let credential = credential(for: account) else {
+            let message: String
+            if account.kind != .claudeCode {
+                message = "No session key"
+            } else if let due = ClaudeCodeCredentialReader.nextKeychainRead() {
+                // The month is not up: not an error, just the local numbers
+                // until the next ask — or until the person presses refresh.
+                message = "Keychain next asked \(Self.dueFormatter.string(from: due)) · press ↻ to ask now"
+            } else {
+                message = "Claude Code is not signed in"
+            }
             states[account.id] = ClaudeAccountState(
                 snapshot: states[account.id]?.snapshot,
-                error: account.kind == .claudeCode ? "Claude Code is not signed in" : "No session key",
+                error: message,
                 isStale: states[account.id]?.snapshot != nil
             )
             return

@@ -15,19 +15,10 @@ enum ClaudeCredential: Equatable {
 /// The keychain item belongs to Claude Code, not to us, so every read can raise
 /// the system password dialog. The panel polls as often as every 15 seconds
 /// (`ClaudeUsageStore.interval`), and one dialog per poll is the grind this
-/// cache exists to end: a token is read once and reused until it expires, and a
-/// read that was refused is not tried again for a while.
+/// cache exists to end: a token is read once and reused until it expires, and
+/// the keychain itself is asked at most once a month.
 enum ClaudeCodeCredentialReader {
     static let service = "Claude Code-credentials"
-
-    /// How long a refused (or failed) read is left alone. Long enough that a
-    /// denied dialog stops coming back on its own, short enough that signing
-    /// into Claude Code is noticed within a coffee break.
-    static let failureBackoff: TimeInterval = 10 * 60
-
-    /// How long an expired token is left alone while Claude Code renews it in
-    /// place. Shorter than `failureBackoff` — nothing was refused here.
-    static let staleBackoff: TimeInterval = 60
 
     /// Re-read this long before the token actually expires, so a poll never
     /// spends its round trip on a token that dies in flight.
@@ -37,10 +28,30 @@ enum ClaudeCodeCredentialReader {
     /// the cache and backoff around it can be exercised without a keychain.
     static var keychainRead: () -> (token: String, expiresAt: Date?)? = readKeychain
 
+    /// The keychain is asked at most this often. Each ask can be a password
+    /// dialog, and a person who never clicks "Always Allow" should still see
+    /// one a month, not one an hour. Between asks the panel falls back to the
+    /// local session logs, which need no password at all.
+    static let keychainReadInterval: TimeInterval = 30 * 24 * 60 * 60
+
+    /// When the keychain was last actually read. Persisted so a relaunch does
+    /// not restart the month. Tests set it directly.
+    static var lastKeychainRead: Date? {
+        get { UserDefaults.standard.object(forKey: lastReadKey) as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: lastReadKey) }
+    }
+    private static let lastReadKey = "claudeKeychainLastRead"
+
+    /// When the keychain may next be asked, or nil when it may be asked now.
+    static func nextKeychainRead(now: Date = Date()) -> Date? {
+        guard let last = lastKeychainRead else { return nil }
+        let due = last.addingTimeInterval(keychainReadInterval)
+        return now < due ? due : nil
+    }
+
     private static let lock = NSLock()
     private static var cachedToken: String?
     private static var cachedUntil: Date?
-    private static var retryAfter: Date?
 
     static func token(now: Date = Date()) -> String? {
         lock.lock()
@@ -49,24 +60,25 @@ enum ClaudeCodeCredentialReader {
         if let token = cachedToken, let until = cachedUntil, now < until {
             return token
         }
-        if let retryAfter, now < retryAfter { return nil }
-
-        guard let (token, expiresAt) = keychainRead() else {
-            cachedToken = nil
-            cachedUntil = nil
-            retryAfter = now.addingTimeInterval(failureBackoff)
+        // Not yet a month since the last ask: leave the keychain alone. This
+        // counts a refused dialog too — the person saw it either way — so a
+        // "Deny" is honoured for a month, not retried in ten minutes.
+        if let last = lastKeychainRead, now < last.addingTimeInterval(keychainReadInterval) {
             return nil
         }
 
-        retryAfter = nil
-        // An expired token would only earn a 401; skip the round trip.
+        lastKeychainRead = now
+        guard let (token, expiresAt) = keychainRead() else {
+            cachedToken = nil
+            cachedUntil = nil
+            return nil
+        }
+
+        // An expired token would only earn a 401; skip the round trip. Claude
+        // Code renews it in place; the next ask is a month out either way.
         guard let expiresAt, expiresAt > now.addingTimeInterval(expiryMargin) else {
             cachedToken = nil
             cachedUntil = nil
-            // A token that is merely stale is not a refusal: Claude Code
-            // refreshes it in place. Wait for that rather than re-reading on
-            // every poll, which is the same storm of dialogs by another route.
-            retryAfter = now.addingTimeInterval(staleBackoff)
             return nil
         }
         cachedToken = token
@@ -81,7 +93,8 @@ enum ClaudeCodeCredentialReader {
         defer { lock.unlock() }
         cachedToken = nil
         cachedUntil = nil
-        retryAfter = nil
+        // A person asking by hand is the one moment the dialog is welcome.
+        lastKeychainRead = nil
     }
 
     private static func readKeychain() -> (token: String, expiresAt: Date?)? {

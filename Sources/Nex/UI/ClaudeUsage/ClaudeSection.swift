@@ -11,6 +11,7 @@ struct ClaudeSection: View {
     @State private var newLabel = ""
     @State private var addError: String?
     @State private var isVerifying = false
+    @State private var local: ClaudeLocalUsage.Summary?
     var collapsible = true
 
     var body: some View {
@@ -27,6 +28,37 @@ struct ClaudeSection: View {
             }
             .panelCard()
             .onAppear { Task { await store.refreshAll() } }
+            .task { local = await ClaudeLocalUsage.shared.summary() }
+        }
+    }
+
+    /// What the session logs on this Mac say, for a Claude Code account with
+    /// nothing from the API — no sign-in, no network, or the monthly keychain
+    /// ask not yet due. Tokens, not percent: the allowance is the API's to know.
+    @ViewBuilder
+    private func localRows(_ summary: ClaudeLocalUsage.Summary) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "internaldrive")
+                .font(.system(size: 9.5))
+                .foregroundStyle(.secondary)
+                .frame(width: 16)
+            Text("From this Mac's session logs")
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+        }
+        HStack {
+            Text("Last 5 hours")
+                .font(.system(size: 10.5))
+            Spacer()
+            Text("\(ClaudeLocalUsage.compact(summary.fiveHourTokens)) tokens")
+                .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+        }
+        HStack {
+            Text("Last 7 days")
+                .font(.system(size: 10.5))
+            Spacer()
+            Text("\(ClaudeLocalUsage.compact(summary.sevenDayTokens)) tokens")
+                .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
         }
     }
 
@@ -63,6 +95,9 @@ struct ClaudeSection: View {
                 .help("Remove this account")
             }
 
+            if state?.snapshot == nil, account.kind == .claudeCode, let local {
+                localRows(local)
+            }
             if let snapshot = state?.snapshot {
                 bar(title: "Session", subtitle: "5-hour rolling window",
                     percent: snapshot.session.percent(at: Date()), resetsAt: snapshot.session.resetsAt)
