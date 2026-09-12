@@ -403,7 +403,7 @@ enum RadialMenuIconStore {
     static func fileIcon(for payload: String) -> NSImage {
         if let cached = icons[payload] { return cached }
         let path = (payload as NSString).expandingTildeInPath
-        let icon = NSWorkspace.shared.icon(forFile: path)
+        let icon = AppIconCache.icon(forPath: path)
         icon.size = NSSize(width: 34, height: 34)
         icons[payload] = icon
         return icon
