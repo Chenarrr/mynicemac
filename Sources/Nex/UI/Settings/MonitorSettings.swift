@@ -15,6 +15,8 @@ struct MonitorSettings: View {
     @AppStorage(DefaultsKey.menuBarSeparateMetrics) private var separateMetrics = false
     @AppStorage(DefaultsKey.menuBarMetricSpacing) private var metricSpacing = "standard"
     @AppStorage(DefaultsKey.menuBarMetricAppearance) private var metricAppearance = "values"
+    @AppStorage(DefaultsKey.menuBarIconStyle) private var menuBarIconStyle = "mark"
+    @AppStorage(DefaultsKey.menuBarIconTinted) private var menuBarIconTinted = false
     @AppStorage(DefaultsKey.menuBarHideIconWithMetrics) private var hideIconWithMetrics = false
     @AppStorage(DefaultsKey.monitorInterval) private var interval = 2
     @AppStorage(DefaultsKey.temperatureUnit) private var temperatureUnit = TemperatureUnit.celsius.rawValue
@@ -59,6 +61,14 @@ struct MonitorSettings: View {
                     Text(l10n.s.menuBarSpacingCompact).tag("compact")
                 }
                 .pickerStyle(.segmented)
+                // ponytail: English only, like the rest of what this fork adds.
+                Picker("Icon", selection: $menuBarIconStyle) {
+                    Text("Nex mark").tag("mark")
+                    Text("Dot").tag("dot")
+                    Text("N").tag("letter")
+                }
+                .pickerStyle(.segmented)
+                Toggle("Tint the icon with the accent colour", isOn: $menuBarIconTinted)
                 Toggle(l10n.s.menuBarHideIconToggle, isOn: $hideIconWithMetrics)
                 Text(l10n.s.menuBarHideIconCaption)
                     .font(.caption)

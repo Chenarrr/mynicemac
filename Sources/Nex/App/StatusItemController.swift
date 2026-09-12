@@ -686,8 +686,23 @@ enum BlackHoleGlyph {
 
     static func image(active: Bool) -> NSImage? {
         let tint = KeepAwakeIconTint.current
-        guard active else { return base ?? fallback(active: false) }
+        guard active else { return idleImage() ?? fallback(active: false) }
         return activeImage(style: .current, tint: tint)
+    }
+
+    /// The idle glyph the person chose — the mark, a dot, or a plain N — in
+    /// the menu bar's own grey, or carrying the accent when asked to.
+    static func idleImage() -> NSImage? {
+        let defaults = UserDefaults.standard
+        let glyph: NSImage?
+        switch defaults.string(forKey: DefaultsKey.menuBarIconStyle) ?? "mark" {
+        case "dot": glyph = fixedSizeSymbol(named: "circle.fill", symbolSize: 9)
+        case "letter": glyph = fixedSizeSymbol(named: "n.square.fill", symbolSize: 14)
+        default: glyph = base
+        }
+        guard let glyph else { return nil }
+        guard defaults.bool(forKey: DefaultsKey.menuBarIconTinted) else { return glyph }
+        return tintedImage(glyph, color: AppAppearanceController.shared.accentNSColor) ?? glyph
     }
 
     static func activeImage(style: KeepAwakeActiveIcon,
@@ -712,9 +727,10 @@ enum BlackHoleGlyph {
     /// Sized by the symbol's ink rather than its bounding box: SF Symbols pad
     /// their box by different amounts, so fitting the box leaves each style a
     /// different, smaller size than asked for.
-    private static func fixedSizeSymbol(named name: String, drop: CGFloat = 0) -> NSImage? {
+    private static func fixedSizeSymbol(named name: String, drop: CGFloat = 0,
+                                        symbolSize: CGFloat = 15) -> NSImage? {
         guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 15, weight: .semibold)),
+            .withSymbolConfiguration(.init(pointSize: symbolSize, weight: .semibold)),
               symbol.size.width > 0,
               symbol.size.height > 0,
               let ink = inkBounds(of: symbol),
