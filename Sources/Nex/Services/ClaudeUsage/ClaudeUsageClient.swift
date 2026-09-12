@@ -49,6 +49,11 @@ enum ClaudeCodeCredentialReader {
         return now < due ? due : nil
     }
 
+    /// Set when a read came back empty this launch — the dialog was declined,
+    /// or Claude Code is not signed in. Deliberately not persisted: the next
+    /// time the app opens it asks once more. Tests reset it directly.
+    static var declinedThisLaunch = false
+
     private static let lock = NSLock()
     private static var cachedToken: String?
     private static var cachedUntil: Date?
@@ -60,19 +65,21 @@ enum ClaudeCodeCredentialReader {
         if let token = cachedToken, let until = cachedUntil, now < until {
             return token
         }
-        // Not yet a month since the last ask: leave the keychain alone. This
-        // counts a refused dialog too — the person saw it either way — so a
-        // "Deny" is honoured for a month, not retried in ten minutes.
+        // An allowed read starts the month; until it runs out the keychain is
+        // left alone. A declined dialog starts nothing — it goes quiet for the
+        // rest of this launch and asks again when the app next opens.
         if let last = lastKeychainRead, now < last.addingTimeInterval(keychainReadInterval) {
             return nil
         }
+        if declinedThisLaunch { return nil }
 
-        lastKeychainRead = now
         guard let (token, expiresAt) = keychainRead() else {
             cachedToken = nil
             cachedUntil = nil
+            declinedThisLaunch = true
             return nil
         }
+        lastKeychainRead = now
 
         // An expired token would only earn a 401; skip the round trip. Claude
         // Code renews it in place; the next ask is a month out either way.
@@ -95,6 +102,7 @@ enum ClaudeCodeCredentialReader {
         cachedUntil = nil
         // A person asking by hand is the one moment the dialog is welcome.
         lastKeychainRead = nil
+        declinedThisLaunch = false
     }
 
     private static func readKeychain() -> (token: String, expiresAt: Date?)? {

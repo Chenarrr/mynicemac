@@ -171,6 +171,8 @@ final class ClaudeUsageStore: ObservableObject {
             let message: String
             if account.kind != .claudeCode {
                 message = "No session key"
+            } else if ClaudeCodeCredentialReader.declinedThisLaunch {
+                message = "Keychain access was declined · press ↻ or reopen Nex to ask again"
             } else if let due = ClaudeCodeCredentialReader.nextKeychainRead() {
                 // The month is not up: not an error, just the local numbers
                 // until the next ask — or until the person presses refresh.

@@ -152,12 +152,16 @@ enum ClaudeUsageTests {
                    "a refused read should report no token")
         }
         expect(reads == 1, "a refusal should not be retried each poll, got \(reads)")
-        // A refused dialog was still a dialog: it is honoured for the month.
+        // A declined dialog stays quiet for this launch, however long it runs…
         _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(24 * 3600))
-        expect(reads == 1, "a refusal is not retried inside the month, got \(reads)")
         _ = ClaudeCodeCredentialReader.token(
             now: now.addingTimeInterval(ClaudeCodeCredentialReader.keychainReadInterval + 1))
-        expect(reads == 2, "a month later the keychain is asked again, got \(reads)")
+        expect(reads == 1, "a declined dialog is not retried during the same launch, got \(reads)")
+        expect(ClaudeCodeCredentialReader.declinedThisLaunch, "the decline is remembered for the launch")
+        // …and asks again the next time the app opens.
+        ClaudeCodeCredentialReader.declinedThisLaunch = false
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(25 * 3600))
+        expect(reads == 2, "a relaunch asks again, got \(reads)")
 
         // An expired token is not handed out, and does not storm either.
         ClaudeCodeCredentialReader.forgetCachedToken()
