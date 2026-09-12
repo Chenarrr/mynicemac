@@ -770,6 +770,24 @@ final class ClipboardHistoryService: ObservableObject {
         save()
     }
 
+    /// A note typed by hand: kept as a pinned text entry, so it sits at the
+    /// top and never scrolls off the way a copy would.
+    @discardableResult
+    func addNote(_ raw: String) -> Bool {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, text.count <= ClipboardHistoryEditing.maxCharacters else { return false }
+        let existing = entries.first(where: { $0.kind == .text && $0.text == text })
+        entries.removeAll { $0.kind == .text && $0.text == text }
+        insertPromoted(ClipboardHistoryEntry(id: existing?.id ?? UUID(),
+                                             text: text,
+                                             copiedAt: Date(),
+                                             pinnedAt: Date()))
+        normalizeEntryOrder()
+        trimToLimit()
+        save()
+        return true
+    }
+
     func trimToLimit() {
         let limit = Defaults.sanitizedClipboardHistoryLimit(
             UserDefaults.standard.integer(forKey: DefaultsKey.clipboardHistoryLimit)

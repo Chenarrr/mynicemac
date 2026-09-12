@@ -5,6 +5,8 @@ struct ClipboardQuickPanelView: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var history = ClipboardHistoryService.shared
     @FocusState private var searchFocused: Bool
+    @State private var isAddingNote = false
+    @State private var noteDraft = ""
     @State private var hoveredEntryID: UUID?
     @State private var previewEntryID: UUID?
     @State private var previewIsEditing = false
@@ -36,6 +38,7 @@ struct ClipboardQuickPanelView: View {
     var body: some View {
         VStack(spacing: 0) {
             toolbar
+            if isAddingNote { noteComposer }
             Divider()
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
@@ -79,6 +82,27 @@ struct ClipboardQuickPanelView: View {
         }
     }
 
+    /// One line, typed and kept. Return saves it as a pinned entry.
+    /// ponytail: English only, like the rest of what this fork adds.
+    private var noteComposer: some View {
+        HStack(spacing: 8) {
+            TextField("Type a note and press Return", text: $noteDraft)
+                .textFieldStyle(.roundedBorder)
+                .onSubmit { saveNote() }
+            Button("Save") { saveNote() }
+                .controlSize(.small)
+                .disabled(noteDraft.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+    }
+
+    private func saveNote() {
+        guard history.addNote(noteDraft) else { return }
+        noteDraft = ""
+        withAnimation(.easeOut(duration: 0.12)) { isAddingNote = false }
+    }
+
     private var toolbar: some View {
         HStack(spacing: 8) {
             TextField(text.search, text: $history.quickQuery)
@@ -96,6 +120,17 @@ struct ClipboardQuickPanelView: View {
             .disabled(previewEntry == nil && !history.quickPreviewPresented)
             .help(text.previewLabel)
             .accessibilityLabel(text.previewLabel)
+            Button {
+                withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
+            } label: {
+                Image(systemName: isAddingNote ? "minus" : "plus")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(isAddingNote ? Color.accentColor : Color.secondary)
+                    .frame(width: 22, height: 22)
+            }
+            .buttonStyle(.plain)
+            .help("Add a note")
+            .accessibilityLabel("Add a note")
             Button {
                 history.hideHistoryWindow()
             } label: {
@@ -337,6 +372,23 @@ private struct QuickEntryRow: View, Equatable {
                               : isSelected ? Color.accentColor.opacity(0.24) : Color.clear,
                               lineWidth: 1)
         )
+        .overlay(alignment: .topTrailing) {
+            if hoveredEntryID == entry.id || entry.isPinned {
+                Button {
+                    history.togglePin(entry)
+                } label: {
+                    Image(systemName: entry.isPinned ? "pin.fill" : "pin")
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                        .frame(width: 20, height: 20)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(4)
+                .help(entry.isPinned ? text.unpin : text.pin)
+                .accessibilityLabel(entry.isPinned ? text.unpin : text.pin)
+            }
+        }
         .contentShape(Rectangle())
         .contextMenu { entryActions(entry) }
         .onHover { hovering in

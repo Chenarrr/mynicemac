@@ -6,6 +6,8 @@ struct PanelClipboardView: View {
     @ObservedObject private var history = ClipboardHistoryService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var enabled = false
     @AppStorage(DefaultsKey.clipboardHistoryShortcutEnabled) private var shortcutEnabled = true
+    @State private var isAddingNote = false
+    @State private var noteDraft = ""
     @State private var query = ""
     @State private var copiedID: UUID?
 
@@ -84,6 +86,16 @@ struct PanelClipboardView: View {
                 .help(text.clearRecent)
                 .disabled(history.recentEntries.isEmpty)
                 Button {
+                    withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
+                } label: {
+                    Image(systemName: isAddingNote ? "minus" : "plus")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 24, height: 22)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
+                .help("Add a note")
+                Button {
                     history.showHistoryWindow()
                 } label: {
                     Image(systemName: "arrow.up.forward.app")
@@ -93,6 +105,21 @@ struct PanelClipboardView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.mini)
                 .help(text.shortcut)
+            }
+            if isAddingNote {
+                HStack(spacing: 6) {
+                    TextField("Type a note and press Return", text: $noteDraft)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.system(size: 11))
+                        .onSubmit {
+                            if history.addNote(noteDraft) { noteDraft = ""; isAddingNote = false }
+                        }
+                    Button("Save") {
+                        if history.addNote(noteDraft) { noteDraft = ""; isAddingNote = false }
+                    }
+                    .controlSize(.mini)
+                    .disabled(noteDraft.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
             }
         }
         .panelCard()

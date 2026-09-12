@@ -249,11 +249,17 @@ struct ClipboardEntryPreviewSidebar: View {
 
     private func sidebarFooter(_ entry: ClipboardHistoryEntry) -> some View {
         HStack(spacing: 6) {
-            if entry.isPinned {
-                Image(systemName: "pin.fill")
+            Button {
+                ClipboardHistoryService.shared.togglePin(entry)
+            } label: {
+                Image(systemName: entry.isPinned ? "pin.fill" : "pin")
                     .font(.system(size: 9.5))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                    .frame(width: 16, height: 16)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .help(entry.isPinned ? text.unpin : text.pin)
             Text(entry.copiedAt, style: .time)
                 .font(.system(size: 9.5))
                 .foregroundStyle(.tertiary)
