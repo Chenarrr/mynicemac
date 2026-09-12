@@ -22,10 +22,11 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 
 | | |
 |---|---|
+| **Look** | Your accent colour everywhere, your choice of menu bar icon, light/dark |
 | **Desktop** | Nexwall living wallpapers, Nexpad app grid, window snapping, Dock previews, app switcher with live previews |
 | **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments |
 | **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse |
-| **Clipboard** | History with previews, text snippets, file shelf |
+| **Clipboard** | History with previews, pinned entries, notes typed by hand, text snippets, file shelf |
 | **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
 | **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage |
 
