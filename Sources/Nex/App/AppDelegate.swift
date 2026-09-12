@@ -1599,13 +1599,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         let host = NSHostingController(rootView: UpdateHighlightsView(
             onFinish: { [weak self] in
                 guard let self else { return }
-                let previousWindow = self.updateHighlightsWindow
-                previousWindow?.close()
-                self.showSupportUpdateIntro()
-                if let previousWindow, let supportWindow = self.supportIntroWindow {
-                    supportWindow.setFrameOrigin(previousWindow.frame.origin)
-                    self.positionTourBesideSettings(supportWindow)
-                }
+                // The highlights used to hand off to a support/social pitch;
+                // there is nothing of ours to pitch, so the tour just ends.
+                self.updateHighlightsWindow?.close()
             }
         ))
         host.sizingOptions = .preferredContentSize
@@ -1711,48 +1707,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             appVersion: AppInfo.version,
             lastSeenVersion: UserDefaults.standard.string(forKey: DefaultsKey.supportUpdateIntroVersion)
         ) else { return false }
-        showSupportUpdateIntro()
-        return true
-    }
-
-    private func showSupportUpdateIntro() {
-        closePopover()
-        if let window = supportIntroWindow {
-            NSApp.activate(ignoringOtherApps: true)
-            window.makeKeyAndOrderFront(nil)
-            return
-        }
-        let host = NSHostingController(rootView: UpdateSupportIntroView(
-            onFinish: { [weak self] in
-                self?.supportIntroCanClose = true
-                self?.markSupportUpdateIntroSeen()
-                self?.supportIntroWindow?.close()
-            }
-        ))
-        host.sizingOptions = .preferredContentSize
-        let window = NSPanel(contentViewController: host)
-        window.title = L10n.shared.s.supportIntroTitle
-        window.styleMask = [.titled, .fullSizeContentView]
-        window.standardWindowButton(.closeButton)?.isHidden = true
-        window.titlebarAppearsTransparent = true
-        window.titleVisibility = .hidden
-        window.isReleasedWhenClosed = false
-        window.isRestorable = false
-        window.isMovableByWindowBackground = true
-        window.isFloatingPanel = true
-        window.level = .floating
-        window.hidesOnDeactivate = false
-        window.delegate = self
-        supportIntroCanClose = false
-        centerIntroWindow(window)
-        supportIntroWindow = window
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
-        DispatchQueue.main.async { [weak self, weak window] in
-            guard let self, let window, window === self.supportIntroWindow else { return }
-            self.centerIntroWindow(window)
-            self.positionTourBesideSettings(window)
-        }
+        // The pages behind this asked for money and a follow on links that
+        // were never this project's. Nothing to show until there are real ones.
+        return false
     }
 
     /// Centers one of the windows whose content decides its own size (the
