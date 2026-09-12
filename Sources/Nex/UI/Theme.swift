@@ -3,6 +3,10 @@ import SwiftUI
 
 /// Shared look & feel: brand colors, card styling and the brand mark.
 enum Theme {
+    /// The app's accent, as chosen in Settings. Views that show it observe
+    /// `AppAppearanceController.shared` so a change repaints them.
+    static var accent: Color { AppAppearanceController.shared.accent }
+
     /// Near-black background behind the brand mark. Neutral greys into black, no
     /// colour cast, with just a hint of depth so the badge does not read as flat.
     static let spaceGradient = LinearGradient(
@@ -215,7 +219,7 @@ struct BrandMark: View {
 
     /// The mark's own proportions: 462 wide by 498 tall in the source.
     static let aspect: CGFloat = 462.0 / 498.0
-    static let accent = Color(red: 0x7C / 255, green: 0x5C / 255, blue: 0xFF / 255)
+    static var accent: Color { Theme.accent }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var entered = false
@@ -262,3 +266,64 @@ struct BrandBadge: View {
         .frame(width: size, height: size)
     }
 }
+
+/// Wraps a window's root view in the chosen accent and repaints it when the
+/// accent changes — `.tint` alone is evaluated once at creation.
+struct AccentTinted<Content: View>: View {
+    @ObservedObject private var appearance = AppAppearanceController.shared
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        content().tint(appearance.accent)
+    }
+}
+
+/// The accent picker: eight swatches and a free colour well. Lives on the
+/// General page beside the light/dark choice.
+///
+/// ponytail: English only, like the rest of what this fork adds.
+struct AccentPickerRow: View {
+    @ObservedObject private var appearance = AppAppearanceController.shared
+
+    private static let swatches: [(name: String, hex: String)] = [
+        ("Volt", "7C5CFF"), ("Blue", "3B82F6"), ("Teal", "14B8A6"), ("Green", "22C55E"),
+        ("Amber", "F59E0B"), ("Orange", "F97316"), ("Red", "EF4444"), ("Pink", "EC4899"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text("Accent")
+                Spacer()
+                ForEach(Self.swatches, id: \.hex) { swatch in
+                    Button {
+                        appearance.accentHex = swatch.hex
+                    } label: {
+                        Circle()
+                            .fill(Color(hex: UInt32(swatch.hex, radix: 16) ?? 0))
+                            .frame(width: 18, height: 18)
+                            .overlay(
+                                Circle().strokeBorder(Color.primary.opacity(appearance.accentHex == swatch.hex ? 0.9 : 0),
+                                                      lineWidth: 2)
+                            )
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(swatch.name)
+                    .accessibilityLabel(swatch.name)
+                }
+                ColorPicker("", selection: Binding(
+                    get: { appearance.accent },
+                    set: { if let hex = AppAppearanceController.hex(from: $0) { appearance.accentHex = hex } }
+                ), supportsOpacity: false)
+                .labelsHidden()
+                .help("Any colour")
+            }
+            Text("Used for the mark's dot, highlights, switches and Nexwall.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+

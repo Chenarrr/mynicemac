@@ -1,6 +1,7 @@
 
 import AppKit
 import Combine
+import SwiftUI
 
 /// Applies the user's light/dark choice to every window the app owns.
 ///
@@ -28,11 +29,44 @@ final class AppAppearanceController: ObservableObject {
         }
     }
 
+    /// The one accent, as six hex digits. Volt purple by default; the person
+    /// picks any other from Settings and every tint in the app follows.
+    @Published var accentHex: String {
+        didSet {
+            let clean = Self.sanitizedHex(accentHex)
+            if clean != accentHex { accentHex = clean; return }
+            guard accentHex != oldValue else { return }
+            UserDefaults.standard.set(accentHex, forKey: DefaultsKey.accentColor)
+        }
+    }
+
+    static let defaultAccentHex = "7C5CFF"
+
+    static func sanitizedHex(_ value: String?) -> String {
+        let trimmed = (value ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "").uppercased()
+        guard trimmed.count == 6, trimmed.allSatisfy(\.isHexDigit) else { return defaultAccentHex }
+        return trimmed
+    }
+
+    var accentValue: UInt32 { UInt32(accentHex, radix: 16) ?? 0x7C5CFF }
+    var accent: Color { Color(hex: accentValue) }
+    var accentNSColor: NSColor { NSColor(hex: accentValue) }
+
+    /// Six hex digits from a colour the picker handed back.
+    static func hex(from color: Color) -> String? {
+        guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return nil }
+        let r = Int(round(rgb.redComponent * 255)), g = Int(round(rgb.greenComponent * 255)),
+            b = Int(round(rgb.blueComponent * 255))
+        return String(format: "%02X%02X%02X", r, g, b)
+    }
+
     private init() {
         appearance = AppAppearance.sanitized(
             UserDefaults.standard.string(forKey: DefaultsKey.appearance)
         )
         liquidGlassEnabled = UserDefaults.standard.bool(forKey: DefaultsKey.liquidGlassEnabled)
+        accentHex = Self.sanitizedHex(UserDefaults.standard.string(forKey: DefaultsKey.accentColor))
     }
 
     /// The panel is a popover anchored to the menu bar item, so it takes its

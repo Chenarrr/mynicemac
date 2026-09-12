@@ -425,6 +425,7 @@ struct GeneralSettings: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                AccentPickerRow()
 #if compiler(>=6.2)
                 if #available(macOS 26.0, *) {
                     Toggle(appearanceStrings.liquidGlass, isOn: $appearance.liquidGlassEnabled)

@@ -60,6 +60,7 @@ final class MenuPanelFocus: ObservableObject {
 struct MenuPanelView: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var updates = UpdateService.shared
+    @ObservedObject private var appearance = AppAppearanceController.shared
     @ObservedObject private var panelFocus = MenuPanelFocus.shared
     @ObservedObject private var features = FeatureRuntime.shared
     @Environment(\.colorScheme) private var colorScheme
@@ -102,6 +103,7 @@ struct MenuPanelView: View {
                 navigablePanel
             }
         }
+        .tint(appearance.accent)
         .onAppear {
             applyFocus(panelFocus.request)
             KeepAwakeManager.shared.refreshPasswordlessStatus()

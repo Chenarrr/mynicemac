@@ -9,8 +9,8 @@ import SwiftUI
 enum NexwallStyle {
 
     /// The only accent. Volt. Fixed in both appearances — it is the brand.
-    static let accent = Color(hex: 0x7C5CFF)
-    static let accentSoft = Color(hex: 0x7C5CFF).opacity(0.10)
+    static var accent: Color { Theme.accent }
+    static var accentSoft: Color { Theme.accent.opacity(0.10) }
 
     /// Resolved per view rather than at launch, so a window follows the system between
     /// light and dark without the app watching for a notification.

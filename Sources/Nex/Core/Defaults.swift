@@ -542,6 +542,9 @@ enum DefaultsKey {
     static let panelUtilityCameraPreview = "panelUtilityCameraPreview"
     static let panelUtilityScratchpad = "panelUtilityScratchpad"
     static let panelUtilityNexpad = "panelUtilityNexpad"
+    static let accentColor = "accentColor"
+    static let menuBarIconStyle = "menuBarIconStyle"
+    static let menuBarIconTinted = "menuBarIconTinted"
     static let clipboardHistoryShortcutEnabled = "clipboardHistoryShortcutEnabled"
     static let clipboardHistoryShortcut = "clipboardHistoryShortcut"
     // Mode chooser visibility for dedicated capture shortcuts.
@@ -1291,6 +1294,9 @@ enum Defaults {
         DefaultsKey.panelUtilityCameraPreview: true,
         DefaultsKey.panelUtilityScratchpad: true,
         DefaultsKey.panelUtilityNexpad: true,
+        DefaultsKey.accentColor: "7C5CFF",
+        DefaultsKey.menuBarIconStyle: "mark",
+        DefaultsKey.menuBarIconTinted: false,
         DefaultsKey.clipboardHistoryShortcutEnabled: true,
         DefaultsKey.clipboardHistoryShortcut: GlobalShortcut.clipboardDefault.storageValue,
         DefaultsKey.recorderShortcutEnabled: false,
