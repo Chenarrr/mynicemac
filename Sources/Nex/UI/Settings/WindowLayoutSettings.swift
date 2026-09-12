@@ -321,6 +321,10 @@ struct WindowLayoutSettings: View {
         case .previousDisplay: return "arrow.left.to.line"
         case .nextDisplay: return "arrow.right.to.line"
         case .restore: return "arrow.uturn.backward"
+        case .centerTwoThirds, .firstFourth, .secondFourth, .thirdFourth, .lastFourth,
+                .firstThreeFourths, .lastThreeFourths, .maximizeHeight, .larger, .smaller,
+                .moveUp, .moveDown, .moveLeft, .moveRight:
+            return action.symbolName
         }
     }
 

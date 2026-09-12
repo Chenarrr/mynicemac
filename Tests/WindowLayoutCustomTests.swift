@@ -16,7 +16,9 @@ enum WindowLayoutCustomTests {
         expect(rect(.firstThreeFourths).width == rect(.lastThreeFourths).width
                 && rect(.firstThreeFourths).width == screen.width * 0.75,
                "three fourths is three of them")
-        expect(rect(.centerTwoThirds).midX == screen.midX && rect(.centerTwoThirds).width == (screen.width / 3 * 2).rounded(.down),
+        // .integral widens a fractional rect to whole points, so a point of slack.
+        expect(abs(rect(.centerTwoThirds).midX - screen.midX) <= 1
+                && abs(rect(.centerTwoThirds).width - screen.width / 3 * 2) <= 2,
                "the middle two thirds is centred")
 
         // Height only: the window keeps its width and column, and fills the height.
