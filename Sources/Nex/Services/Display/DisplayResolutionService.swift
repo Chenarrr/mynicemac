@@ -32,7 +32,9 @@ final class DisplayResolutionService: ObservableObject {
         var active: [CGDirectDisplayID: DisplayResolution] = [:]
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
-            let live = CGDisplayCopyDisplayMode(id).map(Self.resolution(from:))
+            let live = CGDisplayCopyDisplayMode(id).map {
+                Self.resolution(from: $0, builtIn: CGDisplayIsBuiltin(id) != 0)
+            }
             found[id] = DisplayModesSupport.selectable(all.map(\.resolution),
                                                       hiDPIOnly: hiDPIOnly,
                                                       keeping: live)
@@ -72,18 +74,24 @@ final class DisplayResolutionService: ObservableObject {
         // modes; without this option only the panel's native size comes back.
         let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
         guard let list = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] else { return [] }
-        return list.filter { $0.isUsableForDesktopGUI() }.map { ($0, resolution(from: $0)) }
+        let builtIn = CGDisplayIsBuiltin(id) != 0
+        return list.filter { $0.isUsableForDesktopGUI() }.map { ($0, resolution(from: $0, builtIn: builtIn)) }
     }
 
     /// kDisplayModeNativeFlag from IOGraphicsTypes.h — the panel's own timing.
     private static let nativeModeFlag: UInt32 = 0x02000000
 
-    private static func resolution(from mode: CGDisplayMode) -> DisplayResolution {
-        DisplayResolution(width: mode.width,
-                          height: mode.height,
-                          pixelWidth: mode.pixelWidth,
-                          pixelHeight: mode.pixelHeight,
-                          refreshRate: mode.refreshRate == 0 ? 60 : mode.refreshRate,
-                          isNative: mode.ioFlags & Self.nativeModeFlag != 0)
+    private static func resolution(from mode: CGDisplayMode, builtIn: Bool = false) -> DisplayResolution {
+        // A built-in Retina panel's 1x native mode is sharp and unreadable —
+        // 2560 points of tiny text. Its HiDPI native keeps the pin; the 1x one
+        // is only worth pinning on an external panel, where 1x is the real thing.
+        let native = mode.ioFlags & Self.nativeModeFlag != 0
+        let hiDPI = mode.pixelWidth >= mode.width * 2
+        return DisplayResolution(width: mode.width,
+                                 height: mode.height,
+                                 pixelWidth: mode.pixelWidth,
+                                 pixelHeight: mode.pixelHeight,
+                                 refreshRate: mode.refreshRate == 0 ? 60 : mode.refreshRate,
+                                 isNative: native && (hiDPI || !builtIn))
     }
 }
