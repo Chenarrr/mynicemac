@@ -282,6 +282,7 @@ enum DefaultsKey {
     static let panelShowNexwall = "panelShowNexwall"
     static let displayHiDPIOnly = "displayHiDPIOnly"
     static let displayShowsEveryMode = "displayShowsEveryMode"
+    static let monitorAlertSustainedSeconds = "monitorAlertSustainedSeconds" // how long a reading must hold before alerting
     static let virtualDisplays = "virtualDisplays" // saved dummy display specs
     static let displayAdjustments = "displayAdjustments"
     static let nexpadShortcut = "nexpadShortcut"
@@ -425,6 +426,7 @@ enum DefaultsKey {
     static let windowLayoutHiddenActions = "windowLayoutHiddenActions" // comma-separated action ids hidden from the grid
     static let windowLayoutWindowGap = "windowLayoutWindowGap" // px between adjacent snapped windows
     static let windowLayoutRepeatBehavior = "windowLayoutRepeatBehavior"
+    static let windowZoomAnimationDuration = "windowZoomAnimationDuration" // seconds a double-click zoom takes
     static let windowLayoutEdgeSnapDistance = "windowLayoutEdgeSnapDistance" // points from an edge that still snap
     static let windowLayoutIgnoredApps = "windowLayoutIgnoredApps" // bundle ids Window Layout never moves
     static let windowLayoutTodoEnabled = "windowLayoutTodoEnabled"

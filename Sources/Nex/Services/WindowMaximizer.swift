@@ -21,7 +21,27 @@ final class WindowMaximizer: ObservableObject {
 
     private let clickTolerance: CGFloat = 8
     private let frameTolerance: CGFloat = 4
-    private let zoomAnimationDuration: TimeInterval = 0.22
+    /// How long the zoom takes, by default. The chosen value is read as each
+    /// zoom starts, so a change applies to the next one.
+    static let zoomAnimationDuration: TimeInterval = 0.22
+    /// What a person can choose between. Zero puts the window in place with no
+    /// animation at all.
+    static let zoomDurationChoices: [TimeInterval] = [0, 0.12, 0.22, 0.4]
+
+    static func zoomDurationTitle(_ duration: TimeInterval) -> String {
+        switch duration {
+        case 0: return "None"
+        case 0.12: return "Quick"
+        case 0.4: return "Slow"
+        default: return "Normal"
+        }
+    }
+
+    static func storedZoomDuration(_ defaults: UserDefaults = .standard) -> TimeInterval {
+        guard let stored = (defaults.object(forKey: DefaultsKey.windowZoomAnimationDuration)
+                            as? NSNumber)?.doubleValue else { return zoomAnimationDuration }
+        return zoomDurationChoices.contains(stored) ? stored : zoomAnimationDuration
+    }
 
     private init() {
         SessionActivity.shared.onChange { [weak self] _ in self?.syncWithPreferences() }
@@ -205,6 +225,7 @@ final class WindowMaximizer: ObservableObject {
         frameAnimations[windowID]?.invalidate()
 
         let startedAt = Date()
+        let duration = Self.storedZoomDuration()
         let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] timer in
             guard let self else {
                 timer.invalidate()
@@ -212,7 +233,7 @@ final class WindowMaximizer: ObservableObject {
             }
 
             let elapsed = Date().timeIntervalSince(startedAt)
-            let progress = min(1, elapsed / self.zoomAnimationDuration)
+            let progress = duration > 0 ? min(1, elapsed / duration) : 1
             let eased = CGFloat(1 - pow(1 - progress, 3))
             let next = start.interpolated(to: targetFrame, progress: eased)
             _ = self.applyFrame(next, on: window)

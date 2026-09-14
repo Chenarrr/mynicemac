@@ -18,6 +18,8 @@ struct MonitorAlertsControls: View {
     @AppStorage(DefaultsKey.monitorAlertDiskFreePercent) private var alertDiskFreePercent = 10
     @AppStorage(DefaultsKey.monitorAlertBatteryPercent) private var alertBatteryPercent = 15
     @AppStorage(DefaultsKey.monitorAlertCooldownMinutes) private var alertCooldown = 15
+    @AppStorage(DefaultsKey.monitorAlertSustainedSeconds) private var alertSustained =
+        SustainedAlertGate.sustainedSeconds
 
     private var text: MonitorAlertFeatureStrings {
         FeatureStrings.monitorAlerts(l10n.language)
@@ -74,6 +76,13 @@ struct MonitorAlertsControls: View {
                 }
             }
             if anyAlertEnabled {
+                // ponytail: English only, like the rest of what this fork adds.
+                Picker("Alert when the reading holds", selection: $alertSustained) {
+                    ForEach(SustainedAlertGate.sustainedChoices, id: \.self) { seconds in
+                        Text(SustainedAlertGate.sustainedTitle(seconds)).tag(seconds)
+                    }
+                }
+                .pickerStyle(.menu)
                 Picker(text.cooldown, selection: $alertCooldown) {
                     Text(text.cooldown2).tag(2)
                     Text(text.cooldown5).tag(5)

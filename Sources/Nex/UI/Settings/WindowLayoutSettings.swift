@@ -19,6 +19,8 @@ struct WindowLayoutSettings: View {
     @AppStorage(DefaultsKey.windowLayoutRepeatBehavior) private var repeatBehavior =
         WindowLayoutRepeatBehavior.fallback.rawValue
     @AppStorage(DefaultsKey.windowLayoutEdgeSnapDistance) private var edgeSnapDistance = 12.0
+    @AppStorage(DefaultsKey.windowZoomAnimationDuration) private var zoomDuration =
+        WindowMaximizer.zoomAnimationDuration
     @AppStorage(DefaultsKey.windowLayoutTodoEnabled) private var todoEnabled = false
     @AppStorage(DefaultsKey.windowLayoutTodoApp) private var todoApp = ""
     @AppStorage(DefaultsKey.windowLayoutTodoSide) private var todoSide =
@@ -112,6 +114,17 @@ struct WindowLayoutSettings: View {
                         .foregroundStyle(.secondary)
                     Toggle(text.gestureRaiseWindow, isOn: $gestureRaiseWindow)
                 }
+            }
+
+            Section("Window zoom") {
+                Picker("Zoom animation", selection: $zoomDuration) {
+                    ForEach(WindowMaximizer.zoomDurationChoices, id: \.self) { duration in
+                        Text(WindowMaximizer.zoomDurationTitle(duration)).tag(duration)
+                    }
+                }
+                Text("How long a window takes to grow when its title bar is double-clicked.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section("Todo mode") {

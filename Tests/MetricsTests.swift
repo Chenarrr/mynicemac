@@ -2015,6 +2015,36 @@ struct MetricsTests {
         expect(carriedAlerts == 0,
                "the same reading served again never ages into an alert on its own")
 
+        // The wait is a person's choice: "straight away" alerts on the second
+        // reading, since one reading alone proves nothing either way.
+        var impatientGate = SustainedAlertGate()
+        impatientGate.holdFor = 0
+        expect(!impatientGate.shouldAlert(reading: 99, threshold: 90, readAt: 400),
+               "the first hot reading still only starts the window")
+        expect(impatientGate.shouldAlert(reading: 99, threshold: 90, readAt: 401),
+               "with no wait the next hot reading alerts")
+        var patientGate = SustainedAlertGate()
+        patientGate.holdFor = 60
+        _ = patientGate.shouldAlert(reading: 99, threshold: 90, readAt: 500)
+        expect(!patientGate.shouldAlert(reading: 99, threshold: 90, readAt: 530),
+               "a longer wait is not up after thirty seconds")
+        expect(patientGate.shouldAlert(reading: 99, threshold: 90, readAt: 561),
+               "and alerts once it is")
+        let alertDefaults = UserDefaults.standard
+        let savedHold = alertDefaults.object(forKey: DefaultsKey.monitorAlertSustainedSeconds)
+        alertDefaults.removeObject(forKey: DefaultsKey.monitorAlertSustainedSeconds)
+        expect(SustainedAlertGate.storedSustainedSeconds(alertDefaults)
+               == SustainedAlertGate.sustainedSeconds,
+               "an unset wait is the usual one, not zero")
+        alertDefaults.set(7, forKey: DefaultsKey.monitorAlertSustainedSeconds)
+        expect(SustainedAlertGate.storedSustainedSeconds(alertDefaults)
+               == SustainedAlertGate.sustainedSeconds,
+               "a wait nobody offered falls back to the usual one")
+        alertDefaults.set(30, forKey: DefaultsKey.monitorAlertSustainedSeconds)
+        expect(SustainedAlertGate.storedSustainedSeconds(alertDefaults) == 30, "a chosen wait is used")
+        alertDefaults.removeObject(forKey: DefaultsKey.monitorAlertSustainedSeconds)
+        if let savedHold { alertDefaults.set(savedHold, forKey: DefaultsKey.monitorAlertSustainedSeconds) }
+
         var coolingGate = SustainedAlertGate()
         _ = coolingGate.shouldAlert(reading: 99, threshold: 90, readAt: 300)
         expect(!coolingGate.shouldAlert(reading: 52, threshold: 90, readAt: 315),
