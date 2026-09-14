@@ -41,7 +41,13 @@ final class DisplayArrangementService: ObservableObject {
 
     func refresh() {
         let main = CGMainDisplayID()
-        displays = Self.onlineDisplays().map { id in
+        let online = Self.onlineDisplays()
+        rotatableDisplayIDs = Set(online.filter { id in
+            guard let service = Self.framebufferService(for: id) else { return false }
+            IOObjectRelease(service)
+            return true
+        })
+        displays = online.map { id in
             let mirrors = CGDisplayMirrorsDisplay(id)
             return DisplayArrangement(
                 id: id,
@@ -109,9 +115,14 @@ final class DisplayArrangementService: ObservableObject {
     // MARK: Rotation
 
     /// Whether this display's framebuffer will take a rotation request at all.
-    func canRotate(_ id: CGDirectDisplayID) -> Bool {
-        Self.framebufferService(for: id) != nil
-    }
+    ///
+    /// Answered from the last scan, not by asking IOKit: the question is read
+    /// on every pass of a SwiftUI body, and matching an IOKit service means
+    /// walking every display service on the Mac. Displays change on
+    /// reconfiguration, which is when `refresh()` runs anyway.
+    func canRotate(_ id: CGDirectDisplayID) -> Bool { rotatableDisplayIDs.contains(id) }
+
+    private var rotatableDisplayIDs: Set<CGDirectDisplayID> = []
 
     /// Rotates a display to an absolute angle. Returns false, with `lastError`
     /// set, when the display's framebuffer refuses — which is what a Mac with

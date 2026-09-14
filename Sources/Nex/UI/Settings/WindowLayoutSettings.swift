@@ -200,7 +200,9 @@ struct WindowLayoutSettings: View {
                     .foregroundStyle(.secondary)
                 if directionalEnabled {
                     ShortcutRecorderButton(shortcut: directionalShortcut,
-                                           isEnabled: permissions.accessibility,
+                                           // Editable without Accessibility,
+                                           // like every other shortcut here.
+                                           isEnabled: true,
                                            waitingTitle: l10n.s.shortcutPressKeys,
                                            invalidAction: {},
                                            captureAction: saveDirectionalShortcut)
@@ -356,7 +358,14 @@ struct WindowLayoutSettings: View {
                               title: title(for: action),
                               symbol: symbol(for: action),
                               applyEnabled: permissions.accessibility,
-                              shortcutEnabled: shortcutsEnabled && permissions.accessibility)
+                              // Recording a shortcut is bookkeeping, not window
+                              // moving: it needs no Accessibility. Gating it on
+                              // the permission left a person who had not granted
+                              // it yet unable to set anything up at all — the
+                              // shortcut is registered the moment permission
+                              // arrives. Only the button that moves a window now
+                              // waits for it.
+                              shortcutEnabled: shortcutsEnabled)
     }
 
     private func title(for action: WindowLayoutAction) -> String {

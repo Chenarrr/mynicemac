@@ -54,6 +54,7 @@ final class DisplayResolutionService: ObservableObject {
         }
         resolutions = found
         current = active
+        rescanOverrides(Self.onlineDisplays())
     }
 
     /// Switches one display, inside a configuration transaction so the change
@@ -108,15 +109,25 @@ final class DisplayResolutionService: ObservableObject {
         let command = "/bin/mkdir -p '\(URL(fileURLWithPath: path).deletingLastPathComponent().path)' "
             + "&& /bin/echo '\(encoded)' | /usr/bin/base64 -d > '\(path)' "
             + "&& /bin/chmod 644 '\(path)'"
-        return AdminShell.runSync(command,
-                                  prompt: "Nex needs your password to add a display override for \(name).")
+        let written = AdminShell.runSync(
+            command, prompt: "Nex needs your password to add a display override for \(name).")
+        if written { overriddenDisplayIDs.insert(id) }
+        return written
     }
 
-    /// Whether an override is already in place for this display.
-    func hasHiDPIOverride(_ id: CGDirectDisplayID) -> Bool {
-        guard canForceHiDPI(id) else { return false }
-        return FileManager.default.fileExists(atPath: DisplayHiDPIOverride.path(
-            vendorID: CGDisplayVendorNumber(id), productID: CGDisplayModelNumber(id)))
+    /// Whether an override is already in place for this display. Answered from
+    /// the last scan rather than by touching the disk: a SwiftUI body asks this
+    /// on every pass, and the file changes only when the button below writes it.
+    func hasHiDPIOverride(_ id: CGDirectDisplayID) -> Bool { overriddenDisplayIDs.contains(id) }
+
+    @Published private(set) var overriddenDisplayIDs: Set<CGDirectDisplayID> = []
+
+    private func rescanOverrides(_ ids: [CGDirectDisplayID]) {
+        overriddenDisplayIDs = Set(ids.filter { id in
+            guard canForceHiDPI(id) else { return false }
+            return FileManager.default.fileExists(atPath: DisplayHiDPIOverride.path(
+                vendorID: CGDisplayVendorNumber(id), productID: CGDisplayModelNumber(id)))
+        })
     }
 
     // MARK: Reading CoreGraphics

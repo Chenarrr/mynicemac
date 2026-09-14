@@ -236,8 +236,11 @@ struct BrandMark: View {
             Circle()
                 .fill(Self.accent)
                 .frame(width: dotSide, height: dotSide)
-                // The dot sits just past the slash's foot, as in the source.
-                .offset(x: dotSide * 0.15, y: dotSide * 0.15)
+                // No offset: in the source the dot's right and bottom edges
+                // ARE the mark's own bounds (centre 86,86 radius 7 in a mark
+                // that ends at 93,93), so bottom-trailing already places it
+                // exactly. Nudging it further pushed the dot low and out of
+                // the mark, which is the whole reason it read wrong.
                 .scaleEffect(shown ? 1 : 0.2)
                 .opacity(shown ? 1 : 0)
         }

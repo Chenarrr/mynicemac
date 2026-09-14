@@ -46,6 +46,22 @@
   dialogs.
 - How often the panel asks the API is a setting, from 15 seconds to 15 minutes.
 
+### The mark
+
+- The mark is drawn the way `Nex.dev/assets/nex-app-icon.svg` draws it. The
+  app's own rendering pushed the accent dot 15% of its own width down and to
+  the right of where the source puts it, which is what made it sit low and
+  adrift — onboarding, the command bar, the shelf, the radial menu, everywhere
+  it is drawn live. The icon files themselves were always right.
+
+### Under the hood
+
+- The display controls answer from the last scan instead of asking the system
+  again on every redraw: rotation support no longer walks IOKit's display
+  services, the HiDPI override no longer touches the disk, and the ambient
+  light sensor is asked once per scan. The panel redraws every second, so each
+  of those was happening every second.
+
 ### Settings
 
 - Named profiles: save a whole set of settings under a name and switch between

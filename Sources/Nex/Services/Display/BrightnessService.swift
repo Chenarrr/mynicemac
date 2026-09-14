@@ -378,6 +378,9 @@ final class BrightnessService: ObservableObject {
     /// keys, System Settings, the monitor's own buttons).
     func refresh(force: Bool = false) {
         guard running else { return }
+        // A display may have arrived, left, or had its ambient light setting
+        // changed in System Settings since the last look.
+        forgetAutoBrightnessCache()
         let topology = Self.currentTopology()
         let previousDisplays = displays
         stateLock.lock()
@@ -472,15 +475,50 @@ final class BrightnessService: ObservableObject {
 
     /// Whether this display has an ambient light sensor behind it. Only a
     /// built-in panel and a few Apple displays do.
+    ///
+    /// Both of these are read on every pass of a SwiftUI body, and the panel
+    /// redraws with the metrics once a second, so the answers are cached and
+    /// refreshed where they can actually change: a display scan, and the
+    /// switch below.
     func supportsAutoBrightness(_ id: CGDirectDisplayID) -> Bool {
-        BrightnessBridge.hasAmbientLightCompensation?(id) ?? false
+        autoBrightnessLock.lock()
+        if let known = autoBrightnessSupport[id] {
+            autoBrightnessLock.unlock()
+            return known
+        }
+        autoBrightnessLock.unlock()
+        // Asked outside the lock: this is a call into DisplayServices, and the
+        // cache is a cache — two displays answering at once is harmless.
+        let supported = BrightnessBridge.hasAmbientLightCompensation?(id) ?? false
+        autoBrightnessLock.withLock { autoBrightnessSupport[id] = supported }
+        return supported
     }
 
     /// Whether the display is following the light sensor right now.
     func autoBrightnessEnabled(_ id: CGDirectDisplayID) -> Bool {
+        autoBrightnessLock.lock()
+        if let known = autoBrightnessState[id] {
+            autoBrightnessLock.unlock()
+            return known
+        }
+        autoBrightnessLock.unlock()
+        let enabled = Self.readAutoBrightness(id)
+        autoBrightnessLock.withLock { autoBrightnessState[id] = enabled }
+        return enabled
+    }
+
+    private static func readAutoBrightness(_ id: CGDirectDisplayID) -> Bool {
         guard let read = BrightnessBridge.ambientLightCompensationEnabled else { return false }
         var enabled = false
         return read(id, &enabled) == 0 && enabled
+    }
+
+    /// Drops the cached answers, so the next read asks the system again.
+    func forgetAutoBrightnessCache() {
+        autoBrightnessLock.withLock {
+            autoBrightnessSupport.removeAll()
+            autoBrightnessState.removeAll()
+        }
     }
 
     /// The same switch System Settings calls "Automatically adjust
@@ -490,9 +528,18 @@ final class BrightnessService: ObservableObject {
     func setAutoBrightness(_ enabled: Bool, for id: CGDirectDisplayID) -> Bool {
         guard let set = BrightnessBridge.enableAmbientLightCompensation else { return false }
         let applied = set(id, enabled) == 0
-        if applied { objectWillChange.send() }
+        if applied {
+            autoBrightnessLock.withLock { autoBrightnessState[id] = enabled }
+            objectWillChange.send()
+        }
         return applied
     }
+
+    /// Read from the UI on the main thread, cleared from whichever thread a
+    /// display scan runs on, so both sides go through this.
+    private let autoBrightnessLock = NSLock()
+    private var autoBrightnessSupport: [CGDirectDisplayID: Bool] = [:]
+    private var autoBrightnessState: [CGDirectDisplayID: Bool] = [:]
 
     // MARK: - Display power
 
