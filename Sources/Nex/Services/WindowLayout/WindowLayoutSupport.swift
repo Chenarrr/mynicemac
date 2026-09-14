@@ -320,6 +320,49 @@ enum WindowLayoutGaps {
     }
 }
 
+/// What a placement shortcut does when it is pressed again with the window
+/// already where it put it. Rectangle calls this "subsequent execution".
+enum WindowLayoutRepeatBehavior: String, CaseIterable, Identifiable {
+    /// A half steps down to a third, then out to two thirds, then back to the
+    /// half. Rectangle's own default, and ours.
+    case cycleSizes
+    /// The window keeps being pushed that way: out through the edge and onto
+    /// the display beside it.
+    case nextDisplay
+    /// Nothing. The second press leaves the window exactly where the first
+    /// press put it.
+    case stay
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .cycleSizes: return "Cycle sizes"
+        case .nextDisplay: return "Move to the next display"
+        case .stay: return "Do nothing"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .cycleSizes: return "Left Half again makes a third, then two thirds, then a half again."
+        case .nextDisplay: return "Left Half again pushes the window onto the display to the left."
+        case .stay: return "The window stays where the first press put it."
+        }
+    }
+
+    static let fallback = WindowLayoutRepeatBehavior.cycleSizes
+
+    static func stored(_ defaults: UserDefaults = .standard) -> WindowLayoutRepeatBehavior {
+        defaults.string(forKey: DefaultsKey.windowLayoutRepeatBehavior)
+            .flatMap(WindowLayoutRepeatBehavior.init(rawValue:)) ?? fallback
+    }
+
+    static func store(_ behavior: WindowLayoutRepeatBehavior, in defaults: UserDefaults = .standard) {
+        defaults.set(behavior.rawValue, forKey: DefaultsKey.windowLayoutRepeatBehavior)
+    }
+}
+
 enum WindowLayoutGeometry {
     /// Points the settle path allows a window to miss its target by. Display
     /// transfer uses the same value to treat a window as filling the source
@@ -329,11 +372,52 @@ enum WindowLayoutGeometry {
     static func effectiveAction(for action: WindowLayoutAction,
                                 current _: CGRect,
                                 visibleFrame _: CGRect,
-                                previousAction: WindowLayoutAction? = nil) -> WindowLayoutAction {
+                                previousAction: WindowLayoutAction? = nil,
+                                behavior: WindowLayoutRepeatBehavior = .fallback) -> WindowLayoutAction {
+        if behavior == .stay { return action }
         if action == .topHalf, previousAction == .topHalf {
             return .maximize
         }
+        if behavior == .cycleSizes, let next = cycled(action, previousAction: previousAction) {
+            return next
+        }
         return action
+    }
+
+    /// Where a repeated side or centre half goes while cycling: half, third,
+    /// two thirds, and round again. The previous action is the one that was
+    /// actually applied, so the cycle needs no counter of its own — asking for
+    /// a half while sitting on that side's third is step two by definition.
+    ///
+    /// Only the horizontal family cycles. There are no vertical thirds to step
+    /// through, so top and bottom keep the promotion to maximize above.
+    static func cycled(_ action: WindowLayoutAction,
+                       previousAction: WindowLayoutAction?) -> WindowLayoutAction? {
+        guard let previousAction else { return nil }
+        switch action {
+        case .leftHalf:
+            switch previousAction {
+            case .leftHalf: return .leftThird
+            case .leftThird: return .leftTwoThirds
+            case .leftTwoThirds: return .leftHalf
+            default: return nil
+            }
+        case .rightHalf:
+            switch previousAction {
+            case .rightHalf: return .rightThird
+            case .rightThird: return .rightTwoThirds
+            case .rightTwoThirds: return .rightHalf
+            default: return nil
+            }
+        case .centerHalf:
+            switch previousAction {
+            case .centerHalf: return .centerThird
+            case .centerThird: return .centerTwoThirds
+            case .centerTwoThirds: return .centerHalf
+            default: return nil
+            }
+        default: return nil
+        }
     }
 
     /// Where a repeated side action goes: asking for the same side again keeps

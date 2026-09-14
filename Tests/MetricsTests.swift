@@ -6358,6 +6358,40 @@ struct MetricsTests {
                                                     visibleFrame: visibleFrame,
                                                     previousAction: .topHalf) == .maximize,
                "window layout top half promotes only when top is used twice in a row")
+        // Rectangle's subsequent execution: a half pressed again steps down to
+        // a third, out to two thirds, then back to the half it started from.
+        func cycle(_ action: WindowLayoutAction, _ previous: WindowLayoutAction) -> WindowLayoutAction {
+            WindowLayoutGeometry.effectiveAction(for: action,
+                                                 current: leftWindow,
+                                                 visibleFrame: visibleFrame,
+                                                 previousAction: previous,
+                                                 behavior: .cycleSizes)
+        }
+        expect(cycle(.leftHalf, .leftHalf) == .leftThird, "left half twice is a third")
+        expect(cycle(.leftHalf, .leftThird) == .leftTwoThirds, "left half three times is two thirds")
+        expect(cycle(.leftHalf, .leftTwoThirds) == .leftHalf, "the fourth press is a half again")
+        expect(cycle(.rightHalf, .rightThird) == .rightTwoThirds, "the right side cycles the same way")
+        expect(cycle(.centerHalf, .centerHalf) == .centerThird, "so does the centre")
+        expect(cycle(.leftHalf, .rightHalf) == .leftHalf,
+               "a half after some other placement is just that half")
+        expect(cycle(.topLeft, .topLeft) == .topLeft, "corners do not cycle")
+        // The other two behaviours leave the placement alone: next-display
+        // moves the window in `apply`, and "do nothing" means nothing, not
+        // even the promotion to maximize.
+        expect(WindowLayoutGeometry.effectiveAction(for: .leftHalf,
+                                                    current: leftWindow,
+                                                    visibleFrame: visibleFrame,
+                                                    previousAction: .leftHalf,
+                                                    behavior: .nextDisplay) == .leftHalf,
+               "next-display behaviour does not cycle sizes")
+        expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
+                                                    current: topWindow,
+                                                    visibleFrame: visibleFrame,
+                                                    previousAction: .topHalf,
+                                                    behavior: .stay) == .topHalf,
+               "do-nothing behaviour keeps the window exactly where it is")
+        expect(WindowLayoutRepeatBehavior.fallback == .cycleSizes,
+               "cycling is the default, the way Rectangle ships it")
         expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
                                                     current: currentWindow,
                                                     visibleFrame: visibleFrame) == .topHalf,

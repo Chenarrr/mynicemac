@@ -232,7 +232,8 @@ final class WindowLayoutService: ObservableObject {
             frameHistory.discardLatest(for: target.key)
             return finish(.failure(.failed))
         }
-        if let crossing = WindowLayoutGeometry.displayCrossing(for: action,
+        if WindowLayoutRepeatBehavior.stored() == .nextDisplay,
+           let crossing = WindowLayoutGeometry.displayCrossing(for: action,
                                                                previousAction: lastActions[target.key]),
            accepted(actual: target.frame,
                     targetRect: placement(for: action,
@@ -278,7 +279,8 @@ final class WindowLayoutService: ObservableObject {
         let effectiveAction = WindowLayoutGeometry.effectiveAction(for: action,
                                                                    current: currentRect,
                                                                    visibleFrame: visibleFrame,
-                                                                   previousAction: previousAction)
+                                                                   previousAction: previousAction,
+                                                                   behavior: WindowLayoutRepeatBehavior.stored())
         let placement = placement(for: effectiveAction,
                                   current: target.frame,
                                   visibleFrame: visibleFrame)

@@ -16,6 +16,8 @@ struct WindowLayoutSettings: View {
     @AppStorage(DefaultsKey.windowGestureModifiers) private var gestureModifiers = WindowGestureSupport.defaultModifierStorageValue
     @AppStorage(DefaultsKey.windowGestureRaiseWindow) private var gestureRaiseWindow = false
     @AppStorage(DefaultsKey.windowLayoutWindowGap) private var windowGap = 0
+    @AppStorage(DefaultsKey.windowLayoutRepeatBehavior) private var repeatBehavior =
+        WindowLayoutRepeatBehavior.fallback.rawValue
     @AppStorage(DefaultsKey.windowLayoutScreenGap) private var screenGap = 0
     @State private var systemTilingEnabled = WindowEdgeSnapSupport.isSystemTilingEnabled
     // Same preference the Switcher page exposes next to Dock Preview; it is
@@ -97,6 +99,18 @@ struct WindowLayoutSettings: View {
                         .foregroundStyle(.secondary)
                     Toggle(text.gestureRaiseWindow, isOn: $gestureRaiseWindow)
                 }
+            }
+
+            Section("Pressing a shortcut again") {
+                Picker("The same shortcut twice", selection: $repeatBehavior) {
+                    ForEach(WindowLayoutRepeatBehavior.allCases) { behavior in
+                        Text(behavior.title).tag(behavior.rawValue)
+                    }
+                }
+                Text(WindowLayoutRepeatBehavior(rawValue: repeatBehavior)?.detail
+                     ?? WindowLayoutRepeatBehavior.fallback.detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section(text.gapsSection) {
