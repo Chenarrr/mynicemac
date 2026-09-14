@@ -15,6 +15,10 @@ struct AdvancedSettings: View {
     @State private var importFailed = false
     @State private var pendingImport: [String: Any]?
     @State private var showImportConfirm = false
+    @State private var profiles = SettingsBackup.profiles()
+    @State private var newProfileName = ""
+    @State private var pendingProfile: String?
+    @State private var showProfileConfirm = false
 
     private var backup: BackupFeatureStrings {
         FeatureStrings.backup(l10n.language)
@@ -58,6 +62,40 @@ struct AdvancedSettings: View {
                     Text(backup.invalidFile)
                         .font(.caption)
                         .foregroundStyle(.orange)
+                }
+            }
+
+            // ponytail: English only, like the rest of what this fork adds.
+            Section("Profiles") {
+                Text("A whole set of settings, saved under a name. Switching to one replaces every setting and relaunches Nex — the same thing importing a backup does.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(profiles, id: \.self) { profile in
+                    HStack {
+                        Text(profile)
+                        Spacer()
+                        Button("Switch to it") {
+                            pendingProfile = profile
+                            showProfileConfirm = true
+                        }
+                        Button {
+                            SettingsBackup.deleteProfile(named: profile)
+                            profiles = SettingsBackup.profiles()
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .help("Delete this profile")
+                    }
+                }
+                HStack {
+                    TextField("Name this set of settings", text: $newProfileName)
+                    Button("Save current") {
+                        guard SettingsBackup.saveProfile(named: newProfileName) else { return }
+                        newProfileName = ""
+                        profiles = SettingsBackup.profiles()
+                    }
+                    .disabled(newProfileName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
 
@@ -127,6 +165,16 @@ struct AdvancedSettings: View {
         } message: {
             Text(l10n.s.advancedUninstallFailedBody)
         }
+        .alert("Switch to \(pendingProfile ?? "")?", isPresented: $showProfileConfirm) {
+            Button("Cancel", role: .cancel) { pendingProfile = nil }
+            Button("Switch") {
+                guard let pendingProfile else { return }
+                SettingsBackup.applyProfile(named: pendingProfile)
+            }
+        } message: {
+            Text("Every current setting is replaced by the ones in that profile, and Nex relaunches. Save the current set first if you want it back.")
+        }
+        .onAppear { profiles = SettingsBackup.profiles() }
         .alert(backup.importConfirmTitle, isPresented: $showImportConfirm) {
             Button(l10n.s.uninstallerCancel, role: .cancel) { pendingImport = nil }
             Button(backup.importAction) {

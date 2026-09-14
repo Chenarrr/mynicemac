@@ -6405,6 +6405,24 @@ struct MetricsTests {
                "a window with no bundle identifier is not ignored")
         expect(!WindowLayoutIgnoredApps.contains("com.apple.Terminal", in: []),
                "an empty list ignores nothing")
+        // A profile name is a person's words; a file name is not. Separators
+        // would name another directory and a leading dot would hide the file.
+        expect(SettingsProfileSupport.fileName(for: "Work") == "Work.plist",
+               "a plain name is its own file name")
+        expect(SettingsProfileSupport.fileName(for: "  Home  ") == "Home.plist",
+               "surrounding space is not part of the name")
+        expect(SettingsProfileSupport.fileName(for: "a/b:c") == "a-b-c.plist",
+               "a separator cannot reach out of the profiles folder")
+        expect(SettingsProfileSupport.fileName(for: "...") == nil,
+               "a name that is only dots names nothing")
+        expect(SettingsProfileSupport.fileName(for: "   ") == nil, "an empty name is refused")
+        expect(SettingsProfileSupport.fileName(for: String(repeating: "n", count: 200))?.count
+               == SettingsProfileSupport.maximumNameLength + ".plist".count,
+               "a very long name is cut to something a file system takes")
+        expect(SettingsProfileSupport.name(fromFileName: "Work.plist") == "Work",
+               "the name comes back from the file name")
+        expect(SettingsProfileSupport.name(fromFileName: "Work.txt") == nil,
+               "another file in the folder is not a profile")
         // Todo mode: one strip for the todo app, the rest for everything else,
         // and the two must tile the visible frame exactly with no overlap.
         let todoScreen = CGRect(x: 0, y: 40, width: 1440, height: 860)

@@ -35,6 +35,60 @@ enum SettingsBackup {
         }
     }
 
+    /// Saves the current settings under a name, replacing a profile of the
+    /// same name. Returns false when the file could not be written.
+    @discardableResult
+    static func saveProfile(named name: String) -> Bool {
+        guard let fileName = SettingsProfileSupport.fileName(for: name),
+              let directory = profilesDirectory else { return false }
+        PrivateFileStore.createDirectory(at: directory)
+        ScratchpadService.shared.prepareForSettingsBackup()
+        let defaults = UserDefaults.standard
+        let payload = SettingsBackupSupport.payload(appVersion: AppInfo.version) {
+            defaults.object(forKey: $0)
+        }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: payload,
+                                                             format: .xml,
+                                                             options: 0) else { return false }
+        return PrivateFileStore.write(data, to: directory.appendingPathComponent(fileName))
+    }
+
+    /// Every saved profile, by name, in the order a person reads them.
+    static func profiles() -> [String] {
+        guard let directory = profilesDirectory,
+              let files = try? FileManager.default.contentsOfDirectory(atPath: directory.path)
+        else { return [] }
+        return files.compactMap(SettingsProfileSupport.name(fromFileName:))
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Switches to a profile: the same replace-and-relaunch an import does.
+    @discardableResult
+    static func applyProfile(named name: String) -> Bool {
+        guard let url = profileURL(named: name),
+              let settings = readSettings(at: url) else { return false }
+        applyAndRelaunch(settings: settings)
+        return true
+    }
+
+    @discardableResult
+    static func deleteProfile(named name: String) -> Bool {
+        guard let url = profileURL(named: name) else { return false }
+        return (try? FileManager.default.removeItem(at: url)) != nil
+    }
+
+    static func profileURL(named name: String) -> URL? {
+        guard let fileName = SettingsProfileSupport.fileName(for: name),
+              let directory = profilesDirectory else { return nil }
+        return directory.appendingPathComponent(fileName)
+    }
+
+    /// Profiles hold every preference, so they live with the app's own private
+    /// files rather than anywhere a person browses by accident.
+    private static var profilesDirectory: URL? {
+        PrivateFileStore.containerURL?.appendingPathComponent("Profiles", isDirectory: true)
+    }
+
     /// Shows the open panel; nil = user cancelled.
     static func runImportPanel() -> URL? {
         let panel = NSOpenPanel()

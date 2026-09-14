@@ -325,3 +325,34 @@ enum SettingsBackupSupport {
         return value.doubleValue.isFinite
     }
 }
+
+
+/// Named settings profiles — one saved set of preferences per name, so a Mac
+/// can hold "home" and "work" and switch between them.
+///
+/// Pure: the naming rules live here so they can be checked without a disk.
+enum SettingsProfileSupport {
+    static let maximumNameLength = 60
+
+    /// What a profile's file is called. A name is a person's words, and a file
+    /// name is not: separators and dots would name another directory, and a
+    /// leading dot would hide the file.
+    static func fileName(for name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let safe = String(trimmed.prefix(maximumNameLength)).map { character -> Character in
+            "/:\\".contains(character) ? "-" : character
+        }
+        var cleaned = String(safe)
+        while cleaned.hasPrefix(".") { cleaned.removeFirst() }
+        guard !cleaned.isEmpty else { return nil }
+        return cleaned + ".plist"
+    }
+
+    /// The name a file stands for, which is the file name without its suffix.
+    static func name(fromFileName fileName: String) -> String? {
+        guard fileName.hasSuffix(".plist") else { return nil }
+        let name = String(fileName.dropLast(".plist".count))
+        return name.isEmpty ? nil : name
+    }
+}
