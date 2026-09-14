@@ -97,10 +97,14 @@ enum ClaudeUsageTests {
     /// must not mean a dialog every 15 seconds.
     static func runCredentialCache(expect: (Bool, String) -> Void) {
         let saved = ClaudeCodeCredentialReader.keychainRead
+        let savedCadence = ClaudeKeychainCadence.stored()
+        ClaudeKeychainCadence.store(.monthly)
         defer {
             ClaudeCodeCredentialReader.keychainRead = saved
+            ClaudeKeychainCadence.store(savedCadence)
             ClaudeCodeCredentialReader.forgetCachedToken()
         }
+        let month = ClaudeKeychainCadence.monthly.interval!
 
         let now = Date(timeIntervalSince1970: 1_760_000_000)
         var reads = 0
@@ -120,7 +124,7 @@ enum ClaudeUsageTests {
         expect(reads == 1, "no keychain read inside the month, got \(reads)")
         expect(ClaudeCodeCredentialReader.nextKeychainRead(now: later) != nil,
                "the panel can say when the next ask is due")
-        let nextMonth = now.addingTimeInterval(ClaudeCodeCredentialReader.keychainReadInterval + 1)
+        let nextMonth = now.addingTimeInterval(month + 1)
         _ = ClaudeCodeCredentialReader.token(now: nextMonth)
         expect(reads == 2, "a month later the keychain is asked again, got \(reads)")
         ClaudeCodeCredentialReader.forgetCachedToken()
@@ -154,8 +158,7 @@ enum ClaudeUsageTests {
         expect(reads == 1, "a refusal should not be retried each poll, got \(reads)")
         // A declined dialog stays quiet for this launch, however long it runs…
         _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(24 * 3600))
-        _ = ClaudeCodeCredentialReader.token(
-            now: now.addingTimeInterval(ClaudeCodeCredentialReader.keychainReadInterval + 1))
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(month + 1))
         expect(reads == 1, "a declined dialog is not retried during the same launch, got \(reads)")
         expect(ClaudeCodeCredentialReader.declinedThisLaunch, "the decline is remembered for the launch")
         // …and asks again the next time the app opens.
@@ -187,6 +190,32 @@ enum ClaudeUsageTests {
         ClaudeCodeCredentialReader.forgetCachedToken()
         _ = ClaudeCodeCredentialReader.token(now: now)
         expect(reads == 2, "a manual refresh should bypass the backoff, got \(reads)")
+
+        // The cadence from Settings is what the interval follows: a week is a
+        // week, and "only when I ask" never reads on its own.
+        expect(ClaudeKeychainCadence.weekly.interval == 7 * 24 * 3600, "weekly is seven days")
+        expect(ClaudeKeychainCadence.manual.interval == nil, "manual has no interval")
+        ClaudeKeychainCadence.store(.weekly)
+        ClaudeCodeCredentialReader.forgetCachedToken()
+        reads = 0
+        ClaudeCodeCredentialReader.keychainRead = {
+            reads += 1
+            return ("live", now.addingTimeInterval(3600))
+        }
+        _ = ClaudeCodeCredentialReader.token(now: now)
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(6 * 24 * 3600))
+        expect(reads == 1, "inside the week the keychain is left alone, got \(reads)")
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(7 * 24 * 3600 + 1))
+        expect(reads == 2, "a week later the keychain is asked again, got \(reads)")
+
+        ClaudeKeychainCadence.store(.manual)
+        ClaudeCodeCredentialReader.forgetCachedToken()   // one press worth of permission
+        reads = 0
+        _ = ClaudeCodeCredentialReader.token(now: now)
+        expect(reads == 1, "a refresh press reads even on the manual cadence, got \(reads)")
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(400 * 24 * 3600))
+        expect(reads == 1, "the manual cadence never reads on its own, got \(reads)")
+        expect(ClaudeCodeCredentialReader.keychainIsManual, "the panel can say the cadence is manual")
     }
 
 

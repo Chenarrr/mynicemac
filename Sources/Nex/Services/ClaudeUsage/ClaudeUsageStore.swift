@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 
@@ -82,6 +83,7 @@ final class ClaudeUsageStore: ObservableObject {
     /// Guards against a burst of auto-starts if a poll reports an unopened
     /// window twice before the first message lands.
     private var lastAutoStart: [String: Date] = [:]
+    private var observingSession = false
 
     private init() { accounts = Self.loadAccounts(from: defaults) }
 
@@ -140,6 +142,7 @@ final class ClaudeUsageStore: ObservableObject {
 
     func start() {
         stop()
+        observeSessionIfNeeded()
         guard !accounts.isEmpty else { return }
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refreshAll() }
@@ -153,6 +156,23 @@ final class ClaudeUsageStore: ObservableObject {
     func stop() {
         timer?.invalidate()
         timer = nil
+    }
+
+    /// Waking the Mac and logging back in are the two moments a person looks
+    /// at the panel expecting today's numbers, not last night's. Both refresh
+    /// straight away; whether that reaches the keychain is still the cadence's
+    /// call, so this adds no extra password dialogs.
+    private func observeSessionIfNeeded() {
+        guard !observingSession else { return }
+        observingSession = true
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didWakeNotification,
+                     NSWorkspace.sessionDidBecomeActiveNotification,
+                     NSWorkspace.screensDidWakeNotification] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in await self?.refreshAll() }
+            }
+        }
     }
 
     private static let dueFormatter: DateFormatter = {
@@ -173,6 +193,8 @@ final class ClaudeUsageStore: ObservableObject {
                 message = "No session key"
             } else if ClaudeCodeCredentialReader.declinedThisLaunch {
                 message = "Keychain access was declined · press ↻ or reopen Nex to ask again"
+            } else if ClaudeCodeCredentialReader.keychainIsManual {
+                message = "Keychain asked only on ↻ · press it to read now"
             } else if let due = ClaudeCodeCredentialReader.nextKeychainRead() {
                 // The month is not up: not an error, just the local numbers
                 // until the next ask — or until the person presses refresh.

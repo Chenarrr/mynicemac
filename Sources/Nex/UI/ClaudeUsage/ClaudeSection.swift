@@ -12,6 +12,7 @@ struct ClaudeSection: View {
     @State private var addError: String?
     @State private var isVerifying = false
     @State private var local: ClaudeLocalUsage.Summary?
+    @State private var cadence = ClaudeKeychainCadence.stored()
     var collapsible = true
 
     var body: some View {
@@ -25,6 +26,9 @@ struct ClaudeSection: View {
                     }
                 }
                 addAccountControls
+                if store.accounts.contains(where: { $0.kind == .claudeCode }) {
+                    keychainCadencePicker
+                }
             }
             .panelCard()
             .onAppear { Task { await store.refreshAll() } }
@@ -193,6 +197,30 @@ struct ClaudeSection: View {
                 store.update(updated)
             }
         )
+    }
+
+    /// How often the Claude Code keychain item may be read. Every read can
+    /// raise the system password dialog, so this is the person's own trade
+    /// between a fresh reading and a quiet Mac.
+    private var keychainCadencePicker: some View {
+        HStack(spacing: 6) {
+            Text("Ask keychain")
+                .font(.system(size: 10))
+            Picker("", selection: $cadence) {
+                ForEach(ClaudeKeychainCadence.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .labelsHidden()
+            .controlSize(.mini)
+            .font(.system(size: 10))
+            .frame(maxWidth: 130)
+            .onChange(of: cadence) { _, value in
+                ClaudeKeychainCadence.store(value)
+                Task { await store.refreshAll() }
+            }
+        }
+        .help("Between asks the panel uses the local session logs, which need no password. Refresh (↻) always reads now.")
     }
 
     // MARK: Adding accounts

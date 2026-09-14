@@ -293,6 +293,7 @@ enum DefaultsKey {
     static let nexpadOrder = "nexpadOrder"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
+    static let claudeKeychainCadence = "claudeKeychainCadence"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
     static let claudeMenuBarShowsWeekly = "claudeMenuBarShowsWeekly"
     static let panelShowBrightness = "panelShowBrightness"

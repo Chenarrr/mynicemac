@@ -10,6 +10,48 @@ enum ClaudeCredential: Equatable {
     case sessionKey(key: String, organizationId: String)
 }
 
+/// How often the keychain may be asked for the Claude Code token.
+///
+/// Every ask can raise the system password dialog, so the cadence is the
+/// person's own trade: a fresher reading, or a quieter Mac. Between asks the
+/// panel shows the local session logs, which need no password at all.
+enum ClaudeKeychainCadence: String, CaseIterable, Identifiable {
+    case weekly, monthly, quarterly, manual
+
+    var id: String { rawValue }
+
+    /// Nil means the keychain is never asked on its own — only when the
+    /// person presses refresh.
+    var interval: TimeInterval? {
+        switch self {
+        case .weekly: return 7 * 24 * 60 * 60
+        case .monthly: return 30 * 24 * 60 * 60
+        case .quarterly: return 90 * 24 * 60 * 60
+        case .manual: return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .weekly: return "Weekly"
+        case .monthly: return "Monthly"
+        case .quarterly: return "Every 3 months"
+        case .manual: return "Only when I ask"
+        }
+    }
+
+    static let fallback = ClaudeKeychainCadence.monthly
+
+    static func stored(_ defaults: UserDefaults = .standard) -> ClaudeKeychainCadence {
+        defaults.string(forKey: DefaultsKey.claudeKeychainCadence)
+            .flatMap(ClaudeKeychainCadence.init(rawValue:)) ?? fallback
+    }
+
+    static func store(_ cadence: ClaudeKeychainCadence, in defaults: UserDefaults = .standard) {
+        defaults.set(cadence.rawValue, forKey: DefaultsKey.claudeKeychainCadence)
+    }
+}
+
 /// Reads the OAuth token Claude Code stores in the login keychain.
 ///
 /// The keychain item belongs to Claude Code, not to us, so every read can raise
@@ -28,11 +70,15 @@ enum ClaudeCodeCredentialReader {
     /// the cache and backoff around it can be exercised without a keychain.
     static var keychainRead: () -> (token: String, expiresAt: Date?)? = readKeychain
 
-    /// The keychain is asked at most this often. Each ask can be a password
-    /// dialog, and a person who never clicks "Always Allow" should still see
-    /// one a month, not one an hour. Between asks the panel falls back to the
-    /// local session logs, which need no password at all.
-    static let keychainReadInterval: TimeInterval = 30 * 24 * 60 * 60
+    /// The keychain is asked at most this often — the cadence from Settings.
+    /// Each ask can be a password dialog, and a person who never clicks
+    /// "Always Allow" should see one a month, not one an hour. Nil when the
+    /// cadence is "only when I ask": then nothing but refresh reads it.
+    static var keychainReadInterval: TimeInterval? { ClaudeKeychainCadence.stored().interval }
+
+    /// Set when the person pressed refresh. It buys exactly one read, whatever
+    /// the cadence says, and is spent on the next attempt.
+    static var manualReadRequested = false
 
     /// When the keychain was last actually read. Persisted so a relaunch does
     /// not restart the month. Tests set it directly.
@@ -43,11 +89,16 @@ enum ClaudeCodeCredentialReader {
     private static let lastReadKey = "claudeKeychainLastRead"
 
     /// When the keychain may next be asked, or nil when it may be asked now.
+    /// Also nil on the manual cadence, which has no next time — see
+    /// `keychainIsManual`, which the panel checks first.
     static func nextKeychainRead(now: Date = Date()) -> Date? {
-        guard let last = lastKeychainRead else { return nil }
-        let due = last.addingTimeInterval(keychainReadInterval)
+        guard let last = lastKeychainRead, let interval = keychainReadInterval else { return nil }
+        let due = last.addingTimeInterval(interval)
         return now < due ? due : nil
     }
+
+    /// True when nothing but the refresh button will read the keychain.
+    static var keychainIsManual: Bool { keychainReadInterval == nil }
 
     /// Set when a read came back empty this launch — the dialog was declined,
     /// or Claude Code is not signed in. Deliberately not persisted: the next
@@ -65,13 +116,17 @@ enum ClaudeCodeCredentialReader {
         if let token = cachedToken, let until = cachedUntil, now < until {
             return token
         }
-        // An allowed read starts the month; until it runs out the keychain is
-        // left alone. A declined dialog starts nothing — it goes quiet for the
-        // rest of this launch and asks again when the app next opens.
-        if let last = lastKeychainRead, now < last.addingTimeInterval(keychainReadInterval) {
-            return nil
+        // An allowed read starts the interval; until it runs out the keychain
+        // is left alone. A declined dialog starts nothing — it goes quiet for
+        // the rest of this launch and asks again when the app next opens.
+        // A refresh press overrides all of it, once.
+        if manualReadRequested {
+            manualReadRequested = false
+        } else {
+            guard let interval = keychainReadInterval else { return nil }
+            if let last = lastKeychainRead, now < last.addingTimeInterval(interval) { return nil }
+            if declinedThisLaunch { return nil }
         }
-        if declinedThisLaunch { return nil }
 
         guard let (token, expiresAt) = keychainRead() else {
             cachedToken = nil
@@ -103,6 +158,7 @@ enum ClaudeCodeCredentialReader {
         // A person asking by hand is the one moment the dialog is welcome.
         lastKeychainRead = nil
         declinedThisLaunch = false
+        manualReadRequested = true
     }
 
     private static func readKeychain() -> (token: String, expiresAt: Date?)? {
