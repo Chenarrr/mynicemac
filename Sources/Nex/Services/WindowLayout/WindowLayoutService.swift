@@ -240,13 +240,25 @@ final class WindowLayoutService: ObservableObject {
             frameHistory.discardLatest(for: target.key)
             return finish(.failure(.failed))
         }
+        // Todo mode: the todo app itself is parked in its strip, whatever the
+        // shortcut asked for. Every other window is placed in what is left.
+        if WindowLayoutTodo.isActive(), isTodoApp(target) {
+            return applyPlacement(.maximize,
+                                  to: target,
+                                  visibleFrame: WindowLayoutTodo.reservedFrame(
+                                      in: screen.visibleFrame,
+                                      side: WindowLayoutTodo.side(),
+                                      fraction: WindowLayoutTodo.fraction()),
+                                  cyclesRepeatedAction: false)
+        }
+        let area = layoutArea(in: screen.visibleFrame)
         if WindowLayoutRepeatBehavior.stored() == .nextDisplay,
            let crossing = WindowLayoutGeometry.displayCrossing(for: action,
                                                                previousAction: lastActions[target.key]),
            accepted(actual: target.frame,
                     targetRect: placement(for: action,
                                           current: target.frame,
-                                          visibleFrame: screen.visibleFrame).rect,
+                                          visibleFrame: area).rect,
                     action: action),
            let destination = sidewaysScreen(to: screen,
                                             screens: screens,
@@ -258,12 +270,62 @@ final class WindowLayoutService: ObservableObject {
             // it is.
             return applyPlacement(crossing.action,
                                   to: target,
-                                  visibleFrame: destination.visibleFrame,
+                                  visibleFrame: layoutArea(in: destination.visibleFrame),
                                   cyclesRepeatedAction: false)
         }
         return applyPlacement(action,
                               to: target,
-                              visibleFrame: screen.visibleFrame)
+                              visibleFrame: area)
+    }
+
+    /// What a placement may use on one screen. Todo mode hands one app a strip
+    /// down one side and leaves the rest to everything else; with the mode off
+    /// it is the whole visible frame, as it has always been.
+    private func layoutArea(in visibleFrame: NSRect) -> NSRect {
+        guard WindowLayoutTodo.isActive() else { return visibleFrame }
+        return WindowLayoutTodo.workArea(in: visibleFrame,
+                                         side: WindowLayoutTodo.side(),
+                                         fraction: WindowLayoutTodo.fraction())
+    }
+
+    private func isTodoApp(_ target: WindowLayoutTarget) -> Bool {
+        guard let bundleID = WindowLayoutTodo.bundleID(),
+              let app = NSRunningApplication(processIdentifier: target.key.processID)
+        else { return false }
+        return app.bundleIdentifier?.caseInsensitiveCompare(bundleID) == .orderedSame
+    }
+
+    /// Parks the todo app's front window in its strip. Called when the mode is
+    /// switched on, or the strip's side or width changed, so the arrangement
+    /// is visible straight away instead of on the next shortcut.
+    @discardableResult
+    func applyTodoPlacement() -> WindowLayoutResult {
+        guard AXIsProcessTrusted() else { return finish(.failure(.missingAccessibility)) }
+        guard WindowLayoutTodo.isActive(),
+              let bundleID = WindowLayoutTodo.bundleID(),
+              let app = NSWorkspace.shared.runningApplications.first(where: {
+                  $0.bundleIdentifier?.caseInsensitiveCompare(bundleID) == .orderedSame
+                      && !$0.isTerminated
+              })
+        else { return finish(.failure(.noWindow)) }
+        let axApp = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(axApp, 0.35)
+        guard let onScreenWindowIDs = onScreenWindowIDs() else { return finish(.failure(.noWindow)) }
+        let windows = ([kAXFocusedWindowAttribute, kAXMainWindowAttribute]
+            .compactMap { windowAttribute(axApp, $0 as String) }) + (windowsAttribute(axApp) ?? [])
+        guard let target = windows.compactMap({ target(from: $0,
+                                                       app: app,
+                                                       onScreenWindowIDs: onScreenWindowIDs,
+                                                       capability: .frame) }).first,
+              let screen = bestScreen(for: target.frame, screens: NSScreen.screens)
+        else { return finish(.failure(.noWindow)) }
+        return applyPlacement(.maximize,
+                              to: target,
+                              visibleFrame: WindowLayoutTodo.reservedFrame(
+                                  in: screen.visibleFrame,
+                                  side: WindowLayoutTodo.side(),
+                                  fraction: WindowLayoutTodo.fraction()),
+                              cyclesRepeatedAction: false)
     }
 
     /// Applies a pointer-selected snap target to one exact external window.

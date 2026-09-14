@@ -384,6 +384,73 @@ enum WindowLayoutIgnoredApps {
     }
 }
 
+/// Which edge the todo app keeps for itself.
+enum WindowLayoutTodoSide: String, CaseIterable, Identifiable {
+    case left, right
+    var id: String { rawValue }
+    var title: String { self == .left ? "Left edge" : "Right edge" }
+}
+
+/// Todo mode: one app keeps a strip down one side of the screen, and every
+/// other window is placed in what is left. Rectangle's own arrangement, for
+/// the list or the notes a person wants beside their work all day.
+///
+/// ponytail: the strip is a fraction of the visible frame, not a remembered
+/// pixel width. It then means the same thing on a laptop and on a 34" monitor.
+enum WindowLayoutTodo {
+    /// Narrower than a tenth is not a window, wider than a half is not a
+    /// strip.
+    static let minimumFraction = 0.1
+    static let maximumFraction = 0.5
+    static let defaultFraction = 0.25
+
+    static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: DefaultsKey.windowLayoutTodoEnabled)
+    }
+
+    static func bundleID(_ defaults: UserDefaults = .standard) -> String? {
+        let stored = defaults.string(forKey: DefaultsKey.windowLayoutTodoApp) ?? ""
+        return stored.isEmpty ? nil : stored
+    }
+
+    static func side(_ defaults: UserDefaults = .standard) -> WindowLayoutTodoSide {
+        defaults.string(forKey: DefaultsKey.windowLayoutTodoSide)
+            .flatMap(WindowLayoutTodoSide.init(rawValue:)) ?? .right
+    }
+
+    static func fraction(_ defaults: UserDefaults = .standard) -> Double {
+        let stored = defaults.double(forKey: DefaultsKey.windowLayoutTodoWidth)
+        guard stored > 0 else { return defaultFraction }
+        return min(max(stored, minimumFraction), maximumFraction)
+    }
+
+    /// True when the mode is on and has an app to keep the strip for. Without
+    /// one, nothing reserves anything — an empty strip helps no one.
+    static func isActive(_ defaults: UserDefaults = .standard) -> Bool {
+        isEnabled(defaults) && bundleID(defaults) != nil
+    }
+
+    /// The strip itself.
+    static func reservedFrame(in visibleFrame: CGRect,
+                              side: WindowLayoutTodoSide,
+                              fraction: Double) -> CGRect {
+        let clamped = min(max(fraction, minimumFraction), maximumFraction)
+        let width = (visibleFrame.width * clamped).rounded()
+        let x = side == .left ? visibleFrame.minX : visibleFrame.maxX - width
+        return CGRect(x: x, y: visibleFrame.minY, width: width, height: visibleFrame.height)
+    }
+
+    /// What every other window is placed inside.
+    static func workArea(in visibleFrame: CGRect,
+                         side: WindowLayoutTodoSide,
+                         fraction: Double) -> CGRect {
+        let reserved = reservedFrame(in: visibleFrame, side: side, fraction: fraction)
+        let width = visibleFrame.width - reserved.width
+        let x = side == .left ? reserved.maxX : visibleFrame.minX
+        return CGRect(x: x, y: visibleFrame.minY, width: width, height: visibleFrame.height)
+    }
+}
+
 enum WindowLayoutGeometry {
     /// Points the settle path allows a window to miss its target by. Display
     /// transfer uses the same value to treat a window as filling the source

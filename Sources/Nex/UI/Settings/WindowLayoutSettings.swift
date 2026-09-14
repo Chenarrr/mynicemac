@@ -18,6 +18,12 @@ struct WindowLayoutSettings: View {
     @AppStorage(DefaultsKey.windowLayoutWindowGap) private var windowGap = 0
     @AppStorage(DefaultsKey.windowLayoutRepeatBehavior) private var repeatBehavior =
         WindowLayoutRepeatBehavior.fallback.rawValue
+    @AppStorage(DefaultsKey.windowLayoutTodoEnabled) private var todoEnabled = false
+    @AppStorage(DefaultsKey.windowLayoutTodoApp) private var todoApp = ""
+    @AppStorage(DefaultsKey.windowLayoutTodoSide) private var todoSide =
+        WindowLayoutTodoSide.right.rawValue
+    @AppStorage(DefaultsKey.windowLayoutTodoWidth) private var todoWidth =
+        WindowLayoutTodo.defaultFraction
     @AppStorage(DefaultsKey.windowLayoutScreenGap) private var screenGap = 0
     @State private var systemTilingEnabled = WindowEdgeSnapSupport.isSystemTilingEnabled
     // Same preference the Switcher page exposes next to Dock Preview; it is
@@ -99,6 +105,33 @@ struct WindowLayoutSettings: View {
                         .foregroundStyle(.secondary)
                     Toggle(text.gestureRaiseWindow, isOn: $gestureRaiseWindow)
                 }
+            }
+
+            Section("Todo mode") {
+                Toggle("Keep one app beside everything else", isOn: $todoEnabled)
+                    .onChange(of: todoEnabled) { _, _ in service.applyTodoPlacement() }
+                AppBundleList(title: "The todo app",
+                              caption: "It keeps the strip; every other window is placed in what is left.",
+                              addTitle: todoApp.isEmpty ? "Choose an app…" : "Choose another app…",
+                              removeLabel: "Remove",
+                              bundleIDs: todoApp.isEmpty ? [] : [todoApp],
+                              onAdd: { todoApp = $0; service.applyTodoPlacement() },
+                              onRemove: { _ in todoApp = "" })
+                Picker("The strip sits on the", selection: $todoSide) {
+                    ForEach(WindowLayoutTodoSide.allCases) { side in
+                        Text(side.title).tag(side.rawValue)
+                    }
+                }
+                .onChange(of: todoSide) { _, _ in service.applyTodoPlacement() }
+                Picker("And takes", selection: $todoWidth) {
+                    ForEach([0.15, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5], id: \.self) { fraction in
+                        Text("\(Int((fraction * 100).rounded()))% of the screen").tag(fraction)
+                    }
+                }
+                .onChange(of: todoWidth) { _, _ in service.applyTodoPlacement() }
+                Text("Rectangle's todo mode: a list or a notes window down one side, all day, with every layout placed in the rest of the screen.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section("Ignored apps") {

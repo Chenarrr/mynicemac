@@ -6405,6 +6405,28 @@ struct MetricsTests {
                "a window with no bundle identifier is not ignored")
         expect(!WindowLayoutIgnoredApps.contains("com.apple.Terminal", in: []),
                "an empty list ignores nothing")
+        // Todo mode: one strip for the todo app, the rest for everything else,
+        // and the two must tile the visible frame exactly with no overlap.
+        let todoScreen = CGRect(x: 0, y: 40, width: 1440, height: 860)
+        let strip = WindowLayoutTodo.reservedFrame(in: todoScreen, side: .right, fraction: 0.25)
+        let work = WindowLayoutTodo.workArea(in: todoScreen, side: .right, fraction: 0.25)
+        expect(strip == CGRect(x: 1080, y: 40, width: 360, height: 860),
+               "a quarter strip on the right sits against the right edge")
+        expect(work == CGRect(x: 0, y: 40, width: 1080, height: 860),
+               "the work area is the rest of the screen")
+        expect(strip.width + work.width == todoScreen.width, "the two tile the screen exactly")
+        let leftStrip = WindowLayoutTodo.reservedFrame(in: todoScreen, side: .left, fraction: 0.25)
+        let leftWork = WindowLayoutTodo.workArea(in: todoScreen, side: .left, fraction: 0.25)
+        expect(leftStrip.minX == todoScreen.minX, "a left strip sits against the left edge")
+        expect(leftWork.minX == leftStrip.maxX, "the work area starts where the strip ends")
+        expect(!leftStrip.intersects(leftWork.insetBy(dx: 1, dy: 0)), "they never overlap")
+        // A width nobody could use is clamped rather than obeyed.
+        expect(WindowLayoutTodo.reservedFrame(in: todoScreen, side: .right, fraction: 0.9).width
+               == (todoScreen.width * WindowLayoutTodo.maximumFraction).rounded(),
+               "a strip wider than half the screen is clamped to half")
+        expect(WindowLayoutTodo.reservedFrame(in: todoScreen, side: .right, fraction: 0.01).width
+               == (todoScreen.width * WindowLayoutTodo.minimumFraction).rounded(),
+               "a strip narrower than a tenth is clamped to a tenth")
         expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
                                                     current: currentWindow,
                                                     visibleFrame: visibleFrame) == .topHalf,

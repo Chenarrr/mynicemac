@@ -20,6 +20,10 @@ final class WindowLayoutMenuController: NSObject, NSMenuDelegate {
                                        accessibilityDescription: "Window layout")
         let menu = NSMenu()
         menu.delegate = self
+        // The rows say for themselves whether they are available; without this
+        // AppKit would re-enable the todo row simply because we answer its
+        // selector.
+        menu.autoenablesItems = false
         status.menu = menu
         item = status
     }
@@ -68,6 +72,17 @@ final class WindowLayoutMenuController: NSObject, NSMenuDelegate {
         let save = NSMenuItem(title: "Save Current Window as Layout…", action: #selector(saveCurrent), keyEquivalent: "")
         save.target = self
         menu.addItem(save)
+
+        // Todo mode is a thing a person switches on and off through the day,
+        // so it belongs here and not only in Settings. Without an app chosen
+        // there is nothing to reserve a strip for, so the row says so.
+        menu.addItem(.separator())
+        let todo = NSMenuItem(title: "Todo Mode", action: #selector(toggleTodo), keyEquivalent: "")
+        todo.target = self
+        todo.state = WindowLayoutTodo.isEnabled() ? .on : .off
+        todo.isEnabled = WindowLayoutTodo.bundleID() != nil
+        todo.toolTip = todo.isEnabled ? nil : "Choose the todo app in Settings first."
+        menu.addItem(todo)
     }
 
     /// The shortcut shown the way the menu bar shows shortcuts. A key with no
@@ -96,6 +111,12 @@ final class WindowLayoutMenuController: NSObject, NSMenuDelegate {
         guard let raw = sender.representedObject as? String,
               let layout = WindowLayoutService.shared.customLayouts.first(where: { $0.id.uuidString == raw }) else { return }
         WindowLayoutService.shared.applyCustom(layout)
+    }
+
+    @objc private func toggleTodo() {
+        let defaults = UserDefaults.standard
+        defaults.set(!WindowLayoutTodo.isEnabled(), forKey: DefaultsKey.windowLayoutTodoEnabled)
+        WindowLayoutService.shared.applyTodoPlacement()
     }
 
     @objc private func saveCurrent() {

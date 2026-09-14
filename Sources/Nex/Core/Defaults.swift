@@ -424,6 +424,10 @@ enum DefaultsKey {
     static let windowLayoutWindowGap = "windowLayoutWindowGap" // px between adjacent snapped windows
     static let windowLayoutRepeatBehavior = "windowLayoutRepeatBehavior"
     static let windowLayoutIgnoredApps = "windowLayoutIgnoredApps" // bundle ids Window Layout never moves
+    static let windowLayoutTodoEnabled = "windowLayoutTodoEnabled"
+    static let windowLayoutTodoApp = "windowLayoutTodoApp" // bundle id that keeps the reserved strip
+    static let windowLayoutTodoSide = "windowLayoutTodoSide"
+    static let windowLayoutTodoWidth = "windowLayoutTodoWidth" // strip width as a fraction of the screen
     static let windowLayoutScreenGap = "windowLayoutScreenGap" // px between a snapped window and the visible frame edge
     static let panelCollapsedSections = "panelCollapsedSections"
     static let panelCollapsedResetVersion = "panelCollapsedResetVersion"
