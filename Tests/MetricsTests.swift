@@ -6392,6 +6392,19 @@ struct MetricsTests {
                "do-nothing behaviour keeps the window exactly where it is")
         expect(WindowLayoutRepeatBehavior.fallback == .cycleSizes,
                "cycling is the default, the way Rectangle ships it")
+        // The ignore list is matched the way bundle identifiers compare:
+        // case-insensitively, and an empty list ignores nothing.
+        let ignored = ["com.microsoft.VSCode", "com.apple.Terminal"]
+        expect(WindowLayoutIgnoredApps.contains("com.microsoft.VSCode", in: ignored),
+               "an app on the list is ignored")
+        expect(WindowLayoutIgnoredApps.contains("com.microsoft.vscode", in: ignored),
+               "bundle identifiers match without regard to case")
+        expect(!WindowLayoutIgnoredApps.contains("com.apple.Safari", in: ignored),
+               "an app not on the list is placed as usual")
+        expect(!WindowLayoutIgnoredApps.contains(nil, in: ignored),
+               "a window with no bundle identifier is not ignored")
+        expect(!WindowLayoutIgnoredApps.contains("com.apple.Terminal", in: []),
+               "an empty list ignores nothing")
         expect(WindowLayoutGeometry.effectiveAction(for: .topHalf,
                                                     current: currentWindow,
                                                     visibleFrame: visibleFrame) == .topHalf,

@@ -11,6 +11,8 @@ enum WindowLayoutError: Equatable {
     case noWindow
     case noRestore
     case failed
+    /// The app in front is on the ignore list, so its windows are its own.
+    case ignoredApp
 }
 
 enum WindowLayoutResult: Equatable {
@@ -159,6 +161,12 @@ final class WindowLayoutService: ObservableObject {
     func apply(_ action: WindowLayoutAction) -> WindowLayoutResult {
         guard AXIsProcessTrusted() else {
             return finish(.failure(.missingAccessibility))
+        }
+        // An ignored app keeps its own windows: the shortcut does nothing
+        // rather than reaching past it for whatever was in front before.
+        if !NSApp.isActive,
+           WindowLayoutIgnoredApps.isIgnored(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) {
+            return finish(.failure(.ignoredApp))
         }
         guard let target = focusedTarget(for: action) else {
             return finish(.failure(.noWindow))
@@ -359,7 +367,8 @@ final class WindowLayoutService: ObservableObject {
                         app: NSRunningApplication,
                         onScreenWindowIDs: Set<CGWindowID>,
                         capability: WindowLayoutTargetCapability) -> WindowLayoutTarget? {
-        guard role(of: window) == (kAXWindowRole as String),
+        guard !WindowLayoutIgnoredApps.isIgnored(app.bundleIdentifier),
+              role(of: window) == (kAXWindowRole as String),
               !boolAttribute(window, kAXMinimizedAttribute as String),
               stringAttribute(window, kAXSubroleAttribute as String) != "AXFloatingWindow",
               let windowID = AXWindowResolver.windowID(for: window),
@@ -1884,6 +1893,7 @@ final class WindowLayoutService: ObservableObject {
               let app = NSRunningApplication(processIdentifier: pid),
               !app.isTerminated,
               app.activationPolicy == .regular,
+              !WindowLayoutIgnoredApps.isIgnored(app.bundleIdentifier),
               let frame = frame(of: window),
               frame.size.width > 80,
               frame.size.height > 80

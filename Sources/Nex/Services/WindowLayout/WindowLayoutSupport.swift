@@ -363,6 +363,27 @@ enum WindowLayoutRepeatBehavior: String, CaseIterable, Identifiable {
     }
 }
 
+/// Apps whose windows Window Layout leaves alone — Rectangle's "Ignore
+/// <app>". An ignored app keeps its own window shortcuts and its own idea of
+/// what dragging to an edge means; nothing here moves its windows.
+///
+/// ponytail: a bundle-identifier list in UserDefaults, like every other
+/// per-app list in the app. No store, no model object.
+enum WindowLayoutIgnoredApps {
+    static func list(_ defaults: UserDefaults = .standard) -> [String] {
+        defaults.stringArray(forKey: DefaultsKey.windowLayoutIgnoredApps) ?? []
+    }
+
+    static func contains(_ bundleID: String?, in list: [String]) -> Bool {
+        guard let bundleID, !bundleID.isEmpty else { return false }
+        return list.contains { $0.caseInsensitiveCompare(bundleID) == .orderedSame }
+    }
+
+    static func isIgnored(_ bundleID: String?, defaults: UserDefaults = .standard) -> Bool {
+        contains(bundleID, in: list(defaults))
+    }
+}
+
 enum WindowLayoutGeometry {
     /// Points the settle path allows a window to miss its target by. Display
     /// transfer uses the same value to treat a window as filling the source

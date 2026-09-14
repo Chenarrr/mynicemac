@@ -283,6 +283,7 @@ struct PanelWindowLayoutView: View {
         case .success(let restored): return restored ? text.restored : text.done
         case .failure(.missingAccessibility): return text.missingPermission
         case .failure(.noWindow): return text.noWindow
+        case .failure(.ignoredApp): return "That app is on the ignore list."
         case .failure(.noRestore): return text.noRestore
         case .failure(.failed): return text.failed
         case nil: return nil

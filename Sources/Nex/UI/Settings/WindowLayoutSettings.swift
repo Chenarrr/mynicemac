@@ -101,6 +101,10 @@ struct WindowLayoutSettings: View {
                 }
             }
 
+            Section("Ignored apps") {
+                WindowLayoutIgnoredAppsList()
+            }
+
             Section("Pressing a shortcut again") {
                 Picker("The same shortcut twice", selection: $repeatBehavior) {
                     ForEach(WindowLayoutRepeatBehavior.allCases) { behavior in
@@ -347,6 +351,7 @@ struct WindowLayoutSettings: View {
         case .success(let restored): return restored ? text.restored : text.done
         case .failure(.missingAccessibility): return text.missingPermission
         case .failure(.noWindow): return text.noWindow
+        case .failure(.ignoredApp): return "That app is on the ignore list."
         case .failure(.noRestore): return text.noRestore
         case .failure(.failed): return text.failed
         case nil: return nil
