@@ -97,6 +97,10 @@ enum SettingsDirectory {
                                         (.bluetoothSleep, [FeatureStrings.bluetoothSleep(language).pageTitle,
                                                            FeatureStrings.bluetoothSleep(language).enable]),
                                        ]),
+                SettingsDirectoryItem(page: .displays, title: "Displays", icon: "display",
+                                       keywords: ["Displays", "Resolution", "HiDPI", "Colour profile",
+                                                  "Color profile", "Mirror", "Rotation", "Virtual display",
+                                                  "Picture in Picture", "Automatic brightness"]),
                 SettingsDirectoryItem(page: .monitor, title: s.tabMonitor, icon: "chart.line.uptrend.xyaxis",
                                        keywords: [s.menuBarSpacingLabel, s.menuBarHideIconToggle],
                                        featureKeywords: [

@@ -351,6 +351,7 @@ struct SettingsView: View {
         case .desktop: DesktopSettings()
         case .energy: EnergySettings()
         case .monitor: MonitorSettings()
+        case .displays: DisplaySettings()
         case .mouse: MouseSettings()
         case .switcher: SwitcherSettings()
         case .keyDebounce: KeyboardDebounceSettings()
