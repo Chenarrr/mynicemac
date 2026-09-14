@@ -27,6 +27,17 @@ final class DisplayResolutionService: ObservableObject {
         }
     }
 
+    /// Whether the list reaches past the sizes macOS offers, to every mode
+    /// the display reports — including the ones it marks unusable for the
+    /// desktop, which on some monitors is where the sharp sizes hide.
+    var showsEveryMode: Bool {
+        get { UserDefaults.standard.bool(forKey: DefaultsKey.displayShowsEveryMode) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: DefaultsKey.displayShowsEveryMode)
+            refresh()
+        }
+    }
+
     func refresh() {
         var found: [CGDirectDisplayID: [DisplayResolution]] = [:]
         var active: [CGDirectDisplayID: DisplayResolution] = [:]
@@ -36,8 +47,9 @@ final class DisplayResolutionService: ObservableObject {
                 Self.resolution(from: $0, builtIn: CGDisplayIsBuiltin(id) != 0)
             }
             found[id] = DisplayModesSupport.selectable(all.map(\.resolution),
-                                                      hiDPIOnly: hiDPIOnly,
-                                                      keeping: live)
+                                                      hiDPIOnly: hiDPIOnly && !showsEveryMode,
+                                                      keeping: live,
+                                                      thins: !showsEveryMode)
             if let live { active[id] = live }
         }
         resolutions = found
@@ -59,6 +71,54 @@ final class DisplayResolutionService: ObservableObject {
         return result == .success
     }
 
+    // MARK: Forcing HiDPI
+
+    /// Whether this display can be given an override at all: the built-in
+    /// panel is already HiDPI and has no vendor/product pair to name a file
+    /// after.
+    func canForceHiDPI(_ id: CGDirectDisplayID) -> Bool {
+        CGDisplayIsBuiltin(id) == 0 && CGDisplayVendorNumber(id) != 0 && CGDisplayModelNumber(id) != 0
+    }
+
+    /// Writes the display override that makes macOS offer HiDPI sizes on a
+    /// monitor that hides them, and says whether it was written. The file
+    /// needs an administrator, and macOS only reads it at startup — so the
+    /// caller tells the person to restart.
+    ///
+    /// ponytail: one `tee` under sudo rather than a privileged helper. It is a
+    /// single file, written at the person's explicit request, and the app
+    /// already prompts this way for its other administrator work.
+    @discardableResult
+    func forceHiDPI(on id: CGDirectDisplayID, name: String) -> Bool {
+        guard canForceHiDPI(id) else { return false }
+        let vendor = CGDisplayVendorNumber(id)
+        let product = CGDisplayModelNumber(id)
+        let native = Self.modes(for: id).map(\.resolution).first(where: \.isNative)
+            ?? Self.modes(for: id).map(\.resolution).max(by: { $0.pixelWidth < $1.pixelWidth })
+        guard let native else { return false }
+        let sizes = DisplayHiDPIOverride.suggestedSizes(nativeWidth: native.pixelWidth,
+                                                        nativeHeight: native.pixelHeight)
+        guard !sizes.isEmpty else { return false }
+        let path = DisplayHiDPIOverride.path(vendorID: vendor, productID: product)
+        let contents = DisplayHiDPIOverride.plist(name: name, vendorID: vendor,
+                                                  productID: product, sizes: sizes)
+        // Base64 so no quoting of the plist survives the trip through
+        // AppleScript and the shell.
+        let encoded = Data(contents.utf8).base64EncodedString()
+        let command = "/bin/mkdir -p '\(URL(fileURLWithPath: path).deletingLastPathComponent().path)' "
+            + "&& /bin/echo '\(encoded)' | /usr/bin/base64 -d > '\(path)' "
+            + "&& /bin/chmod 644 '\(path)'"
+        return AdminShell.runSync(command,
+                                  prompt: "Nex needs your password to add a display override for \(name).")
+    }
+
+    /// Whether an override is already in place for this display.
+    func hasHiDPIOverride(_ id: CGDirectDisplayID) -> Bool {
+        guard canForceHiDPI(id) else { return false }
+        return FileManager.default.fileExists(atPath: DisplayHiDPIOverride.path(
+            vendorID: CGDisplayVendorNumber(id), productID: CGDisplayModelNumber(id)))
+    }
+
     // MARK: Reading CoreGraphics
 
     private static func onlineDisplays() -> [CGDirectDisplayID] {
@@ -75,7 +135,9 @@ final class DisplayResolutionService: ObservableObject {
         let options = [kCGDisplayShowDuplicateLowResolutionModes: kCFBooleanTrue] as CFDictionary
         guard let list = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode] else { return [] }
         let builtIn = CGDisplayIsBuiltin(id) != 0
-        return list.filter { $0.isUsableForDesktopGUI() }.map { ($0, resolution(from: $0, builtIn: builtIn)) }
+        let everyMode = UserDefaults.standard.bool(forKey: DefaultsKey.displayShowsEveryMode)
+        return list.filter { everyMode || $0.isUsableForDesktopGUI() }
+            .map { ($0, resolution(from: $0, builtIn: builtIn)) }
     }
 
     /// kDisplayModeNativeFlag from IOGraphicsTypes.h — the panel's own timing.

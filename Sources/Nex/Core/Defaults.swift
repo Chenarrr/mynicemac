@@ -281,6 +281,7 @@ enum DefaultsKey {
     static let panelShowClaude = "panelShowClaude"
     static let panelShowNexwall = "panelShowNexwall"
     static let displayHiDPIOnly = "displayHiDPIOnly"
+    static let displayShowsEveryMode = "displayShowsEveryMode"
     static let displayAdjustments = "displayAdjustments"
     static let nexpadShortcut = "nexpadShortcut"
     static let nexpadShortcutEnabled = "nexpadShortcutEnabled"

@@ -86,5 +86,31 @@ enum DisplayModesTests {
         expect(DisplayRotationSupport.option(for: -90) == 0x0003_0400, "-90° is the same as 270°")
         expect(DisplayRotationSupport.option(for: 450) == 0x0001_0400, "angles wrap at a full turn")
         expect(DisplayRotationSupport.option(for: 45) == nil, "a display takes right angles only")
+
+        // The HiDPI override: the file macOS reads at startup, named after the
+        // display's own ids, holding pixel sizes with the HiDPI flag words.
+        expect(DisplayHiDPIOverride.path(vendorID: 0x610, productID: 0xa050)
+               == "/Library/Displays/Contents/Resources/Overrides/DisplayVendorID-610/DisplayProductID-a050",
+               "the override is named after the display in lowercase hex")
+        let entry = DisplayHiDPIOverride.scaleResolution(pixelWidth: 2560, pixelHeight: 1440)
+        expect(entry.count == 16, "one entry is four big-endian words")
+        expect(Array(entry.prefix(8)) == [0, 0, 0x0A, 0, 0, 0, 0x05, 0xA0],
+               "the first two words are the pixel size, big endian")
+        expect(Array(entry.suffix(8)) == [0, 0, 0, 1, 0, 0x20, 0, 0],
+               "the last two are the flags that mark it HiDPI")
+        let sizes = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 3840, nativeHeight: 2160)
+        expect(sizes.first.map { $0 == (1920, 1080) } == true,
+               "the first suggestion is the panel's native size halved")
+        expect(sizes.allSatisfy { $0.width >= 800 && $0.height >= 600 },
+               "a size nobody could work at is not suggested")
+        expect(DisplayHiDPIOverride.suggestedSizes(nativeWidth: 1280, nativeHeight: 800).isEmpty,
+               "a panel too small to halve is offered nothing")
+        let text = DisplayHiDPIOverride.plist(name: "Monitor", vendorID: 0x610,
+                                              productID: 0xa050, sizes: [(1920, 1080)])
+        expect(text.contains("<key>scale-resolutions</key>"), "the plist carries the resolution list")
+        expect(text.contains("<integer>1552</integer>"), "the vendor id is written as a number")
+        expect(text.contains(DisplayHiDPIOverride.scaleResolution(pixelWidth: 3840, pixelHeight: 2160)
+                             .base64EncodedString()),
+               "a point size is written as its pixel size")
     }
 }

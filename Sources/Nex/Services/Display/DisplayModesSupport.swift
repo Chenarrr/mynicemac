@@ -27,7 +27,8 @@ enum DisplayModesSupport {
     /// size, preferring the HiDPI variant and the highest refresh rate,
     /// ordered small to large so a slider runs the natural way.
     static func selectable(_ modes: [DisplayResolution], hiDPIOnly: Bool,
-                           keeping current: DisplayResolution? = nil) -> [DisplayResolution] {
+                           keeping current: DisplayResolution? = nil,
+                           thins: Bool = true) -> [DisplayResolution] {
         var best: [String: DisplayResolution] = [:]
         for mode in modes where !hiDPIOnly || mode.isHiDPI || mode.isNative {
             let key = "\(mode.width)x\(mode.height)"
@@ -44,7 +45,10 @@ enum DisplayModesSupport {
         let ordered = best.values.sorted {
             ($0.width, $0.height) < ($1.width, $1.height)
         }
-        return thinned(ordered, keeping: current)
+        // Someone who asked to see every mode asked for exactly that: the
+        // thinning below is for the ladder of near-identical sizes a monitor
+        // synthesizes, not for a list a person went looking for.
+        return thins ? thinned(ordered, keeping: current) : ordered
     }
 
     /// Some monitors answer with a synthesized ladder of scaled sizes — one
@@ -141,5 +145,79 @@ enum DisplayRotationSupport {
         let normalized = ((degrees % 360) + 360) % 360
         guard let index = angles.firstIndex(of: normalized) else { return nil }
         return setTransform | (UInt32(index) << 16)
+    }
+}
+
+/// Forcing HiDPI on a monitor that hides it.
+///
+/// macOS reads per-display override files under
+/// `/Library/Displays/Contents/Resources/Overrides`, named by the display's
+/// vendor and product ids. An override that lists scaled resolutions makes
+/// macOS offer them as HiDPI sizes, which is the whole trick behind every
+/// "enable HiDPI" script there has ever been. The file's contents are built
+/// here, pure, so the bytes can be checked without a monitor attached.
+enum DisplayHiDPIOverride {
+    static let overridesDirectory = "/Library/Displays/Contents/Resources/Overrides"
+
+    /// Where one display's override lives. Both ids are lowercase hex, the way
+    /// macOS writes and reads them.
+    static func path(vendorID: UInt32, productID: UInt32) -> String {
+        let folder = String(format: "DisplayVendorID-%x", vendorID)
+        let file = String(format: "DisplayProductID-%x", productID)
+        return "\(overridesDirectory)/\(folder)/\(file)"
+    }
+
+    /// One `scale-resolutions` entry: the pixel size, then the two flag words
+    /// that mark it as a HiDPI mode. Sixteen bytes, big endian, as the
+    /// framebuffer reads them.
+    static func scaleResolution(pixelWidth: Int, pixelHeight: Int) -> Data {
+        var data = Data()
+        for value in [UInt32(pixelWidth), UInt32(pixelHeight), 1, 0x0020_0000] {
+            data.append(contentsOf: [UInt8(value >> 24 & 0xFF), UInt8(value >> 16 & 0xFF),
+                                     UInt8(value >> 8 & 0xFF), UInt8(value & 0xFF)])
+        }
+        return data
+    }
+
+    /// The point sizes worth offering as HiDPI on a panel of this size: the
+    /// native size halved, and the usual steps below it. Each is doubled again
+    /// when it is written, since an entry is in pixels.
+    static func suggestedSizes(nativeWidth: Int, nativeHeight: Int) -> [(width: Int, height: Int)] {
+        let ratios = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
+        var seen = Set<String>()
+        return ratios.compactMap { ratio in
+            let width = Int((Double(nativeWidth) * ratio / 2).rounded())
+            let height = Int((Double(nativeHeight) * ratio / 2).rounded())
+            guard width >= 800, height >= 600 else { return nil }
+            guard seen.insert("\(width)x\(height)").inserted else { return nil }
+            return (width, height)
+        }
+    }
+
+    /// The override file itself, as a plist. `DisplayProductName` is what
+    /// System Settings shows, so it is kept as the display's own name.
+    static func plist(name: String, vendorID: UInt32, productID: UInt32,
+                      sizes: [(width: Int, height: Int)]) -> String {
+        let entries = sizes.map { size in
+            "\t\t<data>\(scaleResolution(pixelWidth: size.width * 2, pixelHeight: size.height * 2).base64EncodedString())</data>"
+        }.joined(separator: "\n")
+        return """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+        \t<key>DisplayProductName</key>
+        \t<string>\(name)</string>
+        \t<key>DisplayVendorID</key>
+        \t<integer>\(vendorID)</integer>
+        \t<key>DisplayProductID</key>
+        \t<integer>\(productID)</integer>
+        \t<key>scale-resolutions</key>
+        \t<array>
+        \(entries)
+        \t</array>
+        </dict>
+        </plist>
+        """
     }
 }

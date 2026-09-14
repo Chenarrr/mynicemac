@@ -11,6 +11,7 @@ struct BrightnessSection: View {
     @ObservedObject private var adjustments = DisplayAdjustmentsService.shared
     @ObservedObject private var permissions = Permissions.shared
     @AppStorage(DefaultsKey.brightnessOSDEnabled) private var brightnessOSDEnabled = false
+    @State private var hiDPINotice: String?
     var collapsible = true
 
     private var strings: BrightnessFeatureStrings { FeatureStrings.brightness(l10n.language) }
@@ -145,6 +146,47 @@ struct BrightnessSection: View {
                         .font(.system(size: 9))
                         .foregroundStyle(.orange)
                 }
+                hiDPIControls(display)
+            }
+        }
+    }
+
+    /// Reaching past the sizes macOS offers: every mode the display reports,
+    /// and — on a monitor that hides its HiDPI sizes — the override that makes
+    /// macOS offer them.
+    ///
+    /// ponytail: English only, like the rest of what this fork adds.
+    @ViewBuilder
+    private func hiDPIControls(_ display: BrightnessDisplay) -> some View {
+        Toggle("Show every mode this display reports", isOn: Binding(
+            get: { resolutions.showsEveryMode },
+            set: { resolutions.showsEveryMode = $0 }
+        ))
+        .toggleStyle(.switch)
+        .controlSize(.mini)
+        .font(.system(size: 9.5))
+        .help("Includes the modes macOS marks unusable for the desktop. Some of them are sharp; some show nothing at all.")
+
+        if resolutions.canForceHiDPI(display.id) {
+            if resolutions.hasHiDPIOverride(display.id) {
+                Text("HiDPI override in place — restart to use it.")
+                    .font(.system(size: 9))
+                    .foregroundStyle(.secondary)
+            } else {
+                Button("Force HiDPI on this display…") {
+                    if resolutions.forceHiDPI(on: display.id, name: display.name) {
+                        hiDPINotice = "Written. Restart the Mac for macOS to read it."
+                    } else {
+                        hiDPINotice = "The override was not written."
+                    }
+                }
+                .font(.system(size: 9.5))
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+                .help("Writes a display override under /Library/Displays. Needs your password, and a restart.")
+            }
+            if let hiDPINotice {
+                Text(hiDPINotice).font(.system(size: 9)).foregroundStyle(.secondary)
             }
         }
     }
