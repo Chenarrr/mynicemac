@@ -76,5 +76,15 @@ enum DisplayModesTests {
         let picked = DisplayModesSupport.selectable(shapes, hiDPIOnly: true, keeping: scaled(1280, 720))
         expect(picked.contains { $0.width == 1280 && $0.height == 720 },
                "a 4:3 size should not take the slot from the 16:9 one on a 16:9 screen")
+
+        // Rotation: kIOFBSetTransform in the low half, the angle's own index
+        // in the high half. Anything but the four right angles is refused.
+        expect(DisplayRotationSupport.option(for: 0) == 0x0000_0400, "standard is transform zero")
+        expect(DisplayRotationSupport.option(for: 90) == 0x0001_0400, "90° is selector one")
+        expect(DisplayRotationSupport.option(for: 180) == 0x0002_0400, "180° is selector two")
+        expect(DisplayRotationSupport.option(for: 270) == 0x0003_0400, "270° is selector three")
+        expect(DisplayRotationSupport.option(for: -90) == 0x0003_0400, "-90° is the same as 270°")
+        expect(DisplayRotationSupport.option(for: 450) == 0x0001_0400, "angles wrap at a full turn")
+        expect(DisplayRotationSupport.option(for: 45) == nil, "a display takes right angles only")
     }
 }

@@ -32,6 +32,7 @@ struct BrightnessSection: View {
                         .font(.system(size: 10.5))
                         .foregroundStyle(.red)
                 }
+                DisplayArrangementView()
                 if service.brightnessOSDSupported {
                     Divider()
                     Toggle(strings.osdToggle, isOn: $brightnessOSDEnabled)
@@ -53,6 +54,7 @@ struct BrightnessSection: View {
             .onAppear {
                 service.refresh()
                 resolutions.refresh()
+                DisplayArrangementService.shared.refresh()
             }
         }
     }

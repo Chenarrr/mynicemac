@@ -126,3 +126,20 @@ enum DisplayModesSupport {
         return distances.min { $0.1 < $1.1 }?.0 ?? 0
     }
 }
+
+/// The rotation request IOKit takes, worked out on its own so it can be
+/// checked without a display attached.
+///
+/// `kIOFBSetTransform` in the low half of the options word, the rotation
+/// selector in the high half — IOGraphicsTypes.h's own arrangement, and the
+/// only interface there has ever been for this.
+enum DisplayRotationSupport {
+    static let setTransform: UInt32 = 0x00000400
+    static let angles = [0, 90, 180, 270]
+
+    static func option(for degrees: Int) -> UInt32? {
+        let normalized = ((degrees % 360) + 360) % 360
+        guard let index = angles.firstIndex(of: normalized) else { return nil }
+        return setTransform | (UInt32(index) << 16)
+    }
+}
