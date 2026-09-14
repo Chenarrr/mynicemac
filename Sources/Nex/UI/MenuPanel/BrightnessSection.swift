@@ -90,6 +90,7 @@ struct BrightnessSection: View {
             }
             if display.isActive {
                 resolutionRow(display)
+                DisplayColorProfilePicker(displayID: display.id)
                 adjustmentsRow(display)
             }
             if display.isActive, service.supportsDDCControls(display.id) {
