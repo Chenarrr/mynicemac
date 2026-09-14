@@ -300,26 +300,26 @@ struct MetricsTests {
         expect(FeatureStrings.clipboard(.tr).clickRowShortcut == "Satıra tıkla",
                "clipboard visual shortcut exposes row click in Turkish")
         let featureTitles: [(AppLanguage, String, String, String, String)] = [
-            (.enUS, "Clipboard", "Window layout", "Utilities", "Alerts"),
-            (.ptBR, "Clipboard", "Layout de janelas", "Utilitários", "Alertas"),
-            (.tr, "Pano", "Pencere yerleşimi", "Araçlar", "Uyarılar"),
-            (.es, "Portapapeles", "Diseño de ventanas", "Utilidades", "Alertas"),
-            (.de, "Zwischenablage", "Fensterlayout", "Dienstprogramme", "Warnungen"),
-            (.fr, "Presse-papiers", "Disposition des fenêtres", "Utilitaires", "Alertes"),
-            (.it, "Appunti", "Layout finestre", "Utilità", "Avvisi"),
-            (.ja, "クリップボード", "ウインドウ配置", "ユーティリティ", "アラート"),
-            (.ko, "클립보드", "윈도우 정렬", "유틸리티", "알림"),
-            (.ru, "Буфер обмена", "Раскладка окон", "Утилиты", "Оповещения"),
-            (.zhHans, "剪贴板", "窗口布局", "实用工具", "提醒"),
-            (.zhTW, "剪貼簿", "視窗排列", "工具程式", "提醒"),
-            (.zhHK, "剪貼簿", "視窗排列", "工具", "提示"),
+            (.enUS, "Clipboard", "Window layout", "Capture & clipboard", "Alerts"),
+            (.ptBR, "Clipboard", "Layout de janelas", "Captura e área de transferência", "Alertas"),
+            (.tr, "Pano", "Pencere yerleşimi", "Yakalama ve pano", "Uyarılar"),
+            (.es, "Portapapeles", "Diseño de ventanas", "Captura y portapapeles", "Alertas"),
+            (.de, "Zwischenablage", "Fensterlayout", "Aufnahme und Zwischenablage", "Warnungen"),
+            (.fr, "Presse-papiers", "Disposition des fenêtres", "Capture et presse-papiers", "Alertes"),
+            (.it, "Appunti", "Layout finestre", "Acquisizione e appunti", "Avvisi"),
+            (.ja, "クリップボード", "ウインドウ配置", "キャプチャとクリップボード", "アラート"),
+            (.ko, "클립보드", "윈도우 정렬", "캡처 및 클립보드", "알림"),
+            (.ru, "Буфер обмена", "Раскладка окон", "Съёмка и буфер обмена", "Оповещения"),
+            (.zhHans, "剪贴板", "窗口布局", "截取与剪贴板", "提醒"),
+            (.zhTW, "剪貼簿", "視窗排列", "擷取與剪貼板", "提醒"),
+            (.zhHK, "剪貼簿", "視窗排列", "擷取與剪貼簿", "提示"),
         ]
         for (language, clipboardTitle, windowTitle, utilitiesTitle, alertsTitle) in featureTitles {
             expect(FeatureStrings.clipboard(language).title == clipboardTitle,
                    "\(language.rawValue) clipboard title is localized")
             expect(FeatureStrings.windowLayout(language).title == windowTitle,
                    "\(language.rawValue) window layout title is localized")
-            expect(FeatureStrings.settingsCategories(language).utilities == utilitiesTitle,
+            expect(FeatureStrings.settingsCategories(language).capture == utilitiesTitle,
                    "\(language.rawValue) settings category title is localized")
             expect(FeatureStrings.monitorAlerts(language).section == alertsTitle,
                    "\(language.rawValue) monitor alert section is localized")
@@ -15796,7 +15796,7 @@ struct MetricsTests {
         for language in AppLanguage.allCases {
             let categoryValues = Mirror(reflecting: FeatureStrings.settingsCategories(language)).children
                 .compactMap { $0.value as? String }
-            expect(categoryValues.count == 6 && categoryValues.allSatisfy { !$0.isEmpty },
+            expect(categoryValues.count == 8 && categoryValues.allSatisfy { !$0.isEmpty },
                    "every Settings category name is set for \(language.rawValue)")
             let superKeyValues = Mirror(reflecting: FeatureStrings.superKey(language)).children
                 .compactMap { $0.value as? String }

@@ -76,6 +76,13 @@ enum SettingsDirectory {
                                        featureKeywords: AppFeature.allCases.map {
                                         ($0, [$0.hubTitle(s, hub: FeatureStrings.hub(language))])
                                        }),
+            ]),
+            // The Mac itself: its screens, its power and its sensors.
+            (categories.hardware, [
+                SettingsDirectoryItem(page: .displays, title: "Displays", icon: "display",
+                                       keywords: ["Displays", "Resolution", "HiDPI", "Colour profile",
+                                                  "Color profile", "Mirror", "Rotation", "Virtual display",
+                                                  "Picture in Picture", "Automatic brightness"]),
                 SettingsDirectoryItem(page: .energy, title: s.tabEnergy, icon: "bolt.fill",
                                        featureKeywords: [
                                         (.keepAwake, [s.keepAwakeTitle, s.clamshellTitle,
@@ -97,10 +104,6 @@ enum SettingsDirectory {
                                         (.bluetoothSleep, [FeatureStrings.bluetoothSleep(language).pageTitle,
                                                            FeatureStrings.bluetoothSleep(language).enable]),
                                        ]),
-                SettingsDirectoryItem(page: .displays, title: "Displays", icon: "display",
-                                       keywords: ["Displays", "Resolution", "HiDPI", "Colour profile",
-                                                  "Color profile", "Mirror", "Rotation", "Virtual display",
-                                                  "Picture in Picture", "Automatic brightness"]),
                 SettingsDirectoryItem(page: .monitor, title: s.tabMonitor, icon: "chart.line.uptrend.xyaxis",
                                        keywords: [s.menuBarSpacingLabel, s.menuBarHideIconToggle],
                                        featureKeywords: [
@@ -108,7 +111,39 @@ enum SettingsDirectory {
                                         (.fanControl, [FeatureStrings.fanControl(language).menuBarTitle]),
                                        ]),
             ]),
-            (categories.windowsControls, [
+            (categories.windows, [
+                SettingsDirectoryItem(page: .windowLayout,
+                                      title: FeatureStrings.windowLayout(language).title,
+                                      icon: "rectangle.3.group",
+                                      keywords: [s.dockClickCycleWindows,
+                                                 FeatureStrings.windowLayout(language).edgeSnapEnable,
+                                                 FeatureStrings.windowLayout(language).gestureEnable,
+                                                 FeatureStrings.windowLayout(language).gestureResize]),
+                SettingsDirectoryItem(page: .switcher, title: s.tabSwitcher, icon: "rectangle.on.rectangle",
+                                       featureKeywords: [
+                                        (.switcher, [s.switcherEnable, s.switcherWindowlessApps,
+                                                     s.switcherShowShortcutHints,
+                                                     FeatureStrings.switcherAppRules(language).listTitle,
+                                                     FeatureStrings.switcherAppRules(language)
+                                                        .showWithoutWindows,
+                                                     FeatureStrings.switcherAppRules(language).windowsOnly,
+                                                     FeatureStrings.switcherAppRules(language).hidden]),
+                                        (.dockClick, [s.dockClickMinimize, s.dockClickHide,
+                                                      s.dockClickCycleWindows]),
+                                        (.dockPreview,
+                                         [FeatureStrings.windowPreviewExclusions(language).listTitle]),
+                                       ]),
+                SettingsDirectoryItem(page: .autoQuit, title: s.autoQuitName, icon: "xmark.rectangle",
+                                      keywords: [s.autoQuitEnable]),
+                SettingsDirectoryItem(page: .quitProtection,
+                                      title: quitProtection.name,
+                                      icon: "shield.lefthalf.filled",
+                                      keywords: [quitProtection.description, "⌘Q", "⌘W",
+                                                 quitProtection.hold, quitProtection.doublePress,
+                                                 quitProtection.extraModifier]),
+            ]),
+            // Mouse and keyboard, and what is typed with them.
+            (categories.input, [
                 SettingsDirectoryItem(page: .mouse, title: s.tabMouse, icon: "computermouse",
                                        featureKeywords: [
                                         (.scrollInverter, [s.invertMouseScroll, s.invertVerticalScroll,
@@ -129,37 +164,64 @@ enum SettingsDirectory {
                                           FeatureStrings.mouseClickDebounce(language).windowLabel,
                                           "debounce"]),
                                        ]),
-                SettingsDirectoryItem(page: .switcher, title: s.tabSwitcher, icon: "rectangle.on.rectangle",
-                                       featureKeywords: [
-                                        (.switcher, [s.switcherEnable, s.switcherWindowlessApps,
-                                                     s.switcherShowShortcutHints,
-                                                     FeatureStrings.switcherAppRules(language).listTitle,
-                                                     FeatureStrings.switcherAppRules(language)
-                                                        .showWithoutWindows,
-                                                     FeatureStrings.switcherAppRules(language).windowsOnly,
-                                                     FeatureStrings.switcherAppRules(language).hidden]),
-                                        (.dockClick, [s.dockClickMinimize, s.dockClickHide,
-                                                      s.dockClickCycleWindows]),
-                                        (.dockPreview,
-                                         [FeatureStrings.windowPreviewExclusions(language).listTitle]),
-                                       ]),
-                SettingsDirectoryItem(page: .windowLayout,
-                                      title: FeatureStrings.windowLayout(language).title,
-                                      icon: "rectangle.3.group",
-                                      keywords: [s.dockClickCycleWindows,
-                                                 FeatureStrings.windowLayout(language).edgeSnapEnable,
-                                                 FeatureStrings.windowLayout(language).gestureEnable,
-                                                 FeatureStrings.windowLayout(language).gestureResize]),
-                SettingsDirectoryItem(page: .autoQuit, title: s.autoQuitName, icon: "xmark.rectangle",
-                                      keywords: [s.autoQuitEnable]),
-                SettingsDirectoryItem(page: .quitProtection,
-                                      title: quitProtection.name,
-                                      icon: "shield.lefthalf.filled",
-                                      keywords: [quitProtection.description, "⌘Q", "⌘W",
-                                                 quitProtection.hold, quitProtection.doublePress,
-                                                 quitProtection.extraModifier]),
+                SettingsDirectoryItem(page: .keyDebounce, title: s.keyDebounceName, icon: "keyboard"),
+                SettingsDirectoryItem(page: .superKey,
+                                      title: FeatureStrings.superKey(language).pageTitle,
+                                      icon: superKeySource.systemImage,
+                                      keywords: SuperKeySource.allCases.map {
+                                          FeatureStrings.superKey(language).sourceLabel($0)
+                                      }),
+                SettingsDirectoryItem(page: .textSnippets,
+                                      title: FeatureStrings.snippets(language).pageTitle,
+                                      icon: "text.append",
+                                      keywords: [FeatureStrings.snippets(language).triggerLabel,
+                                                 FeatureStrings.snippets(language).addButton]),
             ]),
-            (categories.files, [
+            // The ways a person reaches something without leaving the keyboard
+            // or the pointer.
+            (categories.launchers, [
+                SettingsDirectoryItem(page: .commandBar,
+                                      title: FeatureStrings.commandBar(language).pageTitle,
+                                      icon: "command",
+                                      keywords: [FeatureStrings.commandBar(language).openButton,
+                                                 FeatureStrings.commandBar(language).searchPlaceholder,
+                                                 FeatureStrings.commandBar(language).appCenterTitle,
+                                                 FeatureStrings.commandBar(language).appAliasLabel]),
+                SettingsDirectoryItem(page: .radialMenu,
+                                      title: FeatureStrings.radialMenu(language).pageTitle,
+                                      icon: "circle.grid.cross",
+                                      keywords: [FeatureStrings.radialMenu(language).addButton,
+                                                 FeatureStrings.radialMenu(language).kindApp,
+                                                 FeatureStrings.radialMenu(language).kindMedia,
+                                                 FeatureStrings.radialMenu(language).kindSubmenu,
+                                                 FeatureStrings.radialMenu(language).mouseTriggerRequirement]),
+                SettingsDirectoryItem(page: .quickTools, title: s.quickToolsTab, icon: "wand.and.rays",
+                                       featureKeywords: [
+                                        (.quickLauncher, [s.launcherName]),
+                                        (.micMute, [s.micMuteName, s.micMuteMenuBarToggle]),
+                                        (.quickToggles, [FeatureStrings.quickToggles(language).pageTitle,
+                                                         FeatureStrings.quickToggles(language)
+                                                            .darkModeToDark,
+                                                         FeatureStrings.quickToggles(language)
+                                                            .emptyTrashTitle,
+                                                         FeatureStrings.brightness(language)
+                                                            .keyboardLight]),
+                                        (.cameraPreview,
+                                         [FeatureStrings.cameraPreview(language).pageTitle]),
+                                        (.scratchpad, [FeatureStrings.scratchpad(language).pageTitle]),
+                                        (.cleaningMode, [s.cleaningMenuItem, s.cleaningKeepScreenVisibleToggle]),
+                                       ]),
+                // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
+                                      keywords: ["Nexpad", "Nexwall", "wallpaper", "app grid", "launchpad", "shortcut"]),
+            ]),
+            // Taking something off the screen, and carrying it somewhere.
+            (categories.capture, [
+                SettingsDirectoryItem(page: .screenshot,
+                                       title: FeatureStrings.screenshot(language).screenCaptureTitle,
+                                       icon: "camera.viewfinder",
+                                       featureKeywords: SettingsSearchSupport
+                                        .screenCaptureFeatureKeywords(s, language: language)),
                 SettingsDirectoryItem(page: .clipboard, title: FeatureStrings.clipboard(language).title,
                                        icon: "doc.on.clipboard",
                                        featureKeywords: [
@@ -190,6 +252,7 @@ enum SettingsDirectory {
                                       keywords: ["PDF", "GIF", "PNG", "JPEG", "convert", "resize", "watermark",
                                                  "rename", "profile", "fit", "fill", "crop",
                                                  s.mediaStartConvertPDF, s.ocrName]),
+                SettingsDirectoryItem(page: .urlCleaner, title: s.urlCleanerName, icon: "link"),
             ]),
             // Everything about the apps installed on the Mac lives together:
             // what is out of date, what is junk and what should go.
@@ -201,71 +264,17 @@ enum SettingsDirectory {
                                                  FeatureStrings.appUpdates(language).frequencyLabel,
                                                  FeatureStrings.appUpdates(language).appStoreBadge,
                                                  s.homebrewName]),
+                SettingsDirectoryItem(page: .homebrew, title: s.homebrewName, icon: "shippingbox"),
                 SettingsDirectoryItem(page: .cleaner, title: s.cleanerName, icon: "sparkles",
                                       keywords: [s.cleanerScheduleTitle,
                                                  FeatureStrings.whatsAppDownloads(language).title,
                                                  FeatureStrings.whatsAppDownloads(language).automatic,
                                                  FeatureStrings.whatsAppDownloads(language).fileTypes]),
-                SettingsDirectoryItem(page: .homebrew, title: s.homebrewName, icon: "shippingbox"),
                 SettingsDirectoryItem(page: .uninstaller, title: s.uninstallerName, icon: "trash"),
                 SettingsDirectoryItem(page: .killProcess,
                                       title: FeatureStrings.killProcess(language).pageTitle,
                                       icon: "xmark.octagon",
                                       keywords: ["force quit", "process", "cpu", "memory", "kill"]),
-            ]),
-            (categories.utilities, [
-                // ponytail: English only, like the rest of what this fork adds.
-                SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
-                                      keywords: ["Nexpad", "Nexwall", "wallpaper", "app grid", "launchpad", "shortcut"]),
-                SettingsDirectoryItem(page: .commandBar,
-                                      title: FeatureStrings.commandBar(language).pageTitle,
-                                      icon: "command",
-                                      keywords: [FeatureStrings.commandBar(language).openButton,
-                                                 FeatureStrings.commandBar(language).searchPlaceholder,
-                                                 FeatureStrings.commandBar(language).appCenterTitle,
-                                                 FeatureStrings.commandBar(language).appAliasLabel]),
-                SettingsDirectoryItem(page: .quickTools, title: s.quickToolsTab, icon: "wand.and.rays",
-                                       featureKeywords: [
-                                        (.quickLauncher, [s.launcherName]),
-                                        (.micMute, [s.micMuteName, s.micMuteMenuBarToggle]),
-                                        (.quickToggles, [FeatureStrings.quickToggles(language).pageTitle,
-                                                         FeatureStrings.quickToggles(language)
-                                                            .darkModeToDark,
-                                                         FeatureStrings.quickToggles(language)
-                                                            .emptyTrashTitle,
-                                                         FeatureStrings.brightness(language)
-                                                            .keyboardLight]),
-                                        (.cameraPreview,
-                                         [FeatureStrings.cameraPreview(language).pageTitle]),
-                                        (.scratchpad, [FeatureStrings.scratchpad(language).pageTitle]),
-                                        (.cleaningMode, [s.cleaningMenuItem, s.cleaningKeepScreenVisibleToggle]),
-                                       ]),
-                SettingsDirectoryItem(page: .screenshot,
-                                       title: FeatureStrings.screenshot(language).screenCaptureTitle,
-                                       icon: "camera.viewfinder",
-                                       featureKeywords: SettingsSearchSupport
-                                        .screenCaptureFeatureKeywords(s, language: language)),
-                SettingsDirectoryItem(page: .urlCleaner, title: s.urlCleanerName, icon: "link"),
-                SettingsDirectoryItem(page: .keyDebounce, title: s.keyDebounceName, icon: "keyboard"),
-                SettingsDirectoryItem(page: .superKey,
-                                      title: FeatureStrings.superKey(language).pageTitle,
-                                      icon: superKeySource.systemImage,
-                                      keywords: SuperKeySource.allCases.map {
-                                          FeatureStrings.superKey(language).sourceLabel($0)
-                                      }),
-                SettingsDirectoryItem(page: .textSnippets,
-                                      title: FeatureStrings.snippets(language).pageTitle,
-                                      icon: "text.append",
-                                      keywords: [FeatureStrings.snippets(language).triggerLabel,
-                                                 FeatureStrings.snippets(language).addButton]),
-                SettingsDirectoryItem(page: .radialMenu,
-                                      title: FeatureStrings.radialMenu(language).pageTitle,
-                                      icon: "circle.grid.cross",
-                                      keywords: [FeatureStrings.radialMenu(language).addButton,
-                                                 FeatureStrings.radialMenu(language).kindApp,
-                                                 FeatureStrings.radialMenu(language).kindMedia,
-                                                 FeatureStrings.radialMenu(language).kindSubmenu,
-                                                 FeatureStrings.radialMenu(language).mouseTriggerRequirement]),
             ]),
             (categories.app, [
                 SettingsDirectoryItem(page: .shortcuts, title: s.shortcutsPageTitle, icon: "command",
@@ -279,6 +288,7 @@ enum SettingsDirectory {
                                                  s.discordIntroJoinButton,
                                                  s.communityIntroFollowButton]),
             ]),
+
         ]
     }
 }

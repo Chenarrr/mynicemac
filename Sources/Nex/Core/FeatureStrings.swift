@@ -118,9 +118,11 @@ struct MixerFeatureStrings {
 extension SettingsCategoryStrings {
     static let ko = SettingsCategoryStrings(
         essentials: "기본 기능",
-        windowsControls: "윈도우 및 제어",
-        files: "파일",
-        utilities: "유틸리티",
+        hardware: "하드웨어",
+        windows: "윈도우",
+        input: "입력",
+        launchers: "실행기",
+        capture: "캡처 및 클립보드",
         app: "앱",
         appManagement: "앱 관리"
     )
@@ -297,116 +299,146 @@ extension MonitorAlertFeatureStrings {
 
 struct SettingsCategoryStrings {
     let essentials: String
-    let windowsControls: String
-    let files: String
-    let utilities: String
+    /// The screens, the power and the sensors: what this Mac is made of.
+    let hardware: String
+    let windows: String
+    /// Mouse and keyboard, and what is typed with them.
+    let input: String
+    /// The ways a person reaches something: the bar, the wheel, the grid.
+    let launchers: String
+    /// Taking something off the screen and carrying it somewhere.
+    let capture: String
     let app: String
     let appManagement: String
 
     static let enUS = SettingsCategoryStrings(
         essentials: "Essentials",
-        windowsControls: "Window controls",
-        files: "Files",
-        utilities: "Utilities",
+        hardware: "Hardware",
+        windows: "Windows",
+        input: "Input",
+        launchers: "Launchers",
+        capture: "Capture & clipboard",
         app: "App",
         appManagement: "App management"
     )
 
     static let ptBR = SettingsCategoryStrings(
         essentials: "Essenciais",
-        windowsControls: "Janelas e controles",
-        files: "Arquivos",
-        utilities: "Utilitários",
+        hardware: "Hardware",
+        windows: "Janelas",
+        input: "Entrada",
+        launchers: "Lançadores",
+        capture: "Captura e área de transferência",
         app: "App",
         appManagement: "Gestão de apps"
     )
 
     static let tr = SettingsCategoryStrings(
         essentials: "Temel",
-        windowsControls: "Pencereler ve denetimler",
-        files: "Dosyalar",
-        utilities: "Araçlar",
+        hardware: "Donanım",
+        windows: "Pencereler",
+        input: "Giriş",
+        launchers: "Başlatıcılar",
+        capture: "Yakalama ve pano",
         app: "Uygulama",
         appManagement: "Uygulama yönetimi"
     )
 
     static let ru = SettingsCategoryStrings(
         essentials: "Основное",
-        windowsControls: "Окна и управление",
-        files: "Файлы",
-        utilities: "Утилиты",
+        hardware: "Оборудование",
+        windows: "Окна",
+        input: "Ввод",
+        launchers: "Запуск",
+        capture: "Съёмка и буфер обмена",
         app: "Приложение",
         appManagement: "Управление приложениями"
     )
 
     static let es = SettingsCategoryStrings(
         essentials: "Esenciales",
-        windowsControls: "Ventanas y controles",
-        files: "Archivos",
-        utilities: "Utilidades",
+        hardware: "Hardware",
+        windows: "Ventanas",
+        input: "Entrada",
+        launchers: "Lanzadores",
+        capture: "Captura y portapapeles",
         app: "App",
         appManagement: "Gestión de apps"
     )
 
     static let de = SettingsCategoryStrings(
         essentials: "Grundlagen",
-        windowsControls: "Fenster und Steuerung",
-        files: "Dateien",
-        utilities: "Dienstprogramme",
+        hardware: "Hardware",
+        windows: "Fenster",
+        input: "Eingabe",
+        launchers: "Starter",
+        capture: "Aufnahme und Zwischenablage",
         app: "App",
         appManagement: "App-Verwaltung"
     )
 
     static let fr = SettingsCategoryStrings(
         essentials: "Essentiel",
-        windowsControls: "Fenêtres et contrôles",
-        files: "Fichiers",
-        utilities: "Utilitaires",
+        hardware: "Matériel",
+        windows: "Fenêtres",
+        input: "Saisie",
+        launchers: "Lanceurs",
+        capture: "Capture et presse-papiers",
         app: "App",
         appManagement: "Gestion des apps"
     )
 
     static let it = SettingsCategoryStrings(
         essentials: "Essenziali",
-        windowsControls: "Finestre e controlli",
-        files: "File",
-        utilities: "Utilità",
+        hardware: "Hardware",
+        windows: "Finestre",
+        input: "Input",
+        launchers: "Avvio",
+        capture: "Acquisizione e appunti",
         app: "App",
         appManagement: "Gestione delle app"
     )
 
     static let ja = SettingsCategoryStrings(
         essentials: "基本機能",
-        windowsControls: "ウインドウと操作",
-        files: "ファイル",
-        utilities: "ユーティリティ",
+        hardware: "ハードウェア",
+        windows: "ウインドウ",
+        input: "入力",
+        launchers: "ランチャー",
+        capture: "キャプチャとクリップボード",
         app: "App",
         appManagement: "Appの管理"
     )
 
     static let zhHans = SettingsCategoryStrings(
         essentials: "基础功能",
-        windowsControls: "窗口与控制",
-        files: "文件",
-        utilities: "实用工具",
+        hardware: "硬件",
+        windows: "窗口",
+        input: "输入",
+        launchers: "启动器",
+        capture: "截取与剪贴板",
         app: "App",
         appManagement: "App 管理"
     )
 
     static let zhTW = SettingsCategoryStrings(
         essentials: "基本功能",
-        windowsControls: "視窗與控制",
-        files: "檔案",
-        utilities: "工具程式",
+        hardware: "硬體",
+        windows: "視窗",
+        input: "輸入",
+        launchers: "啟動器",
+        capture: "擷取與剪貼板",
         app: "App",
         appManagement: "App 管理"
     )
 
     static let zhHK = SettingsCategoryStrings(
         essentials: "基本功能",
-        windowsControls: "視窗及控制",
-        files: "檔案",
-        utilities: "工具",
+        hardware: "硬件",
+        windows: "視窗",
+        input: "輸入",
+        launchers: "啟動器",
+        capture: "擷取與剪貼簿",
         app: "App",
         appManagement: "App 管理"
     )
