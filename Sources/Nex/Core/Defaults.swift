@@ -425,6 +425,7 @@ enum DefaultsKey {
     static let windowLayoutHiddenActions = "windowLayoutHiddenActions" // comma-separated action ids hidden from the grid
     static let windowLayoutWindowGap = "windowLayoutWindowGap" // px between adjacent snapped windows
     static let windowLayoutRepeatBehavior = "windowLayoutRepeatBehavior"
+    static let windowLayoutEdgeSnapDistance = "windowLayoutEdgeSnapDistance" // points from an edge that still snap
     static let windowLayoutIgnoredApps = "windowLayoutIgnoredApps" // bundle ids Window Layout never moves
     static let windowLayoutTodoEnabled = "windowLayoutTodoEnabled"
     static let windowLayoutTodoApp = "windowLayoutTodoApp" // bundle id that keeps the reserved strip
@@ -1149,6 +1150,7 @@ enum Defaults {
         DefaultsKey.menuBarHideIconWithMetrics: false,
         DefaultsKey.windowLayoutHiddenActions: "",
         DefaultsKey.windowLayoutWindowGap: 0,
+        DefaultsKey.windowLayoutEdgeSnapDistance: 12,
         DefaultsKey.windowLayoutScreenGap: 0,
         DefaultsKey.menuBarMetricOrder: defaultMenuBarMetricOrder.joined(separator: ","),
         DefaultsKey.menuBarCombineTemperatures: true,

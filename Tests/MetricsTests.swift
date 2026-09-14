@@ -6390,6 +6390,20 @@ struct MetricsTests {
                                                     previousAction: .topHalf,
                                                     behavior: .stay) == .topHalf,
                "do-nothing behaviour keeps the window exactly where it is")
+        // The edge-snap distance is a person's choice, and anything that is
+        // not one of the offered distances falls back to the normal one.
+        let snapDefaults = UserDefaults.standard
+        let savedSnap = snapDefaults.object(forKey: DefaultsKey.windowLayoutEdgeSnapDistance)
+        snapDefaults.set(24, forKey: DefaultsKey.windowLayoutEdgeSnapDistance)
+        expect(WindowEdgeSnapSupport.storedDistance(snapDefaults) == 24, "a chosen distance is used")
+        snapDefaults.set(999, forKey: DefaultsKey.windowLayoutEdgeSnapDistance)
+        expect(WindowEdgeSnapSupport.storedDistance(snapDefaults)
+               == WindowEdgeSnapSupport.activationDistance,
+               "a distance nobody offered falls back to the normal one")
+        snapDefaults.removeObject(forKey: DefaultsKey.windowLayoutEdgeSnapDistance)
+        if let savedSnap { snapDefaults.set(savedSnap, forKey: DefaultsKey.windowLayoutEdgeSnapDistance) }
+        expect(WindowEdgeSnapSupport.distanceTitle(6) == "Tight", "each distance reads as words")
+
         expect(WindowLayoutRepeatBehavior.fallback == .cycleSizes,
                "cycling is the default, the way Rectangle ships it")
         // The ignore list is matched the way bundle identifiers compare:

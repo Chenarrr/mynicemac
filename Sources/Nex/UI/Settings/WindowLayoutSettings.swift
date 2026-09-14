@@ -18,6 +18,7 @@ struct WindowLayoutSettings: View {
     @AppStorage(DefaultsKey.windowLayoutWindowGap) private var windowGap = 0
     @AppStorage(DefaultsKey.windowLayoutRepeatBehavior) private var repeatBehavior =
         WindowLayoutRepeatBehavior.fallback.rawValue
+    @AppStorage(DefaultsKey.windowLayoutEdgeSnapDistance) private var edgeSnapDistance = 12.0
     @AppStorage(DefaultsKey.windowLayoutTodoEnabled) private var todoEnabled = false
     @AppStorage(DefaultsKey.windowLayoutTodoApp) private var todoApp = ""
     @AppStorage(DefaultsKey.windowLayoutTodoSide) private var todoSide =
@@ -61,6 +62,12 @@ struct WindowLayoutSettings: View {
                 Text(text.edgeSnapCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Picker("How close to an edge counts", selection: $edgeSnapDistance) {
+                    ForEach(WindowEdgeSnapSupport.distanceChoices, id: \.self) { distance in
+                        Text("\(WindowEdgeSnapSupport.distanceTitle(distance)) · \(Int(distance)) pt")
+                            .tag(Double(distance))
+                    }
+                }
                 WindowEdgeSnapZonePicker(disabledZonesStorage: $edgeSnapDisabledZones,
                                          text: text,
                                          resetTitle: l10n.s.shortcutReset)

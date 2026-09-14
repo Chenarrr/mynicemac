@@ -1457,6 +1457,7 @@ final class WindowLayoutService: ObservableObject {
         }
         return WindowEdgeSnapSupport.target(at: appKitPoint,
                                             screens: screens,
+                                            distance: WindowEdgeSnapSupport.storedDistance(),
                                             enabledZones: enabledEdgeSnapZones)
     }
 

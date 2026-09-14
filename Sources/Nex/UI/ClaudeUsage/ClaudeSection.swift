@@ -13,6 +13,7 @@ struct ClaudeSection: View {
     @State private var isVerifying = false
     @State private var local: ClaudeLocalUsage.Summary?
     @State private var cadence = ClaudeKeychainCadence.stored()
+    @AppStorage(DefaultsKey.claudeRefreshInterval) private var pollInterval = 60.0
     var collapsible = true
 
     var body: some View {
@@ -26,6 +27,9 @@ struct ClaudeSection: View {
                     }
                 }
                 addAccountControls
+                if !store.accounts.isEmpty {
+                    pollIntervalPicker
+                }
                 if store.accounts.contains(where: { $0.kind == .claudeCode }) {
                     keychainCadencePicker
                 }
@@ -197,6 +201,30 @@ struct ClaudeSection: View {
                 store.update(updated)
             }
         )
+    }
+
+    /// How often the panel asks the API. The numbers move slowly, so the
+    /// default is gentle; the panel refreshes on open whatever this says.
+    private var pollIntervalPicker: some View {
+        HStack(spacing: 6) {
+            Text("Refresh every")
+                .font(.system(size: 10))
+            Picker("", selection: $pollInterval) {
+                Text("15 seconds").tag(15.0)
+                Text("30 seconds").tag(30.0)
+                Text("1 minute").tag(60.0)
+                Text("5 minutes").tag(300.0)
+                Text("15 minutes").tag(900.0)
+            }
+            .labelsHidden()
+            .controlSize(.mini)
+            .font(.system(size: 10))
+            .frame(maxWidth: 130)
+            .onChange(of: pollInterval) { _, _ in
+                // The timer is built from the interval, so it is rebuilt.
+                store.start()
+            }
+        }
     }
 
     /// How often the Claude Code keychain item may be read. Every read can

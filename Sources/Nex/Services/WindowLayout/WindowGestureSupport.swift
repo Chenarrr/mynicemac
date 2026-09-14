@@ -390,6 +390,25 @@ struct WindowEdgeSnapTarget: Equatable {
 
 enum WindowEdgeSnapSupport {
     static let activationDistance: CGFloat = 12
+    /// How close to an edge the pointer must come, as a person can choose it.
+    /// Tight asks for a deliberate push into the corner; wide catches a drag
+    /// that only leans that way.
+    static let distanceChoices: [CGFloat] = [6, 12, 24, 40]
+
+    static func distanceTitle(_ distance: CGFloat) -> String {
+        switch distance {
+        case 6: return "Tight"
+        case 24: return "Generous"
+        case 40: return "Wide"
+        default: return "Normal"
+        }
+    }
+
+    /// The chosen distance, or the normal one when nothing is stored.
+    static func storedDistance(_ defaults: UserDefaults = .standard) -> CGFloat {
+        let stored = CGFloat(defaults.double(forKey: DefaultsKey.windowLayoutEdgeSnapDistance))
+        return distanceChoices.contains(stored) ? stored : activationDistance
+    }
     static let resizeCornerDistance: CGFloat = 12
     static let resizeEdgeDistance: CGFloat = 5
     static let desktopAndDockSettingsURL = URL(
