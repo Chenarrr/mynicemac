@@ -38,6 +38,9 @@ struct VirtualDisplaysView: View {
                             .font(.system(size: 9))
                             .foregroundStyle(.secondary)
                         Spacer()
+                        if let id = service.liveDisplayIDs[spec.id] {
+                            DisplayStreamButton(displayID: id, name: spec.name)
+                        }
                         if !service.isLive(spec) {
                             Text("off").font(.system(size: 9)).foregroundStyle(.orange)
                         }
