@@ -1,5 +1,58 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
-- Initial build.
+### Window layout
+
+- A repeated shortcut cycles sizes, the way Rectangle does: Left Half again
+  makes a third, again makes two thirds, again comes back to the half. The
+  right side and the centre cycle the same way, and Settings picks between
+  cycling, pushing the window onto the next display, and doing nothing.
+- An ignore list for apps that manage their own windows. Shortcuts, the layout
+  menu and edge snapping all skip them, and a shortcut says so rather than
+  reaching past the app in front for whatever was there before.
+- Todo mode: a chosen app keeps a strip down one side of the screen — which
+  side and how wide are settings — and every other placement happens in what
+  is left. The layout menu carries the switch.
+- How close to an edge a drag has to come before it snaps is now a setting,
+  from tight to wide.
+- How long a double-click zoom takes is a setting too, from none to slow.
+
+### Displays
+
+- A Displays page in Settings, with every display's controls in one place.
+- Mirror every display onto the main one or give each its own picture, and
+  choose which display the menu bar lives on.
+- Rotation, for a display whose driver offers it. Few do on Apple silicon, so
+  the row appears only where it works and a refusal is reported, never hidden.
+- A colour profile per display, from the profiles installed on this Mac.
+- The automatic brightness switch, for a display with an ambient light sensor.
+- A switch to show every mode a display reports, including the ones macOS
+  marks unusable for the desktop.
+- Force HiDPI on an external monitor that hides its HiDPI sizes: one button
+  writes the display override, which needs your password and a restart.
+- Virtual displays — somewhere to park windows, a desktop for a Mac with no
+  screen — saved and made again at every launch.
+- Any display can be shown live in a floating window, Picture in Picture for a
+  screen. Closing the window stops the capture.
+
+### Claude usage
+
+- The keychain is asked on your own cadence: weekly, monthly, every three
+  months, or only when you press refresh.
+- Waking the Mac, logging back in and the screens waking all refresh the
+  panel, so the numbers are today's by the time it is opened. That refresh
+  reads the keychain only when the cadence allows, so it adds no password
+  dialogs.
+- How often the panel asks the API is a setting, from 15 seconds to 15 minutes.
+
+### Settings
+
+- Named profiles: save a whole set of settings under a name and switch between
+  them. Switching replaces every setting and relaunches, as importing a backup
+  does.
+- The sidebar is grouped again: Essentials, Hardware, Windows, Input,
+  Launchers, Capture & clipboard, App management and App. Utilities no longer
+  holds nine unrelated pages.
+- Monitor alerts pick how long a reading has to hold before alerting —
+  straight away, or up to a minute.
