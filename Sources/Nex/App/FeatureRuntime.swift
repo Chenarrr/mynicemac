@@ -229,7 +229,11 @@ final class FeatureRuntime: ObservableObject {
             KeepAwakeManager.shared.syncWithFeatures()
             HotkeyManager.shared.syncWithPreferences()
         },
-        .brightness: { BrightnessService.shared.syncWithPreferences() },
+        .brightness: {
+            BrightnessService.shared.syncWithPreferences()
+            // The virtual display list is main-actor state; this map is not.
+            Task { @MainActor in VirtualDisplayService.shared.syncWithPreferences() }
+        },
         .extraBrightness: { ExtraBrightnessService.shared.syncWithPreferences() },
         .bluetoothSleep: { BluetoothSleepService.shared.syncWithPreferences() },
         .quickLauncher: { QuickLauncherService.shared.syncWithPreferences() },

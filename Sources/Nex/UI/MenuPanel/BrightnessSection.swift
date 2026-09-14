@@ -34,6 +34,10 @@ struct BrightnessSection: View {
                         .foregroundStyle(.red)
                 }
                 DisplayArrangementView()
+                if VirtualDisplayService.isSupported {
+                    Divider()
+                    VirtualDisplaysView()
+                }
                 if service.brightnessOSDSupported {
                     Divider()
                     Toggle(strings.osdToggle, isOn: $brightnessOSDEnabled)
