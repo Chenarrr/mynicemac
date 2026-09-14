@@ -93,6 +93,16 @@ struct BrightnessSection: View {
                 DisplayColorProfilePicker(displayID: display.id)
                 adjustmentsRow(display)
             }
+            if display.isActive, service.supportsAutoBrightness(display.id) {
+                Toggle("Adjust brightness automatically", isOn: Binding(
+                    get: { service.autoBrightnessEnabled(display.id) },
+                    set: { service.setAutoBrightness($0, for: display.id) }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .font(.system(size: 10.5))
+                .help("The display follows the ambient light sensor, the way System Settings' own switch does.")
+            }
             if display.isActive, service.supportsDDCControls(display.id) {
                 ddcControls(display)
             }

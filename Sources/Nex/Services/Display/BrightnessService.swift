@@ -468,6 +468,32 @@ final class BrightnessService: ObservableObject {
         return routes[id]?.method == .ddc
     }
 
+    // MARK: - Automatic brightness
+
+    /// Whether this display has an ambient light sensor behind it. Only a
+    /// built-in panel and a few Apple displays do.
+    func supportsAutoBrightness(_ id: CGDirectDisplayID) -> Bool {
+        BrightnessBridge.hasAmbientLightCompensation?(id) ?? false
+    }
+
+    /// Whether the display is following the light sensor right now.
+    func autoBrightnessEnabled(_ id: CGDirectDisplayID) -> Bool {
+        guard let read = BrightnessBridge.ambientLightCompensationEnabled else { return false }
+        var enabled = false
+        return read(id, &enabled) == 0 && enabled
+    }
+
+    /// The same switch System Settings calls "Automatically adjust
+    /// brightness". Returns false when the symbol is gone from a future macOS,
+    /// which is the whole reason it is resolved at runtime.
+    @discardableResult
+    func setAutoBrightness(_ enabled: Bool, for id: CGDirectDisplayID) -> Bool {
+        guard let set = BrightnessBridge.enableAmbientLightCompensation else { return false }
+        let applied = set(id, enabled) == 0
+        if applied { objectWillChange.send() }
+        return applied
+    }
+
     // MARK: - Display power
 
     var displaySwitchingAvailable: Bool { DisplayConfigurationBridge.configureEnabled != nil }
@@ -1949,8 +1975,18 @@ private enum BrightnessBridge {
     private static let coreDisplayHandle = dlopen(
         "/System/Library/Frameworks/CoreDisplay.framework/CoreDisplay", RTLD_LAZY)
 
+    typealias HasAmbientFn = @convention(c) (UInt32) -> Bool
+    typealias AmbientEnabledFn = @convention(c) (UInt32, UnsafeMutablePointer<Bool>) -> Int32
+    typealias EnableAmbientFn = @convention(c) (UInt32, Bool) -> Int32
+
     static let getBrightness: GetBrightnessFn? =
         symbol(displayServicesHandle, "DisplayServicesGetBrightness")
+    static let hasAmbientLightCompensation: HasAmbientFn? =
+        symbol(displayServicesHandle, "DisplayServicesHasAmbientLightCompensation")
+    static let ambientLightCompensationEnabled: AmbientEnabledFn? =
+        symbol(displayServicesHandle, "DisplayServicesAmbientLightCompensationEnabled")
+    static let enableAmbientLightCompensation: EnableAmbientFn? =
+        symbol(displayServicesHandle, "DisplayServicesEnableAmbientLightCompensation")
     static let setBrightness: SetBrightnessFn? =
         symbol(displayServicesHandle, "DisplayServicesSetBrightness")
     static let createInfoDictionary: CreateInfoDictionaryFn? =
