@@ -20,6 +20,20 @@ enum KeepAwakeAutomationSupport {
         builtInFlags.contains(false)
     }
 
+    /// Whether lid sleep should be disabled right now. One preference, two
+    /// reasons to honour it: an external display is attached (so the lid can
+    /// close and that display keeps going, on battery as well as on the
+    /// charger), or a Keep Awake session is running. The battery floor vetoes
+    /// both, so a closed Mac is always allowed to sleep before it runs flat.
+    static func clamshellDesired(preference: Bool,
+                                 sessionActive: Bool,
+                                 sessionPaused: Bool,
+                                 externalDisplayConnected: Bool,
+                                 batteryBelowLimit: Bool) -> Bool {
+        guard preference, !batteryBelowLimit else { return false }
+        return externalDisplayConnected || (sessionActive && !sessionPaused)
+    }
+
     static func isScreenLocked(sessionDictionary: [String: Any]?) -> Bool {
         guard let value = sessionDictionary?[screenLockedKey] else { return false }
         if let locked = value as? Bool { return locked }

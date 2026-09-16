@@ -36,6 +36,14 @@
 - Any display can be shown live in a floating window, Picture in Picture for a
   screen. Closing the window stops the capture.
 
+### Keep awake
+
+- Closed lid now stands on its own: with an external display attached it holds
+  whether or not a keep awake session runs, so closing the Mac on battery
+  leaves that display working just as it does on the charger. Unplug the
+  display, or fall under the battery protection limit, and normal sleep comes
+  straight back.
+
 ### Claude usage
 
 - The keychain is asked on your own cadence: weekly, monthly, every three

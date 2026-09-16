@@ -30,14 +30,10 @@ final class KeepAwakeManager: ObservableObject {
             guard clamshellPreferred != oldValue else { return }
             UserDefaults.standard.set(clamshellPreferred, forKey: DefaultsKey.clamshellPreferred)
             clamshellSetupFailed = false
-            if clamshellPreferred {
-                if !sessionPausedForScreenLock { applyClamshellPreference() }
-            } else if clamshellActive {
-                clamshellSetupInProgress = false
-                disableClamshell(synchronous: false)
-            } else {
-                clamshellSetupInProgress = false
-            }
+            if !clamshellPreferred { clamshellSetupInProgress = false }
+            syncAutomationMonitoring()
+            syncBatteryWatch()
+            applyClamshellPreference()
         }
     }
 
@@ -69,6 +65,10 @@ final class KeepAwakeManager: ObservableObject {
     /// installed, re-preparing would bounce here forever (and flicker the
     /// caption). One automatic re-acquire per user attempt, then we give up.
     private var clamshellSetupRetried = false
+    /// A `pmset disablesleep 1` call already on its way. `clamshellActive`
+    /// only flips in the completion handler, so without this a timer tick
+    /// landing mid-call would fire a second one.
+    private var clamshellRequestInFlight = false
     /// A reply to a settings change already waiting for the next run loop turn.
     private var preferenceSyncScheduled = false
 
@@ -120,6 +120,8 @@ final class KeepAwakeManager: ObservableObject {
         guard AppFeature.keepAwake.isAvailable else {
             stopAutomationMonitoring()
             if isActive { deactivate(reason: .manual) }
+            if clamshellActive { disableClamshell(synchronous: false) }
+            stopBatteryWatch()
             return
         }
         syncWithPreferences()
@@ -129,6 +131,8 @@ final class KeepAwakeManager: ObservableObject {
         syncAutomationMonitoring()
         if isActive, !sessionPausedForScreenLock { applyAssertions() }
         syncMouseJiggleTimer()
+        syncBatteryWatch()
+        syncClamshell()
     }
 
     /// Called by automation controls so a deliberate preference change can
@@ -165,11 +169,9 @@ final class KeepAwakeManager: ObservableObject {
         } else {
             endDate = nil
         }
-        if !sessionPausedForScreenLock { startBatteryWatch() }
+        syncBatteryWatch()
         syncMouseJiggleTimer()
-        if clamshellPreferred, !sessionPausedForScreenLock {
-            applyClamshellPreference()
-        }
+        applyClamshellPreference()
     }
 
     func activateOnLaunchIfNeeded() {
@@ -196,14 +198,19 @@ final class KeepAwakeManager: ObservableObject {
         endTimer = nil
         endDate = nil
         releaseAssertions()
-        if clamshellActive {
-            disableClamshell(synchronous: reason == .quit)
-        }
         sessionTrigger = nil
         activeAutomationConditions.removeAll()
         isActive = false
         sessionPausedForScreenLock = false
-        stopBatteryWatch()
+        if reason == .quit {
+            if clamshellActive { disableClamshell(synchronous: true) }
+            stopBatteryWatch()
+        } else {
+            // An attached external display outlives the session, so the sync
+            // decides whether sleep really comes back on.
+            syncClamshell()
+            syncBatteryWatch()
+        }
         stopMouseJiggleTimer()
         if hadSession, reason != .quit, reason != .manual {
             onSessionEnded?(reason)
@@ -219,7 +226,8 @@ final class KeepAwakeManager: ObservableObject {
         if runningAppBundleIDs != selectedApps { runningAppBundleIDs = selectedApps }
         syncScreenLockMonitoring()
         let observeScreens = available
-            && UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeExternalDisplay)
+            && (UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeExternalDisplay)
+                || clamshellPreferred)
         let observePower = available
             && UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeConnectedToPower)
         let observeRunningApps = available
@@ -281,8 +289,8 @@ final class KeepAwakeManager: ObservableObject {
         if shouldPause {
             sessionPausedForScreenLock = true
             releaseAssertions()
-            if clamshellActive { disableClamshell(synchronous: false) }
-            stopBatteryWatch()
+            syncClamshell()
+            syncBatteryWatch()
             stopMouseJiggleTimer()
             return
         }
@@ -296,11 +304,11 @@ final class KeepAwakeManager: ObservableObject {
             deactivate(reason: .manual)
             return
         }
-        startBatteryWatch()
+        syncBatteryWatch()
         guard isActive else { return }
         applyAssertions()
         syncMouseJiggleTimer()
-        if clamshellPreferred { applyClamshellPreference() }
+        applyClamshellPreference()
     }
 
     private func setScreenMonitoringEnabled(_ enabled: Bool) {
@@ -365,6 +373,7 @@ final class KeepAwakeManager: ObservableObject {
         let work = DispatchWorkItem { [weak self] in
             self?.automationEvaluationWorkItem = nil
             self?.evaluateAutomation()
+            self?.syncClamshell()
         }
         automationEvaluationWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
@@ -554,21 +563,60 @@ final class KeepAwakeManager: ObservableObject {
 
     // MARK: - Closed lid (pmset disablesleep)
 
-    private func applyClamshellPreference() {
-        // A fresh user-driven attempt (toggle on, or a new session) gets one
-        // automatic setup retry again.
-        clamshellSetupRetried = false
+    /// True while lid sleep should stay off: the preference is on and either
+    /// an external display is attached or a session is running.
+    private func clamshellDesired() -> Bool {
+        guard AppFeature.keepAwake.isAvailable, recoveryCompleted else { return false }
+        return KeepAwakeAutomationSupport.clamshellDesired(
+            preference: clamshellPreferred,
+            sessionActive: isActive,
+            sessionPaused: sessionPausedForScreenLock,
+            externalDisplayConnected: externalDisplayConnectedNow(),
+            batteryBelowLimit: Self.batteryBelowLimit()
+        )
+    }
+
+    /// Fresh display reading, falling back to the last known one when the
+    /// window server cannot be asked right now (it goes quiet around sleep).
+    private func externalDisplayConnectedNow() -> Bool {
+        if let current = Self.hasExternalDisplay() {
+            lastExternalDisplayConnected = current
+        }
+        return lastExternalDisplayConnected ?? false
+    }
+
+    private static func batteryBelowLimit() -> Bool {
+        let limit = Defaults.sanitizedBatteryLimit(
+            UserDefaults.standard.integer(forKey: DefaultsKey.batteryLimit))
+        guard limit > 0,
+              let battery = SystemInfo.batterySnapshot(),
+              battery.isOnBattery else { return false }
+        return battery.percent <= limit
+    }
+
+    /// The one place that brings the real `pmset` state in line with what the
+    /// preferences and the current display/battery situation ask for.
+    private func syncClamshell() {
+        guard clamshellDesired() else {
+            if clamshellActive { disableClamshell(synchronous: false) }
+            return
+        }
         if passwordlessClamshell {
-            if isActive, !sessionPausedForScreenLock {
-                enableClamshell()
-            }
+            enableClamshell()
         } else {
             prepareClamshellPreference()
         }
     }
 
+    private func applyClamshellPreference() {
+        // A fresh user-driven attempt (toggle on, or a new session) gets one
+        // automatic setup retry again.
+        clamshellSetupRetried = false
+        syncClamshell()
+    }
+
     private func prepareClamshellPreference() {
-        guard clamshellPreferred, !clamshellSetupInProgress else { return }
+        guard clamshellDesired(), !clamshellSetupInProgress else { return }
         clamshellSetupInProgress = true
         clamshellSetupFailed = false
 
@@ -597,9 +645,7 @@ final class KeepAwakeManager: ObservableObject {
             return
         }
 
-        if isActive, clamshellPreferred, !sessionPausedForScreenLock {
-            enableClamshell()
-        }
+        syncClamshell()
     }
 
     /// Turns the preference back off and surfaces the error, ending any retry
@@ -613,10 +659,11 @@ final class KeepAwakeManager: ObservableObject {
     }
 
     private func enableClamshell() {
-        guard isActive, clamshellPreferred, !sessionPausedForScreenLock,
-              !clamshellActive else { return }
+        guard clamshellDesired(), !clamshellActive, !clamshellRequestInFlight else { return }
+        clamshellRequestInFlight = true
         Sudoers.pmsetDisableSleep(true) { ok in
             DispatchQueue.main.async {
+                self.clamshellRequestInFlight = false
                 guard ok else {
                     // The rule was reported as working but the real call failed.
                     // Never fall back to a password prompt here: prompting per
@@ -635,11 +682,12 @@ final class KeepAwakeManager: ObservableObject {
                 }
                 self.passwordlessClamshell = true
                 UserDefaults.standard.set(true, forKey: DefaultsKey.sleepDisabledFlag)
-                if self.isActive, self.clamshellPreferred, !self.sessionPausedForScreenLock {
+                if self.clamshellDesired() {
                     self.clamshellActive = true
                 } else {
-                    // The session ended (or the preference flipped) while the
-                    // setup was still running — restore normal sleep.
+                    // The session ended, the display was unplugged or the
+                    // preference flipped while the setup was still running —
+                    // restore normal sleep.
                     self.disableClamshell(synchronous: false)
                 }
             }
@@ -717,6 +765,19 @@ final class KeepAwakeManager: ObservableObject {
 
     // MARK: - Battery protection
 
+    /// The watchdog runs for a live session and for the closed-lid rule,
+    /// which needs the same floor: a closed Mac on battery must be allowed to
+    /// sleep before it runs flat.
+    private func syncBatteryWatch() {
+        let needed = (isActive && !sessionPausedForScreenLock) || clamshellPreferred
+        guard needed else {
+            stopBatteryWatch()
+            return
+        }
+        guard batteryTimer == nil else { return }
+        startBatteryWatch()
+    }
+
     private func startBatteryWatch() {
         stopBatteryWatch()
         let t = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
@@ -734,12 +795,17 @@ final class KeepAwakeManager: ObservableObject {
     }
 
     private func checkBattery() {
-        let limit = Defaults.sanitizedBatteryLimit(UserDefaults.standard.integer(forKey: DefaultsKey.batteryLimit))
-        guard limit > 0, isActive else { return }
-        guard let battery = SystemInfo.batterySnapshot(),
-              battery.isOnBattery,
-              battery.percent <= limit else { return }
-        deactivate(reason: .battery)
+        guard Self.batteryBelowLimit() else {
+            // Back above the floor (charger plugged in, say): the lid rule
+            // may be allowed again.
+            if clamshellPreferred, !clamshellActive { syncClamshell() }
+            return
+        }
+        if isActive {
+            deactivate(reason: .battery)
+            return
+        }
+        syncClamshell()
     }
 
     // MARK: - Optional pointer activity

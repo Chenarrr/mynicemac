@@ -2297,6 +2297,30 @@ struct MetricsTests {
             sessionActive: true,
             automaticSessionActive: false
         ) == .none, "clearing automatic conditions does not end a manual session")
+        expect(!KeepAwakeAutomationSupport.clamshellDesired(
+            preference: false, sessionActive: false, sessionPaused: false,
+            externalDisplayConnected: true, batteryBelowLimit: false
+        ), "the lid rule off leaves sleep alone")
+        expect(KeepAwakeAutomationSupport.clamshellDesired(
+            preference: true, sessionActive: false, sessionPaused: false,
+            externalDisplayConnected: true, batteryBelowLimit: false
+        ), "an external display disables lid sleep with no session running")
+        expect(KeepAwakeAutomationSupport.clamshellDesired(
+            preference: true, sessionActive: true, sessionPaused: false,
+            externalDisplayConnected: false, batteryBelowLimit: false
+        ), "a running session disables lid sleep with no external display")
+        expect(!KeepAwakeAutomationSupport.clamshellDesired(
+            preference: true, sessionActive: false, sessionPaused: false,
+            externalDisplayConnected: false, batteryBelowLimit: false
+        ), "neither a display nor a session, no lid rule")
+        expect(!KeepAwakeAutomationSupport.clamshellDesired(
+            preference: true, sessionActive: true, sessionPaused: false,
+            externalDisplayConnected: true, batteryBelowLimit: true
+        ), "the battery floor releases the lid rule, session or not")
+        expect(!KeepAwakeAutomationSupport.clamshellDesired(
+            preference: true, sessionActive: true, sessionPaused: true,
+            externalDisplayConnected: false, batteryBelowLimit: false
+        ), "a session paused by the lock screen drops the lid rule")
         expect(KeepAwakeAutomationSupport.isScreenLocked(
             sessionDictionary: ["CGSSessionScreenIsLocked": true]
         ), "the Keep Awake lock guard reads a locked session")
@@ -15708,6 +15732,13 @@ struct MetricsTests {
                    "every Keep Awake display sleep string is set for \(language.rawValue)")
             expect(displaySleepValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in Keep Awake display sleep strings (\(language.rawValue))")
+            let clamshellValues = Mirror(
+                reflecting: FeatureStrings.keepAwakeClamshell(language)
+            ).children.compactMap { $0.value as? String }
+            expect(clamshellValues.count == 2 && clamshellValues.allSatisfy { !$0.isEmpty },
+                   "every closed-lid string is set for \(language.rawValue)")
+            expect(clamshellValues.allSatisfy { !$0.contains("—") },
+                   "no em-dash in closed-lid strings (\(language.rawValue))")
             let batteryTimeValues = Mirror(reflecting: FeatureStrings.batteryTime(language)).children
                 .compactMap { $0.value as? String }
             expect(!batteryTimeValues.isEmpty && batteryTimeValues.allSatisfy { !$0.isEmpty },

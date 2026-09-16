@@ -2707,10 +2707,11 @@ struct KeepAwakeCard: View {
         if awake.clamshellActive {
             return l10n.s.clamshellOnCaption
         }
+        let strings = FeatureStrings.keepAwakeClamshell(l10n.language)
         if awake.clamshellPreferred {
-            return l10n.s.clamshellNeedsSession
+            return strings.waitingCaption
         }
-        return awake.passwordlessClamshell ? l10n.s.clamshellReady : l10n.s.clamshellNeedsPassword
+        return strings.caption
     }
 
     private var activeBinding: Binding<Bool> {

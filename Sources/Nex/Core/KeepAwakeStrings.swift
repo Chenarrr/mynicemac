@@ -32,7 +32,30 @@ struct KeepAwakeDisplaySleepStrings {
     let allowDisplaySleepCaption: String
 }
 
+struct KeepAwakeClamshellStrings {
+    let caption: String
+    let waitingCaption: String
+}
+
 extension FeatureStrings {
+    static func keepAwakeClamshell(_ language: AppLanguage) -> KeepAwakeClamshellStrings {
+        switch language {
+        case .enUS: return .enUS
+        case .ptBR: return .ptBR
+        case .tr: return .tr
+        case .ru: return .ru
+        case .es: return .es
+        case .de: return .de
+        case .fr: return .fr
+        case .it: return .it
+        case .ja: return .ja
+        case .ko: return .ko
+        case .zhHans: return .zhHans
+        case .zhTW: return .zhTW
+        case .zhHK: return .zhHK
+        }
+    }
+
     static func keepAwakeAutomation(_ language: AppLanguage) -> KeepAwakeAutomationStrings {
         switch language {
         case .enUS: return .enUS
@@ -68,6 +91,73 @@ extension FeatureStrings {
         case .zhHK: return .zhHK
         }
     }
+}
+
+extension KeepAwakeClamshellStrings {
+    static let enUS = KeepAwakeClamshellStrings(
+        caption: "With an external display attached, or while Keep awake runs. On battery too.",
+        waitingCaption: "Waiting for an external display"
+    )
+
+    static let ptBR = KeepAwakeClamshellStrings(
+        caption: "Com um monitor externo conectado ou enquanto Manter acordado estiver ativo. Na bateria também.",
+        waitingCaption: "Aguardando um monitor externo"
+    )
+
+    static let tr = KeepAwakeClamshellStrings(
+        caption: "Harici ekran bağlıyken veya Uyanık tut çalışırken. Pil ile de.",
+        waitingCaption: "Harici ekran bekleniyor"
+    )
+
+    static let ru = KeepAwakeClamshellStrings(
+        caption: "Когда подключён внешний дисплей или работает режим бодрствования. И от батареи тоже.",
+        waitingCaption: "Ожидание внешнего дисплея"
+    )
+
+    static let es = KeepAwakeClamshellStrings(
+        caption: "Con una pantalla externa conectada o mientras Mantener activo esté en marcha. Con batería también.",
+        waitingCaption: "Esperando una pantalla externa"
+    )
+
+    static let de = KeepAwakeClamshellStrings(
+        caption: "Mit angeschlossenem externen Display oder solange Wach halten läuft. Auch im Akkubetrieb.",
+        waitingCaption: "Warten auf ein externes Display"
+    )
+
+    static let fr = KeepAwakeClamshellStrings(
+        caption: "Avec un écran externe branché, ou pendant que Garder éveillé tourne. Sur batterie aussi.",
+        waitingCaption: "En attente d’un écran externe"
+    )
+
+    static let it = KeepAwakeClamshellStrings(
+        caption: "Con uno schermo esterno collegato o mentre Mantieni sveglio è attivo. Anche a batteria.",
+        waitingCaption: "In attesa di uno schermo esterno"
+    )
+
+    static let ja = KeepAwakeClamshellStrings(
+        caption: "外部ディスプレイの接続中、またはスリープ防止の実行中に有効です。バッテリー駆動でも働きます。",
+        waitingCaption: "外部ディスプレイを待っています"
+    )
+
+    static let ko = KeepAwakeClamshellStrings(
+        caption: "외장 디스플레이가 연결되어 있거나 잠자기 방지가 켜져 있을 때. 배터리에서도 작동합니다.",
+        waitingCaption: "외장 디스플레이를 기다리는 중"
+    )
+
+    static let zhHans = KeepAwakeClamshellStrings(
+        caption: "接有外接显示器时，或保持唤醒运行时生效。用电池时也有效。",
+        waitingCaption: "正在等待外接显示器"
+    )
+
+    static let zhTW = KeepAwakeClamshellStrings(
+        caption: "接上外接顯示器時，或保持喚醒執行時生效。使用電池時也有效。",
+        waitingCaption: "正在等待外接顯示器"
+    )
+
+    static let zhHK = KeepAwakeClamshellStrings(
+        caption: "接咗外接顯示器時，或保持喚醒行緊時生效。用電池時都有效。",
+        waitingCaption: "正在等待外接顯示器"
+    )
 }
 
 extension KeepAwakeDisplaySleepStrings {

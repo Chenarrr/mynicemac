@@ -722,8 +722,12 @@ struct EnergySettings: View {
                     }
                 }
                 Section(l10n.s.clamshellSection) {
-                    Toggle(l10n.s.clamshellTitle, isOn: $awake.clamshellPreferred)
-                        .disabled(awake.clamshellSetupInProgress)
+                    SettingsToggleWithCaption(
+                        title: l10n.s.clamshellTitle,
+                        caption: FeatureStrings.keepAwakeClamshell(l10n.language).caption,
+                        isOn: $awake.clamshellPreferred
+                    )
+                    .disabled(awake.clamshellSetupInProgress)
                     if awake.clamshellSetupInProgress {
                         Text(l10n.s.configuring)
                             .font(.caption)
@@ -733,7 +737,6 @@ struct EnergySettings: View {
                             .font(.caption)
                             .foregroundStyle(.red)
                     }
-                    SettingsCaptionText(l10n.s.clamshellExplanation)
                 }
             }
             if AppFeature.brightness.isAvailable {
