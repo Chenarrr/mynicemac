@@ -95,7 +95,8 @@ enum SuperKeyMappingGuard {
         SuperKeySupport.consistentMappings(
             report,
             property: SuperKeySupport.userMappingProperty,
-            ownedSource: source
+            ownedSource: source,
+            ignoringSources: KeyRemapSupport.appliedSources()
         )
     }
 

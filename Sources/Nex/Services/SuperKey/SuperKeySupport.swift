@@ -184,15 +184,21 @@ enum SuperKeySupport {
     }
 
     /// Returns one safe table only when every matched keyboard has the same
-    /// external mappings. A newly connected keyboard may differ solely by the
+    /// external mappings. Keys remapped by Nex itself are passed in through
+    /// `ignoringSources`: they are per keyboard on purpose, so they neither
+    /// count as foreign nor make two keyboards look inconsistent. A newly
+    /// connected keyboard may differ solely by the
     /// entries this feature already owns; those are removed before comparison
     /// so repair and cleanup can still converge without copying someone else's
     /// device-specific mapping onto every keyboard.
     static func consistentMappings(_ report: String,
                                    property: String,
-                                   ownedSource: SuperKeySource? = nil) -> [SuperKeyMapping]? {
+                                   ownedSource: SuperKeySource? = nil,
+                                   ignoringSources: Set<UInt64> = []) -> [SuperKeyMapping]? {
         let tables = mappingTables(report, property: property).map { mappings in
-            mappings.filter { !isOwnedMapping($0, source: ownedSource) }
+            mappings.filter {
+                !isOwnedMapping($0, source: ownedSource) && !ignoringSources.contains($0.source)
+            }
         }
         guard let first = tables.first,
               tables.dropFirst().allSatisfy({ mappingsMatch($0, first) }) else { return nil }

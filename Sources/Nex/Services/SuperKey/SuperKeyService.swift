@@ -38,6 +38,10 @@ final class SuperKeyService: ObservableObject {
     var onHoldEnded: ((_ released: Bool) -> Void)?
     var isHeld: Bool { stateLock.withLock { state.isHeld } }
 
+    /// Posted after the shared key mapping table was rewritten, so the other
+    /// writer of that table can put its own entries back.
+    static let mappingDidChangeNotification = Notification.Name("com.nex.app.superKeyMappingDidChange")
+
     private let hidutilPath = "/usr/bin/hidutil"
     /// Matches every keyboard, including one plugged in later.
     private let keyboardMatch = "keyboard"
@@ -487,7 +491,8 @@ final class SuperKeyService: ObservableObject {
         guard let existing = SuperKeySupport.consistentMappings(
             report.output,
             property: SuperKeySupport.userMappingProperty,
-            ownedSource: ownedSource
+            ownedSource: ownedSource,
+            ignoringSources: KeyRemapSupport.appliedSources()
         ) else { return .foreignMapping }
         guard !enabled || !SuperKeySupport.hasMappingConflict(
             in: existing,
@@ -546,6 +551,14 @@ final class SuperKeyService: ObservableObject {
         )
         guard readback.status == 0 else { return .systemRefused }
         mappingConfirmed = SuperKeySupport.mappingReportConfirms(readback.output, expected: wanted)
+        // This write covers every keyboard at once, so it drops the per
+        // keyboard entries key remapping owns. Saying so lets them go back on.
+        if mappingConfirmed {
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: Self.mappingDidChangeNotification,
+                                                object: nil)
+            }
+        }
         return mappingConfirmed ? nil : .systemRefused
     }
 
