@@ -19,6 +19,14 @@ struct KeyRemapStrings {
     let testCaption: String
     let testIdle: String
     let rulesFor: String
+    let layoutLabel: String
+    let sendsLabel: String
+    let unchangedOption: String
+    let resetKey: String
+    let keyNotRemappable: String
+    let builtInBadge: String
+    let rulesCountFormat: String
+    let selectKeyHint: String
 }
 
 extension FeatureStrings {
@@ -60,7 +68,15 @@ extension KeyRemapStrings {
         testTitle: "Test it",
         testCaption: "Press any key with this window in front. What Nex sees appears here.",
         testIdle: "Press a key",
-        rulesFor: "Rules"
+        rulesFor: "Rules",
+        layoutLabel: "Layout",
+        sendsLabel: "sends",
+        unchangedOption: "Unchanged",
+        resetKey: "Reset key",
+        keyNotRemappable: "This key cannot be changed by the system.",
+        builtInBadge: "Built-in",
+        rulesCountFormat: "%d changed",
+        selectKeyHint: "Click a key on the picture, or press it on the keyboard."
     )
 
     static let ptBR = KeyRemapStrings(
@@ -81,7 +97,15 @@ extension KeyRemapStrings {
         testTitle: "Testar",
         testCaption: "Pressione uma tecla com esta janela à frente. O que o Nex recebe aparece aqui.",
         testIdle: "Pressione uma tecla",
-        rulesFor: "Regras"
+        rulesFor: "Regras",
+        layoutLabel: "Layout",
+        sendsLabel: "envia",
+        unchangedOption: "Sem alteração",
+        resetKey: "Redefinir tecla",
+        keyNotRemappable: "O sistema não permite alterar esta tecla.",
+        builtInBadge: "Integrado",
+        rulesCountFormat: "%d alteradas",
+        selectKeyHint: "Clique numa tecla da imagem ou pressione-a no teclado."
     )
 
     static let tr = KeyRemapStrings(
@@ -102,7 +126,15 @@ extension KeyRemapStrings {
         testTitle: "Dene",
         testCaption: "Bu pencere öndeyken bir tuşa bas. Nex’in gördüğü burada görünür.",
         testIdle: "Bir tuşa bas",
-        rulesFor: "Kurallar"
+        rulesFor: "Kurallar",
+        layoutLabel: "Düzen",
+        sendsLabel: "gönderir",
+        unchangedOption: "Değişmedi",
+        resetKey: "Tuşu sıfırla",
+        keyNotRemappable: "Bu tuş sistem tarafından değiştirilemez.",
+        builtInBadge: "Yerleşik",
+        rulesCountFormat: "%d değişti",
+        selectKeyHint: "Resimdeki bir tuşa tıkla veya klavyede ona bas."
     )
 
     static let ru = KeyRemapStrings(
@@ -123,7 +155,15 @@ extension KeyRemapStrings {
         testTitle: "Проверка",
         testCaption: "Нажмите любую клавишу, когда это окно впереди. Здесь появится то, что получил Nex.",
         testIdle: "Нажмите клавишу",
-        rulesFor: "Правила"
+        rulesFor: "Правила",
+        layoutLabel: "Раскладка",
+        sendsLabel: "отправляет",
+        unchangedOption: "Без изменений",
+        resetKey: "Сбросить клавишу",
+        keyNotRemappable: "Система не позволяет изменить эту клавишу.",
+        builtInBadge: "Встроенная",
+        rulesCountFormat: "%d изменено",
+        selectKeyHint: "Нажмите клавишу на картинке или на самой клавиатуре."
     )
 
     static let es = KeyRemapStrings(
@@ -144,7 +184,15 @@ extension KeyRemapStrings {
         testTitle: "Probar",
         testCaption: "Pulsa una tecla con esta ventana delante. Lo que Nex recibe aparece aquí.",
         testIdle: "Pulsa una tecla",
-        rulesFor: "Reglas"
+        rulesFor: "Reglas",
+        layoutLabel: "Disposición",
+        sendsLabel: "envía",
+        unchangedOption: "Sin cambios",
+        resetKey: "Restablecer tecla",
+        keyNotRemappable: "El sistema no permite cambiar esta tecla.",
+        builtInBadge: "Integrado",
+        rulesCountFormat: "%d cambiadas",
+        selectKeyHint: "Haz clic en una tecla de la imagen o púlsala en el teclado."
     )
 
     static let de = KeyRemapStrings(
@@ -165,7 +213,15 @@ extension KeyRemapStrings {
         testTitle: "Testen",
         testCaption: "Drücke eine Taste, während dieses Fenster vorn ist. Was Nex bekommt, steht hier.",
         testIdle: "Taste drücken",
-        rulesFor: "Regeln"
+        rulesFor: "Regeln",
+        layoutLabel: "Layout",
+        sendsLabel: "sendet",
+        unchangedOption: "Unverändert",
+        resetKey: "Taste zurücksetzen",
+        keyNotRemappable: "Diese Taste kann das System nicht ändern.",
+        builtInBadge: "Eingebaut",
+        rulesCountFormat: "%d geändert",
+        selectKeyHint: "Klicke eine Taste im Bild an oder drücke sie auf der Tastatur."
     )
 
     static let fr = KeyRemapStrings(
@@ -186,7 +242,15 @@ extension KeyRemapStrings {
         testTitle: "Tester",
         testCaption: "Appuyez sur une touche avec cette fenêtre au premier plan. Ce que Nex reçoit s’affiche ici.",
         testIdle: "Appuyez sur une touche",
-        rulesFor: "Règles"
+        rulesFor: "Règles",
+        layoutLabel: "Disposition",
+        sendsLabel: "envoie",
+        unchangedOption: "Inchangée",
+        resetKey: "Réinitialiser la touche",
+        keyNotRemappable: "Le système ne permet pas de changer cette touche.",
+        builtInBadge: "Intégré",
+        rulesCountFormat: "%d modifiées",
+        selectKeyHint: "Cliquez sur une touche de l’image ou appuyez dessus sur le clavier."
     )
 
     static let it = KeyRemapStrings(
@@ -207,7 +271,15 @@ extension KeyRemapStrings {
         testTitle: "Prova",
         testCaption: "Premi un tasto con questa finestra in primo piano. Qui compare ciò che riceve Nex.",
         testIdle: "Premi un tasto",
-        rulesFor: "Regole"
+        rulesFor: "Regole",
+        layoutLabel: "Layout",
+        sendsLabel: "invia",
+        unchangedOption: "Invariato",
+        resetKey: "Ripristina tasto",
+        keyNotRemappable: "Il sistema non permette di cambiare questo tasto.",
+        builtInBadge: "Integrata",
+        rulesCountFormat: "%d cambiati",
+        selectKeyHint: "Fai clic su un tasto nell’immagine o premilo sulla tastiera."
     )
 
     static let ja = KeyRemapStrings(
@@ -228,7 +300,15 @@ extension KeyRemapStrings {
         testTitle: "テスト",
         testCaption: "このウインドウを前面にしてキーを押してください。Nexが受け取ったキーがここに出ます。",
         testIdle: "キーを押してください",
-        rulesFor: "ルール"
+        rulesFor: "ルール",
+        layoutLabel: "配列",
+        sendsLabel: "→ 送るキー",
+        unchangedOption: "変更なし",
+        resetKey: "キーを戻す",
+        keyNotRemappable: "このキーはシステムでは変更できません。",
+        builtInBadge: "内蔵",
+        rulesCountFormat: "%d 個変更",
+        selectKeyHint: "図のキーをクリックするか、キーボードでそのキーを押してください。"
     )
 
     static let ko = KeyRemapStrings(
@@ -249,7 +329,15 @@ extension KeyRemapStrings {
         testTitle: "테스트",
         testCaption: "이 창이 앞에 있는 상태에서 아무 키나 누르세요. Nex가 받은 키가 여기에 나옵니다.",
         testIdle: "키를 누르세요",
-        rulesFor: "규칙"
+        rulesFor: "규칙",
+        layoutLabel: "배열",
+        sendsLabel: "→ 보낼 키",
+        unchangedOption: "변경 없음",
+        resetKey: "키 되돌리기",
+        keyNotRemappable: "이 키는 시스템에서 바꿀 수 없습니다.",
+        builtInBadge: "내장",
+        rulesCountFormat: "%d개 변경",
+        selectKeyHint: "그림의 키를 클릭하거나 키보드에서 그 키를 누르세요."
     )
 
     static let zhHans = KeyRemapStrings(
@@ -270,7 +358,15 @@ extension KeyRemapStrings {
         testTitle: "测试",
         testCaption: "让此窗口在前面，按任意键。Nex 收到的键会显示在这里。",
         testIdle: "按一个键",
-        rulesFor: "规则"
+        rulesFor: "规则",
+        layoutLabel: "布局",
+        sendsLabel: "发送为",
+        unchangedOption: "不变",
+        resetKey: "重置按键",
+        keyNotRemappable: "系统不允许更改此键。",
+        builtInBadge: "内置",
+        rulesCountFormat: "已更改 %d 个",
+        selectKeyHint: "点击图中的按键，或直接在键盘上按下它。"
     )
 
     static let zhTW = KeyRemapStrings(
@@ -291,7 +387,15 @@ extension KeyRemapStrings {
         testTitle: "測試",
         testCaption: "讓此視窗在前面，按任意鍵。Nex 收到的鍵會顯示在這裡。",
         testIdle: "按一個鍵",
-        rulesFor: "規則"
+        rulesFor: "規則",
+        layoutLabel: "配置",
+        sendsLabel: "送出為",
+        unchangedOption: "不變",
+        resetKey: "重設按鍵",
+        keyNotRemappable: "系統不允許更改此鍵。",
+        builtInBadge: "內建",
+        rulesCountFormat: "已更改 %d 個",
+        selectKeyHint: "點一下圖中的按鍵，或直接在鍵盤上按下它。"
     )
 
     static let zhHK = KeyRemapStrings(
@@ -312,6 +416,14 @@ extension KeyRemapStrings {
         testTitle: "測試",
         testCaption: "等呢個視窗喺前面，撳任何鍵。Nex 收到嘅鍵會喺呢度顯示。",
         testIdle: "撳一個鍵",
-        rulesFor: "規則"
+        rulesFor: "規則",
+        layoutLabel: "配置",
+        sendsLabel: "送出為",
+        unchangedOption: "不變",
+        resetKey: "重設按鍵",
+        keyNotRemappable: "系統唔容許更改呢個鍵。",
+        builtInBadge: "內置",
+        rulesCountFormat: "已更改 %d 個",
+        selectKeyHint: "撳圖中嘅按鍵，或者直接喺鍵盤上撳它。"
     )
 }
