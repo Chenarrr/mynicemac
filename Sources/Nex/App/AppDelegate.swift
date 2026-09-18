@@ -115,6 +115,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             KeepAwakeManager.shared.activateOnLaunchIfNeeded()
         }
         FanControlService.recoverIfNeeded()
+        // The mapping table does not survive a restart, so the rules are
+        // written again here. This is what carries them across a reboot.
+        KeyRemapService.shared.applyAtLaunch()
         // A marker from an earlier build may name a hotkey id this build no
         // longer owns; give it back before any feature decides what to hold,
         // except the ids the switcher is about to take over again, which stay
