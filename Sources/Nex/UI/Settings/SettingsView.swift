@@ -137,6 +137,10 @@ struct SettingsView: View {
 
     private var normalSidebarList: some View {
         List(selection: $router.page) {
+            SettingsBrandHeader { router.page = .about }
+                .listRowInsets(EdgeInsets(top: 6, leading: 8, bottom: 10, trailing: 8))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             ForEach(sidebarSections, id: \.title) { section in
                 let items = section.items.filter {
                     FeatureVisibilitySupport.isPageVisible($0.page) { $0.isAvailable }
@@ -1939,6 +1943,32 @@ struct PermissionRow: View {
         .onDisappear {
             permissions.setActivePermissionSurface(pollingDemandID, visible: false)
         }
+    }
+}
+
+/// The mark, the name and the version at the top of the sidebar. A click
+/// lands on About, where the same badge sits large.
+private struct SettingsBrandHeader: View {
+    let onOpenAbout: () -> Void
+
+    var body: some View {
+        Button(action: onOpenAbout) {
+            HStack(spacing: 10) {
+                BrandBadge(size: 30)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(AppInfo.name)
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(AppInfo.version)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(AppInfo.name) \(AppInfo.version)")
     }
 }
 
