@@ -107,10 +107,14 @@ enum SelfTest {
 
         // Tools/MakeIcon.swift writes the glyph PNGs at BlackHoleGlyph.pointSize.
         // Changing the canvas in one and not the other would squash the glyph.
+        // Measured on the bundled PNG, not on the icon the person picked: a dot
+        // or a letter is drawn live and reports no pixel size, which used to
+        // read here as a 0×0 asset.
         if Bundle.main.url(forResource: "MenuBarIcon", withExtension: "png") == nil {
-            warnings.append("menu bar glyph asset not bundled")
-        } else if let rep = BlackHoleGlyph.image(active: false)?
-            .representations.min(by: { $0.pixelsWide < $1.pixelsWide }) {
+            failures.append("menu bar glyph asset not bundled")
+        } else if let rep = BlackHoleGlyph.bundledMark?.representations
+            .compactMap({ $0 as? NSBitmapImageRep })
+            .min(by: { $0.pixelsWide < $1.pixelsWide }) {
             if rep.pixelsWide != Int(BlackHoleGlyph.pointSize.width)
                 || rep.pixelsHigh != Int(BlackHoleGlyph.pointSize.height) {
                 failures.append("menu bar glyph is \(rep.pixelsWide)×\(rep.pixelsHigh) px at 1x, "

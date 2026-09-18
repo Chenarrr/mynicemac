@@ -684,6 +684,11 @@ enum BlackHoleGlyph {
         return image
     }()
 
+    /// The bundled mark itself, untinted and regardless of the icon the person
+    /// chose. `--selftest` measures this one: the chosen glyph may be a live
+    /// drawing with no pixel size at all.
+    static var bundledMark: NSImage? { base }
+
     static func image(active: Bool) -> NSImage? {
         let tint = KeepAwakeIconTint.current
         guard active else { return idleImage() ?? fallback(active: false) }
