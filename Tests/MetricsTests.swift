@@ -14426,6 +14426,7 @@ struct MetricsTests {
 
         SpeedTestTests.run { expect($0, $1) }
         ClaudeUsageTests.run { expect($0, $1) }
+        PasswordsTests.run { expect($0, $1) }
         ClaudeUsageTests.runCredentialCache { expect($0, $1) }
         ClaudeUsageTests.runInstalledAppsFilter { expect($0, $1) }
         ClaudeUsageTests.runLocalUsage { expect($0, $1) }
@@ -14863,7 +14864,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 61, "feature catalog has 61 features")
+        expect(AppFeature.allCases.count == 62, "feature catalog has 62 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14877,7 +14878,7 @@ struct MetricsTests {
             "keepAwake", "brightness", "extraBrightness", "bluetoothSleep",
             "quickLauncher", "quickToggles", "colorPicker", "screenOCR", "cleaningMode", "mediaTools",
             "cleaner", "uninstaller", "homebrew", "appUpdates", "screenshot", "cameraPreview",
-            "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess",
+            "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess", "passwords",
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall",
@@ -15003,9 +15004,10 @@ struct MetricsTests {
                 && (AppFeature.availabilityDefaults[AppFeature.diskImageInstaller.availabilityKey] as? Bool) == false
                 && (AppFeature.availabilityDefaults[AppFeature.focusFollowsMouse.availabilityKey] as? Bool) == false
                 && (AppFeature.availabilityDefaults[AppFeature.killProcess.availabilityKey] as? Bool) == false
+                && (AppFeature.availabilityDefaults[AppFeature.passwords.availabilityKey] as? Bool) == false
                 && AppFeature.allCases.filter {
                     $0 != .focusFollowsMouse && $0 != .fanControl && $0 != .diskImageInstaller
-                        && $0 != .killProcess
+                        && $0 != .killProcess && $0 != .passwords
                 }.allSatisfy {
                     (AppFeature.availabilityDefaults[$0.availabilityKey] as? Bool) == true
                 },
@@ -15864,6 +15866,13 @@ struct MetricsTests {
                    "every brand icon string is set for \(language.rawValue)")
             expect(brandIconValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in brand icon strings (\(language.rawValue))")
+            let passwordsValues = Mirror(
+                reflecting: FeatureStrings.passwords(language)
+            ).children.compactMap { $0.value as? String }
+            expect(passwordsValues.count == 67 && passwordsValues.allSatisfy { !$0.isEmpty },
+                   "every passwords string is set for \(language.rawValue)")
+            expect(passwordsValues.allSatisfy { !$0.contains("—") },
+                   "no em-dash in passwords strings (\(language.rawValue))")
             let keyRemapValues = Mirror(
                 reflecting: FeatureStrings.keyRemap(language)
             ).children.compactMap { $0.value as? String }
@@ -22682,7 +22691,7 @@ struct MetricsTests {
         expect(CommandBarSource.allCases.map(\.rawValue) == [
             "actions", "apps", "menus", "windows", "quitApps", "settingsPages", "macSettings",
             "snippets", "clipboard", "emoji", "folders", "answers", "calculator",
-            "selection", "links", "files", "killProcess",
+            "selection", "links", "files", "killProcess", "passwords",
         ], "source ids are stable (they persist inside the disabled list)")
         expect(CommandBarSource.actions.isAlwaysOn
                 && CommandBarSource.allCases.filter(\.isAlwaysOn).count == 1,
@@ -24606,7 +24615,7 @@ struct MetricsTests {
         for language in AppLanguage.allCases {
             let commandBarValues = Mirror(reflecting: FeatureStrings.commandBar(language)).children
                 .compactMap { $0.value as? String }
-            expect(commandBarValues.count == 158 && commandBarValues.allSatisfy { !$0.isEmpty },
+            expect(commandBarValues.count == 160 && commandBarValues.allSatisfy { !$0.isEmpty },
                    "every command bar string is set for \(language.rawValue)")
             expect(commandBarValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in visible command bar strings (\(language.rawValue))")

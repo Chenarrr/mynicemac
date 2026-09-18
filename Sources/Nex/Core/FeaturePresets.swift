@@ -95,7 +95,7 @@ extension AppFeature {
              .dockPreview, .dockClick, .shelf:
             return .mouse
         case .switcher, .keyboardDebounce, .keyRemap, .finderCutPaste, .finderRename, .superKey,
-             .quitWindowProtection:
+             .quitWindowProtection, .passwords:
             return .keyboard
         case .textSnippets, .autoQuit:
             return .inputs

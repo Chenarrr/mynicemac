@@ -214,6 +214,10 @@ struct GlobalShortcut: Equatable, Hashable {
     // same free control-option-command layer.
     static let snippetLibraryDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_L),
                                                       modifiers: [.control, .option, .command])
+    // Y, the one letter still free on the control-option-command layer (P
+    // belongs to the screenshot-to-clipboard shortcut, ⌘⇧L to Chrome).
+    static let passwordsDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_Y),
+                                                 modifiers: [.control, .option, .command])
     // Option-Space, the combination mature launchers settled on: one thumb
     // and one finger, mirroring the system search's Command-Space without
     // fighting it for the key. Registered as a hotkey it never types the
@@ -680,6 +684,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
     case keyboardBrightnessIncrease
     case nexpad
     case nexwall
+    case passwords
 
     var id: String { storageKey }
 
@@ -708,6 +713,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .nexwall: return DefaultsKey.nexwallShortcut
         case .scratchpad: return DefaultsKey.scratchpadShortcut
         case .snippetLibrary: return DefaultsKey.snippetLibraryShortcut
+        case .passwords: return DefaultsKey.passwordsShortcut
         case .commandBar: return DefaultsKey.commandBarShortcut
         case .screenRecorder: return DefaultsKey.recorderShortcut
         case .keyboardBrightnessDecrease: return DefaultsKey.keyboardBrightnessDecreaseShortcut
@@ -740,6 +746,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .nexwall: return .nexwallDefault
         case .scratchpad: return .scratchpadDefault
         case .snippetLibrary: return .snippetLibraryDefault
+        case .passwords: return .passwordsDefault
         case .commandBar: return .commandBarDefault
         case .screenRecorder: return .screenRecorderDefault
         case .keyboardBrightnessDecrease: return .keyboardBrightnessDecreaseDefault
@@ -797,6 +804,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .nexwall: return "Nexwall: play or pause"
         case .scratchpad: return FeatureStrings.scratchpad(L10n.shared.language).pageTitle
         case .snippetLibrary: return FeatureStrings.snippets(L10n.shared.language).libraryTitle
+        case .passwords: return FeatureStrings.passwords(L10n.shared.language).pageTitle
         case .commandBar: return FeatureStrings.commandBar(L10n.shared.language).pageTitle
         case .screenRecorder: return FeatureStrings.recorder(L10n.shared.language).pageTitle
         case .keyboardBrightnessDecrease:
@@ -848,6 +856,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .nexwall: return [DefaultsKey.nexwallShortcutEnabled]
         case .scratchpad: return [DefaultsKey.scratchpadShortcutEnabled]
         case .snippetLibrary: return [DefaultsKey.snippetLibraryEnabled]
+        case .passwords: return [DefaultsKey.passwordsEnabled]
         case .commandBar: return [DefaultsKey.commandBarShortcutEnabled]
         case .screenRecorder: return [DefaultsKey.recorderShortcutEnabled]
         case .keyboardBrightnessDecrease, .keyboardBrightnessIncrease:
@@ -880,6 +889,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .nexwall: return .nexwall
         case .scratchpad: return .scratchpad
         case .snippetLibrary: return .textSnippets
+        case .passwords: return .passwords
         case .commandBar: return .commandBar
         case .screenRecorder: return .screenRecorder
         case .keyboardBrightnessDecrease, .keyboardBrightnessIncrease: return .brightness

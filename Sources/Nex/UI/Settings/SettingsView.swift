@@ -360,6 +360,7 @@ struct SettingsView: View {
         case .switcher: SwitcherSettings()
         case .keyDebounce: KeyboardDebounceSettings()
         case .keyRemap: KeyRemapSettings()
+        case .passwords: PasswordsSettings()
         case .superKey: SuperKeySettings()
         case .cutPaste: CutPasteSettings()
         case .autoQuit: AutoQuitSettings()

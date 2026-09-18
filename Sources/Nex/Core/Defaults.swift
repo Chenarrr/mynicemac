@@ -229,6 +229,19 @@ enum DefaultsKey {
     static let keyRemapRules = "keyRemapRules"                 // JSON array of rules
     static let keyRemapAppliedRules = "keyRemapAppliedRules"   // what was last written to the keyboards
     static let keyRemapLayouts = "keyRemapLayouts"             // JSON [deviceID: KeyRemapLayoutForm]
+    static let passwordsEnabled = "passwordsEnabled"
+    static let passwordsShortcut = "passwordsShortcut"
+    static let passwordsServerURL = "passwordsServerURL"
+    static let passwordsEmail = "passwordsEmail"
+    static let passwordsKDF = "passwordsKDF"                       // JSON KDFParams
+    static let passwordsDeviceIdentifier = "passwordsDeviceIdentifier"
+    static let passwordsLockTimeoutMinutes = "passwordsLockTimeoutMinutes" // 0 = never
+    static let passwordsLockOnSleep = "passwordsLockOnSleep"
+    static let passwordsLockOnScreenLock = "passwordsLockOnScreenLock"
+    static let passwordsTouchIDEnabled = "passwordsTouchIDEnabled"
+    static let passwordsPressReturnAfterFill = "passwordsPressReturnAfterFill"
+    static let passwordsLastSync = "passwordsLastSync"             // seconds since 1970
+    static let passwordsAccessTokenExpiry = "passwordsAccessTokenExpiry" // seconds since 1970
     static let keyboardDebounceEnabled = "keyboardDebounceEnabled"
     static let keyboardDebounceWindowMs = "keyboardDebounceWindowMs"
     static let keyboardDebounceKeyWindows = "keyboardDebounceKeyWindows" // comma-separated keyCode:ms
@@ -1072,6 +1085,16 @@ enum Defaults {
         DefaultsKey.keyRemapRules: "",
         DefaultsKey.keyRemapAppliedRules: "",
         DefaultsKey.keyRemapLayouts: "",
+        DefaultsKey.passwordsEnabled: false,
+        DefaultsKey.passwordsShortcut: GlobalShortcut.passwordsDefault.storageValue,
+        DefaultsKey.passwordsServerURL: "",
+        DefaultsKey.passwordsEmail: "",
+        DefaultsKey.passwordsDeviceIdentifier: "",
+        DefaultsKey.passwordsLockTimeoutMinutes: 15,
+        DefaultsKey.passwordsLockOnSleep: true,
+        DefaultsKey.passwordsLockOnScreenLock: true,
+        DefaultsKey.passwordsTouchIDEnabled: false,
+        DefaultsKey.passwordsPressReturnAfterFill: false,
         DefaultsKey.keyboardDebounceEnabled: false,
         DefaultsKey.keyboardDebounceWindowMs: defaultKeyboardDebounceWindowMs,
         DefaultsKey.keyboardDebounceKeyWindows: "",

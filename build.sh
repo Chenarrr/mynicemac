@@ -387,6 +387,12 @@ if (( TEST )); then
         Sources/Nex/Services/KeyRemap/KeyRemapLayout.swift \
         Sources/Nex/Core/KeyRemapStrings.swift \
         Sources/Nex/Core/BrandIconStrings.swift \
+        Sources/Nex/Core/PasswordsStrings.swift \
+        Sources/Nex/Services/Passwords/PasswordsSupport.swift \
+        Sources/Nex/Services/Passwords/PasswordsCrypto.swift \
+        Sources/Nex/Services/Passwords/PasswordsModels.swift \
+        Sources/Nex/Services/Passwords/PasswordsClient.swift \
+        Tests/PasswordsTests.swift \
         Sources/Nex/Services/SuperKey/SuperKeyMappingGuard.swift \
         Sources/Nex/Core/SuperKeyStrings.swift \
         Sources/Nex/Services/SessionActivity.swift \

@@ -194,6 +194,7 @@ final class FeatureRuntime: ObservableObject {
         .mouseClickDebounce: { MouseClickDebounceService.shared.syncWithPreferences() },
         .keyboardDebounce: { KeyboardDebounceService.shared.syncWithPreferences() },
         .keyRemap: { KeyRemapService.shared.syncWithPreferences() },
+        .passwords: { MainActor.assumeIsolated { PasswordsService.shared.syncWithPreferences() } },
         .quitWindowProtection: { QuitProtectionService.shared.syncWithPreferences() },
         .superKey: { SuperKeyService.shared.syncWithPreferences() },
         .textSnippets: {
