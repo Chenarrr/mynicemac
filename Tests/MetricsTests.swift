@@ -2297,6 +2297,75 @@ struct MetricsTests {
             sessionActive: true,
             automaticSessionActive: false
         ) == .none, "clearing automatic conditions does not end a manual session")
+        // MARK: Key remapping
+        let remapDevice = KeyRemapSupport.deviceID(vendorID: 1452, productID: 591)
+        expect(KeyRemapSupport.device(fromID: remapDevice)?.vendorID == 1452
+                && KeyRemapSupport.device(fromID: remapDevice)?.productID == 591,
+               "a device id carries vendor and product back out")
+        expect(KeyRemapSupport.device(fromID: "nonsense") == nil,
+               "a malformed device id is refused")
+        expect(KeyRemapSupport.keyName(KeyRemapSupport.usage(0x39)) == "Caps Lock"
+                && KeyRemapSupport.keyName(KeyRemapSupport.usage(0x29)) == "Escape"
+                && KeyRemapSupport.keyName(KeyRemapSupport.usage(0x6D)) == "F18",
+               "the key catalog names the keys the mapping table uses")
+        expect(Set(KeyRemapSupport.keys.map(\.usage)).count == KeyRemapSupport.keys.count,
+               "no key is offered twice")
+        let capsToEscape = KeyRemapRule(deviceID: remapDevice,
+                                        source: KeyRemapSupport.usage(0x39),
+                                        destination: KeyRemapSupport.usage(0x29))
+        expect(KeyRemapSupport.decodeRules(KeyRemapSupport.encodeRules([capsToEscape]))
+                == [capsToEscape],
+               "a rule survives a round trip through storage")
+        expect(KeyRemapSupport.sanitized([
+            capsToEscape,
+            KeyRemapRule(deviceID: remapDevice,
+                         source: KeyRemapSupport.usage(0x39),
+                         destination: KeyRemapSupport.usage(0x2B)),
+        ]) == [capsToEscape],
+               "one key keeps one destination per keyboard, the first one written")
+        expect(KeyRemapSupport.sanitized([
+            KeyRemapRule(deviceID: remapDevice, source: 0x99, destination: 0x98),
+            KeyRemapRule(deviceID: "bad", source: KeyRemapSupport.usage(0x39),
+                         destination: KeyRemapSupport.usage(0x29)),
+            KeyRemapRule(deviceID: remapDevice,
+                         source: KeyRemapSupport.usage(0x39),
+                         destination: KeyRemapSupport.usage(0x39)),
+        ]).isEmpty, "unknown keys, unknown devices and self mappings are dropped")
+        let superKeyEntry = SuperKeyMapping(source: SuperKeySource.capsLock.usage,
+                                            destination: SuperKeySupport.triggerUsage)
+        let foreignEntry = SuperKeyMapping(source: KeyRemapSupport.usage(0x2B),
+                                           destination: KeyRemapSupport.usage(0x29))
+        let composed = KeyRemapSupport.entries(
+            rules: [capsToEscape,
+                    KeyRemapRule(deviceID: remapDevice,
+                                 source: KeyRemapSupport.usage(0x2B),
+                                 destination: KeyRemapSupport.usage(0x28))],
+            deviceID: remapDevice,
+            sharedEntries: [superKeyEntry],
+            foreignEntries: [foreignEntry]
+        )
+        expect(composed.contains(superKeyEntry) && composed.contains(foreignEntry),
+               "composing a table keeps the super key entry and another app's entry")
+        expect(!composed.contains { $0.source == capsToEscape.source
+                    && $0.destination == capsToEscape.destination },
+               "a rule never overwrites the super key's own key")
+        expect(composed.count == 2,
+               "a rule whose key another app claimed is dropped rather than applied")
+        expect(KeyRemapSupport.entries(rules: [], deviceID: remapDevice,
+                                       sharedEntries: [], foreignEntries: [foreignEntry])
+                == [foreignEntry],
+               "clearing this feature's rules leaves the other entries in place")
+        expect(KeyRemapSupport.matchingArgument(vendorID: 1452, productID: 591)
+                == "{\"VendorID\":1452,\"ProductID\":591}",
+               "the matching argument names one keyboard")
+        expect(SuperKeySupport.consistentMappings(
+            "  RegistryID Key\n  1 UserKeyMapping (\n"
+                + "{HIDKeyboardModifierMappingDst = 30064771113;"
+                + "HIDKeyboardModifierMappingSrc = 30064771129;}\n)",
+            property: SuperKeySupport.userMappingProperty,
+            ignoringSources: [KeyRemapSupport.usage(0x39)]
+        )?.isEmpty == true, "the super key reads past a key Nex remapped itself")
+
         expect(!KeepAwakeAutomationSupport.clamshellDesired(
             preference: false, sessionActive: false, sessionPaused: false,
             externalDisplayConnected: true, batteryBelowLimit: false
@@ -14739,13 +14808,14 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 60, "feature catalog has 60 features")
+        expect(AppFeature.allCases.count == 61, "feature catalog has 61 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
             "switcher", "dockPreview", "dockClick", "windowMaximizer", "windowLayout", "autoQuit",
             "scrollInverter", "focusFollowsMouse", "smoothScroll", "mouseAcceleration", "mouseNavigation", "mouseButtonShortcuts", "middleClick",
-            "mouseClickDebounce", "keyboardDebounce", "textSnippets", "superKey", "quitWindowProtection",
+            "mouseClickDebounce", "keyboardDebounce", "keyRemap", "textSnippets", "superKey",
+            "quitWindowProtection",
             "clipboardHistory", "pastePlain", "finderCutPaste", "finderRename", "shelf", "urlCleaner",
             "diskImageInstaller",
             "mixer", "soundOutputSwitcher", "micMute", "musicBlock",
@@ -15732,6 +15802,13 @@ struct MetricsTests {
                    "every Keep Awake display sleep string is set for \(language.rawValue)")
             expect(displaySleepValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in Keep Awake display sleep strings (\(language.rawValue))")
+            let keyRemapValues = Mirror(
+                reflecting: FeatureStrings.keyRemap(language)
+            ).children.compactMap { $0.value as? String }
+            expect(keyRemapValues.count == 18 && keyRemapValues.allSatisfy { !$0.isEmpty },
+                   "every key remapping string is set for \(language.rawValue)")
+            expect(keyRemapValues.allSatisfy { !$0.contains("—") },
+                   "no em-dash in key remapping strings (\(language.rawValue))")
             let clamshellValues = Mirror(
                 reflecting: FeatureStrings.keepAwakeClamshell(language)
             ).children.compactMap { $0.value as? String }
@@ -15831,7 +15908,7 @@ struct MetricsTests {
                    "every Settings category name is set for \(language.rawValue)")
             let superKeyValues = Mirror(reflecting: FeatureStrings.superKey(language)).children
                 .compactMap { $0.value as? String }
-            expect(superKeyValues.count == 20 && superKeyValues.allSatisfy { !$0.isEmpty },
+            expect(superKeyValues.count == 22 && superKeyValues.allSatisfy { !$0.isEmpty },
                    "every super key string is set for \(language.rawValue)")
             let refusals = SuperKeyMappingFailure.allCases.map {
                 FeatureStrings.superKey(language).mappingFailure($0)
@@ -20381,6 +20458,16 @@ struct MetricsTests {
                                               longHold: true,
                                               repeated: true) == .capsLock,
                "the input-source action switches on a quick press and reserves a hold for Caps Lock")
+        expect(SuperKeySupport.soloEffect(action: .missionControl,
+                                          longHold: false,
+                                          repeated: false) == .missionControl
+                && SuperKeySupport.soloEffect(action: .missionControl,
+                                              longHold: true,
+                                              repeated: false) == .missionControl
+                && SuperKeySupport.soloEffect(action: .missionControl,
+                                              longHold: false,
+                                              repeated: true) == .none,
+               "a tap opens Mission Control, an autorepeat does not reopen it")
         expect(SuperKeySupport.nextInputSourceID(currentID: "abc",
                                                  enabledIDs: ["abc", "pinyin", "kana"]) == "pinyin"
                 && SuperKeySupport.nextInputSourceID(currentID: "kana",

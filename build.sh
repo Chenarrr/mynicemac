@@ -383,6 +383,8 @@ if (( TEST )); then
         Sources/Nex/Services/QuickTools/WindowActivationPolicy.swift \
         Sources/Nex/Services/KeyboardDebounce/KeyboardDebounceSupport.swift \
         Sources/Nex/Services/SuperKey/SuperKeySupport.swift \
+        Sources/Nex/Services/KeyRemap/KeyRemapSupport.swift \
+        Sources/Nex/Core/KeyRemapStrings.swift \
         Sources/Nex/Services/SuperKey/SuperKeyMappingGuard.swift \
         Sources/Nex/Core/SuperKeyStrings.swift \
         Sources/Nex/Services/SessionActivity.swift \
