@@ -17,6 +17,18 @@ struct MonitorSettings: View {
     @AppStorage(DefaultsKey.menuBarMetricAppearance) private var metricAppearance = "values"
     @AppStorage(DefaultsKey.menuBarIconStyle) private var menuBarIconStyle = "mark"
     @AppStorage(DefaultsKey.menuBarIconTinted) private var menuBarIconTinted = false
+
+    private var brandIconStrings: BrandIconStrings { FeatureStrings.brandIcons(l10n.language) }
+
+    private func menuBarIconName(_ style: String) -> String {
+        switch style {
+        case "slash": brandIconStrings.slashOnly
+        case "outline": brandIconStrings.outline
+        case "dot": brandIconStrings.dot
+        case "letter": brandIconStrings.letter
+        default: brandIconStrings.mark
+        }
+    }
     @AppStorage(DefaultsKey.menuBarHideIconWithMetrics) private var hideIconWithMetrics = false
     @AppStorage(DefaultsKey.monitorInterval) private var interval = 2
     @AppStorage(DefaultsKey.temperatureUnit) private var temperatureUnit = TemperatureUnit.celsius.rawValue
@@ -61,14 +73,18 @@ struct MonitorSettings: View {
                     Text(l10n.s.menuBarSpacingCompact).tag("compact")
                 }
                 .pickerStyle(.segmented)
-                // ponytail: English only, like the rest of what this fork adds.
-                Picker("Icon", selection: $menuBarIconStyle) {
-                    Text("Nex mark").tag("mark")
-                    Text("Dot").tag("dot")
-                    Text("N").tag("letter")
+                Picker(brandIconStrings.menuBarIconLabel, selection: $menuBarIconStyle) {
+                    ForEach(BlackHoleGlyph.idleStyles, id: \.self) { style in
+                        HStack(spacing: 6) {
+                            if let preview = BlackHoleGlyph.preview(style: style) {
+                                Image(nsImage: preview)
+                            }
+                            Text(menuBarIconName(style))
+                        }
+                        .tag(style)
+                    }
                 }
-                .pickerStyle(.segmented)
-                Toggle("Tint the icon with the accent colour", isOn: $menuBarIconTinted)
+                Toggle(brandIconStrings.tintToggle, isOn: $menuBarIconTinted)
                 Toggle(l10n.s.menuBarHideIconToggle, isOn: $hideIconWithMetrics)
                 Text(l10n.s.menuBarHideIconCaption)
                     .font(.caption)

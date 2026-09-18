@@ -15857,6 +15857,13 @@ struct MetricsTests {
                    "every Keep Awake display sleep string is set for \(language.rawValue)")
             expect(displaySleepValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in Keep Awake display sleep strings (\(language.rawValue))")
+            let brandIconValues = Mirror(
+                reflecting: FeatureStrings.brandIcons(language)
+            ).children.compactMap { $0.value as? String }
+            expect(brandIconValues.count == 13 && brandIconValues.allSatisfy { !$0.isEmpty },
+                   "every brand icon string is set for \(language.rawValue)")
+            expect(brandIconValues.allSatisfy { !$0.contains("—") },
+                   "no em-dash in brand icon strings (\(language.rawValue))")
             let keyRemapValues = Mirror(
                 reflecting: FeatureStrings.keyRemap(language)
             ).children.compactMap { $0.value as? String }

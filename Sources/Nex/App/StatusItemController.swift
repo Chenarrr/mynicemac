@@ -697,17 +697,80 @@ enum BlackHoleGlyph {
 
     /// The idle glyph the person chose — the mark, a dot, or a plain N — in
     /// the menu bar's own grey, or carrying the accent when asked to.
+    /// The idle choices, in the order Settings offers them.
+    static let idleStyles = ["mark", "slash", "outline", "dot", "letter"]
+
     static func idleImage() -> NSImage? {
         let defaults = UserDefaults.standard
-        let glyph: NSImage?
-        switch defaults.string(forKey: DefaultsKey.menuBarIconStyle) ?? "mark" {
-        case "dot": glyph = fixedSizeSymbol(named: "circle.fill", symbolSize: 9)
-        case "letter": glyph = fixedSizeSymbol(named: "n.square.fill", symbolSize: 14)
-        default: glyph = base
-        }
-        guard let glyph else { return nil }
+        guard let glyph = glyph(style: defaults.string(forKey: DefaultsKey.menuBarIconStyle) ?? "mark")
+        else { return nil }
         guard defaults.bool(forKey: DefaultsKey.menuBarIconTinted) else { return glyph }
         return tintedImage(glyph, color: AppAppearanceController.shared.accentNSColor) ?? glyph
+    }
+
+    private static func glyph(style: String) -> NSImage? {
+        switch style {
+        case "slash": return drawnMark(dot: false, outline: false)
+        case "outline": return drawnMark(dot: true, outline: true)
+        case "dot": return fixedSizeSymbol(named: "circle.fill", symbolSize: 9)
+        case "letter": return fixedSizeSymbol(named: "n.square.fill", symbolSize: 14)
+        default: return base
+        }
+    }
+
+    /// A small rendition for the Settings picker, in the menu bar's grey.
+    static func preview(style: String) -> NSImage? {
+        guard let glyph = glyph(style: style) else { return nil }
+        return tintedImage(glyph, color: .labelColor)
+    }
+
+    /// The slash and dot drawn live from the same corners `NexSlash` uses, so
+    /// the variants match the bundled PNG to the pixel. Outline strokes the
+    /// slash and rings the dot; without the dot it is the bare slash.
+    private static func drawnMark(dot: Bool, outline: Bool) -> NSImage {
+        // Same ink height and drop as Tools/MakeIcon.swift gives the PNG.
+        let inkHeight: CGFloat = 12.5
+        let drop: CGFloat = 1
+        let aspect: CGFloat = 462.0 / 498.0
+        let image = NSImage(size: pointSize, flipped: false) { rect in
+            let width = inkHeight * aspect
+            let origin = NSPoint(x: rect.midX - width / 2,
+                                 y: rect.midY - inkHeight / 2 - drop)
+            let bounds = NSRect(x: origin.x, y: origin.y, width: width, height: inkHeight)
+            let corners: [(CGFloat, CGFloat)] = [
+                (0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639),
+            ]
+            let slash = NSBezierPath()
+            for (index, corner) in corners.enumerated() {
+                // The corners are top-down; the context is bottom-up.
+                let point = NSPoint(x: bounds.minX + corner.0 * bounds.width,
+                                    y: bounds.maxY - corner.1 * bounds.height)
+                index == 0 ? slash.move(to: point) : slash.line(to: point)
+            }
+            slash.close()
+            NSColor.black.set()
+            if outline {
+                slash.lineWidth = 1
+                slash.stroke()
+            } else {
+                slash.fill()
+            }
+            if dot {
+                let side = bounds.width * 0.1818
+                let circle = NSBezierPath(ovalIn: NSRect(x: bounds.maxX - side,
+                                                         y: bounds.minY,
+                                                         width: side, height: side))
+                if outline {
+                    circle.lineWidth = 1
+                    circle.stroke()
+                } else {
+                    circle.fill()
+                }
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 
     static func activeImage(style: KeepAwakeActiveIcon,

@@ -386,6 +386,7 @@ if (( TEST )); then
         Sources/Nex/Services/KeyRemap/KeyRemapSupport.swift \
         Sources/Nex/Services/KeyRemap/KeyRemapLayout.swift \
         Sources/Nex/Core/KeyRemapStrings.swift \
+        Sources/Nex/Core/BrandIconStrings.swift \
         Sources/Nex/Services/SuperKey/SuperKeyMappingGuard.swift \
         Sources/Nex/Core/SuperKeyStrings.swift \
         Sources/Nex/Services/SessionActivity.swift \
