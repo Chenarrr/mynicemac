@@ -81,6 +81,8 @@ struct UpdateShowcaseIntroView: View {
         VStack(spacing: 0) {
             VStack(spacing: 16) {
                 VStack(spacing: 8) {
+                    BrandMark(width: 34, tint: .primary, animated: true)
+                        .padding(.bottom, 6)
                     Text(l10n.s.updateShowcaseTitle)
                         .font(.system(size: 24, weight: .bold))
                         .multilineTextAlignment(.center)

@@ -66,7 +66,9 @@ struct AppUpdatesListView: View {
     private var summaryRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             // No title here: both hosts already name the tool right above,
-            // and repeating it made the card read like a second window.
+            // and repeating it made the card read like a second window. The
+            // mark alone says whose card it is.
+            BrandMark(width: 12, tint: .secondary)
             Text(lastCheckLine)
                 .font(.system(size: compact ? 10.5 : 12))
                 .foregroundStyle(.secondary)

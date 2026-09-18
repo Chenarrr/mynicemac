@@ -82,6 +82,11 @@ struct MainWindow: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            BrandMark(width: 15, tint: .primary)
+                .padding(.horizontal, 4)
+                .help("Nexwall")
+        }
         if pane == .wallpapers, !model.library.allTags.isEmpty {
             ToolbarItem {
                 Menu {

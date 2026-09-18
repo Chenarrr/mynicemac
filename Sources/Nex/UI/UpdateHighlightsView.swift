@@ -198,11 +198,11 @@ private struct UpdateHighlightArtwork: View {
                     .shadow(color: .black.opacity(0.24), radius: 10, y: 5)
                     .padding(14)
             } else {
+                // No picture for this entry: the mark stands in, the same
+                // way the About badge does.
                 ZStack {
                     Theme.spaceGradient
-                    Image(systemName: fallbackSymbol)
-                        .font(.system(size: 44, weight: .medium))
-                        .foregroundStyle(.white)
+                    BrandMark(width: 56, animated: true)
                 }
             }
         }

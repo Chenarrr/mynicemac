@@ -57,9 +57,7 @@ struct UninstallerView: View {
                 .frame(width: 360, height: 200)
                 .overlay(
                     VStack(spacing: 12) {
-                        Image(systemName: "trash.square")
-                            .font(.system(size: 44, weight: .light))
-                            .foregroundStyle(dropTargeted ? Color.accentColor : .secondary)
+                        BrandMark(width: 40, tint: dropTargeted ? Color.accentColor : .secondary)
                         Text(l10n.s.uninstallerDropTitle)
                             .font(.system(size: 16, weight: .semibold))
                         Text(l10n.s.uninstallerDropSubtitle)

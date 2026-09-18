@@ -74,7 +74,8 @@ struct NexpadView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
+            BrandMark(width: 15, tint: .primary)
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             TextField("Search", text: $service.query)
                 .textFieldStyle(.plain)

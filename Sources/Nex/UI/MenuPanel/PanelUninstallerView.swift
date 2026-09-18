@@ -65,6 +65,7 @@ struct PanelUninstallerView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
+            BrandMark(width: 13, tint: .primary)
             Label(l10n.s.uninstallerName, systemImage: "trash")
                 .font(.system(size: 12, weight: .semibold))
             Spacer()
