@@ -36,7 +36,28 @@
 - Any display can be shown live in a floating window, Picture in Picture for a
   screen. Closing the window stops the capture.
 
+### Passwords
+
+- A Bitwarden-protocol client inside Nex, for a Vaultwarden or bitwarden.com
+  account you also use from your phone and other computers. Sign in with the
+  master password and a second step if the account has one; the vault is
+  pulled encrypted, decrypted on this Mac only, and kept encrypted on disk
+  so it opens offline.
+- A shortcut opens a picker filtered to the app or site in front. Return
+  types the username, a tab and the password into the field that had focus;
+  Option-Return types the password alone; Command-C copies it and the
+  clipboard forgets it again after thirty seconds. Authenticator codes show
+  next to the logins that carry one.
+- Locks on its own after a while, when the Mac sleeps and when the screen
+  locks; unlocks with the master password or Touch ID. New logins can be
+  made from Settings and land in the other apps through the server.
+- Logins also appear in the command bar, under Passwords. Ships uninstalled.
+
 ### Key remapping
+
+- Every keyboard is drawn as it is: eleven shapes from MacBook to full-size
+  ANSI and ISO, chosen once per keyboard. Click a key on the picture, say
+  what it sends, and the cap shows it; pressing a real key lights its cap.
 
 - A key can arrive as another key, chosen per keyboard: caps lock as escape,
   right command as F13, a key switched off entirely. It goes through the
@@ -49,6 +70,13 @@
 - The keys with a picture rather than a letter can be a destination too:
   Mission Control, Show Desktop, Launchpad, Spotlight, brightness, and the
   media and volume keys.
+
+### The mark
+
+- The mark now sits in every window that lacked it, at the top of the
+  Settings sidebar with the version, and the menu bar icon comes in five
+  drawn choices with previews. Three more app icons, light, mono and on the
+  accent, can be picked for the Dock.
 
 ### Super key
 
