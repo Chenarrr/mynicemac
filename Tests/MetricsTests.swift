@@ -2355,6 +2355,61 @@ struct MetricsTests {
                                        sharedEntries: [], foreignEntries: [foreignEntry])
                 == [foreignEntry],
                "clearing this feature's rules leaves the other entries in place")
+        for form in KeyRemapLayoutForm.allCases {
+            let keys = KeyRemapLayout.keys(for: form)
+            expect(Set(keys.map(\.usage)).count == keys.count,
+                   "no key is drawn twice on the \(form.rawValue) picture")
+            expect(keys.allSatisfy {
+                KeyRemapLayout.unmappableUsages.contains($0.usage) || KeyRemapSupport.keyName($0.usage) != nil
+            }, "every drawn key on \(form.rawValue) is one a rule can name")
+            expect(keys.allSatisfy { $0.width > 0 && $0.height > 0 && $0.x >= 0 },
+                   "every key on \(form.rawValue) has a size and sits inside the picture")
+            let size = KeyRemapLayout.size(for: form)
+            expect(size.width >= 14 && size.height >= 5,
+                   "the \(form.rawValue) picture is at least five rows and fourteen units wide")
+            // No two caps overlap: the boards are laid out by hand, so this
+            // is what catches a wrong offset.
+            var overlaps = 0
+            for (index, a) in keys.enumerated() {
+                for b in keys[(index + 1)...] {
+                    let apart = a.x + a.width <= b.x + 0.001 || b.x + b.width <= a.x + 0.001
+                        || a.y + a.height <= b.y + 0.001 || b.y + b.height <= a.y + 0.001
+                    if !apart { overlaps += 1 }
+                }
+            }
+            expect(overlaps == 0, "no caps overlap on the \(form.rawValue) picture (\(overlaps) did)")
+        }
+        expect(KeyRemapLayout.keys(for: .isoTKL).contains { $0.usage == KeyRemapSupport.usage(0x64) }
+                && !KeyRemapLayout.keys(for: .ansiTKL).contains { $0.usage == KeyRemapSupport.usage(0x64) },
+               "only the ISO pictures carry the key beside the left Shift")
+        expect(KeyRemapLayout.keys(for: .ansiFull).contains { $0.usage == KeyRemapSupport.usage(0x58) }
+                && !KeyRemapLayout.keys(for: .ansiTKL).contains { $0.usage == KeyRemapSupport.usage(0x58) },
+               "only the full-size pictures carry a number pad")
+        expect(KeyRemapLayout.defaultForm(for: KeyRemapDevice(vendorID: 0, productID: 0,
+                                                              name: "Apple Internal Keyboard",
+                                                              isBuiltIn: true)) == .macBook
+                && KeyRemapLayout.defaultForm(for: KeyRemapDevice(vendorID: 1, productID: 2,
+                                                                 name: "K3", isBuiltIn: false)) == .ansi75,
+               "the built-in keyboard is drawn as a MacBook, an external one as a 75% board")
+        expect(KeyRemapLayout.usage(forKeyCode: 0) == KeyRemapSupport.usage(0x04)
+                && KeyRemapLayout.usage(forKeyCode: 49) == KeyRemapSupport.usage(0x2C)
+                && KeyRemapLayout.usage(forKeyCode: 36) == KeyRemapSupport.usage(0x28)
+                && KeyRemapLayout.usage(forKeyCode: 57) == KeyRemapSupport.usage(0x39)
+                && KeyRemapLayout.usage(forKeyCode: 55) == KeyRemapSupport.usage(0xE3)
+                && KeyRemapLayout.usage(forKeyCode: 54) == KeyRemapSupport.usage(0xE7)
+                && KeyRemapLayout.usage(forKeyCode: 63) == KeyRemapLayout.fnPlaceholder
+                && KeyRemapLayout.usage(forKeyCode: 999) == nil,
+               "key codes from key events find their cap on the picture")
+        expect(KeyRemapLayout.legend(for: KeyRemapSupport.usage(0xE3)) == "⌘"
+                && KeyRemapLayout.legend(for: KeyRemapSupport.usage(0x3A)) == "F1",
+               "caps carry the Mac's symbols where it has them and the key name otherwise")
+        let layoutDefaults = UserDefaults(suiteName: "nex.tests.keyRemapLayouts")!
+        layoutDefaults.removePersistentDomain(forName: "nex.tests.keyRemapLayouts")
+        KeyRemapLayout.store(.isoTKL, deviceID: "1:2", defaults: layoutDefaults)
+        expect(KeyRemapLayout.form(for: KeyRemapDevice(vendorID: 1, productID: 2, name: "x", isBuiltIn: false),
+                                   defaults: layoutDefaults) == .isoTKL,
+               "a chosen layout is remembered per keyboard")
+        layoutDefaults.removePersistentDomain(forName: "nex.tests.keyRemapLayouts")
         expect(KeyRemapSupport.matchingArgument(vendorID: 1452, productID: 591)
                 == "{\"VendorID\":1452,\"ProductID\":591}",
                "the matching argument names one keyboard")
@@ -15805,7 +15860,7 @@ struct MetricsTests {
             let keyRemapValues = Mirror(
                 reflecting: FeatureStrings.keyRemap(language)
             ).children.compactMap { $0.value as? String }
-            expect(keyRemapValues.count == 18 && keyRemapValues.allSatisfy { !$0.isEmpty },
+            expect(keyRemapValues.count == 26 && keyRemapValues.allSatisfy { !$0.isEmpty },
                    "every key remapping string is set for \(language.rawValue)")
             expect(keyRemapValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in key remapping strings (\(language.rawValue))")
