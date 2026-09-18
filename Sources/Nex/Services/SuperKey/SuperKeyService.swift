@@ -786,7 +786,7 @@ final class SuperKeyService: ObservableObject {
         if mouseDownTypes.contains(type) { return .otherKey }
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         if type == .flagsChanged {
-            return keyCode == source.keyCode ? .sourceKey : .otherModifier
+            return source.keyCodes.contains(keyCode) ? .sourceKey : .otherModifier
         }
         guard keyCode == SuperKeySupport.triggerKeyCode else { return .otherKey }
         if type == .keyDown {

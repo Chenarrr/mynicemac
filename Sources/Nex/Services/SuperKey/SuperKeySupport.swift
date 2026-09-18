@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 import Foundation
 
 enum SuperKeySource: String, CaseIterable, Identifiable {
-    case capsLock, rightCommand, rightOption, rightControl, rightShift
+    case capsLock, rightCommand, rightOption, rightControl, rightShift, bothCommands
 
     var id: String { rawValue }
 
@@ -11,39 +11,49 @@ enum SuperKeySource: String, CaseIterable, Identifiable {
         raw.flatMap(SuperKeySource.init(rawValue:)) ?? .capsLock
     }
 
-    var usage: UInt64 {
+    /// The HID usages the source covers. Only `bothCommands` holds two: the
+    /// mapping table, the ownership checks and the cleanup all walk this list,
+    /// so a source with several keys costs nothing extra anywhere else.
+    var usages: [UInt64] {
         switch self {
-        case .capsLock: 0x700000039
-        case .rightControl: 0x7000000E4
-        case .rightShift: 0x7000000E5
-        case .rightOption: 0x7000000E6
-        case .rightCommand: 0x7000000E7
+        case .capsLock: [0x700000039]
+        case .rightControl: [0x7000000E4]
+        case .rightShift: [0x7000000E5]
+        case .rightOption: [0x7000000E6]
+        case .rightCommand: [0x7000000E7]
+        case .bothCommands: [0x7000000E3, 0x7000000E7]
         }
     }
+
+    var usage: UInt64 { usages[0] }
 
     var systemImage: String {
         switch self {
         case .capsLock: "capslock"
-        case .rightCommand: "command"
+        case .rightCommand, .bothCommands: "command"
         case .rightOption: "option"
         case .rightControl: "control"
         case .rightShift: "shift"
         }
     }
 
-    var keyCode: Int64 {
+    var keyCodes: [Int64] {
         switch self {
-        case .capsLock: Int64(kVK_CapsLock)
-        case .rightCommand: Int64(kVK_RightCommand)
-        case .rightOption: Int64(kVK_RightOption)
-        case .rightControl: Int64(kVK_RightControl)
-        case .rightShift: Int64(kVK_RightShift)
+        case .capsLock: [Int64(kVK_CapsLock)]
+        case .rightCommand: [Int64(kVK_RightCommand)]
+        case .rightOption: [Int64(kVK_RightOption)]
+        case .rightControl: [Int64(kVK_RightControl)]
+        case .rightShift: [Int64(kVK_RightShift)]
+        case .bothCommands: [Int64(kVK_Command), Int64(kVK_RightCommand)]
         }
     }
+
+    var keyCode: Int64 { keyCodes[0] }
 
     var symbol: String? {
         switch self {
         case .capsLock: nil
+        case .bothCommands: "⌘⌘"
         case .rightCommand: "⌘"
         case .rightOption: "⌥"
         case .rightControl: "⌃"
@@ -164,7 +174,7 @@ enum SuperKeySupport {
         guard enabled else { return others }
         guard !hasMappingConflict(in: existing, source: source, ownedSource: ownedSource)
         else { return existing }
-        return [SuperKeyMapping(source: source.usage, destination: triggerUsage)] + others
+        return source.usages.map { SuperKeyMapping(source: $0, destination: triggerUsage) } + others
     }
 
     /// The source can have only one destination. A mapping shaped like ours is
@@ -174,7 +184,7 @@ enum SuperKeySupport {
                                    source: SuperKeySource = .capsLock,
                                    ownedSource: SuperKeySource? = nil) -> Bool {
         mappings.contains {
-            $0.source == source.usage
+            source.usages.contains($0.source)
                 && ($0.destination != triggerUsage || source != ownedSource)
         }
     }
@@ -273,7 +283,7 @@ enum SuperKeySupport {
     private static func isOwnedMapping(_ mapping: SuperKeyMapping,
                                        source: SuperKeySource?) -> Bool {
         guard let source else { return false }
-        return mapping.source == source.usage && mapping.destination == triggerUsage
+        return source.usages.contains(mapping.source) && mapping.destination == triggerUsage
     }
 
     private static func number(after field: String, in body: String) -> UInt64? {

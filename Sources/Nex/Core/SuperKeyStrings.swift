@@ -9,6 +9,7 @@ struct SuperKeyStrings {
     let modifierKeysNote: String
     let sourceKey: String
     let capsLockKey: String
+    let bothCommandsKey: String
     let rightKeyFormat: String
     let holdHint: String
     let soloSection: String
@@ -56,6 +57,7 @@ extension FeatureStrings {
 
 extension SuperKeyStrings {
     func sourceLabel(_ source: SuperKeySource) -> String {
+        if source == .bothCommands { return bothCommandsKey }
         guard let symbol = source.symbol else { return capsLockKey }
         return String(format: rightKeyFormat, symbol)
     }
@@ -68,6 +70,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Keep this key set to its default action in System Settings › Keyboard › Modifier Keys.",
         sourceKey: "Key to hold",
         capsLockKey: "Caps Lock",
+        bothCommandsKey: "Both ⌘ keys",
         rightKeyFormat: "Right %@",
         holdHint: "Hold",
         soloSection: "A tap on its own",
@@ -92,6 +95,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Mantenha esta tecla com a ação padrão em Ajustes do Sistema › Teclado › Teclas Modificadoras.",
         sourceKey: "Tecla para segurar",
         capsLockKey: "Caps Lock",
+        bothCommandsKey: "Ambas as teclas ⌘",
         rightKeyFormat: "Direita %@",
         holdHint: "Segure",
         soloSection: "Um toque sozinho",
@@ -116,6 +120,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Bu tuşu Sistem Ayarları › Klavye › Niteleme Tuşları bölümünde varsayılan eyleminde bırakın.",
         sourceKey: "Basılı tutulacak tuş",
         capsLockKey: "Caps Lock",
+        bothCommandsKey: "Her iki ⌘ tuşu",
         rightKeyFormat: "Sağ %@",
         holdHint: "Basılı tutun",
         soloSection: "Tek başına dokunuş",
@@ -140,6 +145,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Оставьте для этой клавиши действие по умолчанию в Системных настройках › Клавиатура › Клавиши-модификаторы.",
         sourceKey: "Клавиша для удержания",
         capsLockKey: "Caps Lock",
+        bothCommandsKey: "Обе клавиши ⌘",
         rightKeyFormat: "Правая %@",
         holdHint: "Удерживайте",
         soloSection: "Одиночное нажатие",
@@ -164,6 +170,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Mantén esta tecla con su acción predeterminada en Ajustes del Sistema › Teclado › Teclas de modificación.",
         sourceKey: "Tecla que mantener pulsada",
         capsLockKey: "Bloq Mayús",
+        bothCommandsKey: "Ambas teclas ⌘",
         rightKeyFormat: "Derecha %@",
         holdHint: "Mantén",
         soloSection: "Un toque suelto",
@@ -188,6 +195,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Lass für diese Taste unter Systemeinstellungen › Tastatur › Sondertasten die Standardaktion eingestellt.",
         sourceKey: "Zu haltende Taste",
         capsLockKey: "Feststelltaste",
+        bothCommandsKey: "Beide ⌘ Tasten",
         rightKeyFormat: "Rechte %@",
         holdHint: "Halten",
         soloSection: "Ein einzelner Tastendruck",
@@ -212,6 +220,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Conservez l’action par défaut de cette touche dans Réglages Système › Clavier › Touches de modification.",
         sourceKey: "Touche à maintenir",
         capsLockKey: "Verr. Maj",
+        bothCommandsKey: "Les deux touches ⌘",
         rightKeyFormat: "%@ droite",
         holdHint: "Maintenez",
         soloSection: "Un appui seul",
@@ -236,6 +245,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "Mantieni l’azione predefinita per questo tasto in Impostazioni di Sistema › Tastiera › Tasti modificatori.",
         sourceKey: "Tasto da tenere premuto",
         capsLockKey: "Blocco Maiuscole",
+        bothCommandsKey: "Entrambi i tasti ⌘",
         rightKeyFormat: "%@ destro",
         holdHint: "Tieni premuto",
         soloSection: "Un tocco da solo",
@@ -260,6 +270,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "システム設定 › キーボード › 修飾キーで、このキーをデフォルトの動作にしてください。",
         sourceKey: "長押しするキー",
         capsLockKey: "Caps Lock",
+        bothCommandsKey: "両方の ⌘ キー",
         rightKeyFormat: "右%@",
         holdHint: "押したまま",
         soloSection: "単独で押したとき",
@@ -284,6 +295,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "시스템 설정 › 키보드 › 보조 키에서 이 키를 기본 동작으로 유지하세요.",
         sourceKey: "길게 누를 키",
         capsLockKey: "Caps Lock",
+        bothCommandsKey: "양쪽 ⌘ 키",
         rightKeyFormat: "오른쪽 %@",
         holdHint: "누른 채로",
         soloSection: "혼자 눌렀을 때",
@@ -308,6 +320,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "请在系统设置 › 键盘 › 修饰键中将此按键保留为默认操作。",
         sourceKey: "要按住的按键",
         capsLockKey: "大写锁定",
+        bothCommandsKey: "两个 ⌘ 键",
         rightKeyFormat: "右侧%@",
         holdHint: "按住",
         soloSection: "单独轻按",
@@ -332,6 +345,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "請在系統設定 › 鍵盤 › 輔助按鍵中將此按鍵保留為預設動作。",
         sourceKey: "要按住的按鍵",
         capsLockKey: "大寫鎖定",
+        bothCommandsKey: "兩個 ⌘ 鍵",
         rightKeyFormat: "右側%@",
         holdHint: "按住",
         soloSection: "單獨輕按",
@@ -356,6 +370,7 @@ extension SuperKeyStrings {
         modifierKeysNote: "請喺系統設定 › 鍵盤 › 輔助按鍵入面將呢個按鍵保留為預設動作。",
         sourceKey: "要按住嘅按鍵",
         capsLockKey: "大寫鎖定",
+        bothCommandsKey: "兩個 ⌘ 鍵",
         rightKeyFormat: "右側%@",
         holdHint: "按住",
         soloSection: "單獨輕撳",
