@@ -1,0 +1,402 @@
+import Foundation
+import LocalAuthentication
+
+enum VaultState: Equatable {
+    case signedOut
+    case locked
+    case unlocked
+}
+
+enum LoginStep: Equatable {
+    case done
+    /// Bitwarden provider numbers: 0 authenticator, 1 email.
+    case twoFactor(providers: [Int], emailHint: String?)
+    case newDeviceOTP
+}
+
+/// The vault on this Mac: the account, the encrypted copy on disk, the keys
+/// while unlocked, and every call to the server. Plaintext lives in `items`
+/// only between unlock and lock.
+@MainActor
+final class PasswordsStore: ObservableObject {
+    static let shared = PasswordsStore()
+
+    @Published private(set) var state: VaultState = .signedOut
+    @Published private(set) var items: [PasswordItem] = []
+    @Published private(set) var folders: [PasswordFolder] = []
+    @Published private(set) var isBusy = false
+    @Published private(set) var lastError: String?
+    @Published private(set) var lastSync: Date?
+    @Published private(set) var sessionExpired = false
+
+    private var userKey: SymmetricKey64?
+    private var pendingLogin: PendingLogin?
+
+    private struct PendingLogin {
+        let client: PasswordsClient
+        let email: String
+        let kdf: KDFParams
+        let masterKey: Data
+        let masterPasswordHash: String
+        var emailCodeSent = false
+    }
+
+    private init() {
+        let defaults = UserDefaults.standard
+        if let interval = defaults.object(forKey: DefaultsKey.passwordsLastSync) as? Double {
+            lastSync = Date(timeIntervalSince1970: interval)
+        }
+        state = PasswordsSecrets.read(.refreshToken) != nil ? .locked : .signedOut
+    }
+
+    // MARK: - Account
+
+    var serverText: String {
+        UserDefaults.standard.string(forKey: DefaultsKey.passwordsServerURL) ?? ""
+    }
+
+    var email: String {
+        UserDefaults.standard.string(forKey: DefaultsKey.passwordsEmail) ?? ""
+    }
+
+    private var kdf: KDFParams? {
+        guard let data = UserDefaults.standard.data(forKey: DefaultsKey.passwordsKDF) else { return nil }
+        return try? JSONDecoder().decode(KDFParams.self, from: data)
+    }
+
+    /// One id per install, made the first time it is needed, so the server's
+    /// device list shows this Mac once.
+    private var deviceIdentifier: String {
+        let defaults = UserDefaults.standard
+        if let existing = defaults.string(forKey: DefaultsKey.passwordsDeviceIdentifier), !existing.isEmpty {
+            return existing
+        }
+        let fresh = UUID().uuidString.lowercased()
+        defaults.set(fresh, forKey: DefaultsKey.passwordsDeviceIdentifier)
+        return fresh
+    }
+
+    private var client: PasswordsClient? {
+        PasswordsServer(text: serverText).map { PasswordsClient(server: $0) }
+    }
+
+    /// The toggle is only ever on after the biometric item was written, and
+    /// reading that item would already ask for a finger, so the toggle is
+    /// the answer.
+    var biometricUnlockAvailable: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.passwordsTouchIDEnabled)
+            && PasswordsSecrets.biometricsAvailable
+    }
+
+    // MARK: - Login
+
+    func beginLogin(serverText: String, email: String, masterPassword: String) async throws -> LoginStep {
+        guard let server = PasswordsServer(text: serverText) else { throw PasswordsError.malformedResponse }
+        let client = PasswordsClient(server: server)
+        let normalized = PasswordsCrypto.normalizedEmail(email)
+        return try await withBusy {
+            let kdf = try await client.prelogin(email: normalized)
+            guard kdf.isSupported else { throw PasswordsError.unsupportedKDF("argon2id") }
+            let (masterKey, hash) = try await Self.derive(password: masterPassword, email: normalized, kdf: kdf)
+            UserDefaults.standard.set(server.base.absoluteString, forKey: DefaultsKey.passwordsServerURL)
+            UserDefaults.standard.set(normalized, forKey: DefaultsKey.passwordsEmail)
+            UserDefaults.standard.set(try? JSONEncoder().encode(kdf), forKey: DefaultsKey.passwordsKDF)
+            pendingLogin = PendingLogin(client: client, email: normalized, kdf: kdf,
+                                        masterKey: masterKey, masterPasswordHash: hash)
+            var grant = PasswordGrant(email: normalized, masterPasswordHash: hash,
+                                      deviceIdentifier: deviceIdentifier)
+            if let remembered = PasswordsSecrets.readString(.twoFactorRemember) {
+                grant.twoFactorToken = remembered
+                grant.twoFactorProvider = 5
+            }
+            return try await finish(try await client.passwordLogin(grant))
+        }
+    }
+
+    /// Asks the server to email the code; Bitwarden only does so on its own
+    /// when email is the sole second factor.
+    func requestEmailCode() async throws {
+        guard var pending = pendingLogin, !pending.emailCodeSent else { return }
+        try await pending.client.sendEmailTwoFactor(email: pending.email,
+                                                    masterPasswordHash: pending.masterPasswordHash,
+                                                    deviceIdentifier: deviceIdentifier)
+        pending.emailCodeSent = true
+        pendingLogin = pending
+    }
+
+    func submitTwoFactor(code: String, provider: Int, remember: Bool) async throws -> LoginStep {
+        guard let pending = pendingLogin else { throw PasswordsError.invalidGrant("") }
+        return try await withBusy {
+            var grant = PasswordGrant(email: pending.email, masterPasswordHash: pending.masterPasswordHash,
+                                      deviceIdentifier: deviceIdentifier)
+            grant.twoFactorToken = code.trimmingCharacters(in: .whitespaces)
+            grant.twoFactorProvider = provider
+            grant.twoFactorRemember = remember
+            return try await finish(try await pending.client.passwordLogin(grant))
+        }
+    }
+
+    func submitNewDeviceOTP(code: String) async throws -> LoginStep {
+        guard let pending = pendingLogin else { throw PasswordsError.invalidGrant("") }
+        return try await withBusy {
+            var grant = PasswordGrant(email: pending.email, masterPasswordHash: pending.masterPasswordHash,
+                                      deviceIdentifier: deviceIdentifier)
+            grant.newDeviceOTP = code.trimmingCharacters(in: .whitespaces)
+            return try await finish(try await pending.client.passwordLogin(grant))
+        }
+    }
+
+    private func finish(_ result: TokenResult) async throws -> LoginStep {
+        switch result {
+        case .twoFactorRequired(let providers, let hint):
+            // A stale remembered device token is what got us here; drop it.
+            PasswordsSecrets.write(nil as String?, to: .twoFactorRemember)
+            return .twoFactor(providers: providers, emailHint: hint)
+        case .newDeviceOTPRequired:
+            return .newDeviceOTP
+        case .success(let token):
+            guard let pending = pendingLogin, let protectedKey = token.key,
+                  let enc = EncString(parsing: protectedKey) else { throw PasswordsError.malformedResponse }
+            let stretched = PasswordsCrypto.stretch(masterKey: pending.masterKey)
+            let keyBytes = try PasswordsCrypto.decrypt(enc, with: stretched)
+            guard let key = SymmetricKey64(bytes: keyBytes) else { throw PasswordsError.cryptoFailure }
+            storeTokens(token)
+            PasswordsSecrets.write(protectedKey, to: .protectedUserKey)
+            if let remember = token.twoFactorToken {
+                PasswordsSecrets.write(remember, to: .twoFactorRemember)
+            }
+            pendingLogin = nil
+            userKey = key
+            sessionExpired = false
+            state = .unlocked
+            try await sync()
+            return .done
+        }
+    }
+
+    private func storeTokens(_ token: TokenResponse) {
+        PasswordsSecrets.write(token.accessToken, to: .accessToken)
+        if let refresh = token.refreshToken { PasswordsSecrets.write(refresh, to: .refreshToken) }
+        UserDefaults.standard.set(Date().timeIntervalSince1970 + Double(token.expiresIn),
+                                  forKey: DefaultsKey.passwordsAccessTokenExpiry)
+    }
+
+    func cancelLogin() {
+        pendingLogin = nil
+    }
+
+    func signOut() {
+        lock()
+        pendingLogin = nil
+        PasswordsSecrets.removeAll()
+        try? FileManager.default.removeItem(at: Self.cacheURL)
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: DefaultsKey.passwordsKDF)
+        defaults.removeObject(forKey: DefaultsKey.passwordsLastSync)
+        defaults.removeObject(forKey: DefaultsKey.passwordsAccessTokenExpiry)
+        defaults.set(false, forKey: DefaultsKey.passwordsTouchIDEnabled)
+        lastSync = nil
+        sessionExpired = false
+        state = .signedOut
+    }
+
+    // MARK: - Lock and unlock
+
+    func lock() {
+        userKey = nil
+        items = []
+        folders = []
+        if state == .unlocked { state = .locked }
+    }
+
+    func unlock(masterPassword: String) async throws {
+        guard let kdf, !email.isEmpty,
+              let protectedKey = PasswordsSecrets.readString(.protectedUserKey),
+              let enc = EncString(parsing: protectedKey) else { throw PasswordsError.locked }
+        try await withBusy {
+            let (masterKey, _) = try await Self.derive(password: masterPassword, email: email, kdf: kdf)
+            let stretched = PasswordsCrypto.stretch(masterKey: masterKey)
+            let keyBytes: Data
+            do { keyBytes = try PasswordsCrypto.decrypt(enc, with: stretched) }
+            catch { throw PasswordsError.invalidGrant("") }
+            guard let key = SymmetricKey64(bytes: keyBytes) else { throw PasswordsError.cryptoFailure }
+            userKey = key
+            state = .unlocked
+            await loadCache()
+            Task { try? await self.sync() }
+        }
+    }
+
+    func unlockWithBiometrics() async throws {
+        let context = LAContext()
+        context.localizedCancelTitle = nil
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else {
+            throw PasswordsError.locked
+        }
+        let reason = "unlock the vault"
+        guard try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason),
+              let bytes = PasswordsSecrets.read(.biometricUserKey, context: context),
+              let key = SymmetricKey64(bytes: bytes) else { throw PasswordsError.locked }
+        userKey = key
+        state = .unlocked
+        await loadCache()
+        Task { try? await self.sync() }
+    }
+
+    /// Whether this is the master password, for the logins that ask again
+    /// before they are used. Nothing changes; the answer is all.
+    func verify(masterPassword: String) async -> Bool {
+        guard let kdf, !email.isEmpty,
+              let protectedKey = PasswordsSecrets.readString(.protectedUserKey),
+              let enc = EncString(parsing: protectedKey),
+              let (masterKey, _) = try? await Self.derive(password: masterPassword, email: email, kdf: kdf)
+        else { return false }
+        let stretched = PasswordsCrypto.stretch(masterKey: masterKey)
+        let ok = (try? PasswordsCrypto.decrypt(enc, with: stretched)) != nil
+        if !ok { lastError = Self.describe(PasswordsError.invalidGrant("")) }
+        return ok
+    }
+
+    /// Touch ID keeps the raw user key behind the fingerprint. Needs the vault
+    /// unlocked, since that is the only time the key is in memory.
+    @discardableResult
+    func setBiometricUnlock(_ enabled: Bool) -> OSStatus {
+        guard enabled else {
+            PasswordsSecrets.write(nil as Data?, to: .biometricUserKey)
+            UserDefaults.standard.set(false, forKey: DefaultsKey.passwordsTouchIDEnabled)
+            return errSecSuccess
+        }
+        guard let userKey else { return errSecInteractionNotAllowed }
+        let status = PasswordsSecrets.write(userKey.bytes, to: .biometricUserKey)
+        UserDefaults.standard.set(status == errSecSuccess, forKey: DefaultsKey.passwordsTouchIDEnabled)
+        return status
+    }
+
+    // MARK: - Sync
+
+    func sync() async throws {
+        guard state == .unlocked, let userKey, let client else { return }
+        try await withBusy {
+            let token = try await validAccessToken(client: client)
+            let data: Data
+            do {
+                data = try await client.sync(accessToken: token)
+            } catch PasswordsError.unauthorized {
+                // The token was refreshed a moment ago and still refused: the
+                // session is gone server-side.
+                markSessionExpired()
+                throw PasswordsError.unauthorized
+            }
+            if PrivateFileStore.createDirectory(at: Self.cacheURL.deletingLastPathComponent()) {
+                _ = PrivateFileStore.write(data, to: Self.cacheURL)
+            }
+            let now = Date()
+            UserDefaults.standard.set(now.timeIntervalSince1970, forKey: DefaultsKey.passwordsLastSync)
+            lastSync = now
+            await publish(data: data, userKey: userKey)
+        }
+    }
+
+    private func validAccessToken(client: PasswordsClient) async throws -> String {
+        let expiry = UserDefaults.standard.double(forKey: DefaultsKey.passwordsAccessTokenExpiry)
+        if let token = PasswordsSecrets.readString(.accessToken), Date().timeIntervalSince1970 < expiry - 60 {
+            return token
+        }
+        guard let refresh = PasswordsSecrets.readString(.refreshToken) else {
+            markSessionExpired()
+            throw PasswordsError.unauthorized
+        }
+        do {
+            let token = try await client.refresh(refreshToken: refresh)
+            storeTokens(token)
+            return token.accessToken
+        } catch PasswordsError.unauthorized {
+            markSessionExpired()
+            throw PasswordsError.unauthorized
+        }
+    }
+
+    /// Signed out server-side, but the cache and the protected key stay, so
+    /// the vault still opens offline with the master password.
+    private func markSessionExpired() {
+        sessionExpired = true
+        PasswordsSecrets.write(nil as String?, to: .accessToken)
+        PasswordsSecrets.write(nil as String?, to: .refreshToken)
+    }
+
+    private func loadCache() async {
+        guard let userKey, let data = try? Data(contentsOf: Self.cacheURL) else { return }
+        await publish(data: data, userKey: userKey)
+    }
+
+    /// Decrypting a few hundred items is quick but not free; it runs off the
+    /// main thread and lands as one update.
+    private func publish(data: Data, userKey: SymmetricKey64) async {
+        let decoded = await Task.detached(priority: .userInitiated) { () -> ([PasswordItem], [PasswordFolder])? in
+            guard let sync = try? PasswordsJSON.decoder().decode(SyncResponse.self, from: data) else { return nil }
+            return (PasswordsDecryptor.items(from: sync, userKey: userKey),
+                    PasswordsDecryptor.folders(from: sync, userKey: userKey))
+        }.value
+        guard let decoded, state == .unlocked else { return }
+        items = decoded.0.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        folders = decoded.1
+    }
+
+    // MARK: - Writing
+
+    func createLogin(name: String, username: String, password: String, uri: String?, totp: String?) async throws {
+        guard state == .unlocked, let userKey, let client else { throw PasswordsError.locked }
+        try await withBusy {
+            let request = try PasswordsDecryptor.request(name: name, username: username, password: password,
+                                                         uri: uri, totp: totp, userKey: userKey)
+            let token = try await validAccessToken(client: client)
+            try await client.createCipher(request, accessToken: token)
+        }
+        try await sync()
+    }
+
+    // MARK: - Helpers
+
+    static var cacheURL: URL {
+        (PrivateFileStore.containerURL ?? FileManager.default.temporaryDirectory)
+            .appendingPathComponent("Passwords", isDirectory: true)
+            .appendingPathComponent("sync.json")
+    }
+
+    /// PBKDF2 at 600k rounds takes a noticeable moment; never on the main
+    /// thread.
+    private static func derive(password: String, email: String, kdf: KDFParams) async throws -> (Data, String) {
+        try await Task.detached(priority: .userInitiated) {
+            let masterKey = try PasswordsCrypto.masterKey(password: password, email: email, kdf: kdf)
+            let hash = try PasswordsCrypto.masterPasswordHash(masterKey: masterKey, password: password)
+            return (masterKey, hash)
+        }.value
+    }
+
+    private func withBusy<T>(_ work: () async throws -> T) async throws -> T {
+        isBusy = true
+        lastError = nil
+        defer { isBusy = false }
+        do {
+            return try await work()
+        } catch {
+            lastError = Self.describe(error)
+            throw error
+        }
+    }
+
+    static func describe(_ error: Error) -> String {
+        guard let failure = error as? PasswordsError else { return error.localizedDescription }
+        switch failure {
+        case .unsupportedKDF: return "This account uses Argon2id, which Nex cannot derive yet. Switch the account to PBKDF2 in the web vault's security settings."
+        case .unsupportedEncType(let type): return "An item uses encryption type \(type), which Nex does not read."
+        case .macMismatch, .cryptoFailure: return "The vault could not be decrypted."
+        case .malformedResponse: return "The server answered with something unexpected."
+        case .unauthorized: return "The session has expired. Sign in again."
+        case .invalidGrant(let text): return text.isEmpty ? "The email or master password is wrong." : text
+        case .http(let code): return "The server answered \(code)."
+        case .locked: return "The vault is locked."
+        case .network(let text): return text
+        }
+    }
+}
