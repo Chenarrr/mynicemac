@@ -92,6 +92,11 @@ enum KeyRemapSupport {
             KeyRemapKey(usage: usage(0x4D), name: "End"),
             KeyRemapKey(usage: usage(0x4B), name: "Page Up"),
             KeyRemapKey(usage: usage(0x4E), name: "Page Down"),
+            KeyRemapKey(usage: usage(0x49), name: "Insert"),
+            KeyRemapKey(usage: usage(0x46), name: "Print Screen"),
+            KeyRemapKey(usage: usage(0x47), name: "Scroll Lock"),
+            KeyRemapKey(usage: usage(0x48), name: "Pause"),
+            KeyRemapKey(usage: usage(0x65), name: "Menu"),
         ]
         // F1 to F12 sit together in the usage table, F13 to F19 follow later.
         for index in 0..<12 {
@@ -136,12 +141,30 @@ enum KeyRemapSupport {
             KeyRemapKey(usage: usage(0x36), name: "Comma"),
             KeyRemapKey(usage: usage(0x37), name: "Period"),
             KeyRemapKey(usage: usage(0x38), name: "Slash"),
+            KeyRemapKey(usage: usage(0x64), name: "Non-US Backslash"),
+            KeyRemapKey(usage: usage(0x32), name: "Non-US #"),
         ])
+        // The number pad, for the boards that have one.
+        keys.append(KeyRemapKey(usage: usage(0x53), name: "Num Lock"))
+        keys.append(KeyRemapKey(usage: usage(0x54), name: "Keypad /"))
+        keys.append(KeyRemapKey(usage: usage(0x55), name: "Keypad *"))
+        keys.append(KeyRemapKey(usage: usage(0x56), name: "Keypad -"))
+        keys.append(KeyRemapKey(usage: usage(0x57), name: "Keypad +"))
+        keys.append(KeyRemapKey(usage: usage(0x58), name: "Keypad Enter"))
+        for index in 0..<9 {
+            keys.append(KeyRemapKey(usage: usage(0x59 + UInt64(index)), name: "Keypad \(index + 1)"))
+        }
+        keys.append(KeyRemapKey(usage: usage(0x62), name: "Keypad 0"))
+        keys.append(KeyRemapKey(usage: usage(0x63), name: "Keypad ."))
+        keys.append(KeyRemapKey(usage: usage(0x67), name: "Keypad ="))
         return keys
     }()
 
+    private static let namesByUsage: [UInt64: String] =
+        Dictionary(uniqueKeysWithValues: keys.map { ($0.usage, $0.name) })
+
     static func keyName(_ usage: UInt64) -> String? {
-        keys.first { $0.usage == usage }?.name
+        namesByUsage[usage]
     }
 
     // MARK: - Stored rules

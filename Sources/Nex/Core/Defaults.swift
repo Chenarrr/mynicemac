@@ -228,6 +228,7 @@ enum DefaultsKey {
     static let keyRemapEnabled = "keyRemapEnabled"
     static let keyRemapRules = "keyRemapRules"                 // JSON array of rules
     static let keyRemapAppliedRules = "keyRemapAppliedRules"   // what was last written to the keyboards
+    static let keyRemapLayouts = "keyRemapLayouts"             // JSON [deviceID: KeyRemapLayoutForm]
     static let keyboardDebounceEnabled = "keyboardDebounceEnabled"
     static let keyboardDebounceWindowMs = "keyboardDebounceWindowMs"
     static let keyboardDebounceKeyWindows = "keyboardDebounceKeyWindows" // comma-separated keyCode:ms
@@ -1069,6 +1070,7 @@ enum Defaults {
         DefaultsKey.keyRemapEnabled: false,
         DefaultsKey.keyRemapRules: "",
         DefaultsKey.keyRemapAppliedRules: "",
+        DefaultsKey.keyRemapLayouts: "",
         DefaultsKey.keyboardDebounceEnabled: false,
         DefaultsKey.keyboardDebounceWindowMs: defaultKeyboardDebounceWindowMs,
         DefaultsKey.keyboardDebounceKeyWindows: "",
