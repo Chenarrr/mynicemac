@@ -28,6 +28,8 @@ enum CommandBarSource: String, CaseIterable, Identifiable {
     /// is the one source that has to go and look.
     case files
     case killProcess
+    /// Logins from the vault, while it is unlocked.
+    case passwords
 
     var id: String { rawValue }
 
@@ -54,6 +56,7 @@ enum CommandBarSource: String, CaseIterable, Identifiable {
         case .links: return "bookmark"
         case .files: return "doc.text.magnifyingglass"
         case .killProcess: return "xmark.octagon"
+        case .passwords: return "key.fill"
         }
     }
 
@@ -77,6 +80,7 @@ enum CommandBarSource: String, CaseIterable, Identifiable {
         case .links: return "link."
         case .files: return "file."
         case .killProcess: return "kill."
+        case .passwords: return "password."
         }
     }
 }
@@ -134,7 +138,8 @@ enum CommandBarPreferences {
         case .files, .settingsPages: return -40
         case .apps: return 80
         case .actions, .windows, .quitApps, .macSettings, .snippets,
-             .clipboard, .emoji, .folders, .answers, .calculator, .selection, .links, .killProcess:
+             .clipboard, .emoji, .folders, .answers, .calculator, .selection, .links, .killProcess,
+             .passwords:
             return 0
         }
     }
@@ -165,7 +170,7 @@ enum CommandBarPreferences {
         switch source(ofRowID: rowID) {
         case .menus, .windows, .clipboard, .selection, .files, .killProcess: return false
         case .actions, .apps, .quitApps, .settingsPages, .macSettings, .snippets, .emoji,
-             .folders, .answers, .calculator, .links:
+             .folders, .answers, .calculator, .links, .passwords:
             return true
         }
     }
@@ -238,7 +243,7 @@ enum CommandBarPreferences {
         switch source(ofRowID: rowID) {
         case .menus, .quitApps, .clipboard, .emoji, .selection, .files, .killProcess: return false
         case .actions, .apps, .windows, .settingsPages, .macSettings, .snippets, .folders,
-             .links, .answers, .calculator:
+             .links, .answers, .calculator, .passwords:
             return true
         }
     }
@@ -289,7 +294,7 @@ enum CommandBarPreferences {
 
     private static func isHubOwned(_ rowID: String) -> Bool {
         switch source(ofRowID: rowID) {
-        case .actions, .settingsPages, .snippets: return true
+        case .actions, .settingsPages, .snippets, .passwords: return true
         case .apps, .menus, .windows, .quitApps, .macSettings, .clipboard, .emoji,
              .folders, .answers, .calculator, .selection, .links, .files, .killProcess:
             return false

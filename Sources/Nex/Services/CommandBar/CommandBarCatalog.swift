@@ -175,6 +175,7 @@ enum CommandBarCatalog {
         entries.append(contentsOf: systemAnswerEntries(s, bar: bar))
         entries.append(contentsOf: settingsEntries(s, language: language, bar: bar))
         entries.append(contentsOf: snippetEntries(bar))
+        entries.append(contentsOf: passwordEntries(bar))
         entries.append(contentsOf: linkEntries(
             CommandBarLinks.decode(UserDefaults.standard.data(forKey: DefaultsKey.commandBarLinks)),
             bar: bar))
@@ -906,6 +907,42 @@ enum CommandBarCatalog {
                         SnippetLibraryService.shared.insert(snippet)
                     })
             }
+    }
+
+    // MARK: - Passwords
+
+    /// One row per login while the vault is unlocked; one "unlock" row while
+    /// it is locked. Never counted as a habit: the bar must not learn which
+    /// logins are used most.
+    private static func passwordEntries(_ bar: CommandBarFeatureStrings) -> [CommandBarEntry] {
+        guard AppFeature.passwords.isAvailable,
+              UserDefaults.standard.bool(forKey: DefaultsKey.passwordsEnabled) else { return [] }
+        let strings = FeatureStrings.passwords(L10n.shared.language)
+        let store = MainActor.assumeIsolated { PasswordsStore.shared }
+        let state = MainActor.assumeIsolated { store.state }
+        guard state == .unlocked else {
+            guard state == .locked else { return [] }
+            return [CommandBarEntry(
+                id: "password.unlock",
+                title: strings.unlock,
+                subtitle: bar.kindPassword,
+                keywords: "vault bitwarden",
+                icon: .symbol("lock.fill"),
+                countsUsage: false,
+                run: { _ in MainActor.assumeIsolated { PasswordsPanelService.shared.show() } })]
+        }
+        let items = MainActor.assumeIsolated { store.items }
+        return items.filter { !$0.isOrganization && !$0.name.isEmpty }.map { item in
+            CommandBarEntry(
+                id: "password.\(item.id)",
+                title: item.name,
+                subtitle: item.username.isEmpty ? bar.kindPassword : item.username,
+                keywords: item.hosts.joined(separator: " "),
+                icon: .symbol("key.fill"),
+                trouble: Permissions.shared.accessibility ? nil : .needsPermission,
+                countsUsage: false,
+                run: { _ in MainActor.assumeIsolated { PasswordsPanelService.shared.fill(item, mode: .both) } })
+        }
     }
 
     // MARK: - Installed apps
