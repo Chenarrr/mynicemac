@@ -27,8 +27,11 @@ struct KeyRemapKeyboardCanvas: View {
     var body: some View {
         let size = KeyRemapLayout.size(for: form)
         let top = KeyRemapLayout.topY(for: form)
+        // The picture keeps the board's own proportions whatever the window
+        // width, so the height follows the width and nothing spills out.
         GeometryReader { proxy in
-            let unit = max(18, (proxy.size.width - padding * 2) / CGFloat(size.width))
+            let unit = min((proxy.size.width - padding * 2) / CGFloat(size.width),
+                           (proxy.size.height - padding * 2) / CGFloat(size.height))
             ZStack(alignment: .topLeading) {
                 ForEach(keys) { key in
                     cap(key, unit: unit)
@@ -38,24 +41,15 @@ struct KeyRemapKeyboardCanvas: View {
                                 y: padding + CGFloat(key.y - top) * unit + gap / 2)
                 }
             }
-            .frame(width: proxy.size.width,
-                   height: CGFloat(size.height) * unit + padding * 2,
-                   alignment: .topLeading)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .frame(height: canvasHeight)
+        .aspectRatio(CGFloat(size.width) / CGFloat(size.height), contentMode: .fit)
+        .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color.primary.opacity(0.035))
         )
         .padding(.horizontal, 4)
-    }
-
-    /// The Form gives the canvas its width, so the height has to be settled
-    /// up front: the widest row at the settings window's usual width.
-    private var canvasHeight: CGFloat {
-        let size = KeyRemapLayout.size(for: form)
-        let unit = max(18, (560 - padding * 2) / CGFloat(size.width))
-        return CGFloat(size.height) * unit + padding * 2
     }
 
     @ViewBuilder
