@@ -68,6 +68,8 @@ struct PasswordsStrings {
     let commandBarNote: String
     let footerHint: String
     let itemsCountFormat: String
+    let createAccount: String
+    let createAccountCaption: String
 }
 
 extension FeatureStrings {
@@ -158,7 +160,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Press Return after filling",
         commandBarNote: "Logins also appear in the command bar, under Passwords.",
         footerHint: "↩ fill   ⌥↩ password   ⌘C copy   ⌘T code",
-        itemsCountFormat: "%d logins"
+        itemsCountFormat: "%d logins",
+        createAccount: "Create account",
+        createAccountCaption: "A new account on this server. The master password cannot be recovered, so keep it somewhere safe."
     )
 
     static let ptBR = PasswordsStrings(
@@ -228,7 +232,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Pressionar Return após preencher",
         commandBarNote: "Os logins também aparecem na barra de comandos, em Senhas.",
         footerHint: "↩ preencher   ⌥↩ senha   ⌘C copiar   ⌘T código",
-        itemsCountFormat: "%d logins"
+        itemsCountFormat: "%d logins",
+        createAccount: "Criar conta",
+        createAccountCaption: "Uma conta nova neste servidor. A senha mestra não pode ser recuperada; guarde-a em lugar seguro."
     )
 
     static let tr = PasswordsStrings(
@@ -298,7 +304,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Doldurduktan sonra Return’a bas",
         commandBarNote: "Girişler komut çubuğunda Parolalar altında da görünür.",
         footerHint: "↩ doldur   ⌥↩ parola   ⌘C kopyala   ⌘T kod",
-        itemsCountFormat: "%d giriş"
+        itemsCountFormat: "%d giriş",
+        createAccount: "Hesap oluştur",
+        createAccountCaption: "Bu sunucuda yeni bir hesap. Ana parola kurtarılamaz; güvenli bir yerde sakla."
     )
 
     static let ru = PasswordsStrings(
@@ -368,7 +376,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Нажимать Return после заполнения",
         commandBarNote: "Логины также видны в командной строке, в разделе Пароли.",
         footerHint: "↩ заполнить   ⌥↩ пароль   ⌘C копировать   ⌘T код",
-        itemsCountFormat: "%d логинов"
+        itemsCountFormat: "%d логинов",
+        createAccount: "Создать аккаунт",
+        createAccountCaption: "Новый аккаунт на этом сервере. Мастер-пароль восстановить нельзя, храните его надёжно."
     )
 
     static let es = PasswordsStrings(
@@ -438,7 +448,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Pulsar Return tras rellenar",
         commandBarNote: "Los inicios de sesión también aparecen en la barra de comandos, en Contraseñas.",
         footerHint: "↩ rellenar   ⌥↩ contraseña   ⌘C copiar   ⌘T código",
-        itemsCountFormat: "%d inicios de sesión"
+        itemsCountFormat: "%d inicios de sesión",
+        createAccount: "Crear cuenta",
+        createAccountCaption: "Una cuenta nueva en este servidor. La contraseña maestra no se puede recuperar; guárdala en un lugar seguro."
     )
 
     static let de = PasswordsStrings(
@@ -508,7 +520,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Nach dem Ausfüllen Return drücken",
         commandBarNote: "Logins erscheinen auch in der Befehlsleiste unter Passwörter.",
         footerHint: "↩ ausfüllen   ⌥↩ Passwort   ⌘C kopieren   ⌘T Code",
-        itemsCountFormat: "%d Logins"
+        itemsCountFormat: "%d Logins",
+        createAccount: "Konto erstellen",
+        createAccountCaption: "Ein neues Konto auf diesem Server. Das Master-Passwort lässt sich nicht wiederherstellen; bewahre es sicher auf."
     )
 
     static let fr = PasswordsStrings(
@@ -578,7 +592,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Appuyer sur Retour après le remplissage",
         commandBarNote: "Les identifiants apparaissent aussi dans la barre de commandes, sous Mots de passe.",
         footerHint: "↩ remplir   ⌥↩ mot de passe   ⌘C copier   ⌘T code",
-        itemsCountFormat: "%d identifiants"
+        itemsCountFormat: "%d identifiants",
+        createAccount: "Créer un compte",
+        createAccountCaption: "Un nouveau compte sur ce serveur. Le mot de passe principal ne peut pas être récupéré\u{00A0}; gardez-le en lieu sûr."
     )
 
     static let it = PasswordsStrings(
@@ -648,7 +664,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "Premi Invio dopo la compilazione",
         commandBarNote: "Gli accessi compaiono anche nella barra dei comandi, sotto Password.",
         footerHint: "↩ compila   ⌥↩ password   ⌘C copia   ⌘T codice",
-        itemsCountFormat: "%d accessi"
+        itemsCountFormat: "%d accessi",
+        createAccount: "Crea account",
+        createAccountCaption: "Un nuovo account su questo server. La password principale non si può recuperare; conservala al sicuro."
     )
 
     static let ja = PasswordsStrings(
@@ -718,7 +736,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "入力後にReturnを押す",
         commandBarNote: "ログインはコマンドバーの「パスワード」にも表示されます。",
         footerHint: "↩ 入力   ⌥↩ パスワード   ⌘C コピー   ⌘T コード",
-        itemsCountFormat: "%d 件"
+        itemsCountFormat: "%d 件",
+        createAccount: "アカウントを作成",
+        createAccountCaption: "このサーバーに新しいアカウントを作ります。マスターパスワードは復元できないので、安全な場所に保管してください。"
     )
 
     static let ko = PasswordsStrings(
@@ -788,7 +808,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "채운 뒤 Return 누르기",
         commandBarNote: "로그인은 명령 막대의 암호 항목에도 나타납니다.",
         footerHint: "↩ 채우기   ⌥↩ 암호   ⌘C 복사   ⌘T 코드",
-        itemsCountFormat: "%d개"
+        itemsCountFormat: "%d개",
+        createAccount: "계정 만들기",
+        createAccountCaption: "이 서버에 새 계정을 만듭니다. 마스터 암호는 복구할 수 없으니 안전한 곳에 보관하세요."
     )
 
     static let zhHans = PasswordsStrings(
@@ -858,7 +880,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "填充后按下 Return",
         commandBarNote: "登录项也会出现在命令栏的“密码”下。",
         footerHint: "↩ 填充   ⌥↩ 密码   ⌘C 拷贝   ⌘T 验证码",
-        itemsCountFormat: "%d 个登录项"
+        itemsCountFormat: "%d 个登录项",
+        createAccount: "创建账户",
+        createAccountCaption: "在此服务器上新建账户。主密码无法找回，请妥善保存。"
     )
 
     static let zhTW = PasswordsStrings(
@@ -928,7 +952,9 @@ extension PasswordsStrings {
         pressReturnAfterFill: "填入後按下 Return",
         commandBarNote: "登入項目也會出現在指令列的「密碼」下。",
         footerHint: "↩ 填入   ⌥↩ 密碼   ⌘C 拷貝   ⌘T 驗證碼",
-        itemsCountFormat: "%d 個登入項目"
+        itemsCountFormat: "%d 個登入項目",
+        createAccount: "建立帳號",
+        createAccountCaption: "在此伺服器上新建帳號。主密碼無法找回，請妥善保存。"
     )
 
     static let zhHK = PasswordsStrings(
@@ -998,6 +1024,8 @@ extension PasswordsStrings {
         pressReturnAfterFill: "填入後撳 Return",
         commandBarNote: "登入項目都會喺指令列嘅「密碼」下出現。",
         footerHint: "↩ 填入   ⌥↩ 密碼   ⌘C 拷貝   ⌘T 驗證碼",
-        itemsCountFormat: "%d 個登入項目"
+        itemsCountFormat: "%d 個登入項目",
+        createAccount: "建立帳戶",
+        createAccountCaption: "喺呢個伺服器新建帳戶。主密碼冇辦法搵回，請妥善保存。"
     )
 }

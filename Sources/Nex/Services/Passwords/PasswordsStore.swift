@@ -113,6 +113,24 @@ final class PasswordsStore: ObservableObject {
         }
     }
 
+    /// A new account on the server, then the ordinary sign-in. PBKDF2 at the
+    /// current default; the user key is 64 fresh random bytes this Mac made.
+    func createAccount(serverText: String, email: String, name: String,
+                       masterPassword: String) async throws -> LoginStep {
+        guard let server = PasswordsServer(text: serverText) else { throw PasswordsError.malformedResponse }
+        let client = PasswordsClient(server: server)
+        let normalized = PasswordsCrypto.normalizedEmail(email)
+        let kdf = KDFParams(kdf: KDFParams.pbkdf2, iterations: 600_000, memory: nil, parallelism: nil)
+        try await withBusy {
+            let (masterKey, hash) = try await Self.derive(password: masterPassword, email: normalized, kdf: kdf)
+            let userKey = try PasswordsCrypto.randomBytes(64)
+            let protected = try PasswordsCrypto.encrypt(userKey, with: PasswordsCrypto.stretch(masterKey: masterKey))
+            try await client.register(email: normalized, name: name, masterPasswordHash: hash,
+                                      protectedKey: protected.serialized, kdf: kdf)
+        }
+        return try await beginLogin(serverText: serverText, email: normalized, masterPassword: masterPassword)
+    }
+
     /// Asks the server to email the code; Bitwarden only does so on its own
     /// when email is the sole second factor.
     func requestEmailCode() async throws {

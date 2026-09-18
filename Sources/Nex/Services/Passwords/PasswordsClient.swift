@@ -120,6 +120,31 @@ struct PasswordsClient {
         guard (200..<300).contains(response.statusCode) else { throw PasswordsError.http(response.statusCode) }
     }
 
+    /// Makes the account on the server. The protected key is the fresh user
+    /// key encrypted under the stretched master key, so the server never
+    /// sees anything it could open.
+    func register(email: String, name: String, masterPasswordHash: String,
+                  protectedKey: String, kdf: KDFParams) async throws {
+        var request = jsonRequest(server.identity.appendingPathComponent("accounts/register"))
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "email": email,
+            "name": name,
+            "masterPasswordHash": masterPasswordHash,
+            "masterPasswordHint": NSNull(),
+            "key": protectedKey,
+            "kdf": kdf.kdf,
+            "kdfIterations": kdf.iterations,
+            "keys": NSNull(),
+        ] as [String: Any])
+        let (data, response) = try await perform(request)
+        guard (200..<300).contains(response.statusCode) else {
+            let body = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let message = (body?["message"] ?? body?["Message"]) as? String
+                ?? ((body?["errorModel"] ?? body?["ErrorModel"]) as? [String: Any])?["Message"] as? String
+            throw PasswordsError.invalidGrant(message ?? "The server refused the new account (\(response.statusCode)).")
+        }
+    }
+
     func refresh(refreshToken: String) async throws -> TokenResponse {
         var request = formRequest(server.identity.appendingPathComponent("connect/token"))
         request.httpBody = Data(Self.formEncode([

@@ -146,6 +146,8 @@ private struct PasswordsLoginSheet: View {
     @State private var provider = 0
     @State private var remember = true
     @State private var emailSent = false
+    @State private var creating = false
+    @State private var name = ""
 
     private var strings: PasswordsStrings { FeatureStrings.passwords(l10n.language) }
 
@@ -153,15 +155,23 @@ private struct PasswordsLoginSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 BrandMark(width: 18, tint: .primary)
-                Text(step == nil ? strings.signIn : title).font(.system(size: 15, weight: .semibold))
+                Text(step == nil ? (creating ? strings.createAccount : strings.signIn) : title)
+                    .font(.system(size: 15, weight: .semibold))
             }
             Form {
                 switch step {
                 case nil:
                     TextField(strings.serverLabel, text: $server, prompt: Text(strings.serverPlaceholder))
                     TextField(strings.emailLabel, text: $email)
+                    if creating {
+                        TextField(strings.nameLabel, text: $name)
+                    }
                     SecureField(strings.masterPasswordLabel, text: $password)
                         .onSubmit(begin)
+                    if creating {
+                        Text(strings.createAccountCaption).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Toggle(strings.createAccount, isOn: $creating)
                 case .twoFactor(let providers, let hint):
                     if providers.count > 1 {
                         Picker(strings.twoFactorTitle, selection: $provider) {
@@ -202,7 +212,7 @@ private struct PasswordsLoginSheet: View {
                 Spacer()
                 Button(strings.cancel) { store.cancelLogin(); dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button(step == nil ? strings.signIn : strings.continueButton) {
+                Button(step == nil ? (creating ? strings.createAccount : strings.signIn) : strings.continueButton) {
                     step == nil ? begin() : submitSecond()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -227,7 +237,9 @@ private struct PasswordsLoginSheet: View {
     private func begin() {
         Task {
             do {
-                let next = try await store.beginLogin(serverText: server, email: email, masterPassword: password)
+                let next = creating
+                    ? try await store.createAccount(serverText: server, email: email, name: name, masterPassword: password)
+                    : try await store.beginLogin(serverText: server, email: email, masterPassword: password)
                 handle(next)
             } catch {}
         }
