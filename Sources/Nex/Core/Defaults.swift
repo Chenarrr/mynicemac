@@ -561,6 +561,7 @@ enum DefaultsKey {
     static let accentColor = "accentColor"
     static let menuBarIconStyle = "menuBarIconStyle"
     static let menuBarIconTinted = "menuBarIconTinted"
+    static let appIconVariant = "appIconVariant"          // AppIconVariant raw value
     static let clipboardHistoryShortcutEnabled = "clipboardHistoryShortcutEnabled"
     static let clipboardHistoryShortcut = "clipboardHistoryShortcut"
     // Mode chooser visibility for dedicated capture shortcuts.
@@ -1334,6 +1335,7 @@ enum Defaults {
         DefaultsKey.accentColor: "7C5CFF",
         DefaultsKey.menuBarIconStyle: "mark",
         DefaultsKey.menuBarIconTinted: false,
+        DefaultsKey.appIconVariant: "standard",
         DefaultsKey.clipboardHistoryShortcutEnabled: true,
         DefaultsKey.clipboardHistoryShortcut: GlobalShortcut.clipboardDefault.storageValue,
         DefaultsKey.recorderShortcutEnabled: false,

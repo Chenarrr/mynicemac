@@ -110,6 +110,78 @@ func renderAppIcon(px: Int) -> Data? {
     return rep.representation(using: .png, properties: [:])
 }
 
+// MARK: - Alternate app icons
+
+/// The mark's own geometry, the same corners Sources/Nex/UI/Theme.swift draws
+/// live, so a variant matches the in-app mark exactly. Top-down like the
+/// source; flipped when drawn.
+let slashCorners: [(CGFloat, CGFloat)] = [(0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639)]
+let markAspect: CGFloat = 462.0 / 498.0
+
+func color(_ hex: String) -> NSColor {
+    var value: UInt64 = 0
+    Scanner(string: hex).scanHexInt64(&value)
+    return NSColor(srgbRed: CGFloat((value >> 16) & 0xff) / 255,
+                   green: CGFloat((value >> 8) & 0xff) / 255,
+                   blue: CGFloat(value & 0xff) / 255, alpha: 1)
+}
+
+struct IconVariant {
+    let name: String
+    let background: [NSColor]
+    let slash: NSColor
+    let dot: NSColor
+}
+
+// The default icon is the exported Icon Composer rendition. These three are
+// the same mark on other grounds: a light one, a grey one, and one on the
+// accent itself.
+let iconVariants: [IconVariant] = [
+    IconVariant(name: "Light", background: [color("FAFAFA"), color("E9E9EE")],
+                slash: color("0A0A0A"), dot: color("7C5CFF")),
+    IconVariant(name: "Mono", background: [color("1C1C1E"), color("2C2C2E")],
+                slash: color("E5E5EA"), dot: color("8E8E93")),
+    IconVariant(name: "Tinted", background: [color("8B6DFF"), color("5B3FE0")],
+                slash: color("FFFFFF"), dot: color("FFFFFF")),
+]
+
+func renderVariantIcon(_ variant: IconVariant, px: Int) -> Data? {
+    let size = CGFloat(px)
+    guard let rep = bitmapCanvas(px, px), let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+    rep.size = NSSize(width: size, height: size)
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = ctx
+
+    // The system icon grid leaves a margin around the squircle.
+    let inset = size * 0.0977
+    let squircle = NSBezierPath(roundedRect: NSRect(x: inset, y: inset,
+                                                    width: size - inset * 2,
+                                                    height: size - inset * 2),
+                                xRadius: size * 0.2188, yRadius: size * 0.2188)
+    NSGradient(colors: variant.background)?.draw(in: squircle, angle: -90)
+
+    let markWidth = size * 0.5
+    let markHeight = markWidth / markAspect
+    let bounds = NSRect(x: (size - markWidth) / 2, y: (size - markHeight) / 2,
+                        width: markWidth, height: markHeight)
+    let slash = NSBezierPath()
+    for (index, corner) in slashCorners.enumerated() {
+        let point = NSPoint(x: bounds.minX + corner.0 * bounds.width,
+                            y: bounds.maxY - corner.1 * bounds.height)
+        index == 0 ? slash.move(to: point) : slash.line(to: point)
+    }
+    slash.close()
+    variant.slash.setFill()
+    slash.fill()
+    let dotSide = bounds.width * 0.1818
+    variant.dot.setFill()
+    NSBezierPath(ovalIn: NSRect(x: bounds.maxX - dotSide, y: bounds.minY,
+                                width: dotSide, height: dotSide)).fill()
+
+    NSGraphicsContext.restoreGraphicsState()
+    return rep.representation(using: .png, properties: [:])
+}
+
 // MARK: - Menu bar glyph (template)
 
 // Size from the height and let the width follow. The old mark was ~1.97:1, so a
@@ -180,6 +252,19 @@ for (name, px, icnsType) in iconSizes {
     }
 }
 try writeICNS(entries: icnsEntries, to: URL(fileURLWithPath: "\(outDir)/../AppIcon.icns"))
+
+for variant in iconVariants {
+    var entries: [(type: String, data: Data)] = []
+    for (_, px, icnsType) in iconSizes {
+        guard let icnsType else { continue }
+        guard let data = renderVariantIcon(variant, px: px) else {
+            print("failed to render the \(variant.name) icon at \(px)px")
+            exit(1)
+        }
+        entries.append((type: icnsType, data: data))
+    }
+    try writeICNS(entries: entries, to: URL(fileURLWithPath: "\(outDir)/../AppIcon-\(variant.name).icns"))
+}
 
 for scale in [1, 2] {
     guard let data = renderMenuBarIcon(scale: scale) else {
