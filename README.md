@@ -18,14 +18,14 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 
 ## What it does
 
-60 features, each installable on its own from **Settings → Features**. Uninstalled ones stop loading entirely, so the app costs only what you turn on.
+61 features, each installable on its own from **Settings → Features**. Uninstalled ones stop loading entirely, so the app costs only what you turn on.
 
 | | |
 |---|---|
 | **Look** | Your accent colour everywhere, your choice of menu bar icon, light/dark |
 | **Desktop** | Nexwall living wallpapers, Nexpad app grid, window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
 | **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments, mirroring, main display, rotation where the display offers it, colour profiles, automatic brightness, every reported mode, forced HiDPI, virtual displays, a live window of any display (PiP) |
-| **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse |
+| **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, per keyboard key remapping |
 | **Clipboard** | History with previews, pinned entries, notes typed by hand, text snippets, file shelf |
 | **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
 | **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage |

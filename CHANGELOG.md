@@ -36,6 +36,28 @@
 - Any display can be shown live in a floating window, Picture in Picture for a
   screen. Closing the window stops the capture.
 
+### Key remapping
+
+- A key can arrive as another key, chosen per keyboard: caps lock as escape,
+  right command as F13, a key switched off entirely. It goes through the
+  system's own mapping table rather than an event tap, so it needs no
+  permission and holds in password fields and inside apps that read keys
+  themselves. Rules stay through a quit and are written again at launch, so a
+  restart brings them back, and entries another app owns are never
+  overwritten. Every keyboard gets its own section, and a tester on the page
+  shows which key actually arrives.
+- The keys with a picture rather than a letter can be a destination too:
+  Mission Control, Show Desktop, Launchpad, Spotlight, brightness, and the
+  media and volume keys.
+
+### Super key
+
+- A tap on its own can open Mission Control, so the key you hold for modifiers
+  shows every window when you only tap it. The Dock is asked directly, which
+  happens at once rather than after a launch.
+- Both Command keys can be the super key together, so the tap works whichever
+  one your hand is on.
+
 ### Keep awake
 
 - Closed lid now stands on its own: with an external display attached it holds
