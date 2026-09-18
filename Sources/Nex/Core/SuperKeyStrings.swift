@@ -20,6 +20,7 @@ struct SuperKeyStrings {
     let panelCaptionFormat: String
     let manageButton: String
     let soloInputSource: String
+    let soloMissionControl: String
     let mappingForeignMapping: String
     let mappingSystemRefused: String
 
@@ -78,6 +79,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ holds %2$@.",
         manageButton: "Set up…",
         soloInputSource: "Switch input source; hold for Caps Lock",
+        soloMissionControl: "Show every window (Mission Control)",
         mappingForeignMapping: "Another app’s key mapping uses the selected key. Remove it in that app: quitting it is not enough.",
         mappingSystemRefused: "macOS refused the key mapping. Reconnect the keyboard or restart the Mac, then switch this on again."
     )
@@ -101,6 +103,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ segura %2$@.",
         manageButton: "Configurar…",
         soloInputSource: "Trocar fonte de entrada; segure para Caps Lock",
+        soloMissionControl: "Mostrar todas as janelas (Mission Control)",
         mappingForeignMapping: "O mapeamento de outro app usa a tecla selecionada. Remova-o naquele app: sair dele não basta.",
         mappingSystemRefused: "O macOS recusou o mapeamento de teclas. Reconecte o teclado ou reinicie o Mac e ligue isto de novo."
     )
@@ -124,6 +127,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ %2$@ tuşlarını basılı tutar.",
         manageButton: "Ayarla…",
         soloInputSource: "Giriş kaynağını değiştir; Caps Lock için basılı tut",
+        soloMissionControl: "Tüm pencereleri göster (Mission Control)",
         mappingForeignMapping: "Başka bir uygulamanın tuş eşlemesi seçili tuşu kullanıyor. Eşlemeyi o uygulamada kaldırın: çıkmak yetmez.",
         mappingSystemRefused: "macOS tuş eşlemesini kabul etmedi. Klavyeyi yeniden bağlayın veya Mac’i yeniden başlatın, sonra bunu tekrar açın."
     )
@@ -147,6 +151,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ удерживает %2$@.",
         manageButton: "Настроить…",
         soloInputSource: "Сменить источник ввода; удерживать для Caps Lock",
+        soloMissionControl: "Показать все окна (Mission Control)",
         mappingForeignMapping: "Другая программа переназначила выбранную клавишу. Удалите назначение в той программе: завершить её недостаточно.",
         mappingSystemRefused: "macOS отклонил переназначение клавиш. Переподключите клавиатуру или перезапустите Mac и включите это снова."
     )
@@ -170,6 +175,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ mantiene %2$@.",
         manageButton: "Configurar…",
         soloInputSource: "Cambiar fuente de entrada; mantener para Bloq Mayús",
+        soloMissionControl: "Mostrar todas las ventanas (Mission Control)",
         mappingForeignMapping: "La reasignación de otra app usa la tecla seleccionada. Elimínala en esa app: salir de ella no basta.",
         mappingSystemRefused: "macOS rechazó la reasignación de teclas. Vuelve a conectar el teclado o reinicia el Mac y activa esto de nuevo."
     )
@@ -193,6 +199,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ hält %2$@.",
         manageButton: "Einrichten…",
         soloInputSource: "Eingabequelle wechseln; für Feststelltaste halten",
+        soloMissionControl: "Alle Fenster zeigen (Mission Control)",
         mappingForeignMapping: "Die Tastenbelegung einer anderen App verwendet die ausgewählte Taste. Entferne sie in dieser App: Beenden reicht nicht.",
         mappingSystemRefused: "macOS hat die Tastenbelegung abgelehnt. Schließe die Tastatur neu an oder starte den Mac neu und schalte dies wieder ein."
     )
@@ -216,6 +223,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ maintient %2$@.",
         manageButton: "Configurer…",
         soloInputSource: "Changer de source d’entrée\u{00A0}; maintenir pour Verr. Maj",
+        soloMissionControl: "Afficher toutes les fenêtres (Mission Control)",
         mappingForeignMapping: "Le remappage d’une autre app utilise la touche sélectionnée. Supprimez-le dans cette app\u{00A0}: la quitter ne suffit pas.",
         mappingSystemRefused: "macOS a refusé le remappage. Rebranchez le clavier ou redémarrez le Mac, puis réactivez ceci."
     )
@@ -239,6 +247,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ tiene premuti %2$@.",
         manageButton: "Configura…",
         soloInputSource: "Cambia sorgente di input; tieni premuto per Blocco Maiuscole",
+        soloMissionControl: "Mostra tutte le finestre (Mission Control)",
         mappingForeignMapping: "La rimappatura di un’altra app usa il tasto selezionato. Rimuovila in quell’app: chiuderla non basta.",
         mappingSystemRefused: "macOS ha rifiutato la rimappatura. Ricollega la tastiera o riavvia il Mac, poi riattiva questa funzione."
     )
@@ -262,6 +271,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@ が %2$@ を押した状態にします。",
         manageButton: "設定…",
         soloInputSource: "入力ソースを切り替え（長押しで Caps Lock）",
+        soloMissionControl: "すべてのウインドウを表示（Mission Control）",
         mappingForeignMapping: "他のアプリのキー割り当てが選択したキーを使っています。そのアプリで割り当てを削除してください。終了するだけでは残ります。",
         mappingSystemRefused: "macOS がキー割り当てを受け付けませんでした。キーボードを接続し直すか Mac を再起動してから、もう一度オンにしてください。"
     )
@@ -285,6 +295,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@이(가) %2$@를 누른 상태로 만듭니다.",
         manageButton: "설정…",
         soloInputSource: "입력 소스 전환(길게 눌러 Caps Lock)",
+        soloMissionControl: "모든 윈도우 보기(Mission Control)",
         mappingForeignMapping: "다른 앱의 키 매핑이 선택한 키를 사용하고 있습니다. 그 앱에서 매핑을 지우세요. 종료만으로는 사라지지 않습니다.",
         mappingSystemRefused: "macOS가 키 매핑을 거부했습니다. 키보드를 다시 연결하거나 Mac을 재시동한 뒤 이 기능을 켜세요."
     )
@@ -308,6 +319,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@会按住 %2$@。",
         manageButton: "设置…",
         soloInputSource: "切换输入法；长按开关大写锁定",
+        soloMissionControl: "显示所有窗口（Mission Control）",
         mappingForeignMapping: "另一个 App 的按键映射使用了所选按键。请在那个 App 里删除映射：仅退出它并不够。",
         mappingSystemRefused: "macOS 拒绝了按键映射。请重新连接键盘或重启 Mac，然后重新打开此功能。"
     )
@@ -331,6 +343,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@會按住 %2$@。",
         manageButton: "設定…",
         soloInputSource: "切換輸入法；長按切換大寫鎖定",
+        soloMissionControl: "顯示所有視窗（Mission Control）",
         mappingForeignMapping: "另一個 App 的按鍵對應使用了所選按鍵。請在那個 App 裡移除對應：只結束它並不夠。",
         mappingSystemRefused: "macOS 拒絕了按鍵對應。請重新連接鍵盤或重新啟動 Mac，然後重新開啟此功能。"
     )
@@ -354,6 +367,7 @@ extension SuperKeyStrings {
         panelCaptionFormat: "%1$@會按住 %2$@。",
         manageButton: "設定…",
         soloInputSource: "切換輸入法；長撳切換大寫鎖定",
+        soloMissionControl: "顯示所有視窗（Mission Control）",
         mappingForeignMapping: "另一個 App 嘅按鍵對應用咗所選按鍵。請喺嗰個 App 度移除對應：淨係結束佢唔夠。",
         mappingSystemRefused: "macOS 拒絕咗按鍵對應。請重新接駁鍵盤或者重新啟動 Mac，然後重新開啟呢個功能。"
     )

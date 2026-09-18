@@ -812,6 +812,11 @@ final class SuperKeyService: ObservableObject {
             runOnMainIfNeeded { _ = Self.postKey(CGKeyCode(kVK_Escape)) }
         case .capsLock:
             runOnMainIfNeeded { self.setCapsLock(!self.capsLockIsOn()) }
+        case .missionControl:
+            // The Dock opens its own window picker straight away. Spawning
+            // `open -a "Mission Control"` did the same job a few hundred
+            // milliseconds later, which a tap is far too short to excuse.
+            runOnMainIfNeeded { Self.showMissionControl() }
         case .inputSource:
             // Must finish before this tap returns: the next keystroke is already
             // in flight, and hopping to main (or waiting on Accessibility) left
@@ -826,6 +831,19 @@ final class SuperKeyService: ObservableObject {
         } else {
             DispatchQueue.main.async(execute: work)
         }
+    }
+
+    /// Asks the Dock for Mission Control. The notification is what the F3 key
+    /// itself ends up sending, so this does not depend on what F3 is bound to;
+    /// the key code is the fallback if that symbol ever goes away.
+    private static func showMissionControl() {
+        typealias SendNotification = @convention(c) (CFString, Int32) -> Void
+        if let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CoreDockSendNotification") {
+            let send = unsafeBitCast(symbol, to: SendNotification.self)
+            send("com.apple.expose.awake" as CFString, 0)
+            return
+        }
+        _ = postKey(CGKeyCode(160))
     }
 
     private static func postKey(_ keyCode: CGKeyCode) -> Bool {

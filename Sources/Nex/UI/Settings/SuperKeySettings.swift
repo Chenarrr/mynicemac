@@ -72,6 +72,7 @@ struct SuperKeySettings: View {
                     Text(text.soloCapsLock).tag(SuperKeySoloAction.capsLock)
                     Text(text.soloInputSource).tag(SuperKeySoloAction.inputSource)
                     Text(text.soloEscape).tag(SuperKeySoloAction.escape)
+                    Text(text.soloMissionControl).tag(SuperKeySoloAction.missionControl)
                 }
                 .labelsHidden()
                 .pickerStyle(.radioGroup)
