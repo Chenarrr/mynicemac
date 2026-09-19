@@ -169,6 +169,10 @@ private struct PasswordsLoginSheet: View {
                     SecureField(strings.masterPasswordLabel, text: $password)
                         .onSubmit(begin)
                     if creating {
+                        if !password.isEmpty,
+                           password.count < PasswordsCrypto.minimumMasterPasswordLength {
+                            Text(strings.masterPasswordTooShort).font(.caption).foregroundStyle(.orange)
+                        }
                         Text(strings.createAccountCaption).font(.caption).foregroundStyle(.secondary)
                     }
                     Toggle(strings.createAccount, isOn: $creating)
@@ -216,7 +220,10 @@ private struct PasswordsLoginSheet: View {
                     step == nil ? begin() : submitSecond()
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(store.isBusy || (step == nil ? (email.isEmpty || password.isEmpty) : code.isEmpty))
+                .disabled(store.isBusy || (step == nil
+                    ? (email.isEmpty || password.isEmpty
+                        || (creating && password.count < PasswordsCrypto.minimumMasterPasswordLength))
+                    : code.isEmpty))
             }
         }
         .padding(18)

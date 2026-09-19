@@ -120,6 +120,10 @@ final class PasswordsStore: ObservableObject {
         guard let server = PasswordsServer(text: serverText) else { throw PasswordsError.malformedResponse }
         let client = PasswordsClient(server: server)
         let normalized = PasswordsCrypto.normalizedEmail(email)
+        guard masterPassword.count >= PasswordsCrypto.minimumMasterPasswordLength else {
+            lastError = FeatureStrings.passwords(L10n.shared.language).masterPasswordTooShort
+            throw PasswordsError.invalidGrant(lastError ?? "")
+        }
         let kdf = KDFParams(kdf: KDFParams.pbkdf2, iterations: 600_000, memory: nil, parallelism: nil)
         try await withBusy {
             let (masterKey, hash) = try await Self.derive(password: masterPassword, email: normalized, kdf: kdf)

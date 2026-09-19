@@ -70,6 +70,7 @@ struct PasswordsStrings {
     let itemsCountFormat: String
     let createAccount: String
     let createAccountCaption: String
+    let masterPasswordTooShort: String
 }
 
 extension FeatureStrings {
@@ -162,7 +163,8 @@ extension PasswordsStrings {
         footerHint: "↩ fill   ⌥↩ password   ⌘C copy   ⌘T code",
         itemsCountFormat: "%d logins",
         createAccount: "Create account",
-        createAccountCaption: "A new account on this server. The master password cannot be recovered, so keep it somewhere safe."
+        createAccountCaption: "A new account on this server. The master password cannot be recovered, so keep it somewhere safe.",
+        masterPasswordTooShort: "The master password must be at least 8 characters. The phone apps and the web vault refuse anything shorter."
     )
 
     static let ptBR = PasswordsStrings(
@@ -234,7 +236,8 @@ extension PasswordsStrings {
         footerHint: "↩ preencher   ⌥↩ senha   ⌘C copiar   ⌘T código",
         itemsCountFormat: "%d logins",
         createAccount: "Criar conta",
-        createAccountCaption: "Uma conta nova neste servidor. A senha mestra não pode ser recuperada; guarde-a em lugar seguro."
+        createAccountCaption: "Uma conta nova neste servidor. A senha mestra não pode ser recuperada; guarde-a em lugar seguro.",
+        masterPasswordTooShort: "A senha mestra precisa ter ao menos 8 caracteres. Os apps e o cofre web recusam menos que isso."
     )
 
     static let tr = PasswordsStrings(
@@ -306,7 +309,8 @@ extension PasswordsStrings {
         footerHint: "↩ doldur   ⌥↩ parola   ⌘C kopyala   ⌘T kod",
         itemsCountFormat: "%d giriş",
         createAccount: "Hesap oluştur",
-        createAccountCaption: "Bu sunucuda yeni bir hesap. Ana parola kurtarılamaz; güvenli bir yerde sakla."
+        createAccountCaption: "Bu sunucuda yeni bir hesap. Ana parola kurtarılamaz; güvenli bir yerde sakla.",
+        masterPasswordTooShort: "Ana parola en az 8 karakter olmalı. Telefon uygulamaları ve web kasası daha kısasını kabul etmez."
     )
 
     static let ru = PasswordsStrings(
@@ -378,7 +382,8 @@ extension PasswordsStrings {
         footerHint: "↩ заполнить   ⌥↩ пароль   ⌘C копировать   ⌘T код",
         itemsCountFormat: "%d логинов",
         createAccount: "Создать аккаунт",
-        createAccountCaption: "Новый аккаунт на этом сервере. Мастер-пароль восстановить нельзя, храните его надёжно."
+        createAccountCaption: "Новый аккаунт на этом сервере. Мастер-пароль восстановить нельзя, храните его надёжно.",
+        masterPasswordTooShort: "Мастер-пароль должен быть не короче 8 символов. Приложения и веб-хранилище короче не принимают."
     )
 
     static let es = PasswordsStrings(
@@ -450,7 +455,8 @@ extension PasswordsStrings {
         footerHint: "↩ rellenar   ⌥↩ contraseña   ⌘C copiar   ⌘T código",
         itemsCountFormat: "%d inicios de sesión",
         createAccount: "Crear cuenta",
-        createAccountCaption: "Una cuenta nueva en este servidor. La contraseña maestra no se puede recuperar; guárdala en un lugar seguro."
+        createAccountCaption: "Una cuenta nueva en este servidor. La contraseña maestra no se puede recuperar; guárdala en un lugar seguro.",
+        masterPasswordTooShort: "La contraseña maestra debe tener al menos 8 caracteres. Las apps y la bóveda web rechazan menos."
     )
 
     static let de = PasswordsStrings(
@@ -522,7 +528,8 @@ extension PasswordsStrings {
         footerHint: "↩ ausfüllen   ⌥↩ Passwort   ⌘C kopieren   ⌘T Code",
         itemsCountFormat: "%d Logins",
         createAccount: "Konto erstellen",
-        createAccountCaption: "Ein neues Konto auf diesem Server. Das Master-Passwort lässt sich nicht wiederherstellen; bewahre es sicher auf."
+        createAccountCaption: "Ein neues Konto auf diesem Server. Das Master-Passwort lässt sich nicht wiederherstellen; bewahre es sicher auf.",
+        masterPasswordTooShort: "Das Master-Passwort braucht mindestens 8 Zeichen. Die Apps und der Web-Tresor lehnen kürzere ab."
     )
 
     static let fr = PasswordsStrings(
@@ -594,7 +601,8 @@ extension PasswordsStrings {
         footerHint: "↩ remplir   ⌥↩ mot de passe   ⌘C copier   ⌘T code",
         itemsCountFormat: "%d identifiants",
         createAccount: "Créer un compte",
-        createAccountCaption: "Un nouveau compte sur ce serveur. Le mot de passe principal ne peut pas être récupéré\u{00A0}; gardez-le en lieu sûr."
+        createAccountCaption: "Un nouveau compte sur ce serveur. Le mot de passe principal ne peut pas être récupéré\u{00A0}; gardez-le en lieu sûr.",
+        masterPasswordTooShort: "Le mot de passe principal doit faire au moins 8 caractères. Les apps et le coffre web refusent plus court."
     )
 
     static let it = PasswordsStrings(
@@ -666,7 +674,8 @@ extension PasswordsStrings {
         footerHint: "↩ compila   ⌥↩ password   ⌘C copia   ⌘T codice",
         itemsCountFormat: "%d accessi",
         createAccount: "Crea account",
-        createAccountCaption: "Un nuovo account su questo server. La password principale non si può recuperare; conservala al sicuro."
+        createAccountCaption: "Un nuovo account su questo server. La password principale non si può recuperare; conservala al sicuro.",
+        masterPasswordTooShort: "La password principale deve avere almeno 8 caratteri. Le app e la cassaforte web rifiutano meno."
     )
 
     static let ja = PasswordsStrings(
@@ -738,7 +747,8 @@ extension PasswordsStrings {
         footerHint: "↩ 入力   ⌥↩ パスワード   ⌘C コピー   ⌘T コード",
         itemsCountFormat: "%d 件",
         createAccount: "アカウントを作成",
-        createAccountCaption: "このサーバーに新しいアカウントを作ります。マスターパスワードは復元できないので、安全な場所に保管してください。"
+        createAccountCaption: "このサーバーに新しいアカウントを作ります。マスターパスワードは復元できないので、安全な場所に保管してください。",
+        masterPasswordTooShort: "マスターパスワードは8文字以上が必要です。これより短いとスマホアプリやWeb保管庫が受け付けません。"
     )
 
     static let ko = PasswordsStrings(
@@ -810,7 +820,8 @@ extension PasswordsStrings {
         footerHint: "↩ 채우기   ⌥↩ 암호   ⌘C 복사   ⌘T 코드",
         itemsCountFormat: "%d개",
         createAccount: "계정 만들기",
-        createAccountCaption: "이 서버에 새 계정을 만듭니다. 마스터 암호는 복구할 수 없으니 안전한 곳에 보관하세요."
+        createAccountCaption: "이 서버에 새 계정을 만듭니다. 마스터 암호는 복구할 수 없으니 안전한 곳에 보관하세요.",
+        masterPasswordTooShort: "마스터 암호는 8자 이상이어야 합니다. 더 짧으면 모바일 앱과 웹 보관함이 거부합니다."
     )
 
     static let zhHans = PasswordsStrings(
@@ -882,7 +893,8 @@ extension PasswordsStrings {
         footerHint: "↩ 填充   ⌥↩ 密码   ⌘C 拷贝   ⌘T 验证码",
         itemsCountFormat: "%d 个登录项",
         createAccount: "创建账户",
-        createAccountCaption: "在此服务器上新建账户。主密码无法找回，请妥善保存。"
+        createAccountCaption: "在此服务器上新建账户。主密码无法找回，请妥善保存。",
+        masterPasswordTooShort: "主密码至少需要 8 个字符。更短的密码手机 App 和网页密码库都会拒绝。"
     )
 
     static let zhTW = PasswordsStrings(
@@ -954,7 +966,8 @@ extension PasswordsStrings {
         footerHint: "↩ 填入   ⌥↩ 密碼   ⌘C 拷貝   ⌘T 驗證碼",
         itemsCountFormat: "%d 個登入項目",
         createAccount: "建立帳號",
-        createAccountCaption: "在此伺服器上新建帳號。主密碼無法找回，請妥善保存。"
+        createAccountCaption: "在此伺服器上新建帳號。主密碼無法找回，請妥善保存。",
+        masterPasswordTooShort: "主密碼至少需要 8 個字元。更短的密碼手機 App 與網頁密碼庫都會拒絕。"
     )
 
     static let zhHK = PasswordsStrings(
@@ -1026,6 +1039,7 @@ extension PasswordsStrings {
         footerHint: "↩ 填入   ⌥↩ 密碼   ⌘C 拷貝   ⌘T 驗證碼",
         itemsCountFormat: "%d 個登入項目",
         createAccount: "建立帳戶",
-        createAccountCaption: "喺呢個伺服器新建帳戶。主密碼冇辦法搵回，請妥善保存。"
+        createAccountCaption: "喺呢個伺服器新建帳戶。主密碼冇辦法搵回，請妥善保存。",
+        masterPasswordTooShort: "主密碼至少要 8 個字元。再短嘅話手機 App 同網頁密碼庫都會拒絕。"
     )
 }

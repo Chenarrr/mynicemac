@@ -78,6 +78,12 @@ enum PasswordsCrypto {
         return derived
     }
 
+    /// What every Bitwarden client demands of a master password. A shorter
+    /// one is accepted by the server but then refused at the login screen of
+    /// the web vault and the phone apps, which locks the account out of
+    /// everything except the client that made it.
+    static let minimumMasterPasswordLength = 8
+
     /// The email is the salt, lowercased and trimmed the way every client
     /// does, so the same password gives the same key everywhere.
     static func normalizedEmail(_ email: String) -> String {
