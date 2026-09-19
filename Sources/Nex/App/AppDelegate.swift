@@ -1164,6 +1164,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             menu.addItem(durationsItem)
         }
 
+        if AppFeature.passwords.isAvailable,
+           UserDefaults.standard.bool(forKey: DefaultsKey.passwordsEnabled) {
+            let passwordsItem = NSMenuItem(title: FeatureStrings.passwords(L10n.shared.language).pageTitle,
+                                           action: #selector(menuOpenPasswords), keyEquivalent: "")
+            passwordsItem.target = self
+            menu.addItem(passwordsItem)
+        }
+
         if AppFeature.cleaningMode.isAvailable {
             let cleaningItem = NSMenuItem(title: strings.cleaningMenuItem,
                                           action: #selector(menuCleaningMode), keyEquivalent: "")
@@ -1216,6 +1224,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     @objc private func menuToggleAwake() {
         KeepAwakeManager.shared.toggle()
+    }
+
+    /// The picker, for the times a shortcut is taken or not yet set.
+    @objc private func menuOpenPasswords() {
+        MainActor.assumeIsolated { PasswordsPanelService.shared.show() }
     }
 
     @objc private func menuCleaningMode() {

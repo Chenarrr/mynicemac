@@ -28,6 +28,9 @@ final class PasswordsStore: ObservableObject {
     @Published private(set) var lastError: String?
     @Published private(set) var lastSync: Date?
     @Published private(set) var sessionExpired = false
+    /// Keychain facts, kept here so no view or launch step ever waits on one.
+    @Published private(set) var hasSession = false
+    @Published private(set) var hasStoredKey = false
 
     private var userKey: SymmetricKey64?
     private var pendingLogin: PendingLogin?
@@ -46,7 +49,26 @@ final class PasswordsStore: ObservableObject {
         if let interval = defaults.object(forKey: DefaultsKey.passwordsLastSync) as? Double {
             lastSync = Date(timeIntervalSince1970: interval)
         }
-        state = PasswordsSecrets.read(.refreshToken) != nil ? .locked : .signedOut
+        // Never the keychain here. A read can block for as long as the system
+        // wants (an access prompt, a busy securityd), and this runs inside the
+        // launch sequence: a wait here stops every feature that comes after.
+        refreshStoredSecrets()
+    }
+
+    /// Reads, off the main thread, the two facts the interface needs about the
+    /// keychain: whether a session and a vault key are stored.
+    private func refreshStoredSecrets() {
+        Task.detached(priority: .utility) {
+            let session = PasswordsSecrets.read(.refreshToken) != nil
+            let key = PasswordsSecrets.readString(.protectedUserKey) != nil
+            await MainActor.run {
+                self.hasSession = session
+                self.hasStoredKey = key
+                if self.state != .unlocked {
+                    self.state = (session || key) ? .locked : .signedOut
+                }
+            }
+        }
     }
 
     // MARK: - Account
@@ -88,6 +110,22 @@ final class PasswordsStore: ObservableObject {
             && PasswordsSecrets.biometricsAvailable
     }
 
+    // MARK: - Keychain, always off the main thread
+
+    private static func readSecret(_ item: PasswordsSecrets.Item) async -> String? {
+        await Task.detached(priority: .userInitiated) { PasswordsSecrets.readString(item) }.value
+    }
+
+    private static func readBiometricKey(context: LAContext) async -> Data? {
+        await Task.detached(priority: .userInitiated) {
+            PasswordsSecrets.read(.biometricUserKey, context: context)
+        }.value
+    }
+
+    private static func writeSecret(_ value: String?, _ item: PasswordsSecrets.Item) async {
+        await Task.detached(priority: .userInitiated) { PasswordsSecrets.write(value, to: item) }.value
+    }
+
     // MARK: - Login
 
     func beginLogin(serverText: String, email: String, masterPassword: String) async throws -> LoginStep {
@@ -105,7 +143,7 @@ final class PasswordsStore: ObservableObject {
                                         masterKey: masterKey, masterPasswordHash: hash)
             var grant = PasswordGrant(email: normalized, masterPasswordHash: hash,
                                       deviceIdentifier: deviceIdentifier)
-            if let remembered = PasswordsSecrets.readString(.twoFactorRemember) {
+            if let remembered = await Self.readSecret(.twoFactorRemember) {
                 grant.twoFactorToken = remembered
                 grant.twoFactorProvider = 5
             }
@@ -172,7 +210,7 @@ final class PasswordsStore: ObservableObject {
         switch result {
         case .twoFactorRequired(let providers, let hint):
             // A stale remembered device token is what got us here; drop it.
-            PasswordsSecrets.write(nil as String?, to: .twoFactorRemember)
+            await Self.writeSecret(nil, .twoFactorRemember)
             return .twoFactor(providers: providers, emailHint: hint)
         case .newDeviceOTPRequired:
             return .newDeviceOTP
@@ -182,11 +220,13 @@ final class PasswordsStore: ObservableObject {
             let stretched = PasswordsCrypto.stretch(masterKey: pending.masterKey)
             let keyBytes = try PasswordsCrypto.decrypt(enc, with: stretched)
             guard let key = SymmetricKey64(bytes: keyBytes) else { throw PasswordsError.cryptoFailure }
-            storeTokens(token)
-            PasswordsSecrets.write(protectedKey, to: .protectedUserKey)
+            await storeTokens(token)
+            await Self.writeSecret(protectedKey, .protectedUserKey)
             if let remember = token.twoFactorToken {
-                PasswordsSecrets.write(remember, to: .twoFactorRemember)
+                await Self.writeSecret(remember, .twoFactorRemember)
             }
+            hasSession = true
+            hasStoredKey = true
             pendingLogin = nil
             userKey = key
             sessionExpired = false
@@ -196,9 +236,9 @@ final class PasswordsStore: ObservableObject {
         }
     }
 
-    private func storeTokens(_ token: TokenResponse) {
-        PasswordsSecrets.write(token.accessToken, to: .accessToken)
-        if let refresh = token.refreshToken { PasswordsSecrets.write(refresh, to: .refreshToken) }
+    private func storeTokens(_ token: TokenResponse) async {
+        await Self.writeSecret(token.accessToken, .accessToken)
+        if let refresh = token.refreshToken { await Self.writeSecret(refresh, .refreshToken) }
         UserDefaults.standard.set(Date().timeIntervalSince1970 + Double(token.expiresIn),
                                   forKey: DefaultsKey.passwordsAccessTokenExpiry)
     }
@@ -210,7 +250,9 @@ final class PasswordsStore: ObservableObject {
     func signOut() {
         lock()
         pendingLogin = nil
-        PasswordsSecrets.removeAll()
+        hasSession = false
+        hasStoredKey = false
+        Task.detached(priority: .userInitiated) { PasswordsSecrets.removeAll() }
         try? FileManager.default.removeItem(at: Self.cacheURL)
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: DefaultsKey.passwordsKDF)
@@ -236,9 +278,10 @@ final class PasswordsStore: ObservableObject {
         // keychain item is gone: say so instead of letting the button look
         // dead.
         guard let kdf, !email.isEmpty,
-              let protectedKey = PasswordsSecrets.readString(.protectedUserKey),
+              let protectedKey = await Self.readSecret(.protectedUserKey),
               let enc = EncString(parsing: protectedKey) else {
-            state = PasswordsSecrets.read(.refreshToken) == nil ? .signedOut : .locked
+            hasStoredKey = false
+            state = hasSession ? .locked : .signedOut
             lastError = FeatureStrings.passwords(L10n.shared.language).signInAgain
             throw PasswordsError.locked
         }
@@ -263,9 +306,12 @@ final class PasswordsStore: ObservableObject {
             throw PasswordsError.locked
         }
         let reason = "unlock the vault"
-        guard try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason),
-              let bytes = PasswordsSecrets.read(.biometricUserKey, context: context),
-              let key = SymmetricKey64(bytes: bytes) else { throw PasswordsError.locked }
+        guard try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
+                                               localizedReason: reason) else {
+            throw PasswordsError.locked
+        }
+        let stored = await Self.readBiometricKey(context: context)
+        guard let stored, let key = SymmetricKey64(bytes: stored) else { throw PasswordsError.locked }
         userKey = key
         state = .unlocked
         await loadCache()
@@ -275,14 +321,14 @@ final class PasswordsStore: ObservableObject {
     /// True when the vault can actually be opened with a master password.
     /// False after a sign-out elsewhere, when only signing in again helps.
     var canUnlock: Bool {
-        kdf != nil && !email.isEmpty && PasswordsSecrets.readString(.protectedUserKey) != nil
+        kdf != nil && !email.isEmpty && hasStoredKey
     }
 
     /// Whether this is the master password, for the logins that ask again
     /// before they are used. Nothing changes; the answer is all.
     func verify(masterPassword: String) async -> Bool {
         guard let kdf, !email.isEmpty,
-              let protectedKey = PasswordsSecrets.readString(.protectedUserKey),
+              let protectedKey = await Self.readSecret(.protectedUserKey),
               let enc = EncString(parsing: protectedKey),
               let (masterKey, _) = try? await Self.derive(password: masterPassword, email: email, kdf: kdf)
         else { return false }
@@ -334,16 +380,16 @@ final class PasswordsStore: ObservableObject {
 
     private func validAccessToken(client: PasswordsClient) async throws -> String {
         let expiry = UserDefaults.standard.double(forKey: DefaultsKey.passwordsAccessTokenExpiry)
-        if let token = PasswordsSecrets.readString(.accessToken), Date().timeIntervalSince1970 < expiry - 60 {
+        if let token = await Self.readSecret(.accessToken), Date().timeIntervalSince1970 < expiry - 60 {
             return token
         }
-        guard let refresh = PasswordsSecrets.readString(.refreshToken) else {
+        guard let refresh = await Self.readSecret(.refreshToken) else {
             markSessionExpired()
             throw PasswordsError.unauthorized
         }
         do {
             let token = try await client.refresh(refreshToken: refresh)
-            storeTokens(token)
+            await storeTokens(token)
             return token.accessToken
         } catch PasswordsError.unauthorized {
             markSessionExpired()
@@ -355,8 +401,8 @@ final class PasswordsStore: ObservableObject {
     /// the vault still opens offline with the master password.
     private func markSessionExpired() {
         sessionExpired = true
-        PasswordsSecrets.write(nil as String?, to: .accessToken)
-        PasswordsSecrets.write(nil as String?, to: .refreshToken)
+        hasSession = false
+        Task { await Self.writeSecret(nil, .accessToken); await Self.writeSecret(nil, .refreshToken) }
     }
 
     private func loadCache() async {
