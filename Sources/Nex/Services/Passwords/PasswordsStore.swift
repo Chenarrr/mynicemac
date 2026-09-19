@@ -232,9 +232,16 @@ final class PasswordsStore: ObservableObject {
     }
 
     func unlock(masterPassword: String) async throws {
+        // No stored key means the account was signed out elsewhere or the
+        // keychain item is gone: say so instead of letting the button look
+        // dead.
         guard let kdf, !email.isEmpty,
               let protectedKey = PasswordsSecrets.readString(.protectedUserKey),
-              let enc = EncString(parsing: protectedKey) else { throw PasswordsError.locked }
+              let enc = EncString(parsing: protectedKey) else {
+            state = PasswordsSecrets.read(.refreshToken) == nil ? .signedOut : .locked
+            lastError = FeatureStrings.passwords(L10n.shared.language).signInAgain
+            throw PasswordsError.locked
+        }
         try await withBusy {
             let (masterKey, _) = try await Self.derive(password: masterPassword, email: email, kdf: kdf)
             let stretched = PasswordsCrypto.stretch(masterKey: masterKey)
@@ -263,6 +270,12 @@ final class PasswordsStore: ObservableObject {
         state = .unlocked
         await loadCache()
         Task { try? await self.sync() }
+    }
+
+    /// True when the vault can actually be opened with a master password.
+    /// False after a sign-out elsewhere, when only signing in again helps.
+    var canUnlock: Bool {
+        kdf != nil && !email.isEmpty && PasswordsSecrets.readString(.protectedUserKey) != nil
     }
 
     /// Whether this is the master password, for the logins that ask again

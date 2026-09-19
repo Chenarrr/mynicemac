@@ -15869,7 +15869,7 @@ struct MetricsTests {
             let passwordsValues = Mirror(
                 reflecting: FeatureStrings.passwords(language)
             ).children.compactMap { $0.value as? String }
-            expect(passwordsValues.count == 70 && passwordsValues.allSatisfy { !$0.isEmpty },
+            expect(passwordsValues.count == 71 && passwordsValues.allSatisfy { !$0.isEmpty },
                    "every passwords string is set for \(language.rawValue)")
             expect(passwordsValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in passwords strings (\(language.rawValue))")

@@ -24,6 +24,12 @@ struct PasswordsUnlockView: View {
                 Text(repromptFor == nil ? strings.locked : strings.repromptTitle)
                     .font(.system(size: compact ? 12 : 13, weight: .semibold))
             }
+            if repromptFor == nil, !store.canUnlock {
+                Text(strings.signInAgain)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack(spacing: 8) {
                 SecureField(strings.masterPasswordLabel, text: $password)
                     .textFieldStyle(.roundedBorder)
@@ -32,7 +38,8 @@ struct PasswordsUnlockView: View {
                     .disabled(store.isBusy)
                 Button(strings.unlock, action: submit)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(password.isEmpty || store.isBusy)
+                    .disabled(password.isEmpty || store.isBusy
+                        || (repromptFor == nil && !store.canUnlock))
                 if store.isBusy {
                     ProgressView().controlSize(.small)
                 }
