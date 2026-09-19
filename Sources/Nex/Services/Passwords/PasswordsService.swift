@@ -11,7 +11,9 @@ final class PasswordsService: ObservableObject {
     /// Set for a moment after a copy, so the panel can say so.
     @Published private(set) var copiedLabel: String?
 
-    private let hotkey = QuickToolHotkey(id: 25)
+    // 25 and up belong to the screen capture tools, which hand out ids from
+    // that number; 70 sits clear of every hand-assigned and generated range.
+    private let hotkey = QuickToolHotkey(id: 70)
     private var lockTimer: Timer?
     private var lastActivity = Date()
     private var observers: [NSObjectProtocol] = []

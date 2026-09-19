@@ -38,7 +38,8 @@ final class ScreenCaptureService: ObservableObject {
 
     /// One hotkey per tool, built from the tool list so a new mode cannot be
     /// added without one. Ids continue past the hand-assigned quick tool
-    /// range, which ends at 24.
+    /// range, which ends at 24. The block is 25 to 29; `hot key ids stay
+    /// unique` in the test suite guards it against the next arrival.
     private let toolHotkeys: [ScreenCaptureTool: QuickToolHotkey] = {
         var next: UInt32 = 25
         var hotkeys: [ScreenCaptureTool: QuickToolHotkey] = [:]

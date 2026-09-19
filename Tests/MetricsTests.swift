@@ -20556,6 +20556,38 @@ struct MetricsTests {
         expect(!commandTap.flagsChanged(commandDown: true, otherModifiersDown: false, at: 4)
                 && commandTap.flagsChanged(commandDown: false, otherModifiersDown: false, at: 4.1),
                "the detector is clean again after a chord")
+        // Every quick tool hotkey id, read out of the sources: a repeat means
+        // one feature's key silently unregisters another's (the passwords
+        // picker sat on the screen capture tools' block and its key fired
+        // into a dispatch table that no longer knew it).
+        var hotkeyIDs: [UInt32: [String]] = [:]
+        let serviceDirectory = "Sources/Nex/Services"
+        let sourceFiles = FileManager.default
+            .enumerator(atPath: serviceDirectory)?
+            .compactMap { $0 as? String }
+            .filter { $0.hasSuffix(".swift") } ?? []
+        expect(!sourceFiles.isEmpty, "the hotkey id check finds the service sources")
+        for file in sourceFiles {
+            guard let text = try? String(contentsOfFile: "\(serviceDirectory)/\(file)", encoding: .utf8)
+            else { continue }
+            for piece in text.components(separatedBy: "QuickToolHotkey(id: ").dropFirst() {
+                let digits = piece.prefix { $0.isNumber }
+                guard !digits.isEmpty, let id = UInt32(digits) else { continue }
+                hotkeyIDs[id, default: []].append(file)
+            }
+        }
+        expect(hotkeyIDs.count >= 15, "the hotkey id check reads the ids it guards")
+        let repeated = hotkeyIDs.filter { $0.value.count > 1 }
+        expect(repeated.isEmpty, "no two features hand out the same hotkey id (\(repeated))")
+        // The generated blocks: screen capture takes one id per tool from 25,
+        // the command bar from 200, the radial menu from 1700.
+        let captureBlock = UInt32(25)...UInt32(24 + ScreenCaptureTool.allCases.count)
+        let literals = hotkeyIDs.keys.filter { $0 != 25 && $0 != 200 && $0 != 1700 }
+        expect(literals.allSatisfy { !captureBlock.contains($0) },
+               "no hand-assigned id sits inside the screen capture block \(captureBlock)")
+        expect(literals.allSatisfy { $0 < 200 || $0 > 1700 + 32 },
+               "no hand-assigned id sits inside a generated block")
+
         expect(SuperKeySupport.nextInputSourceID(currentID: "abc",
                                                  enabledIDs: ["abc", "pinyin", "kana"]) == "pinyin"
                 && SuperKeySupport.nextInputSourceID(currentID: "kana",
