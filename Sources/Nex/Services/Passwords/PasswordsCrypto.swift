@@ -78,11 +78,10 @@ enum PasswordsCrypto {
         return derived
     }
 
-    /// What every Bitwarden client demands of a master password. A shorter
-    /// one is accepted by the server but then refused at the login screen of
-    /// the web vault and the phone apps, which locks the account out of
-    /// everything except the client that made it.
-    static let minimumMasterPasswordLength = 8
+    /// What the web vault and the phone apps demand of a master password.
+    /// The server takes anything; the other clients then refuse to log in,
+    /// which strands the account in whichever client made it.
+    static let minimumMasterPasswordLength = 12
 
     /// The email is the salt, lowercased and trimmed the way every client
     /// does, so the same password gives the same key everywhere.

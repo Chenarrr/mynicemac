@@ -165,7 +165,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d logins",
         createAccount: "Create account",
         createAccountCaption: "A new account on this server. The master password cannot be recovered, so keep it somewhere safe.",
-        masterPasswordTooShort: "The master password must be at least 8 characters. The phone apps and the web vault refuse anything shorter.",
+        masterPasswordTooShort: "The master password must be at least 12 characters. The phone apps and the web vault refuse anything shorter.",
         signInAgain: "This Mac no longer holds the vault key. Open Settings and sign in again."
     )
 
@@ -239,7 +239,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d logins",
         createAccount: "Criar conta",
         createAccountCaption: "Uma conta nova neste servidor. A senha mestra não pode ser recuperada; guarde-a em lugar seguro.",
-        masterPasswordTooShort: "A senha mestra precisa ter ao menos 8 caracteres. Os apps e o cofre web recusam menos que isso.",
+        masterPasswordTooShort: "A senha mestra precisa ter ao menos 12 caracteres. Os apps e o cofre web recusam menos que isso.",
         signInAgain: "Este Mac já não tem a chave do cofre. Abra os Ajustes e entre de novo."
     )
 
@@ -313,7 +313,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d giriş",
         createAccount: "Hesap oluştur",
         createAccountCaption: "Bu sunucuda yeni bir hesap. Ana parola kurtarılamaz; güvenli bir yerde sakla.",
-        masterPasswordTooShort: "Ana parola en az 8 karakter olmalı. Telefon uygulamaları ve web kasası daha kısasını kabul etmez.",
+        masterPasswordTooShort: "Ana parola en az 12 karakter olmalı. Telefon uygulamaları ve web kasası daha kısasını kabul etmez.",
         signInAgain: "Bu Mac artık kasa anahtarını tutmuyor. Ayarları aç ve yeniden giriş yap."
     )
 
@@ -387,7 +387,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d логинов",
         createAccount: "Создать аккаунт",
         createAccountCaption: "Новый аккаунт на этом сервере. Мастер-пароль восстановить нельзя, храните его надёжно.",
-        masterPasswordTooShort: "Мастер-пароль должен быть не короче 8 символов. Приложения и веб-хранилище короче не принимают.",
+        masterPasswordTooShort: "Мастер-пароль должен быть не короче 12 символов. Приложения и веб-хранилище короче не принимают.",
         signInAgain: "На этом Mac больше нет ключа хранилища. Откройте настройки и войдите снова."
     )
 
@@ -461,7 +461,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d inicios de sesión",
         createAccount: "Crear cuenta",
         createAccountCaption: "Una cuenta nueva en este servidor. La contraseña maestra no se puede recuperar; guárdala en un lugar seguro.",
-        masterPasswordTooShort: "La contraseña maestra debe tener al menos 8 caracteres. Las apps y la bóveda web rechazan menos.",
+        masterPasswordTooShort: "La contraseña maestra debe tener al menos 12 caracteres. Las apps y la bóveda web rechazan menos.",
         signInAgain: "Este Mac ya no guarda la clave de la bóveda. Abre los ajustes y vuelve a iniciar sesión."
     )
 
@@ -535,7 +535,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d Logins",
         createAccount: "Konto erstellen",
         createAccountCaption: "Ein neues Konto auf diesem Server. Das Master-Passwort lässt sich nicht wiederherstellen; bewahre es sicher auf.",
-        masterPasswordTooShort: "Das Master-Passwort braucht mindestens 8 Zeichen. Die Apps und der Web-Tresor lehnen kürzere ab.",
+        masterPasswordTooShort: "Das Master-Passwort braucht mindestens 12 Zeichen. Die Apps und der Web-Tresor lehnen kürzere ab.",
         signInAgain: "Dieser Mac hat den Tresorschlüssel nicht mehr. Öffne die Einstellungen und melde dich neu an."
     )
 
@@ -609,7 +609,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d identifiants",
         createAccount: "Créer un compte",
         createAccountCaption: "Un nouveau compte sur ce serveur. Le mot de passe principal ne peut pas être récupéré\u{00A0}; gardez-le en lieu sûr.",
-        masterPasswordTooShort: "Le mot de passe principal doit faire au moins 8 caractères. Les apps et le coffre web refusent plus court.",
+        masterPasswordTooShort: "Le mot de passe principal doit faire au moins 12 caractères. Les apps et le coffre web refusent plus court.",
         signInAgain: "Ce Mac n’a plus la clé du coffre. Ouvrez les réglages et reconnectez-vous."
     )
 
@@ -683,7 +683,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d accessi",
         createAccount: "Crea account",
         createAccountCaption: "Un nuovo account su questo server. La password principale non si può recuperare; conservala al sicuro.",
-        masterPasswordTooShort: "La password principale deve avere almeno 8 caratteri. Le app e la cassaforte web rifiutano meno.",
+        masterPasswordTooShort: "La password principale deve avere almeno 12 caratteri. Le app e la cassaforte web rifiutano meno.",
         signInAgain: "Questo Mac non ha più la chiave della cassaforte. Apri le impostazioni e accedi di nuovo."
     )
 
@@ -757,7 +757,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d 件",
         createAccount: "アカウントを作成",
         createAccountCaption: "このサーバーに新しいアカウントを作ります。マスターパスワードは復元できないので、安全な場所に保管してください。",
-        masterPasswordTooShort: "マスターパスワードは8文字以上が必要です。これより短いとスマホアプリやWeb保管庫が受け付けません。",
+        masterPasswordTooShort: "マスターパスワードは12文字以上が必要です。これより短いとスマホアプリやWeb保管庫が受け付けません。",
         signInAgain: "このMacには保管庫の鍵がもうありません。設定を開いてサインインし直してください。"
     )
 
@@ -831,7 +831,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d개",
         createAccount: "계정 만들기",
         createAccountCaption: "이 서버에 새 계정을 만듭니다. 마스터 암호는 복구할 수 없으니 안전한 곳에 보관하세요.",
-        masterPasswordTooShort: "마스터 암호는 8자 이상이어야 합니다. 더 짧으면 모바일 앱과 웹 보관함이 거부합니다.",
+        masterPasswordTooShort: "마스터 암호는 12자 이상이어야 합니다. 더 짧으면 모바일 앱과 웹 보관함이 거부합니다.",
         signInAgain: "이 Mac에 더 이상 보관함 키가 없습니다. 설정을 열고 다시 로그인하세요."
     )
 
@@ -905,7 +905,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d 个登录项",
         createAccount: "创建账户",
         createAccountCaption: "在此服务器上新建账户。主密码无法找回，请妥善保存。",
-        masterPasswordTooShort: "主密码至少需要 8 个字符。更短的密码手机 App 和网页密码库都会拒绝。",
+        masterPasswordTooShort: "主密码至少需要 12 个字符。更短的密码手机 App 和网页密码库都会拒绝。",
         signInAgain: "这台 Mac 上已没有密码库密钥。请打开设置重新登录。"
     )
 
@@ -979,7 +979,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d 個登入項目",
         createAccount: "建立帳號",
         createAccountCaption: "在此伺服器上新建帳號。主密碼無法找回，請妥善保存。",
-        masterPasswordTooShort: "主密碼至少需要 8 個字元。更短的密碼手機 App 與網頁密碼庫都會拒絕。",
+        masterPasswordTooShort: "主密碼至少需要 12 個字元。更短的密碼手機 App 與網頁密碼庫都會拒絕。",
         signInAgain: "這台 Mac 上已沒有密碼庫金鑰。請打開設定重新登入。"
     )
 
@@ -1053,7 +1053,7 @@ extension PasswordsStrings {
         itemsCountFormat: "%d 個登入項目",
         createAccount: "建立帳戶",
         createAccountCaption: "喺呢個伺服器新建帳戶。主密碼冇辦法搵回，請妥善保存。",
-        masterPasswordTooShort: "主密碼至少要 8 個字元。再短嘅話手機 App 同網頁密碼庫都會拒絕。",
+        masterPasswordTooShort: "主密碼至少要 12 個字元。再短嘅話手機 App 同網頁密碼庫都會拒絕。",
         signInAgain: "呢台 Mac 已經冇咗密碼庫金鑰。請開設定重新登入。"
     )
 }
