@@ -10,6 +10,7 @@ struct SuperKeySettings: View {
     @AppStorage(DefaultsKey.superKeyModifiers) private var modifierStorage =
         SuperKeySupport.defaultModifierStorageValue
     @AppStorage(DefaultsKey.superKeySoloAction) private var soloActionRaw = SuperKeySoloAction.none.rawValue
+    @AppStorage(DefaultsKey.commandTapMissionControl) private var commandTapMissionControl = false
 
     private var text: SuperKeyStrings { FeatureStrings.superKey(l10n.language) }
 
@@ -64,6 +65,15 @@ struct SuperKeySettings: View {
                         .font(.caption)
                         .foregroundStyle(.green)
                 }
+            }
+
+            // No remapping behind this one: the key is only listened to, so
+            // Command stays Command for clicks and every shortcut.
+            Section(text.bothCommandsKey) {
+                Toggle(text.soloMissionControl, isOn: $commandTapMissionControl)
+                    .onChange(of: commandTapMissionControl) { _, _ in
+                        CommandTapService.shared.syncWithPreferences()
+                    }
             }
 
             Section(text.soloSection) {

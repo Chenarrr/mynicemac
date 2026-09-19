@@ -57,6 +57,7 @@ enum DefaultsKey {
     static let superKeyEnabled = "superKeyEnabled"        // chosen key holds the configured modifiers
     static let superKeySource = "superKeySource"           // SuperKeySource raw value
     static let superKeyModifiers = "superKeyModifiers"     // GlobalShortcutModifiers storage tokens
+    static let commandTapMissionControl = "commandTapMissionControl" // a lone tap on either Command key opens Mission Control
     static let superKeySoloAction = "superKeySoloAction"  // SuperKeySoloAction raw value
     // Machine state, never exported: whether the keyboard mapping is in place
     // and which source to take back after a crash.
@@ -937,6 +938,7 @@ enum Defaults {
         DefaultsKey.superKeyEnabled: false,
         DefaultsKey.superKeySource: SuperKeySource.capsLock.rawValue,
         DefaultsKey.superKeyModifiers: SuperKeySupport.defaultModifierStorageValue,
+        DefaultsKey.commandTapMissionControl: false,
         DefaultsKey.superKeySoloAction: SuperKeySoloAction.none.rawValue,
         DefaultsKey.smoothScrollExceptions: [String](),
         DefaultsKey.scrollInverterExceptions: [String](),

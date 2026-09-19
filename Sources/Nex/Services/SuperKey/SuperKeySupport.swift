@@ -416,3 +416,37 @@ enum SuperKeySupport {
         }
     }
 }
+
+/// Decides when a Command key was tapped on its own: down and up within a
+/// short window, no other modifier held, no key or click in between. Pure,
+/// so the rule is pinned by tests; the service only feeds it events.
+struct CommandTapDetector {
+    /// Longest a press may last and still count as a tap, in seconds.
+    static let window: TimeInterval = 0.35
+
+    private var downAt: TimeInterval?
+    private var dirty = false
+
+    /// A modifier change. Returns true when this one completes a clean tap.
+    mutating func flagsChanged(commandDown: Bool, otherModifiersDown: Bool, at time: TimeInterval) -> Bool {
+        if commandDown {
+            if downAt == nil {
+                downAt = time
+                dirty = otherModifiersDown
+            } else if otherModifiersDown {
+                dirty = true
+            }
+            return false
+        }
+        guard let started = downAt else { return false }
+        downAt = nil
+        let clean = !dirty && !otherModifiersDown && time - started < Self.window
+        dirty = false
+        return clean
+    }
+
+    /// Any key, click or scroll while Command is down makes it a chord.
+    mutating func otherEvent() {
+        if downAt != nil { dirty = true }
+    }
+}

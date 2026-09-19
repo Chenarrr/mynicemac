@@ -196,7 +196,10 @@ final class FeatureRuntime: ObservableObject {
         .keyRemap: { KeyRemapService.shared.syncWithPreferences() },
         .passwords: { MainActor.assumeIsolated { PasswordsService.shared.syncWithPreferences() } },
         .quitWindowProtection: { QuitProtectionService.shared.syncWithPreferences() },
-        .superKey: { SuperKeyService.shared.syncWithPreferences() },
+        .superKey: {
+            SuperKeyService.shared.syncWithPreferences()
+            CommandTapService.shared.syncWithPreferences()
+        },
         .textSnippets: {
             TextSnippetService.shared.syncWithPreferences()
             SnippetLibraryService.shared.syncWithPreferences()

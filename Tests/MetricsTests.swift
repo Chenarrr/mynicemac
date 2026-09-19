@@ -20539,6 +20539,23 @@ struct MetricsTests {
                                               longHold: false,
                                               repeated: true) == .none,
                "a tap opens Mission Control, an autorepeat does not reopen it")
+        var commandTap = CommandTapDetector()
+        expect(!commandTap.flagsChanged(commandDown: true, otherModifiersDown: false, at: 0)
+                && commandTap.flagsChanged(commandDown: false, otherModifiersDown: false, at: 0.2),
+               "Command down and up within the window is a tap")
+        expect(!commandTap.flagsChanged(commandDown: true, otherModifiersDown: false, at: 1)
+                && !commandTap.flagsChanged(commandDown: false, otherModifiersDown: false, at: 1.6),
+               "a long hold is not a tap")
+        _ = commandTap.flagsChanged(commandDown: true, otherModifiersDown: false, at: 2)
+        commandTap.otherEvent()
+        expect(!commandTap.flagsChanged(commandDown: false, otherModifiersDown: false, at: 2.1),
+               "a key or click while Command is down makes it a chord, not a tap")
+        expect(!commandTap.flagsChanged(commandDown: true, otherModifiersDown: true, at: 3)
+                && !commandTap.flagsChanged(commandDown: false, otherModifiersDown: false, at: 3.1),
+               "Command with another modifier is not a tap")
+        expect(!commandTap.flagsChanged(commandDown: true, otherModifiersDown: false, at: 4)
+                && commandTap.flagsChanged(commandDown: false, otherModifiersDown: false, at: 4.1),
+               "the detector is clean again after a chord")
         expect(SuperKeySupport.nextInputSourceID(currentID: "abc",
                                                  enabledIDs: ["abc", "pinyin", "kana"]) == "pinyin"
                 && SuperKeySupport.nextInputSourceID(currentID: "kana",

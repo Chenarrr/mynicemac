@@ -836,7 +836,7 @@ final class SuperKeyService: ObservableObject {
     /// Asks the Dock for Mission Control. The notification is what the F3 key
     /// itself ends up sending, so this does not depend on what F3 is bound to;
     /// the key code is the fallback if that symbol ever goes away.
-    private static func showMissionControl() {
+    static func showMissionControl() {
         typealias SendNotification = @convention(c) (CFString, Int32) -> Void
         if let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CoreDockSendNotification") {
             let send = unsafeBitCast(symbol, to: SendNotification.self)
