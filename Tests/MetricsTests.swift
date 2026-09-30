@@ -14864,7 +14864,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 62, "feature catalog has 62 features")
+        expect(AppFeature.allCases.count == 63, "feature catalog has 63 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14881,7 +14881,7 @@ struct MetricsTests {
             "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess", "passwords",
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
-            "claudeUsage", "nexpad", "nexwall",
+            "claudeUsage", "nexpad", "nexwall", "nexfold",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -16320,6 +16320,7 @@ struct MetricsTests {
                 && !AppFeature.claudeUsage.hasNavigableSettingsDestination
                 && AppFeature.nexpad.settingsDestination == FeatureSettingsDestination(.desktop)
                 && AppFeature.nexwall.settingsDestination == FeatureSettingsDestination(.desktop)
+                && AppFeature.nexfold.settingsDestination == FeatureSettingsDestination(.desktop)
                 && AppFeature.allCases.filter {
                     $0 != .diskImageInstaller && $0 != .claudeUsage
                 }
