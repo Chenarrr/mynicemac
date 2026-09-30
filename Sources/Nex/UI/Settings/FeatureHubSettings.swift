@@ -702,6 +702,7 @@ extension AppFeature {
         case .claudeUsage: return "Claude usage"
         case .nexpad: return "Nexpad"
         case .nexwall: return "Nexwall"
+        case .nexfold: return "Nexfold"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -774,6 +775,8 @@ extension AppFeature {
             return "A full screen grid of every app, opened from one menu bar button or a shortcut."
         case .nexwall:
             return "Video and still wallpapers that play on the desktop, chosen per display."
+        case .nexfold:
+            return "The screen folds over the desktop as you close the lid, tracking the real hinge angle."
         case .switcher: return hub.descSwitcher
         case .dockPreview: return hub.descDockPreview
         case .dockClick: return hub.descDockClick

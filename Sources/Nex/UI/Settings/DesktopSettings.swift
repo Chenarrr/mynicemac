@@ -1,18 +1,24 @@
 import SwiftUI
 
-/// Settings for the two desktop features: the app grid and the living
-/// wallpaper. Everything here used to be reachable only by editing defaults.
+/// Settings for the desktop features: the app grid, the living wallpaper
+/// and the lid fold. Everything here used to be reachable only by editing defaults.
 ///
 /// ponytail: English only, like the rest of what this fork adds.
 struct DesktopSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var nexwall = NexwallService.shared
+    @ObservedObject private var nexfold = NexfoldService.shared
+    @ObservedObject private var permissions = Permissions.shared
 
     @AppStorage(DefaultsKey.nexpadShortcutEnabled) private var nexpadShortcutEnabled = true
     @AppStorage(DefaultsKey.nexpadShortcut) private var nexpadShortcutRaw = GlobalShortcut.nexpadDefault.storageValue
     @AppStorage(DefaultsKey.nexpadMenuBarButton) private var nexpadMenuBarButton = false
     @AppStorage(DefaultsKey.nexwallShortcutEnabled) private var nexwallShortcutEnabled = true
     @AppStorage(DefaultsKey.nexwallShortcut) private var nexwallShortcutRaw = GlobalShortcut.nexwallDefault.storageValue
+    @AppStorage(DefaultsKey.nexfoldEnabled) private var nexfoldEnabled = true
+    @AppStorage(DefaultsKey.nexfoldStartAngle) private var nexfoldStartAngle = 92.0
+    @AppStorage(DefaultsKey.nexfoldFrost) private var nexfoldFrost = 125.0
+    @AppStorage(DefaultsKey.nexfoldDarkness) private var nexfoldDarkness = 1.0
 
     @State private var nexpadError: String?
     @State private var nexwallError: String?
@@ -65,9 +71,57 @@ struct DesktopSettings: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
+
+            if AppFeature.nexfold.isAvailable {
+                Section("Nexfold") {
+                    Toggle("Fold the screen as the lid closes", isOn: $nexfoldEnabled)
+                        .onChange(of: nexfoldEnabled) { _, _ in NexfoldService.shared.syncWithPreferences() }
+                    switch nexfold.status {
+                    case .noSensor:
+                        Text("This Mac has no lid angle sensor. Nexfold needs a MacBook Air (M2 or later), a 14/16-inch MacBook Pro (2021 or later) or the 2019 16-inch MacBook Pro.")
+                            .font(.caption).foregroundStyle(.orange)
+                    case .needsPermission:
+                        HStack {
+                            Text("Screen Recording is needed to see the desktop it folds. Nothing is stored.")
+                                .font(.caption).foregroundStyle(.orange)
+                            Spacer()
+                            Button("Grant…") { permissions.requestScreenRecording() }
+                        }
+                    case .ready, .off:
+                        EmptyView()
+                    }
+                    LabeledContent("Starts at") {
+                        Slider(value: $nexfoldStartAngle, in: 60...120, step: 1) { Text("Starts at") }
+                            .frame(width: 180)
+                        Text("\(Int(nexfoldStartAngle))°").monospacedDigit().frame(width: 40, alignment: .trailing)
+                    }
+                    LabeledContent("Frost") {
+                        Slider(value: $nexfoldFrost, in: 0...250, step: 5) { Text("Frost") }
+                            .frame(width: 180)
+                        Text("\(Int(nexfoldFrost))").monospacedDigit().frame(width: 40, alignment: .trailing)
+                    }
+                    LabeledContent("Darkness") {
+                        Slider(value: $nexfoldDarkness, in: 0...1, step: 0.05) { Text("Darkness") }
+                            .frame(width: 180)
+                        Text("\(Int(nexfoldDarkness * 100))%").monospacedDigit().frame(width: 40, alignment: .trailing)
+                    }
+                    HStack {
+                        Button("Preview Fold") { NexfoldService.shared.preview() }
+                            .disabled(nexfold.status != .ready || nexfold.isActive)
+                        if nexfold.sensorAvailable {
+                            Text("Lid at \(Int(nexfold.angle))°").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Text("Close the lid slowly to see it. Preview plays one close-and-reopen without touching the lid.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
         }
         .formStyle(.grouped)
-        .onAppear { NexwallService.shared.syncWithPreferences() }
+        .onAppear {
+            NexwallService.shared.syncWithPreferences()
+            NexfoldService.shared.syncWithPreferences()
+        }
     }
 
     /// One recorder row, the same shape the other feature pages use, with the

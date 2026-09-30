@@ -218,7 +218,7 @@ enum SettingsDirectory {
                                        ]),
                 // ponytail: English only, like the rest of what this fork adds.
                 SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
-                                      keywords: ["Nexpad", "Nexwall", "wallpaper", "app grid", "launchpad", "shortcut"]),
+                                      keywords: ["Nexpad", "Nexwall", "Nexfold", "wallpaper", "app grid", "launchpad", "shortcut", "lid", "fold"]),
             ]),
             // Taking something off the screen, and carrying it somewhere.
             (categories.capture, [
