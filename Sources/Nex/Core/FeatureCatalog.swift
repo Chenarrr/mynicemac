@@ -36,6 +36,8 @@ enum AppFeature: String, CaseIterable {
     case nexpad
     // Living wallpaper: video and stills on the desktop, per display
     case nexwall
+    // The display folds over the desktop as the lid closes, on the hinge sensor
+    case nexfold
 }
 
 /// Hub sections, in display order.
@@ -83,6 +85,9 @@ extension AppFeature {
                     ).isEmpty)
         case .screenOCR, .cleaningMode, .screenshot, .commandBar, .screenRecorder:
             return false
+        // Checks the grant itself the moment the lid moves; nothing to poll for.
+        case .nexfold:
+            return false
         default:
             return true
         }
@@ -120,7 +125,7 @@ extension AppFeature {
             return .monitor
         case .claudeUsage, .nexpad:
             return .tools
-        case .nexwall:
+        case .nexwall, .nexfold:
             return .energyDisplay
         }
     }
@@ -130,6 +135,7 @@ extension AppFeature {
         case .claudeUsage: return "gauge.with.needle"
         case .nexpad: return "square.grid.3x3.fill"
         case .nexwall: return "play.rectangle.on.rectangle.fill"
+        case .nexfold: return "laptopcomputer"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -216,6 +222,7 @@ extension AppFeature {
         // Nexwall keeps its own on/off inside its library preferences, not in
         // UserDefaults, so installing it is what counts as engaging it.
         case .nexwall: return []
+        case .nexfold: return [DefaultsKey.nexfoldEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -294,6 +301,7 @@ extension AppFeature {
         case .switcher: return [.accessibility, .screenRecording]
         case .dockPreview: return [.accessibility, .screenRecording]
         case .screenOCR: return [.screenRecording]
+        case .nexfold: return [.screenRecording]
         case .screenshot: return [.screenRecording]
         // The sound of the Mac is read through an audio grant of its own.
         // Microphone access stays contextual, and Accessibility only keeps

@@ -278,6 +278,7 @@ final class FeatureRuntime: ObservableObject {
         .claudeUsage: { MainActor.assumeIsolated { ClaudeUsageService.shared.syncWithPreferences() } },
         .nexpad: { MainActor.assumeIsolated { NexpadService.shared.syncWithPreferences() } },
         .nexwall: { MainActor.assumeIsolated { NexwallService.shared.syncWithPreferences() } },
+        .nexfold: { MainActor.assumeIsolated { NexfoldService.shared.syncWithPreferences() } },
         // Picture adjustments ride the brightness feature's own install state.
 
         .monitorCPU: { FeatureRuntime.syncMonitor() },

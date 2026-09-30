@@ -108,6 +108,10 @@ extension AppFeature {
         // A video decoder per display for as long as a wallpaper is moving.
         case .nexwall:
             return .continuous
+        // The hinge sensor polled four times a second at rest; the screenshot
+        // and the Metal pass only exist while the lid is actually moving.
+        case .nexfold:
+            return .periodic
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(
