@@ -308,6 +308,10 @@ enum DefaultsKey {
     static let nexpadMenuBarButton = "nexpadMenuBarButton"
     static let nexwallShortcut = "nexwallShortcut"
     static let nexwallShortcutEnabled = "nexwallShortcutEnabled"
+    static let nexfoldEnabled = "nexfoldEnabled"
+    static let nexfoldStartAngle = "nexfoldStartAngle"
+    static let nexfoldFrost = "nexfoldFrost"
+    static let nexfoldDarkness = "nexfoldDarkness"
     static let nexpadIncludeSystemApps = "nexpadIncludeSystemApps"
     static let nexpadColumns = "nexpadColumns"
     static let nexpadRows = "nexpadRows"
@@ -1350,6 +1354,10 @@ enum Defaults {
         DefaultsKey.nexpadMenuBarButton: false,
         DefaultsKey.nexwallShortcut: GlobalShortcut.nexwallDefault.storageValue,
         DefaultsKey.nexwallShortcutEnabled: true,
+        DefaultsKey.nexfoldEnabled: true,
+        DefaultsKey.nexfoldStartAngle: 92.0,
+        DefaultsKey.nexfoldFrost: 125.0,
+        DefaultsKey.nexfoldDarkness: 1.0,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,
