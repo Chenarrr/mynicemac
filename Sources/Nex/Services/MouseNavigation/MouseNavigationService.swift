@@ -66,7 +66,11 @@ final class MouseNavigationService: ObservableObject {
             isRunning = true
             return
         }
-        webURLHandlers = Self.registeredWebURLHandlers()
+        // Asking Launch Services for the browsers takes tens of milliseconds
+        // and this runs at launch on the main thread; the same deferred
+        // refresh that handles a browser install fills the set shortly after
+        // the tap is up.
+        scheduleWebHandlerRefresh()
         let mask = CGEventMask(1 << CGEventType.otherMouseDown.rawValue)
             | CGEventMask(1 << CGEventType.otherMouseUp.rawValue)
             | CGEventMask(1 << CGEventType.otherMouseDragged.rawValue)
