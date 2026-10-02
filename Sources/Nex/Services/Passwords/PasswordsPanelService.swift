@@ -17,8 +17,12 @@ final class PasswordsPanelService: ObservableObject {
     @Published private(set) var presentationID = UUID()
     @Published private(set) var context: PasswordsFillContext?
     /// The item waiting on the master password, when it asks for one.
-    @Published var repromptItem: PasswordItem?
+    @Published var repromptItem: PasswordItem? {
+        didSet { if repromptItem == nil { repromptContinuation = nil } }
+    }
     @Published private(set) var notice: String?
+    /// What asked for the master password: a fill or a copy.
+    private var repromptContinuation: ((PasswordItem) -> Void)?
 
     private var panel: NSPanel?
     private var keyMonitor: Any?
@@ -128,6 +132,12 @@ final class PasswordsPanelService: ObservableObject {
         rows.first { $0.id == selectedID }
     }
 
+    /// The rows appear after an unlock or a sync, under a selection made when
+    /// there were none; Enter must have something to act on.
+    func ensureSelection() {
+        if selectedItem == nil { selectedID = rows.first?.id }
+    }
+
     // MARK: - Filling and copying
 
     func fillSelection(mode: PasswordsTyping.Mode) {
@@ -138,9 +148,11 @@ final class PasswordsPanelService: ObservableObject {
     func fill(_ item: PasswordItem, mode: PasswordsTyping.Mode, repromptChecked: Bool = false) {
         guard !item.isOrganization else { return }
         if item.reprompt, !repromptChecked {
+            repromptContinuation = { [weak self] in self?.fill($0, mode: mode, repromptChecked: true) }
             repromptItem = item
             return
         }
+        let targetPID = context?.pid
         hide()
         PasswordsService.shared.noteActivity()
         // Nex in front means the typing would land in our own fields.
@@ -162,11 +174,11 @@ final class PasswordsPanelService: ObservableObject {
         // A beat for the panel to leave the screen; the target kept focus.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             PasswordsTyping.type(username: item.username, password: item.password,
-                                 mode: mode, pressReturn: pressReturn) { outcome in
+                                 mode: mode, pressReturn: pressReturn, targetPID: targetPID) { outcome in
                 switch outcome {
                 case .typed:
                     break
-                case .modifiersHeld:
+                case .modifiersHeld, .wrongApp:
                     NSSound.beep()
                 case .secureInput:
                     // Nothing may be typed into a secure field. The password
@@ -186,7 +198,13 @@ final class PasswordsPanelService: ObservableObject {
 
     enum CopyField { case username, password, code }
 
-    func copy(_ item: PasswordItem, _ field: CopyField) {
+    func copy(_ item: PasswordItem, _ field: CopyField, repromptChecked: Bool = false) {
+        // The master password guards the secrets, not the username.
+        if item.reprompt, field != .username, !repromptChecked {
+            repromptContinuation = { [weak self] in self?.copy($0, field, repromptChecked: true) }
+            repromptItem = item
+            return
+        }
         let strings = FeatureStrings.passwords(L10n.shared.language)
         switch field {
         case .username:
@@ -200,6 +218,13 @@ final class PasswordsPanelService: ObservableObject {
             PasswordsService.shared.copy(TOTPGenerator.code(params, at: Date()), label: strings.copyCode)
             flash(String(format: strings.copiedFormat, strings.copyCode))
         }
+    }
+
+    /// The master password checked out: run whatever asked for it.
+    func completeReprompt(_ item: PasswordItem) {
+        let continuation = repromptContinuation
+        repromptItem = nil
+        continuation?(item)
     }
 
     private func flash(_ text: String) {
