@@ -14431,7 +14431,6 @@ struct MetricsTests {
         ClaudeUsageTests.runInstalledAppsFilter { expect($0, $1) }
         ClaudeUsageTests.runLocalUsage { expect($0, $1) }
         WindowLayoutCustomTests.run { expect($0, $1) }
-        NexpadTests.run { expect($0, $1) }
         DisplayModesTests.run { expect($0, $1) }
         DisplayAdjustmentsTests.run { expect($0, $1) }
 
@@ -15883,7 +15882,7 @@ struct MetricsTests {
             let clamshellValues = Mirror(
                 reflecting: FeatureStrings.keepAwakeClamshell(language)
             ).children.compactMap { $0.value as? String }
-            expect(clamshellValues.count == 2 && clamshellValues.allSatisfy { !$0.isEmpty },
+            expect(clamshellValues.count == 5 && clamshellValues.allSatisfy { !$0.isEmpty },
                    "every closed-lid string is set for \(language.rawValue)")
             expect(clamshellValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in closed-lid strings (\(language.rawValue))")
@@ -26632,6 +26631,108 @@ struct MetricsTests {
         expect(diskExclusionsListCode.contains(".volumeUUIDStringKey")
                 && diskExclusionsListCode.contains("QuickTogglesSupport.isExcluded("),
                "the exclusions picker asks the shared exclusion test, UUID included, not a name-only one")
+
+        // MARK: Nexfold geometry, spring and state machine
+
+        // The projected quad once flew to ±100k points for a frame when the
+        // picture lag saturated (start angle 120, lid at 12°–21°). Every
+        // start the slider allows, at every angle down to shut, stays finite
+        // and sane, and the inverse homography the shader uses stays finite.
+        var foldQuadSane = true
+        var foldInverseFinite = true
+        for start in stride(from: 60.0, through: 120.0, by: 5) {
+            let geometry = FoldGeometry(screenWidth: 1512, screenHeight: 982, freezeAngle: start,
+                                        eyeDistance: FoldPhysicsConstants.eyeDistance, depth: FoldPhysicsConstants.depth)
+            for lid in stride(from: 0.0, through: start + 10, by: 0.5) {
+                let quad = geometry.project(at: lid)
+                for corner in quad where !(corner.x.isFinite && corner.y.isFinite && abs(corner.x) < 10_000 && abs(corner.y) < 10_000) {
+                    foldQuadSane = false
+                }
+                // The far edge only ever climbs away from the hinge.
+                if quad[2].y < 0 || quad[3].y < 0 { foldQuadSane = false }
+                let inverse = Homography.matrix(width: 1512, height: 982, to: quad).inverse
+                for column in 0..<3 where !(inverse[column].x.isFinite && inverse[column].y.isFinite && inverse[column].z.isFinite) {
+                    foldInverseFinite = false
+                }
+            }
+        }
+        expect(foldQuadSane, "the fold quad stays finite and on the glass side of the hinge for every start angle and lid angle")
+        expect(foldInverseFinite, "the inverse homography the shader samples through never goes infinite")
+        let restingGeometry = FoldGeometry(screenWidth: 1512, screenHeight: 982, freezeAngle: 92)
+        let restingQuad = restingGeometry.project(at: 92)
+        expect(restingQuad == [ScreenPoint(x: 0, y: 0), ScreenPoint(x: 1512, y: 0),
+                               ScreenPoint(x: 1512, y: 982), ScreenPoint(x: 0, y: 982)]
+                || zip(restingQuad, [ScreenPoint(x: 0, y: 0), ScreenPoint(x: 1512, y: 0),
+                                      ScreenPoint(x: 1512, y: 982), ScreenPoint(x: 0, y: 982)])
+                    .allSatisfy { abs($0.x - $1.x) < 1e-6 && abs($0.y - $1.y) < 1e-6 },
+               "at the freeze angle the picture is exactly the screen, so nothing snaps as the fold begins")
+        let identity = Homography.matrix(width: 1512, height: 982, to: restingQuad)
+        let mapped = Homography.apply(identity, to: ScreenPoint(x: 300, y: 200))
+        expectClose(mapped.x, 300, "a rectangle-to-itself homography is the identity (x)")
+        expectClose(mapped.y, 200, "a rectangle-to-itself homography is the identity (y)")
+
+        var foldSpring = DampedSpring(value: 92, frequency: 11)
+        var foldSpringOvershot = false
+        var foldSpringFrames = 0
+        while !foldSpring.isSettled(at: 40, tolerance: 0.02), foldSpringFrames < 1000 {
+            foldSpring.advance(toward: 40, dt: 1.0 / 120)
+            if foldSpring.value < 40 { foldSpringOvershot = true }
+            foldSpringFrames += 1
+        }
+        expect(!foldSpringOvershot, "the critically damped spring never passes its target")
+        expect(foldSpringFrames < 240, "the spring settles within two seconds at 120 Hz (took \(foldSpringFrames) frames)")
+        var coarseSpring = DampedSpring(value: 92, frequency: 11)
+        for _ in 0..<200 { coarseSpring.advance(toward: 40, dt: 1) }
+        expect(coarseSpring.value.isFinite && abs(coarseSpring.value - 40) < 0.01,
+               "a huge frame gap is clamped so the integrator stays stable")
+
+        let foldCurve = FoldCurve(startAngle: 92, span: 58)
+        expectClose(foldCurve.progress(at: 100), 0, "no fold above the start angle")
+        expectClose(foldCurve.progress(at: 92), 0, "the fold starts at zero")
+        expectClose(foldCurve.progress(at: 63), 0.5, "halfway through the span is half progress")
+        expectClose(foldCurve.progress(at: 0), 1, "progress saturates at one once past the span")
+        expect(FoldCurve(startAngle: 92, span: 0).progress(at: 0).isFinite, "a zero span cannot divide by zero")
+
+        var hingeTracker = HingeAngleTracker()
+        hingeTracker.reset(to: 110, at: 0)
+        for tick in 1...10 { hingeTracker.ingest(110 - Double(tick) * 6, at: Double(tick) * 0.1) }
+        expect(hingeTracker.velocity < -2, "a lid closing 60°/s reads as closing")
+        expect(hingeTracker.isClosing(at: 1.0, within: 1.5), "closing motion is remembered for the window")
+        expect(!hingeTracker.isClosing(at: 3.0, within: 1.5), "closing motion is forgotten after the window")
+        expect(hingeTracker.predictedAngle(at: 1.05) < hingeTracker.angle, "a fast close is predicted ahead of the last sample")
+        expect(hingeTracker.extrapolatedAngle(at: 5.0) >= hingeTracker.angle - abs(hingeTracker.velocity) * 0.11 - 1e-9,
+               "extrapolation is capped at the lookahead, not run away by the clock")
+        var stillTracker = HingeAngleTracker()
+        stillTracker.reset(to: 100, at: 0)
+        stillTracker.ingest(100, at: 0.5)
+        expect(stillTracker.velocity == 0 && !stillTracker.isClosing(at: 0.5, within: 1.5), "a resting lid is not closing")
+
+        var decider = FoldDecider(startAngle: 92)
+        var decidedPhases: [FoldDecider.Phase] = []
+        var deciderTracker = HingeAngleTracker()
+        deciderTracker.reset(to: 120, at: 0)
+        for tick in 1...12 {
+            deciderTracker.ingest(120 - Double(tick) * 5, at: Double(tick) * 0.1)
+            decidedPhases.append(decider.update(tracker: deciderTracker, enabled: true, time: Double(tick) * 0.1))
+        }
+        expect(decidedPhases.contains(.armed) && decidedPhases.last == .active,
+               "a lid closing through the start angle arms the capture and then triggers the fold")
+        expect(decider.update(tracker: deciderTracker, enabled: true, time: 1.3) == .active,
+               "the fold holds for its minimum duration even if a sample is noisy")
+        deciderTracker.ingest(94, at: 2.0)
+        expect(decider.update(tracker: deciderTracker, enabled: true, time: 2.0) == .active,
+               "reopening by less than the release margin keeps the fold up")
+        deciderTracker.ingest(97, at: 2.1)
+        expect(decider.update(tracker: deciderTracker, enabled: true, time: 2.1) == .idle,
+               "reopening past the release margin ends the fold")
+        var disabledDecider = FoldDecider(startAngle: 92)
+        expect(disabledDecider.update(tracker: deciderTracker, enabled: false, time: 3) == .idle,
+               "a disabled fold never leaves idle")
+
+        let sweep = SimulatedFoldSweep(startedAt: 10, openAngle: 122, closedAngle: 28)
+        expectClose(sweep.angle(at: 9) ?? -1, 122, "the preview sweep rests at its open angle before it starts")
+        expectClose(sweep.angle(at: 10 + sweep.closingDuration + 0.1) ?? -1, 28, "the preview sweep holds shut")
+        expect(sweep.angle(at: 10 + sweep.totalDuration + 0.01) == nil, "the preview sweep ends, so the service hands back to the sensor")
 
         scratchPaths.forEach { try? FileManager.default.removeItem(at: $0) }
 
