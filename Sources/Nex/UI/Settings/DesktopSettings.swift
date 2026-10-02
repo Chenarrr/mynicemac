@@ -44,7 +44,7 @@ struct DesktopSettings: View {
                                 isDefault: nexpadShortcut == .nexpadDefault)
                     Toggle("Extra menu bar button", isOn: $nexpadMenuBarButton)
                         .onChange(of: nexpadMenuBarButton) { _, _ in NexpadService.shared.syncWithPreferences() }
-                    Text("The grid is already in the panel under Utilities; this adds its own icon beside Nex.")
+                    Text("The grid is Nexpad, bundled inside Nex; its own settings open from the grid. This adds an icon beside Nex.")
                         .font(.caption).foregroundStyle(.secondary)
                     Button("Open Nexpad") { NexpadService.shared.show() }
                 }
