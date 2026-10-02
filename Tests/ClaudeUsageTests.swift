@@ -92,45 +92,26 @@ enum ClaudeUsageTests {
                "a spent weekly allowance should not buy a new session window")
     }
 
-    /// The keychain read is what raises the system password dialog, so the
-    /// count of reads is the thing worth asserting: polling every 15 seconds
-    /// must not mean a dialog every 15 seconds.
+    /// The token is read once and reused until it expires; polling every 15
+    /// seconds must not mean a process every 15 seconds. The in-process read,
+    /// the one that can raise a password dialog, is tried at most once per
+    /// launch and only when the dialog-free read came back empty.
     static func runCredentialCache(expect: (Bool, String) -> Void) {
-        let saved = ClaudeCodeCredentialReader.keychainRead
-        let savedCadence = ClaudeKeychainCadence.stored()
-        ClaudeKeychainCadence.store(.monthly)
+        let savedRead = ClaudeCodeCredentialReader.keychainRead
+        let savedFallback = ClaudeCodeCredentialReader.fallbackRead
         defer {
-            ClaudeCodeCredentialReader.keychainRead = saved
-            ClaudeKeychainCadence.store(savedCadence)
+            ClaudeCodeCredentialReader.keychainRead = savedRead
+            ClaudeCodeCredentialReader.fallbackRead = savedFallback
             ClaudeCodeCredentialReader.forgetCachedToken()
         }
-        let month = ClaudeKeychainCadence.monthly.interval!
 
         let now = Date(timeIntervalSince1970: 1_760_000_000)
         var reads = 0
-
-        // The keychain is asked at most once a month. An expired cache inside
-        // the month reads nothing; the manual refresh is the one way past it.
-        ClaudeCodeCredentialReader.forgetCachedToken()
-        ClaudeCodeCredentialReader.keychainRead = {
-            reads += 1
-            return ("live", now.addingTimeInterval(3600))
+        var fallbacks = 0
+        ClaudeCodeCredentialReader.fallbackRead = {
+            fallbacks += 1
+            return nil
         }
-        _ = ClaudeCodeCredentialReader.token(now: now)
-        expect(reads == 1, "the first ask reads the keychain, got \(reads)")
-        let later = now.addingTimeInterval(2 * 3600)   // token expired, month not up
-        expect(ClaudeCodeCredentialReader.token(now: later) == nil,
-               "inside the month an expired token is not re-read")
-        expect(reads == 1, "no keychain read inside the month, got \(reads)")
-        expect(ClaudeCodeCredentialReader.nextKeychainRead(now: later) != nil,
-               "the panel can say when the next ask is due")
-        let nextMonth = now.addingTimeInterval(month + 1)
-        _ = ClaudeCodeCredentialReader.token(now: nextMonth)
-        expect(reads == 2, "a month later the keychain is asked again, got \(reads)")
-        ClaudeCodeCredentialReader.forgetCachedToken()
-        _ = ClaudeCodeCredentialReader.token(now: nextMonth.addingTimeInterval(60))
-        expect(reads == 3, "refresh by hand asks regardless of the month, got \(reads)")
-        reads = 0
 
         // A live token is read once and reused for the rest of its life.
         ClaudeCodeCredentialReader.forgetCachedToken()
@@ -143,79 +124,70 @@ enum ClaudeUsageTests {
             expect(t == "live", "a live token should be served from cache")
         }
         expect(reads == 1, "40 polls should cost 1 keychain read, got \(reads)")
+        expect(fallbacks == 0, "a successful read never touches the fallback, got \(fallbacks)")
 
-        // A refused read backs off instead of asking again on the next poll.
-        ClaudeCodeCredentialReader.forgetCachedToken()
-        reads = 0
-        ClaudeCodeCredentialReader.keychainRead = {
-            reads += 1
-            return nil
-        }
-        for step in 0..<40 {
-            expect(ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(Double(step) * 15)) == nil,
-                   "a refused read should report no token")
-        }
-        expect(reads == 1, "a refusal should not be retried each poll, got \(reads)")
-        // A declined dialog stays quiet for this launch, however long it runs…
-        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(24 * 3600))
-        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(month + 1))
-        expect(reads == 1, "a declined dialog is not retried during the same launch, got \(reads)")
-        expect(ClaudeCodeCredentialReader.declinedThisLaunch, "the decline is remembered for the launch")
-        // …and asks again the next time the app opens.
-        ClaudeCodeCredentialReader.declinedThisLaunch = false
-        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(25 * 3600))
-        expect(reads == 2, "a relaunch asks again, got \(reads)")
+        // Once the token has expired the next poll re-reads on its own: no
+        // refresh press, no relaunch.
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(3600 - 30))
+        expect(reads == 2, "an expired cache is re-read on the next poll, got \(reads)")
 
-        // An expired token is not handed out, and does not storm either.
+        // An expired token is not handed out, and is read again each poll so a
+        // renewal by Claude Code is picked up as soon as it lands.
         ClaudeCodeCredentialReader.forgetCachedToken()
         reads = 0
         ClaudeCodeCredentialReader.keychainRead = {
             reads += 1
             return ("stale", now.addingTimeInterval(-1))
         }
-        for step in 0..<40 {
-            expect(ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(Double(step) * 15)) == nil,
-                   "an expired token should not be used")
+        expect(ClaudeCodeCredentialReader.token(now: now) == nil, "an expired token should not be used")
+        expect(ClaudeCodeCredentialReader.token(now: now) == nil, "an expired token should not be used")
+        expect(reads == 2, "an expired token is re-read each poll, got \(reads)")
+        ClaudeCodeCredentialReader.keychainRead = {
+            reads += 1
+            return ("renewed", now.addingTimeInterval(3600))
         }
-        expect(reads == 1, "an expired token is read once, then left for the month, got \(reads)")
+        expect(ClaudeCodeCredentialReader.token(now: now) == "renewed", "a renewed token is picked up")
 
-        // Asking by hand clears the backoff on the spot.
+        // The fallback runs once per launch, only when the primary read fails,
+        // and is not retried however long the launch lasts.
         ClaudeCodeCredentialReader.forgetCachedToken()
         reads = 0
+        fallbacks = 0
         ClaudeCodeCredentialReader.keychainRead = {
             reads += 1
             return nil
         }
-        _ = ClaudeCodeCredentialReader.token(now: now)
-        ClaudeCodeCredentialReader.forgetCachedToken()
-        _ = ClaudeCodeCredentialReader.token(now: now)
-        expect(reads == 2, "a manual refresh should bypass the backoff, got \(reads)")
-
-        // The cadence from Settings is what the interval follows: a week is a
-        // week, and "only when I ask" never reads on its own.
-        expect(ClaudeKeychainCadence.weekly.interval == 7 * 24 * 3600, "weekly is seven days")
-        expect(ClaudeKeychainCadence.manual.interval == nil, "manual has no interval")
-        ClaudeKeychainCadence.store(.weekly)
-        ClaudeCodeCredentialReader.forgetCachedToken()
-        reads = 0
-        ClaudeCodeCredentialReader.keychainRead = {
-            reads += 1
-            return ("live", now.addingTimeInterval(3600))
+        for step in 0..<40 {
+            expect(ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(Double(step) * 15)) == nil,
+                   "a failed read should report no token")
         }
-        _ = ClaudeCodeCredentialReader.token(now: now)
-        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(6 * 24 * 3600))
-        expect(reads == 1, "inside the week the keychain is left alone, got \(reads)")
-        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(7 * 24 * 3600 + 1))
-        expect(reads == 2, "a week later the keychain is asked again, got \(reads)")
+        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(30 * 24 * 3600))
+        expect(reads == 41, "a failed primary read is retried each poll, got \(reads)")
+        expect(fallbacks == 1, "the fallback is tried once per launch, got \(fallbacks)")
+        expect(ClaudeCodeCredentialReader.fallbackTriedThisLaunch, "the fallback attempt is remembered")
 
-        ClaudeKeychainCadence.store(.manual)
-        ClaudeCodeCredentialReader.forgetCachedToken()   // one press worth of permission
-        reads = 0
+        // A relaunch tries the fallback once more…
+        ClaudeCodeCredentialReader.fallbackTriedThisLaunch = false
         _ = ClaudeCodeCredentialReader.token(now: now)
-        expect(reads == 1, "a refresh press reads even on the manual cadence, got \(reads)")
-        _ = ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(400 * 24 * 3600))
-        expect(reads == 1, "the manual cadence never reads on its own, got \(reads)")
-        expect(ClaudeCodeCredentialReader.keychainIsManual, "the panel can say the cadence is manual")
+        expect(fallbacks == 2, "a relaunch tries the fallback again, got \(fallbacks)")
+        // …and so does pressing refresh.
+        ClaudeCodeCredentialReader.forgetCachedToken()
+        _ = ClaudeCodeCredentialReader.token(now: now)
+        expect(fallbacks == 3, "a refresh press lets the fallback try again, got \(fallbacks)")
+
+        // What the fallback returns is cached like any other token.
+        ClaudeCodeCredentialReader.forgetCachedToken()
+        reads = 0
+        fallbacks = 0
+        ClaudeCodeCredentialReader.fallbackRead = {
+            fallbacks += 1
+            return ("from-fallback", now.addingTimeInterval(3600))
+        }
+        for step in 0..<40 {
+            expect(ClaudeCodeCredentialReader.token(now: now.addingTimeInterval(Double(step) * 15)) == "from-fallback",
+                   "a token from the fallback is served from cache")
+        }
+        expect(reads == 1 && fallbacks == 1, "one primary miss, one fallback, then cache; got \(reads)/\(fallbacks)")
     }
 
 
