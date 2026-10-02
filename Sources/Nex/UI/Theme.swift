@@ -192,16 +192,43 @@ func appDelegate() -> AppDelegate? {
 /// 150pt in onboarding from the same source, and so it can be animated —
 /// a bitmap can only fade.
 struct NexSlash: Shape {
+    // The single definition of the slash geometry. The SVG
+    // (Resources/Brand/AppIcon.icon/Assets/nex-brandmark.svg) and the icon
+    // scripts (Tools/MakeIcon.swift, Tools/MakeBrandAssets.swift) mirror these
+    // numbers exactly; change them here first.
+    //
+    // In the source's 100-unit frame (on the 1024 canvas: translate 212 212,
+    // scale 6), clockwise from the top-left corner:
+    //   corners          (56,10) (84,10) (44,90) (16,90)
+    //   corner radius    4.5  (27 px on the icon; 5.4% of the 83-unit mark height)
+    // Each corner is cut by a tangent-continuous arc between these points
+    // (arc in -> corner -> arc out), the obtuse corners 2.781 along each edge,
+    // the acute ones 7.281:
+    //   (54.756,12.488) -> (56,10) -> (58.781,10)
+    //   (76.719,10)     -> (84,10) -> (80.744,16.512)
+    //   (45.244,87.512) -> (44,90) -> (41.219,90)
+    //   (23.281,90)     -> (16,90) -> (19.256,83.488)
+    // The mark's bounds are x 16...93, y 10...93 (the dot ends it at 93,93), so
+    // the normalised corners below are (x-16)/77 and (y-10)/83.
+    static let corners: [(CGFloat, CGFloat)] = [
+        (0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639),
+    ]
+    /// Corner radius as a fraction of the mark height (4.5 / 83).
+    static let cornerRadius: CGFloat = 0.0542
+
     func path(in rect: CGRect) -> Path {
-        // The four corners of the slash, normalised to the mark's own bounds.
-        let corners: [(CGFloat, CGFloat)] = [
-            (0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639),
-        ]
+        let points = Self.corners.map {
+            CGPoint(x: rect.minX + $0.0 * rect.width, y: rect.minY + $0.1 * rect.height)
+        }
+        let radius = rect.height * Self.cornerRadius
         var path = Path()
-        for (index, point) in corners.enumerated() {
-            let at = CGPoint(x: rect.minX + point.0 * rect.width,
-                             y: rect.minY + point.1 * rect.height)
-            index == 0 ? path.move(to: at) : path.addLine(to: at)
+        // Start mid-way along the last edge so every corner is an arc.
+        path.move(to: CGPoint(x: (points[3].x + points[0].x) / 2,
+                              y: (points[3].y + points[0].y) / 2))
+        for index in points.indices {
+            path.addArc(tangent1End: points[index],
+                        tangent2End: points[(index + 1) % points.count],
+                        radius: radius)
         }
         path.closeSubpath()
         return path
