@@ -540,7 +540,7 @@ final class ClipboardHistoryService: ObservableObject {
     /// What the background pasteboard read hands back to the main thread.
     private enum CapturedContent {
         case files([String])
-        case image((data: Data, width: Int, height: Int))
+        case image((data: Data, width: Int, height: Int, hash: String))
         case text(String)
     }
 
@@ -658,7 +658,7 @@ final class ClipboardHistoryService: ObservableObject {
     }
 
     private static func copiedPNGImage(from pasteboard: NSPasteboard)
-        -> (data: Data, width: Int, height: Int)? {
+        -> (data: Data, width: Int, height: Int, hash: String)? {
         let png = pasteboard.data(forType: .png)
         guard let source = png ?? pasteboard.data(forType: .tiff),
               source.count <= (png == nil ? maxRawImageBytes : maxImageBytes),
@@ -674,11 +674,13 @@ final class ClipboardHistoryService: ObservableObject {
             return nil
         }
         guard data.count <= maxImageBytes else { return nil }
-        return (data, rep.pixelsWide, rep.pixelsHigh)
+        // Hashed here on the pasteboard lane: the digest of a 16 MB screenshot
+        // is real work, and promoteImage runs on the main thread.
+        return (data, rep.pixelsWide, rep.pixelsHigh, sha256Hex(data))
     }
 
-    private func promoteImage(_ image: (data: Data, width: Int, height: Int)) {
-        let hash = Self.sha256Hex(image.data)
+    private func promoteImage(_ image: (data: Data, width: Int, height: Int, hash: String)) {
+        let hash = image.hash
         if let existing = entries.first(where: { $0.kind == .image && $0.imageHash == hash }) {
             entries.removeAll { $0.id == existing.id }
             insertPromoted(ClipboardHistoryEntry(id: existing.id,
@@ -883,6 +885,17 @@ final class ClipboardHistoryService: ObservableObject {
         // Sweep image files that lost their entry (crash between write and save).
         ClipboardImageStore.cleanup(keeping: Set(entries.compactMap(\.imageFile)),
                                     filePaths: Set(entries.flatMap(\.filePaths)))
+        // The rows decode their PNG thumbnails inside `body`, on the main
+        // thread, the first time each is drawn. Warm the cache for the ones the
+        // quick window shows first so its first open after launch does not
+        // pay one decode per visible row. The cache is thread-safe, so a row
+        // that gets there first simply decodes the same image once more.
+        let warmNames = entries.prefix(40).compactMap(\.imageFile)
+        if !warmNames.isEmpty {
+            DispatchQueue.global(qos: .utility).async {
+                for name in warmNames { _ = ClipboardImageStore.thumbnail(named: name) }
+            }
+        }
         // A history read from the legacy blob migrates right away instead of
         // waiting for the next copy: launching once is enough to leave
         // UserDefaults behind.
