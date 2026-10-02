@@ -247,6 +247,26 @@ final class BrightnessService: ObservableObject {
         keyboardLightEnabled = target > 0
     }
 
+    /// The built-in panel's level straight from the system pipeline, for a
+    /// caller that cannot wait for a scan (Keep Awake dimming a Mac about to
+    /// be shut). Nil without a built-in display or the private symbol.
+    static func builtInBrightness() -> (id: CGDirectDisplayID, level: Float)? {
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return nil }
+        var ids = [CGDirectDisplayID](repeating: 0, count: Int(count))
+        guard CGGetOnlineDisplayList(count, &ids, &count) == .success,
+              let id = ids.prefix(Int(count)).first(where: { CGDisplayIsBuiltin($0) != 0 })
+        else { return nil }
+        var level: Float = 0
+        guard BrightnessBridge.getBrightness?(id, &level) == 0 else { return nil }
+        return (id, level)
+    }
+
+    @discardableResult
+    static func setBuiltInBrightness(_ level: Float, for id: CGDirectDisplayID) -> Bool {
+        BrightnessBridge.setBrightness?(id, min(max(level, 0), 1)) == 0
+    }
+
     /// Reads this Mac's keyboard light only when its Quick toggles surface opens.
     func refreshKeyboardLight() {
         guard let level = keyboardLightBridge?.brightness(), level >= 0, level <= 1 else {
