@@ -640,6 +640,7 @@ struct EnergySettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var features = FeatureRuntime.shared
     @ObservedObject private var awake = KeepAwakeManager.shared
+    @AppStorage(DefaultsKey.keepAwakeClosedLidHotkey) private var closedLidHotkey = true
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var extraBrightness = ExtraBrightnessService.shared
     @ObservedObject private var brightness = BrightnessService.shared
@@ -735,6 +736,8 @@ struct EnergySettings: View {
                         isOn: $awake.clamshellPreferred
                     )
                     .disabled(awake.clamshellSetupInProgress)
+                    Toggle(FeatureStrings.keepAwakeClamshell(l10n.language).hotkeyToggle, isOn: $closedLidHotkey)
+                        .onChange(of: closedLidHotkey) { _, _ in awake.syncWithPreferences() }
                     if awake.clamshellSetupInProgress {
                         Text(l10n.s.configuring)
                             .font(.caption)
