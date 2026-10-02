@@ -82,7 +82,10 @@ final class PasswordsService: ObservableObject {
 
     private func checkIdle() {
         let minutes = UserDefaults.standard.integer(forKey: DefaultsKey.passwordsLockTimeoutMinutes)
-        if PasswordsLockPolicy.shouldLock(lastActivity: lastActivity, now: Date(), timeoutMinutes: minutes) {
+        let panelVisible = PasswordsPanelService.shared.isVisible
+        if panelVisible { noteActivity() }
+        if PasswordsLockPolicy.shouldLock(lastActivity: lastActivity, now: Date(), timeoutMinutes: minutes,
+                                          panelVisible: panelVisible) {
             lockNow()
         }
     }
