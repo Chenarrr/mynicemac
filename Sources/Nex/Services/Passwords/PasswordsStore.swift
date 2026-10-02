@@ -123,7 +123,7 @@ final class PasswordsStore: ObservableObject {
     }
 
     private static func writeSecret(_ value: String?, _ item: PasswordsSecrets.Item) async {
-        await Task.detached(priority: .userInitiated) { PasswordsSecrets.write(value, to: item) }.value
+        _ = await Task.detached(priority: .userInitiated) { PasswordsSecrets.write(value, to: item) }.value
     }
 
     // MARK: - Login
@@ -334,7 +334,8 @@ final class PasswordsStore: ObservableObject {
         else { return false }
         let stretched = PasswordsCrypto.stretch(masterKey: masterKey)
         let ok = (try? PasswordsCrypto.decrypt(enc, with: stretched)) != nil
-        if !ok { lastError = Self.describe(PasswordsError.invalidGrant("")) }
+        // Clear a refusal from an earlier try, or it stays on the next reprompt.
+        lastError = ok ? nil : Self.describe(PasswordsError.invalidGrant(""))
         return ok
     }
 
@@ -358,16 +359,9 @@ final class PasswordsStore: ObservableObject {
     func sync() async throws {
         guard state == .unlocked, let userKey, let client else { return }
         try await withBusy {
-            let token = try await validAccessToken(client: client)
-            let data: Data
-            do {
-                data = try await client.sync(accessToken: token)
-            } catch PasswordsError.unauthorized {
-                // The token was refreshed a moment ago and still refused: the
-                // session is gone server-side.
-                markSessionExpired()
-                throw PasswordsError.unauthorized
-            }
+            let data = try await authorized(client) { try await client.sync(accessToken: $0) }
+            // Signed out while the answer was in flight: nothing of it may land.
+            guard state != .signedOut else { return }
             if PrivateFileStore.createDirectory(at: Self.cacheURL.deletingLastPathComponent()) {
                 _ = PrivateFileStore.write(data, to: Self.cacheURL)
             }
@@ -378,9 +372,26 @@ final class PasswordsStore: ObservableObject {
         }
     }
 
-    private func validAccessToken(client: PasswordsClient) async throws -> String {
+    /// Runs one call that needs a token. A 401 gets exactly one refresh and
+    /// retry (the token may be rejected before the local clock says it has
+    /// expired); a second 401 means the session is gone server-side.
+    private func authorized<T>(_ client: PasswordsClient, _ call: (String) async throws -> T) async throws -> T {
+        do {
+            return try await call(try await validAccessToken(client: client))
+        } catch PasswordsError.unauthorized {
+            do {
+                return try await call(try await validAccessToken(client: client, forceRefresh: true))
+            } catch PasswordsError.unauthorized {
+                markSessionExpired()
+                throw PasswordsError.unauthorized
+            }
+        }
+    }
+
+    private func validAccessToken(client: PasswordsClient, forceRefresh: Bool = false) async throws -> String {
         let expiry = UserDefaults.standard.double(forKey: DefaultsKey.passwordsAccessTokenExpiry)
-        if let token = await Self.readSecret(.accessToken), Date().timeIntervalSince1970 < expiry - 60 {
+        if !forceRefresh, let token = await Self.readSecret(.accessToken),
+           Date().timeIntervalSince1970 < expiry - 60 {
             return token
         }
         guard let refresh = await Self.readSecret(.refreshToken) else {
@@ -389,6 +400,9 @@ final class PasswordsStore: ObservableObject {
         }
         do {
             let token = try await client.refresh(refreshToken: refresh)
+            // A sign-out during the refresh already emptied the keychain; do
+            // not put the new tokens back.
+            guard state != .signedOut else { throw PasswordsError.locked }
             await storeTokens(token)
             return token.accessToken
         } catch PasswordsError.unauthorized {
@@ -430,8 +444,7 @@ final class PasswordsStore: ObservableObject {
         try await withBusy {
             let request = try PasswordsDecryptor.request(name: name, username: username, password: password,
                                                          uri: uri, totp: totp, userKey: userKey)
-            let token = try await validAccessToken(client: client)
-            try await client.createCipher(request, accessToken: token)
+            try await authorized(client) { try await client.createCipher(request, accessToken: $0) }
         }
         try await sync()
     }
