@@ -737,15 +737,19 @@ enum BlackHoleGlyph {
             let origin = NSPoint(x: rect.midX - width / 2,
                                  y: rect.midY - inkHeight / 2 - drop)
             let bounds = NSRect(x: origin.x, y: origin.y, width: width, height: inkHeight)
-            let corners: [(CGFloat, CGFloat)] = [
-                (0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639),
-            ]
+            // The corners are top-down; the context is bottom-up.
+            let points = NexSlash.corners.map { corner in
+                NSPoint(x: bounds.minX + corner.0 * bounds.width,
+                        y: bounds.maxY - corner.1 * bounds.height)
+            }
+            let radius = bounds.height * NexSlash.cornerRadius
             let slash = NSBezierPath()
-            for (index, corner) in corners.enumerated() {
-                // The corners are top-down; the context is bottom-up.
-                let point = NSPoint(x: bounds.minX + corner.0 * bounds.width,
-                                    y: bounds.maxY - corner.1 * bounds.height)
-                index == 0 ? slash.move(to: point) : slash.line(to: point)
+            slash.move(to: NSPoint(x: (points[3].x + points[0].x) / 2,
+                                   y: (points[3].y + points[0].y) / 2))
+            for index in points.indices {
+                slash.appendArc(from: points[index],
+                                to: points[(index + 1) % points.count],
+                                radius: radius)
             }
             slash.close()
             NSColor.black.set()
