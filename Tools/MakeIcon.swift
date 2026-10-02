@@ -112,10 +112,13 @@ func renderAppIcon(px: Int) -> Data? {
 
 // MARK: - Alternate app icons
 
-/// The mark's own geometry, the same corners Sources/Nex/UI/Theme.swift draws
-/// live, so a variant matches the in-app mark exactly. Top-down like the
-/// source; flipped when drawn.
+/// The mark's own geometry, the same corners and corner radius NexSlash in
+/// Sources/Nex/UI/Theme.swift draws live (the control points are listed there),
+/// so a variant matches the in-app mark exactly. Top-down like the source;
+/// flipped when drawn.
 let slashCorners: [(CGFloat, CGFloat)] = [(0.5195, 0), (0.8831, 0), (0.3636, 0.9639), (0, 0.9639)]
+/// Corner radius as a fraction of the mark height (4.5 / 83).
+let slashCornerRadius: CGFloat = 0.0542
 let markAspect: CGFloat = 462.0 / 498.0
 
 func color(_ hex: String) -> NSColor {
@@ -164,11 +167,15 @@ func renderVariantIcon(_ variant: IconVariant, px: Int) -> Data? {
     let markHeight = markWidth / markAspect
     let bounds = NSRect(x: (size - markWidth) / 2, y: (size - markHeight) / 2,
                         width: markWidth, height: markHeight)
+    let points = slashCorners.map {
+        NSPoint(x: bounds.minX + $0.0 * bounds.width, y: bounds.maxY - $0.1 * bounds.height)
+    }
     let slash = NSBezierPath()
-    for (index, corner) in slashCorners.enumerated() {
-        let point = NSPoint(x: bounds.minX + corner.0 * bounds.width,
-                            y: bounds.maxY - corner.1 * bounds.height)
-        index == 0 ? slash.move(to: point) : slash.line(to: point)
+    // Start mid-way along the last edge so every corner is an arc.
+    slash.move(to: NSPoint(x: (points[3].x + points[0].x) / 2, y: (points[3].y + points[0].y) / 2))
+    for index in points.indices {
+        slash.appendArc(from: points[index], to: points[(index + 1) % points.count],
+                        radius: bounds.height * slashCornerRadius)
     }
     slash.close()
     variant.slash.setFill()
