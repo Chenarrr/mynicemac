@@ -261,7 +261,7 @@ struct AppUpdatesListView: View {
         guard let path = item.bundlePath, FileManager.default.fileExists(atPath: path) else {
             return NSWorkspace.shared.icon(for: .applicationBundle)
         }
-        return NSWorkspace.shared.icon(forFile: path)
+        return AppIconCache.icon(forPath: path)
     }
 
     private func sourceBadge(for item: AppUpdatesSupport.Item) -> String {
