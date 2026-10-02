@@ -19,6 +19,7 @@ enum DefaultsKey {
     static let defaultDuration = "defaultDurationMinutes" // 0 = indefinite
     static let batteryLimit = "batteryLimitPercent"       // 0 = never
     static let keepAwakeAutoStart = "keepAwakeAutoStart"  // start Keep Awake when the app launches
+    static let keepAwakeClosedLidHotkey = "keepAwakeClosedLidHotkey"  // fn+F4 starts and stops the closed-lid session
     static let keepAwakeRightClickToggle = "keepAwakeRightClickToggle"
     static let keepAwakeAllowDisplaySleep = "keepAwakeAllowDisplaySleep"
     static let keepAwakeExternalDisplay = "keepAwakeExternalDisplay"
@@ -312,13 +313,8 @@ enum DefaultsKey {
     static let nexfoldStartAngle = "nexfoldStartAngle"
     static let nexfoldFrost = "nexfoldFrost"
     static let nexfoldDarkness = "nexfoldDarkness"
-    static let nexpadIncludeSystemApps = "nexpadIncludeSystemApps"
-    static let nexpadColumns = "nexpadColumns"
-    static let nexpadRows = "nexpadRows"
-    static let nexpadOrder = "nexpadOrder"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
-    static let claudeKeychainCadence = "claudeKeychainCadence"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
     static let claudeMenuBarShowsWeekly = "claudeMenuBarShowsWeekly"
     static let panelShowBrightness = "panelShowBrightness"
@@ -908,6 +904,7 @@ enum Defaults {
         DefaultsKey.defaultDuration: 0,
         DefaultsKey.batteryLimit: 10,
         DefaultsKey.keepAwakeAutoStart: false,
+        DefaultsKey.keepAwakeClosedLidHotkey: true,
         DefaultsKey.keepAwakeRightClickToggle: false,
         DefaultsKey.keepAwakeAllowDisplaySleep: false,
         DefaultsKey.keepAwakeExternalDisplay: false,
