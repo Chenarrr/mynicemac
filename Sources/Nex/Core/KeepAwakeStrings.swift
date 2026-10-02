@@ -35,6 +35,12 @@ struct KeepAwakeDisplaySleepStrings {
 struct KeepAwakeClamshellStrings {
     let caption: String
     let waitingCaption: String
+    /// The one-press button: lid rule on plus an indefinite session.
+    let startButton: String
+    /// Short status while that session keeps the closed Mac awake.
+    let activeStatus: String
+    /// The switch for the fn+F4 shortcut that starts and stops it.
+    let hotkeyToggle: String
 }
 
 extension FeatureStrings {
@@ -96,67 +102,106 @@ extension FeatureStrings {
 extension KeepAwakeClamshellStrings {
     static let enUS = KeepAwakeClamshellStrings(
         caption: "With an external display attached, or while Keep awake runs. On battery too.",
-        waitingCaption: "Waiting for an external display"
+        waitingCaption: "Waiting for an external display",
+        startButton: "Stay awake with lid closed",
+        activeStatus: "Lid closed: awake",
+        hotkeyToggle: "fn+F4 starts and stops it"
     )
 
     static let ptBR = KeepAwakeClamshellStrings(
         caption: "Com um monitor externo conectado ou enquanto Manter acordado estiver ativo. Na bateria também.",
-        waitingCaption: "Aguardando um monitor externo"
+        waitingCaption: "Aguardando um monitor externo",
+        startButton: "Manter acordado com a tampa fechada",
+        activeStatus: "Tampa fechada: acordado",
+        hotkeyToggle: "fn+F4 inicia e para"
     )
 
     static let tr = KeepAwakeClamshellStrings(
         caption: "Harici ekran bağlıyken veya Uyanık tut çalışırken. Pil ile de.",
-        waitingCaption: "Harici ekran bekleniyor"
+        waitingCaption: "Harici ekran bekleniyor",
+        startButton: "Kapak kapalıyken uyanık kal",
+        activeStatus: "Kapak kapalı: uyanık",
+        hotkeyToggle: "fn+F4 başlatır ve durdurur"
     )
 
     static let ru = KeepAwakeClamshellStrings(
         caption: "Когда подключён внешний дисплей или работает режим бодрствования. И от батареи тоже.",
-        waitingCaption: "Ожидание внешнего дисплея"
+        waitingCaption: "Ожидание внешнего дисплея",
+        startButton: "Не спать с закрытой крышкой",
+        activeStatus: "Крышка закрыта: не спит",
+        hotkeyToggle: "fn+F4 запускает и останавливает"
     )
 
     static let es = KeepAwakeClamshellStrings(
         caption: "Con una pantalla externa conectada o mientras Mantener activo esté en marcha. Con batería también.",
-        waitingCaption: "Esperando una pantalla externa"
+        waitingCaption: "Esperando una pantalla externa",
+        startButton: "Mantener activo con la tapa cerrada",
+        activeStatus: "Tapa cerrada: activo",
+        hotkeyToggle: "fn+F4 lo inicia y lo detiene"
     )
 
     static let de = KeepAwakeClamshellStrings(
         caption: "Mit angeschlossenem externen Display oder solange Wach halten läuft. Auch im Akkubetrieb.",
-        waitingCaption: "Warten auf ein externes Display"
+        waitingCaption: "Warten auf ein externes Display",
+        startButton: "Zugeklappt wach bleiben",
+        activeStatus: "Zugeklappt: wach",
+        hotkeyToggle: "fn+F4 startet und beendet es"
     )
 
     static let fr = KeepAwakeClamshellStrings(
         caption: "Avec un écran externe branché, ou pendant que Garder éveillé tourne. Sur batterie aussi.",
-        waitingCaption: "En attente d’un écran externe"
+        waitingCaption: "En attente d’un écran externe",
+        startButton: "Rester éveillé écran rabattu",
+        activeStatus: "Écran rabattu\u{202F}: éveillé",
+        hotkeyToggle: "fn+F4 démarre et arrête"
     )
 
     static let it = KeepAwakeClamshellStrings(
         caption: "Con uno schermo esterno collegato o mentre Mantieni sveglio è attivo. Anche a batteria.",
-        waitingCaption: "In attesa di uno schermo esterno"
+        waitingCaption: "In attesa di uno schermo esterno",
+        startButton: "Resta sveglio con il coperchio chiuso",
+        activeStatus: "Coperchio chiuso: sveglio",
+        hotkeyToggle: "fn+F4 avvia e ferma"
     )
 
     static let ja = KeepAwakeClamshellStrings(
         caption: "外部ディスプレイの接続中、またはスリープ防止の実行中に有効です。バッテリー駆動でも働きます。",
-        waitingCaption: "外部ディスプレイを待っています"
+        waitingCaption: "外部ディスプレイを待っています",
+        startButton: "ふたを閉じてもスリープしない",
+        activeStatus: "ふたを閉じても起動中",
+        hotkeyToggle: "fn+F4 で開始・停止"
     )
 
     static let ko = KeepAwakeClamshellStrings(
         caption: "외장 디스플레이가 연결되어 있거나 잠자기 방지가 켜져 있을 때. 배터리에서도 작동합니다.",
-        waitingCaption: "외장 디스플레이를 기다리는 중"
+        waitingCaption: "외장 디스플레이를 기다리는 중",
+        startButton: "덮개를 닫아도 깨어 있기",
+        activeStatus: "덮개 닫힘: 깨어 있음",
+        hotkeyToggle: "fn+F4로 시작하고 중지"
     )
 
     static let zhHans = KeepAwakeClamshellStrings(
         caption: "接有外接显示器时，或保持唤醒运行时生效。用电池时也有效。",
-        waitingCaption: "正在等待外接显示器"
+        waitingCaption: "正在等待外接显示器",
+        startButton: "合盖后保持唤醒",
+        activeStatus: "已合盖：保持唤醒",
+        hotkeyToggle: "fn+F4 启动和停止"
     )
 
     static let zhTW = KeepAwakeClamshellStrings(
         caption: "接上外接顯示器時，或保持喚醒執行時生效。使用電池時也有效。",
-        waitingCaption: "正在等待外接顯示器"
+        waitingCaption: "正在等待外接顯示器",
+        startButton: "闔上螢幕後保持喚醒",
+        activeStatus: "已闔上：保持喚醒",
+        hotkeyToggle: "fn+F4 啟動與停止"
     )
 
     static let zhHK = KeepAwakeClamshellStrings(
         caption: "接咗外接顯示器時，或保持喚醒行緊時生效。用電池時都有效。",
-        waitingCaption: "正在等待外接顯示器"
+        waitingCaption: "正在等待外接顯示器",
+        startButton: "合上機蓋後保持喚醒",
+        activeStatus: "已合蓋：保持喚醒",
+        hotkeyToggle: "fn+F4 啟動與停止"
     )
 }
 
