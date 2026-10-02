@@ -12,7 +12,6 @@ struct ClaudeSection: View {
     @State private var addError: String?
     @State private var isVerifying = false
     @State private var local: ClaudeLocalUsage.Summary?
-    @State private var cadence = ClaudeKeychainCadence.stored()
     @AppStorage(DefaultsKey.claudeRefreshInterval) private var pollInterval = 60.0
     var collapsible = true
 
@@ -30,9 +29,6 @@ struct ClaudeSection: View {
                 if !store.accounts.isEmpty {
                     pollIntervalPicker
                 }
-                if store.accounts.contains(where: { $0.kind == .claudeCode }) {
-                    keychainCadencePicker
-                }
             }
             .panelCard()
             .onAppear { Task { await store.refreshAll() } }
@@ -41,8 +37,8 @@ struct ClaudeSection: View {
     }
 
     /// What the session logs on this Mac say, for a Claude Code account with
-    /// nothing from the API — no sign-in, no network, or the monthly keychain
-    /// ask not yet due. Tokens, not percent: the allowance is the API's to know.
+    /// nothing from the API yet — no sign-in, or no network. Tokens, not
+    /// percent: the allowance is the API's to know.
     @ViewBuilder
     private func localRows(_ summary: ClaudeLocalUsage.Summary) -> some View {
         HStack(spacing: 6) {
@@ -85,8 +81,8 @@ struct ClaudeSection: View {
                 }
                 Spacer()
                 Button {
-                    // Asking by hand is the one moment a keychain dialog is
-                    // expected, so it clears any backoff a refused read left.
+                    // Drop the cached token so a fresh sign-in is picked up now
+                    // rather than when the old token would have expired.
                     ClaudeCodeCredentialReader.forgetCachedToken()
                     Task { await store.refresh(account) }
                 } label: {
@@ -225,30 +221,6 @@ struct ClaudeSection: View {
                 store.start()
             }
         }
-    }
-
-    /// How often the Claude Code keychain item may be read. Every read can
-    /// raise the system password dialog, so this is the person's own trade
-    /// between a fresh reading and a quiet Mac.
-    private var keychainCadencePicker: some View {
-        HStack(spacing: 6) {
-            Text("Ask keychain")
-                .font(.system(size: 10))
-            Picker("", selection: $cadence) {
-                ForEach(ClaudeKeychainCadence.allCases) { option in
-                    Text(option.title).tag(option)
-                }
-            }
-            .labelsHidden()
-            .controlSize(.mini)
-            .font(.system(size: 10))
-            .frame(maxWidth: 130)
-            .onChange(of: cadence) { _, value in
-                ClaudeKeychainCadence.store(value)
-                Task { await store.refreshAll() }
-            }
-        }
-        .help("Between asks the panel uses the local session logs, which need no password. Refresh (↻) always reads now.")
     }
 
     // MARK: Adding accounts
