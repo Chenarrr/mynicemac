@@ -12,13 +12,17 @@ struct HoverPreview: View {
 
     @State private var player: AVQueuePlayer?
     @State private var looper: AVPlayerLooper?
+    /// Read once per thumbnail file rather than in `body`: a hover change
+    /// re-renders the tile, and each render used to open and decode the file
+    /// again on the main thread.
+    @State private var still: NSImage?
 
     var body: some View {
         ZStack {
             NexwallStyle.screen
 
-            if let url = entry.thumbnailURL, let image = NSImage(contentsOf: url) {
-                Image(nsImage: image)
+            if let still {
+                Image(nsImage: still)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
             } else {
@@ -41,6 +45,10 @@ struct HoverPreview: View {
         .accessibilityHidden(true)
         .onChange(of: isHovering) { _, hovering in
             if hovering { startPreview() } else { stopPreview() }
+        }
+        .task(id: entry.thumbnailURL) {
+            guard let url = entry.thumbnailURL else { still = nil; return }
+            still = await Task.detached { NSImage(contentsOf: url) }.value
         }
         .onDisappear { stopPreview() }
     }
