@@ -7,10 +7,12 @@ import Carbon.HIToolbox
 enum PasswordsTyping {
     enum Mode { case both, usernameOnly, passwordOnly }
 
-    enum Outcome { case typed, secureInput, modifiersHeld }
+    enum Outcome { case typed, secureInput, modifiersHeld, wrongApp }
 
+    /// `targetPID` is the app the picker opened over; nothing is typed if
+    /// another one has come to the front while the modifiers were held.
     static func type(username: String, password: String, mode: Mode,
-                     pressReturn: Bool, completion: @escaping (Outcome) -> Void) {
+                     pressReturn: Bool, targetPID: pid_t? = nil, completion: @escaping (Outcome) -> Void) {
         // A newline would send the typing path through the clipboard, which
         // is exactly what a password must never do.
         let user = username.filter { !$0.isNewline }
@@ -22,6 +24,11 @@ enum PasswordsTyping {
             }
             guard !IsSecureEventInputEnabled() else {
                 completion(.secureInput)
+                return
+            }
+            if let targetPID, targetPID != 0,
+               NSWorkspace.shared.frontmostApplication?.processIdentifier != targetPID {
+                completion(.wrongApp)
                 return
             }
             switch mode {
