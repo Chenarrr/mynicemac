@@ -74,6 +74,25 @@ enum PasswordsTests {
             expect(items.count == 2 && items.first?.name == "Example" && items.first?.password == "pw"
                     && items.first?.hosts == ["example.com"] && items.last?.isOrganization == true,
                    "a synced vault decrypts, lists shared items by shape only, and skips deleted ones")
+
+            // A cipher with its own key: the key field holds the raw 64 bytes
+            // under the user key, and every other field sits under that key.
+            if let itemKeyBytes = try? PasswordsCrypto.randomBytes(64),
+               let itemKey = SymmetricKey64(bytes: itemKeyBytes),
+               let protectedItemKey = try? PasswordsCrypto.encrypt(itemKeyBytes, with: userKey).serialized,
+               let keyedName = try? PasswordsCrypto.encryptString("Keyed", with: itemKey),
+               let keyedPassword = try? PasswordsCrypto.encryptString("k3y", with: itemKey) {
+                let keyed = """
+                {"profile":{"id":"u","email":"a@b.c"},"ciphers":[{"id":"k","type":1,"key":"\(protectedItemKey)",
+                 "name":"\(keyedName)","login":{"password":"\(keyedPassword)"},"revisionDate":"x"}]}
+                """.data(using: .utf8)!
+                let keyedItems = (try? decoder.decode(SyncResponse.self, from: keyed))
+                    .map { PasswordsDecryptor.items(from: $0, userKey: userKey) } ?? []
+                expect(keyedItems.first?.name == "Keyed" && keyedItems.first?.password == "k3y",
+                       "a cipher with its own key decrypts through the raw key bytes under the user key")
+            } else {
+                expect(false, "the per-item key roundtrip could set itself up")
+            }
         } else {
             expect(false, "the model roundtrip could set itself up")
         }
@@ -347,6 +366,11 @@ enum PasswordsTests {
                 && !PasswordsLockPolicy.shouldLock(lastActivity: start, now: start.addingTimeInterval(86_400),
                                                    timeoutMinutes: 0),
                "the timeout locks at the minute and never when set to zero")
+        expect(!PasswordsLockPolicy.shouldLock(lastActivity: start, now: start.addingTimeInterval(3_600),
+                                                timeoutMinutes: 15, panelVisible: true)
+                && PasswordsLockPolicy.shouldLock(lastActivity: start, now: start.addingTimeInterval(3_600),
+                                                  timeoutMinutes: 15, panelVisible: false),
+               "an open picker holds off the idle lock")
         expect(PasswordsLockPolicy.locks(on: .screenLocked, lockOnSleep: false, lockOnScreenLock: true)
                 && !PasswordsLockPolicy.locks(on: .screenLocked, lockOnSleep: true, lockOnScreenLock: false)
                 && PasswordsLockPolicy.locks(on: .willSleep, lockOnSleep: true, lockOnScreenLock: false),
