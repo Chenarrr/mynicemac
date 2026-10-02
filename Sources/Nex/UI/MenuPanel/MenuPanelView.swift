@@ -2450,6 +2450,25 @@ struct KeepAwakeCard: View {
                         .labelsHidden()
                 }
 
+                // One press for the terminal-job case: lid rule on plus an
+                // indefinite session. The main switch above stops it.
+                if !awake.isActive {
+                    Button {
+                        awake.startClosedLidSession()
+                    } label: {
+                        Label(clamshellStrings.startButton, systemImage: "laptopcomputer")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .disabled(awake.clamshellSetupInProgress)
+                } else if awake.clamshellActive {
+                    Label(clamshellStrings.activeStatus, systemImage: "laptopcomputer")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                }
+
                 if awake.isActive, awake.endDate != nil {
                     HStack(spacing: 6) {
                         extendButton(15)
@@ -2707,11 +2726,14 @@ struct KeepAwakeCard: View {
         if awake.clamshellActive {
             return l10n.s.clamshellOnCaption
         }
-        let strings = FeatureStrings.keepAwakeClamshell(l10n.language)
         if awake.clamshellPreferred {
-            return strings.waitingCaption
+            return clamshellStrings.waitingCaption
         }
-        return strings.caption
+        return clamshellStrings.caption
+    }
+
+    private var clamshellStrings: KeepAwakeClamshellStrings {
+        FeatureStrings.keepAwakeClamshell(l10n.language)
     }
 
     private var activeBinding: Binding<Bool> {
