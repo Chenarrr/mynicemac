@@ -84,9 +84,14 @@ final class KeyRemapService: ObservableObject {
     // MARK: - Devices
 
     func refreshDevices() {
-        let found = Self.connectedKeyboards()
-        DispatchQueue.main.async {
-            if self.devices != found { self.devices = found }
+        // Walking the IO registry is a chain of Mach calls; it runs on the
+        // service queue so launch and every keyboard plug stay off the main
+        // thread, and only the result is published there.
+        queue.async {
+            let found = Self.connectedKeyboards()
+            DispatchQueue.main.async {
+                if self.devices != found { self.devices = found }
+            }
         }
     }
 
