@@ -64,13 +64,18 @@ public final class LidAngleSensor: @unchecked Sendable {
             guard bytes.count >= 3 else { return nil }
             degrees = Double(UInt16(bytes[1]) | UInt16(bytes[2]) << 8)
         }
-        guard (0...360).contains(degrees) else { return nil }
+        // A hinge cannot pass 180°; anything beyond is a misread report,
+        // and letting it through would register as a violent close.
+        guard (0...180).contains(degrees) else { return nil }
         return degrees
     }
 
     private func openDevice() {
         let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
+        // Apple's own sensor only: a third-party USB orientation sensor on the
+        // same usage pair would otherwise be probed and parsed as a hinge.
         let matching: NSDictionary = [
+            kIOHIDVendorIDKey: 0x05AC,
             kIOHIDDeviceUsagePageKey: 0x20,
             kIOHIDDeviceUsageKey: 0x8A,
         ]
@@ -90,7 +95,10 @@ public final class LidAngleSensor: @unchecked Sendable {
                 return
             }
         }
+        // Nothing matched: don't keep an open manager around for nothing.
         device = nil
+        IOHIDManagerClose(manager, IOOptionBits(kIOHIDOptionsTypeNone))
+        self.manager = nil
     }
 
     private func readReport(_ id: CFIndex) -> [UInt8]? {
