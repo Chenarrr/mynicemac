@@ -59,6 +59,12 @@ public struct FoldGeometry: Sendable {
     /// the same foreshortening any flat surface shows as it turns away
     /// from a viewer.
     public func project(at angle: Double) -> [ScreenPoint] {
+        // Once the lag saturates the picture would start turning with the
+        // glass, and its far corners' rays run parallel to the glass and
+        // then behind the eye, which throws the quad to ±100k points for a
+        // frame. Hold the last good shape instead; by then the fold is at
+        // full strength and the far edge is far above the screen anyway.
+        let angle = max(angle, freezeAngle - maxLag / depth)
         let closedBy = max(freezeAngle - angle, 0)
         let lag = min(depth * closedBy, maxLag)
         // The frozen picture's own "hinge angle" — how far it has lagged
