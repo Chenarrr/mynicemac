@@ -66,7 +66,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // Redo a launch at login registration the system lost. The stored
         // choice is the last thing the user expressed in the app; startup
         // never turns the item off.
-        LaunchAtLogin.repairAtStartup()
+        // Reading the registration is an XPC round trip to the service
+        // management daemon; it has no business delaying the menu bar icon.
+        DispatchQueue.global(qos: .utility).async { LaunchAtLogin.repairAtStartup() }
 
         // Switch back on any display a previous run left off. A run that ends
         // without putting one back leaves a screen dark with no app around to
