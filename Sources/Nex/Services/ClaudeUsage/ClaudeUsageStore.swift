@@ -120,7 +120,9 @@ final class ClaudeUsageStore: ObservableObject {
         persist()
     }
 
-    func credential(for account: ClaudeAccount) -> ClaudeCredential? {
+    /// Both reads can touch the keychain or spawn `security`, so they run off
+    /// the main actor; the account record is a value copy, safe to carry over.
+    nonisolated static func credential(for account: ClaudeAccount) -> ClaudeCredential? {
         switch account.kind {
         case .claudeCode:
             guard let token = ClaudeCodeCredentialReader.token() else { return nil }
@@ -160,8 +162,8 @@ final class ClaudeUsageStore: ObservableObject {
 
     /// Waking the Mac and logging back in are the two moments a person looks
     /// at the panel expecting today's numbers, not last night's. Both refresh
-    /// straight away; whether that reaches the keychain is still the cadence's
-    /// call, so this adds no extra password dialogs.
+    /// straight away. The keychain read is dialog-free, so this costs nothing
+    /// but a cached token check.
     private func observeSessionIfNeeded() {
         guard !observingSession else { return }
         observingSession = true
@@ -175,33 +177,13 @@ final class ClaudeUsageStore: ObservableObject {
         }
     }
 
-    private static let dueFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter
-    }()
-
     func refreshAll() async {
         for account in accounts { await refresh(account) }
     }
 
     func refresh(_ account: ClaudeAccount) async {
-        guard let credential = credential(for: account) else {
-            let message: String
-            if account.kind != .claudeCode {
-                message = "No session key"
-            } else if ClaudeCodeCredentialReader.declinedThisLaunch {
-                message = "Keychain access was declined · press ↻ or reopen Nex to ask again"
-            } else if ClaudeCodeCredentialReader.keychainIsManual {
-                message = "Keychain asked only on ↻ · press it to read now"
-            } else if let due = ClaudeCodeCredentialReader.nextKeychainRead() {
-                // The month is not up: not an error, just the local numbers
-                // until the next ask — or until the person presses refresh.
-                message = "Keychain next asked \(Self.dueFormatter.string(from: due)) · press ↻ to ask now"
-            } else {
-                message = "Claude Code is not signed in"
-            }
+        guard let credential = await Task.detached(operation: { Self.credential(for: account) }).value else {
+            let message = account.kind == .claudeCode ? "Claude Code is not signed in" : "No session key"
             states[account.id] = ClaudeAccountState(
                 snapshot: states[account.id]?.snapshot,
                 error: message,
