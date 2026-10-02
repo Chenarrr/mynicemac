@@ -148,12 +148,15 @@ finalize_installed_bundle_after_child() {
     local bundle="$1"
     local helper="$bundle/Contents/Library/LaunchServices/$FAN_HELPER_ID"
     local adapter="$bundle/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+    local nexpad="$bundle/Contents/Helpers/Nexpad.app"
     local devid
     devid="$(developer_id_identity)"
 
     echo "▸ Finalizing installed signature…"
     sleep 3
     if [[ -n "$devid" ]]; then
+        [[ -d "$nexpad" ]] && codesign_with_timestamp_retry --force --deep --strip-disallowed-xattrs \
+            --timestamp --sign "$devid" "$nexpad"
         [[ -f "$helper" ]] && codesign_with_timestamp_retry --force --strip-disallowed-xattrs \
             --options runtime --timestamp --identifier "$FAN_HELPER_ID" --sign "$devid" "$helper"
         [[ -f "$adapter" ]] && codesign_with_timestamp_retry --force --strip-disallowed-xattrs \
@@ -161,12 +164,15 @@ finalize_installed_bundle_after_child() {
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --entitlements "$ENTITLEMENTS" --sign "$devid" "$bundle"
     elif legacy_identity_installed; then
+        [[ -d "$nexpad" ]] && /usr/bin/codesign --force --deep --strip-disallowed-xattrs \
+            --sign "$LEGACY_IDENTITY" "$nexpad"
         [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
             --identifier "$FAN_HELPER_ID" --sign "$LEGACY_IDENTITY" "$helper"
         [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
             --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$LEGACY_IDENTITY" "$adapter"
         /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$bundle"
     else
+        [[ -d "$nexpad" ]] && /usr/bin/codesign --force --deep --strip-disallowed-xattrs --sign - "$nexpad"
         [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
             --identifier "$FAN_HELPER_ID" --sign - "$helper"
         [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
@@ -436,8 +442,14 @@ if (( TEST )); then
         Sources/Nex/Services/ClaudeUsage/ClaudeUsageModels.swift \
         Sources/Nex/Services/ClaudeUsage/ClaudeUsageClient.swift \
         Sources/Nex/Services/ClaudeUsage/ClaudeLocalUsage.swift \
-        Sources/Nex/Services/Nexpad/NexpadLayout.swift \
-        Sources/Nex/Services/Nexpad/NexpadFolders.swift \
+        Sources/Nex/Services/Nexfold/NexfoldFoldGeometry.swift \
+        Sources/Nex/Services/Nexfold/NexfoldHomography.swift \
+        Sources/Nex/Services/Nexfold/NexfoldDampedSpring.swift \
+        Sources/Nex/Services/Nexfold/NexfoldFoldCurve.swift \
+        Sources/Nex/Services/Nexfold/NexfoldHingeAngleTracker.swift \
+        Sources/Nex/Services/Nexfold/NexfoldFoldDecider.swift \
+        Sources/Nex/Services/Nexfold/NexfoldSimulatedFoldSweep.swift \
+        Sources/Nex/Services/Nexfold/NexfoldFoldAppearance.swift \
         Sources/Nex/Services/Display/DisplayModesSupport.swift \
         Sources/Nex/Services/Display/DisplayAdjustmentsSupport.swift \
         Tests/MetricsTests.swift \
@@ -445,7 +457,6 @@ if (( TEST )); then
         Tests/RecorderPresetImageStoreTests.swift \
         Tests/SpeedTestTests.swift \
         Tests/ClaudeUsageTests.swift \
-        Tests/NexpadTests.swift \
         Tests/DisplayModesTests.swift \
         Tests/DisplayAdjustmentsTests.swift \
         Tests/WindowLayoutCustomTests.swift \
@@ -499,6 +510,27 @@ swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
     Sources/NowPlayingAdapter/NowPlayingAdapter.swift \
     -o "build/$NOW_PLAYING_ADAPTER"
 
+# Nexpad is Nexpad (GPL-3.0, Vendor/Nexpad), built here and bundled as
+# a helper app that Nex launches. It needs full Xcode; with Command Line
+# Tools alone the app builds without a grid and the Nexpad button says so.
+# ENABLE_PREVIEWS=YES makes its script phase skip the SwiftUpdater helper: a
+# copy that lives inside Nex must not update itself out from under Nex.
+NEXPAD_APP=""
+if [[ -f Vendor/Nexpad/Nexpad.xcodeproj/project.pbxproj ]] \
+    && xcodebuild -version >/dev/null 2>&1; then
+    echo "▸ Building Nexpad (Nexpad)…"
+    if xcodebuild -project Vendor/Nexpad/Nexpad.xcodeproj -scheme Nexpad \
+        -configuration Release -derivedDataPath build/nexpad \
+        CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+        ENABLE_PREVIEWS=YES -quiet build >/dev/null 2>&1; then
+        NEXPAD_APP="build/nexpad/Build/Products/Release/Nexpad.app"
+    else
+        echo "  Nexpad skipped: Vendor/Nexpad did not build (see build/nexpad)"
+    fi
+else
+    echo "  Nexpad skipped: full Xcode is needed to build Vendor/Nexpad"
+fi
+
 echo "▸ Generating app icon…"
 swift Tools/MakeIcon.swift build/AppIcon.iconset
 xattr -c -r build/AppIcon.iconset build/AppIcon.icns build/AppIcon-Light.icns build/AppIcon-Mono.icns build/AppIcon-Tinted.icns build/MenuBarIcon.png build/MenuBarIcon@2x.png build/BrandMark.png 2>/dev/null || true
@@ -544,6 +576,18 @@ cp Resources/now-playing.pl "$STAGE/Contents/Resources/now-playing.pl"
 cp Resources/com.nex.app.fan-control.plist \
     "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
 cp Resources/Info.plist "$STAGE/Contents/Info.plist"
+if [[ -n "$NEXPAD_APP" ]]; then
+    NEXPAD_STAGE="$STAGE/Contents/Helpers/Nexpad.app"
+    mkdir -p "$STAGE/Contents/Helpers"
+    ditto --noextattr --noqtn "$NEXPAD_APP" "$NEXPAD_STAGE"
+    # Its own name and id inside our bundle, so a Nexpad the person also
+    # installed keeps separate settings; the GPL text ships beside it.
+    /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $APP_BUNDLE_ID.nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleName Nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nexpad" "$NEXPAD_STAGE/Contents/Info.plist" 2>/dev/null \
+        || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
+    cp Vendor/Nexpad/LICENSE "$NEXPAD_STAGE/Contents/Resources/LICENSE"
+fi
 cp CHANGELOG.md "$STAGE/Contents/Resources/CHANGELOG.md"
 for lproj in Resources/*.lproj(N); do
     cp -R "$lproj" "$STAGE/Contents/Resources/"
@@ -620,6 +664,20 @@ codesign_app() {
     fi
 }
 
+# The nested app is signed deep with the same identity, before the bundle
+# around it; hardened runtime on it would need its own entitlements review.
+codesign_nexpad() {
+    local target="$1"
+    if [[ -n "$DEVID" ]]; then
+        codesign_with_timestamp_retry --force --deep --strip-disallowed-xattrs --timestamp \
+            --sign "$DEVID" "$target"
+    elif legacy_identity_installed; then
+        codesign --force --deep --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$target"
+    else
+        codesign --force --deep --strip-disallowed-xattrs --sign - "$target"
+    fi
+}
+
 codesign_fan_helper() {
     local target="$1"
     if [[ -n "$DEVID" ]]; then
@@ -651,6 +709,7 @@ sign_bundle() {
     local executable="$bundle/Contents/MacOS/$EXECUTABLE"
     local helper="$bundle/Contents/Library/LaunchServices/$FAN_HELPER_ID"
     local adapter="$bundle/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+    local nexpad="$bundle/Contents/Helpers/Nexpad.app"
 
     if [[ -n "$DEVID" ]]; then
         echo "  signing with Developer ID (hardened runtime): $DEVID"
@@ -659,6 +718,7 @@ sign_bundle() {
     else
         echo "  signing ad-hoc (no identity installed — run Tools/setup-signing.sh)"
     fi
+    [[ -d "$nexpad" ]] && codesign_nexpad "$nexpad"
     [[ -f "$helper" ]] && codesign_fan_helper "$helper"
     [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
     codesign_app "$bundle"
@@ -668,6 +728,7 @@ sign_bundle() {
     if ! codesign --verify --deep --strict "$bundle" >/dev/null 2>&1; then
         echo "  re-signing after filesystem metadata settled"
         xattr -c -r "$bundle" 2>/dev/null || true
+        [[ -d "$nexpad" ]] && codesign_nexpad "$nexpad"
         [[ -f "$helper" ]] && codesign_fan_helper "$helper"
         [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
         codesign_app "$bundle"
