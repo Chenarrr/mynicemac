@@ -93,15 +93,53 @@
   leaves that display working just as it does on the charger. Unplug the
   display, or fall under the battery protection limit, and normal sleep comes
   straight back.
+- One button, "Stay awake with lid closed", in the panel and the quick
+  launcher: it turns the lid rule on and starts a session that runs until you
+  stop it, so a terminal job keeps going with the Mac shut. The administrator
+  password is asked once, the first time, for the sudoers rule. fn+F4 starts
+  and stops the same session (a switch in Settings turns the key off), and
+  while it runs the built-in display goes to zero and the keyboard light off,
+  both back when it ends.
+
+### Nexpad
+
+- Opens faster: the apps are scanned once at launch and the icons decoded in
+  the background, so the first open draws from memory. The grid is a
+  non-activating panel that fades in and out, so a full screen app behind it
+  keeps its focus.
+
+### Nexpad
+
+- The grid is Nexpad now (GPL-3.0, github.com/Nex/Nexpad), its
+  source vendored under Vendor/Nexpad with Nex's name, icon and accent and no
+  onboarding of its own, built and bundled inside Nex as a helper app. Nex's own grid is gone; the shortcut, the panel button and
+  the menu bar button open the bundled app, and its folders, fuzzy search
+  and Launchpad import come with it. Needs full Xcode to build.
+
+### Passwords
+
+- A fill or copy that asks for the master password now does what was asked
+  after it, copy included, and the username never asks. A refusal from an
+  earlier try no longer lingers on the next prompt.
+- A 401 gets one token refresh and a retry before the session is declared
+  gone; signing out while a sync was in flight no longer lets its answer land.
+- The picker holds off the idle lock while it is on screen, and nothing is
+  typed if another app came to the front while the keys were held.
+
+### Nexfold
+
+- The fold quad stays finite once the picture lag saturates, the hinge sensor
+  is matched to Apple's own device and reads at most 180°, and a fold with
+  nothing to draw ends instead of retrying every frame.
 
 ### Claude usage
 
-- The keychain is asked on your own cadence: weekly, monthly, every three
-  months, or only when you press refresh.
+- The Claude Code token is read the way Claude Code writes it, with the
+  `security` tool, so the panel never raises a keychain password dialog and
+  refreshes on its own. The "Ask keychain" cadence setting is gone; it had
+  nothing left to guard.
 - Waking the Mac, logging back in and the screens waking all refresh the
-  panel, so the numbers are today's by the time it is opened. That refresh
-  reads the keychain only when the cadence allows, so it adds no password
-  dialogs.
+  panel, so the numbers are today's by the time it is opened.
 - How often the panel asks the API is a setting, from 15 seconds to 15 minutes.
 
 ### The mark
@@ -111,6 +149,10 @@
   the right of where the source puts it, which is what made it sit low and
   adrift — onboarding, the command bar, the shelf, the radial menu, everywhere
   it is drawn live. The icon files themselves were always right.
+- The slash has rounded corners now, the same arcs in the app icon, the menu
+  bar glyph and every live drawing, with a faint top-to-bottom gradient on the
+  icon. `swift Tools/MakeBrandAssets.swift Resources/Brand` regenerates the
+  masters.
 
 ### Under the hood
 
@@ -119,6 +161,9 @@
   services, the HiDPI override no longer touches the disk, and the ambient
   light sensor is asked once per scan. The panel redraws every second, so each
   of those was happening every second.
+- Fewer stalls on the main thread: launch-at-login repair, the keyboard walk,
+  the browser list and the clipboard image digest run in the background, and
+  the wallpaper thumbnails are decoded once instead of on every redraw.
 
 ### Settings
 
