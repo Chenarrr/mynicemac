@@ -212,10 +212,14 @@ final class NexfoldService: ObservableObject {
         capture.discard()
     }
 
+    /// Hands the still to the overlay, or ends this fold if there is no
+    /// built-in screen, no Metal, or the capture failed. Without that the
+    /// sample loop would call back in here every 20 ms until the lid
+    /// reopens, rebuilding the capture filter each time.
     private func present() {
-        guard let screen = NSScreen.builtIn else { return }
+        guard let screen = NSScreen.builtIn, overlay.warmUp() else { return endFold() }
         if let image = capture.image {
-            overlay.show(image, on: screen) { [weak self] in self?.startDisplayLink() }
+            show(image, on: screen)
             return
         }
         captureInFlight = true
@@ -223,9 +227,17 @@ final class NexfoldService: ObservableObject {
             guard let self else { return }
             let image = await self.capture.capture()
             self.captureInFlight = false
-            guard self.isActive, !self.overlay.isVisible, let image, let screen = NSScreen.builtIn else { return }
-            self.overlay.show(image, on: screen) { [weak self] in self?.startDisplayLink() }
+            guard self.isActive, !self.overlay.isVisible else { return }
+            guard let image, let screen = NSScreen.builtIn else { return self.endFold() }
+            self.show(image, on: screen)
         }
+    }
+
+    private func show(_ image: CGImage, on screen: NSScreen) {
+        overlay.show(image, on: screen) { [weak self] in self?.startDisplayLink() }
+        // The overlay owns the picture from here; the full-size still has no
+        // reason to stay resident for the rest of the fold.
+        capture.discard()
     }
 
     // MARK: Frame loop
