@@ -10,6 +10,10 @@ struct DisplayFrame: View {
     var width: CGFloat = 168
     var showStand = true
 
+    /// Loaded once per thumbnail file instead of in `body`, which re-read and
+    /// decoded it on the main thread on every render.
+    @State private var still: NSImage?
+
     private var height: CGFloat { width / CGFloat(max(aspect, 0.4)) }
 
     var body: some View {
@@ -34,13 +38,17 @@ struct DisplayFrame: View {
             }
         }
         .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
+        .task(id: entry?.thumbnailURL) {
+            guard let url = entry?.thumbnailURL else { still = nil; return }
+            still = await Task.detached { NSImage(contentsOf: url) }.value
+        }
     }
 
     private var screen: some View {
         ZStack {
             NexwallStyle.screen
-            if let url = entry?.thumbnailURL, let image = NSImage(contentsOf: url) {
-                Image(nsImage: image)
+            if let still {
+                Image(nsImage: still)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
             } else {
