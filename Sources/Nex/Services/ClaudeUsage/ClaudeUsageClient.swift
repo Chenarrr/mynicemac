@@ -10,55 +10,16 @@ enum ClaudeCredential: Equatable {
     case sessionKey(key: String, organizationId: String)
 }
 
-/// How often the keychain may be asked for the Claude Code token.
-///
-/// Every ask can raise the system password dialog, so the cadence is the
-/// person's own trade: a fresher reading, or a quieter Mac. Between asks the
-/// panel shows the local session logs, which need no password at all.
-enum ClaudeKeychainCadence: String, CaseIterable, Identifiable {
-    case weekly, monthly, quarterly, manual
-
-    var id: String { rawValue }
-
-    /// Nil means the keychain is never asked on its own — only when the
-    /// person presses refresh.
-    var interval: TimeInterval? {
-        switch self {
-        case .weekly: return 7 * 24 * 60 * 60
-        case .monthly: return 30 * 24 * 60 * 60
-        case .quarterly: return 90 * 24 * 60 * 60
-        case .manual: return nil
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .weekly: return "Weekly"
-        case .monthly: return "Monthly"
-        case .quarterly: return "Every 3 months"
-        case .manual: return "Only when I ask"
-        }
-    }
-
-    static let fallback = ClaudeKeychainCadence.monthly
-
-    static func stored(_ defaults: UserDefaults = .standard) -> ClaudeKeychainCadence {
-        defaults.string(forKey: DefaultsKey.claudeKeychainCadence)
-            .flatMap(ClaudeKeychainCadence.init(rawValue:)) ?? fallback
-    }
-
-    static func store(_ cadence: ClaudeKeychainCadence, in defaults: UserDefaults = .standard) {
-        defaults.set(cadence.rawValue, forKey: DefaultsKey.claudeKeychainCadence)
-    }
-}
-
 /// Reads the OAuth token Claude Code stores in the login keychain.
 ///
-/// The keychain item belongs to Claude Code, not to us, so every read can raise
-/// the system password dialog. The panel polls as often as every 15 seconds
-/// (`ClaudeUsageStore.interval`), and one dialog per poll is the grind this
-/// cache exists to end: a token is read once and reused until it expires, and
-/// the keychain itself is asked at most once a month.
+/// Claude Code writes that item with the `security` command line tool, and the
+/// same tool reads it back with no password dialog. Asking the keychain API in
+/// process would raise one (the item is not ours), so that path is only a
+/// fallback, tried at most once per launch. The panel polls as often as every
+/// 15 seconds (`ClaudeUsageStore.interval`); the token is read once and reused
+/// until it expires, so a poll does not spawn a process. Once it has expired
+/// the next poll reads again on its own — Claude Code renews the token in
+/// place, and nobody has to press anything.
 enum ClaudeCodeCredentialReader {
     static let service = "Claude Code-credentials"
 
@@ -66,44 +27,18 @@ enum ClaudeCodeCredentialReader {
     /// spends its round trip on a token that dies in flight.
     private static let expiryMargin: TimeInterval = 60
 
-    /// The one call that can raise the password dialog. A stored property so
-    /// the cache and backoff around it can be exercised without a keychain.
+    /// The dialog-free read. A stored property so the cache around it can be
+    /// exercised without a keychain.
     static var keychainRead: () -> (token: String, expiresAt: Date?)? = readKeychain
 
-    /// The keychain is asked at most this often — the cadence from Settings.
-    /// Each ask can be a password dialog, and a person who never clicks
-    /// "Always Allow" should see one a month, not one an hour. Nil when the
-    /// cadence is "only when I ask": then nothing but refresh reads it.
-    static var keychainReadInterval: TimeInterval? { ClaudeKeychainCadence.stored().interval }
+    /// The in-process read, used only when `keychainRead` comes back empty.
+    /// This is the one that can raise the password dialog. Injected by tests.
+    static var fallbackRead: () -> (token: String, expiresAt: Date?)? = readKeychainInProcess
 
-    /// Set when the person pressed refresh. It buys exactly one read, whatever
-    /// the cadence says, and is spent on the next attempt.
-    static var manualReadRequested = false
-
-    /// When the keychain was last actually read. Persisted so a relaunch does
-    /// not restart the month. Tests set it directly.
-    static var lastKeychainRead: Date? {
-        get { UserDefaults.standard.object(forKey: lastReadKey) as? Date }
-        set { UserDefaults.standard.set(newValue, forKey: lastReadKey) }
-    }
-    private static let lastReadKey = "claudeKeychainLastRead"
-
-    /// When the keychain may next be asked, or nil when it may be asked now.
-    /// Also nil on the manual cadence, which has no next time — see
-    /// `keychainIsManual`, which the panel checks first.
-    static func nextKeychainRead(now: Date = Date()) -> Date? {
-        guard let last = lastKeychainRead, let interval = keychainReadInterval else { return nil }
-        let due = last.addingTimeInterval(interval)
-        return now < due ? due : nil
-    }
-
-    /// True when nothing but the refresh button will read the keychain.
-    static var keychainIsManual: Bool { keychainReadInterval == nil }
-
-    /// Set when a read came back empty this launch — the dialog was declined,
-    /// or Claude Code is not signed in. Deliberately not persisted: the next
-    /// time the app opens it asks once more. Tests reset it directly.
-    static var declinedThisLaunch = false
+    /// Set once the fallback has been tried this launch, whatever it returned:
+    /// a declined dialog is not asked again until the app next opens. Tests
+    /// reset it directly; so does `forgetCachedToken()`.
+    static var fallbackTriedThisLaunch = false
 
     private static let lock = NSLock()
     private static var cachedToken: String?
@@ -116,52 +51,43 @@ enum ClaudeCodeCredentialReader {
         if let token = cachedToken, let until = cachedUntil, now < until {
             return token
         }
-        // An allowed read starts the interval; until it runs out the keychain
-        // is left alone. A declined dialog starts nothing — it goes quiet for
-        // the rest of this launch and asks again when the app next opens.
-        // A refresh press overrides all of it, once.
-        if manualReadRequested {
-            manualReadRequested = false
-        } else {
-            guard let interval = keychainReadInterval else { return nil }
-            if let last = lastKeychainRead, now < last.addingTimeInterval(interval) { return nil }
-            if declinedThisLaunch { return nil }
-        }
+        cachedToken = nil
+        cachedUntil = nil
 
-        guard let (token, expiresAt) = keychainRead() else {
-            cachedToken = nil
-            cachedUntil = nil
-            declinedThisLaunch = true
-            return nil
+        var read = keychainRead()
+        if read == nil, !fallbackTriedThisLaunch {
+            fallbackTriedThisLaunch = true
+            read = fallbackRead()
         }
-        lastKeychainRead = now
-
-        // An expired token would only earn a 401; skip the round trip. Claude
-        // Code renews it in place; the next ask is a month out either way.
-        guard let expiresAt, expiresAt > now.addingTimeInterval(expiryMargin) else {
-            cachedToken = nil
-            cachedUntil = nil
-            return nil
-        }
-        cachedToken = token
+        // An expired token would only earn a 401; skip the round trip and let
+        // the next poll read again, by which time Claude Code may have renewed it.
+        guard let read, let expiresAt = read.expiresAt,
+              expiresAt > now.addingTimeInterval(expiryMargin) else { return nil }
+        cachedToken = read.token
         cachedUntil = expiresAt.addingTimeInterval(-expiryMargin)
-        return token
+        return read.token
     }
 
-    /// Drops the cache so the next poll asks the keychain again. Used when the
-    /// person has just signed into Claude Code and wants the panel to notice.
+    /// Drops the cache so the next poll reads the keychain again, and lets the
+    /// fallback try once more. Used when the person has just signed into
+    /// Claude Code and wants the panel to notice.
     static func forgetCachedToken() {
         lock.lock()
         defer { lock.unlock() }
         cachedToken = nil
         cachedUntil = nil
-        // A person asking by hand is the one moment the dialog is welcome.
-        lastKeychainRead = nil
-        declinedThisLaunch = false
-        manualReadRequested = true
+        fallbackTriedThisLaunch = false
     }
 
+    /// `security find-generic-password -w` prints the item's data and nothing
+    /// else on success; a missing item is a nonzero exit.
     private static func readKeychain() -> (token: String, expiresAt: Date?)? {
+        let result = Shell.run("/usr/bin/security", ["find-generic-password", "-s", service, "-w"])
+        guard result.status == 0 else { return nil }
+        return parse(Data(result.output.trimmingCharacters(in: .whitespacesAndNewlines).utf8))
+    }
+
+    private static func readKeychainInProcess() -> (token: String, expiresAt: Date?)? {
         var item: CFTypeRef?
         let status = SecItemCopyMatching([
             kSecClass: kSecClassGenericPassword,
@@ -169,8 +95,12 @@ enum ClaudeCodeCredentialReader {
             kSecReturnData: true,
             kSecMatchLimit: kSecMatchLimitOne,
         ] as CFDictionary, &item)
-        guard status == errSecSuccess, let data = item as? Data,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        guard status == errSecSuccess, let data = item as? Data else { return nil }
+        return parse(data)
+    }
+
+    private static func parse(_ data: Data) -> (token: String, expiresAt: Date?)? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let oauth = json["claudeAiOauth"] as? [String: Any],
               let token = oauth["accessToken"] as? String else { return nil }
         let expiresAt = (oauth["expiresAt"] as? Double).map {
