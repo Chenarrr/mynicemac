@@ -26,6 +26,7 @@ struct PasswordsPanelView: View {
         .onChange(of: panel.presentationID) { _, _ in searchFocused = true }
         .onChange(of: panel.query) { _, _ in panel.refreshPanelLayout() }
         .onChange(of: store.state) { _, _ in panel.refreshPanelLayout() }
+        .onChange(of: store.items) { _, _ in panel.ensureSelection() }
         .onChange(of: panel.repromptItem) { _, _ in panel.refreshPanelLayout() }
         .onAppear { searchFocused = true }
     }
@@ -64,8 +65,7 @@ struct PasswordsPanelView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.name).font(.system(size: 13, weight: .semibold))
                 PasswordsUnlockView(repromptFor: item, onVerified: { verified in
-                    panel.repromptItem = nil
-                    panel.fill(verified, mode: .both, repromptChecked: true)
+                    panel.completeReprompt(verified)
                 }, compact: true)
             }
             .padding(16)
@@ -140,7 +140,8 @@ struct PasswordsPanelView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if let totp = item.totp, let params = TOTPGenerator.parse(totp) {
+                // A reprompt item keeps its code behind the master password too.
+                if !item.reprompt, let totp = item.totp, let params = TOTPGenerator.parse(totp) {
                     TOTPBadge(params: params)
                 }
             }
