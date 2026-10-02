@@ -1,5 +1,6 @@
 
 import AppKit
+import Carbon.HIToolbox
 import Combine
 import IOKit.ps
 import IOKit.pwr_mgt
@@ -39,6 +40,11 @@ final class KeepAwakeManager: ObservableObject {
 
     var onSessionEnded: ((EndReason) -> Void)?
 
+    /// fn+F4 reaches apps as a plain F4 press; this hotkey makes it start
+    /// and stop the closed-lid session.
+    private let closedLidHotkey = QuickToolHotkey(id: 72)
+    /// What was dimmed for the closed-lid session, to put back when it ends.
+    private var closedLidDimmed: (display: CGDirectDisplayID?, brightness: Float, keyboardLightWasOn: Bool)?
     private var systemAssertion = IOPMAssertionID(0)
     private var displayAssertion = IOPMAssertionID(0)
     private var hasSystemAssertion = false
@@ -74,6 +80,7 @@ final class KeepAwakeManager: ObservableObject {
 
     private init() {
         clamshellPreferred = UserDefaults.standard.bool(forKey: DefaultsKey.clamshellPreferred)
+        closedLidHotkey.onPress = { [weak self] in self?.toggleClosedLidSession() }
         refreshPasswordlessStatus()
         // Every settings write announces itself, including the ones made from
         // inside this class, so a burst folds into a single reply on the next
@@ -118,6 +125,7 @@ final class KeepAwakeManager: ObservableObject {
     /// (saved duration, tint, shortcut setting) stays for its return.
     func syncWithFeatures() {
         guard AppFeature.keepAwake.isAvailable else {
+            closedLidHotkey.unregister()
             stopAutomationMonitoring()
             if isActive { deactivate(reason: .manual) }
             if clamshellActive { disableClamshell(synchronous: false) }
@@ -128,6 +136,9 @@ final class KeepAwakeManager: ObservableObject {
     }
 
     func syncWithPreferences() {
+        let hotkeyWanted = UserDefaults.standard.object(forKey: DefaultsKey.keepAwakeClosedLidHotkey) as? Bool ?? true
+        closedLidHotkey.sync(enabled: hotkeyWanted,
+                             shortcut: GlobalShortcut(keyCode: Int64(kVK_F4), modifiers: []))
         syncAutomationMonitoring()
         if isActive, !sessionPausedForScreenLock { applyAssertions() }
         syncMouseJiggleTimer()
@@ -174,6 +185,47 @@ final class KeepAwakeManager: ObservableObject {
         applyClamshellPreference()
     }
 
+    /// One button for the closed-lid case: turns the lid rule on (if it is
+    /// not already) and starts an indefinite manual session. The preference
+    /// alone asks for nothing while no session runs, so the session start is
+    /// what makes `syncClamshell` install the sudoers rule once and then run
+    /// `pmset disablesleep 1`. Stopping the session restores sleep as usual.
+    func startClosedLidSession() {
+        if !clamshellPreferred { clamshellPreferred = true }
+        activate(minutes: 0)
+        dimForClosedLid()
+    }
+
+    /// fn+F4: a running session stops, otherwise the closed-lid one starts.
+    func toggleClosedLidSession() {
+        if isActive { deactivate(reason: .manual) } else { startClosedLidSession() }
+    }
+
+    /// A shut Mac needs no light: the built-in display goes to zero and the
+    /// keyboard backlight off, so the battery lasts the job. Both come back
+    /// when the session ends. Needs the Display feature for the panel; the
+    /// keyboard light is skipped on a Mac that reports none.
+    private func dimForClosedLid() {
+        guard closedLidDimmed == nil else { return }
+        let brightness = BrightnessService.shared
+        // Both are read now, not from the last panel visit: the keyboard
+        // light state is only refreshed when its own controls open.
+        brightness.refreshKeyboardLight()
+        let builtIn = BrightnessService.builtInBrightness()
+        let keyboardWasOn = brightness.keyboardLightEnabled == true
+        closedLidDimmed = (builtIn?.id, builtIn?.level ?? 1, keyboardWasOn)
+        if let builtIn { BrightnessService.setBuiltInBrightness(0, for: builtIn.id) }
+        if keyboardWasOn { brightness.setKeyboardLightEnabled(false) }
+    }
+
+    private func restoreAfterClosedLid() {
+        guard let dimmed = closedLidDimmed else { return }
+        closedLidDimmed = nil
+        let brightness = BrightnessService.shared
+        if let display = dimmed.display { BrightnessService.setBuiltInBrightness(dimmed.brightness, for: display) }
+        if dimmed.keyboardLightWasOn { brightness.setKeyboardLightEnabled(true) }
+    }
+
     func activateOnLaunchIfNeeded() {
         guard AppFeature.keepAwake.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeAutoStart),
@@ -191,6 +243,7 @@ final class KeepAwakeManager: ObservableObject {
 
     func deactivate(reason: EndReason) {
         let hadSession = isActive
+        restoreAfterClosedLid()
         if reason == .quit {
             stopAutomationMonitoring()
         }
