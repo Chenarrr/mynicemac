@@ -159,9 +159,10 @@ enum PasswordsURIMatcher {
 enum PasswordsLockPolicy {
     enum Event { case screenLocked, willSleep }
 
-    /// `timeoutMinutes` 0 means never on time alone.
-    static func shouldLock(lastActivity: Date, now: Date, timeoutMinutes: Int) -> Bool {
-        guard timeoutMinutes > 0 else { return false }
+    /// `timeoutMinutes` 0 means never on time alone. A picker on screen is
+    /// someone using the vault, whatever the clock says.
+    static func shouldLock(lastActivity: Date, now: Date, timeoutMinutes: Int, panelVisible: Bool = false) -> Bool {
+        guard timeoutMinutes > 0, !panelVisible else { return false }
         return now.timeIntervalSince(lastActivity) >= TimeInterval(timeoutMinutes) * 60
     }
 
