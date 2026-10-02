@@ -2,7 +2,10 @@
   <title>Nex brandmark</title>
   <!-- The mark from Nex.dev/assets/nex-app-icon.svg on the full 1024 canvas,
        placed exactly where the source puts it (translate 212 212, scale 6),
-       so the adaptive icon composes it 1:1 with no layer scaling to tune. -->
-  <polygon points="548,272 716,272 476,752 308,752" fill="#F4F4F5"/>
+       so the adaptive icon composes it 1:1 with no layer scaling to tune.
+       The slash's four corners are rounded with r=27 (4.5 source units) arcs;
+       the control points are listed once in Sources/Nex/UI/Theme.swift
+       (NexSlash) and mirrored here and in Tools/MakeIcon.swift. -->
+  <path d="M327.537 712.925 L540.537 286.925 A27 27 0 0 1 564.687 272 L672.313 272 A27 27 0 0 1 696.463 311.075 L483.463 737.075 A27 27 0 0 1 459.313 752 L351.687 752 A27 27 0 0 1 327.537 712.925 Z" fill="#F4F4F5"/>
   <circle cx="728" cy="728" r="42" fill="#7C5CFF"/>
 </svg>
