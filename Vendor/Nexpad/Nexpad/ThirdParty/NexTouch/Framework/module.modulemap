@@ -1,0 +1,8 @@
+// Experimental gesture support module shim.
+// Remove this together with
+// Nexpad/ThirdParty/NexTouch
+// if the private multitouch integration is dropped later.
+module NexTouchCore [system] {
+  header "NexTouchCore/NexTouchCore.h"
+  export *
+}
