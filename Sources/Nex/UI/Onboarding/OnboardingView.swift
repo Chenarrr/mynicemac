@@ -271,6 +271,9 @@ private struct PurposeStep: View {
         case .essential: return hub.presetEssentialName
         case .windows: return hub.presetWindowsName
         case .battery: return hub.presetBatteryName
+        // ponytail: English only, like the rest of what this fork adds.
+        case .developer: return "Developer"
+        case .designer: return "Designer"
         }
     }
 
@@ -279,6 +282,8 @@ private struct PurposeStep: View {
         case .essential: return hub.presetEssentialDesc
         case .windows: return hub.presetWindowsDesc
         case .battery: return hub.presetBatteryDesc
+        case .developer: return "Window layouts, clipboard history, snippets, command bar, Homebrew."
+        case .designer: return "Window layouts, colour picker, screen text, screenshots, living wallpapers."
         }
     }
 

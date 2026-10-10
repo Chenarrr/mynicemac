@@ -165,7 +165,8 @@ struct FeatureHubSettings: View {
     /// click away in the list below.
     private var presetsSection: some View {
         Section {
-            HStack(alignment: .top, spacing: 8) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .top)],
+                      alignment: .leading, spacing: 8) {
                 ForEach(FeaturePreset.allCases) { preset in
                     PresetCard(preset: preset,
                                name: presetName(preset),
@@ -190,6 +191,9 @@ struct FeatureHubSettings: View {
         case .essential: return hub.presetEssentialName
         case .windows: return hub.presetWindowsName
         case .battery: return hub.presetBatteryName
+        // ponytail: English only, like the rest of what this fork adds.
+        case .developer: return "Developer"
+        case .designer: return "Designer"
         }
     }
 
@@ -198,6 +202,8 @@ struct FeatureHubSettings: View {
         case .essential: return hub.presetEssentialDesc
         case .windows: return hub.presetWindowsDesc
         case .battery: return hub.presetBatteryDesc
+        case .developer: return "Window layouts, clipboard history, snippets, command bar, Homebrew."
+        case .designer: return "Window layouts, colour picker, screen text, screenshots, living wallpapers."
         }
     }
 

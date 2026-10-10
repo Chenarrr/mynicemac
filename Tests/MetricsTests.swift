@@ -16138,8 +16138,8 @@ struct MetricsTests {
 
         // MARK: Hub presets and energy badges
 
-        expect(FeaturePreset.allCases.count == 3,
-               "three starting points, not another wall of decisions")
+        expect(FeaturePreset.allCases.count == 5,
+               "five starting points, not another wall of decisions")
         expect(FeaturePreset.allCases.allSatisfy { !$0.features.isEmpty },
                "every preset installs something")
         expect(FeaturePreset.essential.features.contains(.mixer)
