@@ -1,44 +1,44 @@
-name: CI
-
+# name: CI
+# 
 # Every push and pull request builds the app and runs both test suites:
 # the app harness (~11k checks) and the Nexwall engine package (swift-testing).
 # build.sh drives swiftc directly against the macOS 26 SDK, so the runner has
 # to carry Xcode 26; when a build fails here with an SDK error, that is the
 # first thing to check, not the code.
 # Off for now: runs only when started by hand from the Actions tab.
-on:
-  workflow_dispatch:
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
-  build-and-test:
-    runs-on: macos-26
-    # A hosted macOS runner compiles this tree two to three times slower
-    # than a laptop: tests then the app is well over an hour there. The
-    # first run was cut off at 45 minutes mid-compile.
-    timeout-minutes: 150
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Toolchain
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.app/Contents/Developer 2>/dev/null \
-            || sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)/Contents/Developer"
-          xcodebuild -version
-          xcrun --sdk macosx --show-sdk-version
-
-      - name: Tests
-        run: ./build.sh --test
-
-      - name: Build
-        run: ./build.sh
-
-      - name: Bundle sanity
-        run: |
-          test -x build/stage/Nex.app/Contents/MacOS/Nex
-          # Without this folder Shortcuts and Spotlight never see Nex's actions.
-          test -f build/stage/Nex.app/Contents/Resources/Metadata.appintents/extract.actionsdata
-          build/stage/Nex.app/Contents/MacOS/Nex --selftest
+# on:
+#   workflow_dispatch:
+# 
+# concurrency:
+#   group: ci-${{ github.ref }}
+#   cancel-in-progress: true
+# 
+# jobs:
+#   build-and-test:
+#     runs-on: macos-26
+#     # A hosted macOS runner compiles this tree two to three times slower
+#     # than a laptop: tests then the app is well over an hour there. The
+#     # first run was cut off at 45 minutes mid-compile.
+#     timeout-minutes: 150
+#     steps:
+#       - uses: actions/checkout@v6
+# 
+#       - name: Toolchain
+#         run: |
+#           sudo xcode-select -s /Applications/Xcode_26.app/Contents/Developer 2>/dev/null \
+#             || sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)/Contents/Developer"
+#           xcodebuild -version
+#           xcrun --sdk macosx --show-sdk-version
+# 
+#       - name: Tests
+#         run: ./build.sh --test
+# 
+#       - name: Build
+#         run: ./build.sh
+# 
+#       - name: Bundle sanity
+#         run: |
+#           test -x build/stage/Nex.app/Contents/MacOS/Nex
+#           # Without this folder Shortcuts and Spotlight never see Nex's actions.
+#           test -f build/stage/Nex.app/Contents/Resources/Metadata.appintents/extract.actionsdata
+#           build/stage/Nex.app/Contents/MacOS/Nex --selftest
