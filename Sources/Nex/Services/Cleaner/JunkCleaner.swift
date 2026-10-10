@@ -615,7 +615,7 @@ final class JunkCleaner: ObservableObject {
         items.sorted { $0.size > $1.size }
     }
 
-    private static func directorySize(of url: URL, fm: FileManager) -> Int64 {
+    static func directorySize(of url: URL, fm: FileManager) -> Int64 {
         if UninstallerSupport.isSymbolicLink(url) { return 0 }
         var isDir: ObjCBool = false
         guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { return 0 }
