@@ -1,6 +1,12 @@
 import AppKit
 import SwiftUI
 
+extension StorageToolsStrings {
+    static var current: StorageToolsStrings { localized(L10n.shared.language) }
+}
+
+private var t: StorageToolsStrings { .current }
+
 private func bytes(_ value: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: value, countStyle: .file)
 }
@@ -19,13 +25,13 @@ struct DiskToolView: View {
             HStack(spacing: 10) {
                 Button { disk.goUp() } label: { Image(systemName: "chevron.up") }
                     .disabled(!disk.canGoUp || disk.scanning)
-                    .help("Up one folder")
+                    .help(t.text(.upOne))
                 Text(home(disk.folder)).font(.headline).lineLimit(1).truncationMode(.head)
                 Spacer()
                 if disk.scanning { ProgressView().controlSize(.small) }
                 else { Text(bytes(disk.total)).foregroundStyle(.secondary).monospacedDigit() }
-                Button("Home") { disk.scan(URL(fileURLWithPath: NSHomeDirectory())) }
-                Button("Rescan") { disk.scan() }.disabled(disk.scanning)
+                Button(t.text(.home)) { disk.scan(URL(fileURLWithPath: NSHomeDirectory())) }
+                Button(t.text(.rescan)) { disk.scan() }.disabled(disk.scanning)
             }
             .padding(.horizontal, 24).padding(.vertical, 12)
             Divider()
@@ -45,22 +51,22 @@ struct DiskToolView: View {
                     Text(bytes(entry.size)).monospacedDigit().foregroundStyle(.secondary)
                         .frame(width: 80, alignment: .trailing)
                     Button { disk.reveal(entry) } label: { Image(systemName: "magnifyingglass") }
-                        .buttonStyle(.borderless).help("Show in Finder")
+                        .buttonStyle(.borderless).help(t.text(.showInFinder))
                     Button { pending = entry } label: { Image(systemName: "trash") }
-                        .buttonStyle(.borderless).help("Move to Trash")
+                        .buttonStyle(.borderless).help(t.text(.moveToTrash))
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { if entry.isDirectory { disk.scan(entry.url) } }
             }
-            .overlay { if disk.entries.isEmpty && !disk.scanning { Text("Empty").foregroundStyle(.secondary) } }
+            .overlay { if disk.entries.isEmpty && !disk.scanning { Text(t.text(.empty)).foregroundStyle(.secondary) } }
         }
         .onAppear { if disk.entries.isEmpty && !disk.scanning { disk.scan() } }
-        .confirmationDialog("Move \(pending?.name ?? "") to the Trash?",
+        .confirmationDialog(t.text(.trashPrompt, name: pending?.name ?? ""),
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             presenting: pending) { entry in
-            Button("Move to Trash", role: .destructive) { disk.trash(entry) }
+            Button(t.text(.moveToTrash), role: .destructive) { disk.trash(entry) }
         } message: { entry in
-            Text("\(bytes(entry.size)). You can put it back from the Trash.")
+            Text(t.text(.trashMessage, size: bytes(entry.size)))
         }
     }
 }
@@ -73,24 +79,24 @@ struct ProjectsToolView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(purger.roots.isEmpty ? "No code folders found. Add one."
+                Text(purger.roots.isEmpty ? t.text(.noFolders)
                      : purger.roots.map { home($0) }.joined(separator: "  "))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 Spacer()
-                Button("Add folder…") { chooseFolder() }
+                Button(t.text(.addFolder)) { chooseFolder() }
             }
             .padding(.horizontal, 24).padding(.vertical, 12)
             Divider()
             switch purger.phase {
             case .idle:
-                centered("Find node_modules, target, Pods and other folders your projects rebuild.",
-                         button: "Scan") { purger.scan() }
+                centered(t.text(.projectsIntro),
+                         button: t.text(.scan)) { purger.scan() }
             case .scanning:
-                VStack(spacing: 10) { ProgressView(); Text("Scanning…").foregroundStyle(.secondary) }
+                VStack(spacing: 10) { ProgressView(); Text(t.text(.scanning)).foregroundStyle(.secondary) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .results:
                 if purger.items.isEmpty {
-                    centered("Nothing to clean.", button: "Rescan") { purger.scan() }
+                    centered(t.text(.nothingToClean), button: t.text(.rescan)) { purger.scan() }
                 } else {
                     List(purger.items) { item in
                         HStack(spacing: 10) {
@@ -99,7 +105,7 @@ struct ProjectsToolView: View {
                                 .labelsHidden()
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(item.project)/\(item.name)").lineLimit(1)
-                                Text(home(item.url) + (item.include ? "" : "  ·  used in the last 7 days"))
+                                Text(home(item.url) + (item.include ? "" : "  ·  " + t.text(.usedRecently)))
                                     .font(.caption).foregroundStyle(.secondary)
                                     .lineLimit(1).truncationMode(.middle)
                             }
@@ -109,27 +115,27 @@ struct ProjectsToolView: View {
                     }
                     Divider()
                     HStack {
-                        Text("\(purger.selectedCount) selected · \(bytes(purger.selectedSize))")
+                        Text(t.text(.selectedLine, n: purger.selectedCount, size: bytes(purger.selectedSize)))
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button("Rescan") { purger.scan() }
-                        Button("Move to Trash") { confirm = true }
+                        Button(t.text(.rescan)) { purger.scan() }
+                        Button(t.text(.moveToTrash)) { confirm = true }
                             .buttonStyle(.borderedProminent).disabled(purger.selectedCount == 0)
                     }.padding(.horizontal, 24).padding(.vertical, 12)
                 }
             case .cleaning:
-                VStack(spacing: 10) { ProgressView(); Text("Moving to Trash…").foregroundStyle(.secondary) }
+                VStack(spacing: 10) { ProgressView(); Text(t.text(.movingToTrash)).foregroundStyle(.secondary) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .done(freed, failed):
-                centered("Freed \(bytes(freed))" + (failed > 0 ? " · \(failed) failed" : "")
-                         + ". Run the install command in a project to bring a folder back.",
-                         button: "Done") { purger.reset() }
+                centered(t.text(.freed, size: bytes(freed)) + (failed > 0 ? " · " + t.text(.failedSuffix, n: failed) : "")
+                         + ". " + t.text(.reinstallHint),
+                         button: t.text(.done)) { purger.reset() }
             }
         }
-        .confirmationDialog("Move \(purger.selectedCount) folders to the Trash?", isPresented: $confirm) {
-            Button("Move to Trash", role: .destructive) { purger.cleanSelected() }
+        .confirmationDialog(t.text(.projectsConfirm, n: purger.selectedCount), isPresented: $confirm) {
+            Button(t.text(.moveToTrash), role: .destructive) { purger.cleanSelected() }
         } message: {
-            Text("\(bytes(purger.selectedSize)). Each one is rebuilt by your package manager.")
+            Text(t.text(.projectsMessage, size: bytes(purger.selectedSize)))
         }
     }
 
@@ -144,7 +150,7 @@ struct ProjectsToolView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Add"
+        panel.prompt = t.text(.addFolder).replacingOccurrences(of: "…", with: "")
         if panel.runModal() == .OK, let url = panel.url { purger.addRoot(url) }
     }
 }
@@ -158,13 +164,13 @@ struct InstallersToolView: View {
         VStack(spacing: 0) {
             switch cleaner.phase {
             case .idle:
-                centered("Find .dmg and .pkg installers left in Downloads and Desktop.", button: "Scan") { cleaner.scan() }
+                centered(t.text(.installersIntro), button: t.text(.scan)) { cleaner.scan() }
             case .scanning:
-                VStack(spacing: 10) { ProgressView(); Text("Scanning…").foregroundStyle(.secondary) }
+                VStack(spacing: 10) { ProgressView(); Text(t.text(.scanning)).foregroundStyle(.secondary) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .results:
                 if cleaner.items.isEmpty {
-                    centered("No installers found.", button: "Rescan") { cleaner.scan() }
+                    centered(t.text(.noInstallers), button: t.text(.rescan)) { cleaner.scan() }
                 } else {
                     List(cleaner.items) { item in
                         HStack(spacing: 10) {
@@ -173,7 +179,7 @@ struct InstallersToolView: View {
                                 .labelsHidden()
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.name).lineLimit(1).truncationMode(.middle)
-                                Text(home(item.url) + (item.include ? "" : "  ·  added in the last 7 days"))
+                                Text(home(item.url) + (item.include ? "" : "  ·  " + t.text(.addedRecently)))
                                     .font(.caption).foregroundStyle(.secondary)
                                     .lineLimit(1).truncationMode(.middle)
                             }
@@ -183,26 +189,26 @@ struct InstallersToolView: View {
                     }
                     Divider()
                     HStack {
-                        Text("\(cleaner.selectedCount) selected · \(bytes(cleaner.selectedSize))")
+                        Text(t.text(.selectedLine, n: cleaner.selectedCount, size: bytes(cleaner.selectedSize)))
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button("Rescan") { cleaner.scan() }
-                        Button("Move to Trash") { confirm = true }
+                        Button(t.text(.rescan)) { cleaner.scan() }
+                        Button(t.text(.moveToTrash)) { confirm = true }
                             .buttonStyle(.borderedProminent).disabled(cleaner.selectedCount == 0)
                     }.padding(.horizontal, 24).padding(.vertical, 12)
                 }
             case .cleaning:
-                VStack(spacing: 10) { ProgressView(); Text("Moving to Trash…").foregroundStyle(.secondary) }
+                VStack(spacing: 10) { ProgressView(); Text(t.text(.movingToTrash)).foregroundStyle(.secondary) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .done(freed, failed):
-                centered("Freed \(bytes(freed))" + (failed > 0 ? " · \(failed) failed" : ""),
-                         button: "Done") { cleaner.reset() }
+                centered(t.text(.freed, size: bytes(freed)) + (failed > 0 ? " · " + t.text(.failedSuffix, n: failed) : ""),
+                         button: t.text(.done)) { cleaner.reset() }
             }
         }
-        .confirmationDialog("Move \(cleaner.selectedCount) installers to the Trash?", isPresented: $confirm) {
-            Button("Move to Trash", role: .destructive) { cleaner.cleanSelected() }
+        .confirmationDialog(t.text(.installersConfirm, n: cleaner.selectedCount), isPresented: $confirm) {
+            Button(t.text(.moveToTrash), role: .destructive) { cleaner.cleanSelected() }
         } message: {
-            Text("\(bytes(cleaner.selectedSize)). You can put them back from the Trash.")
+            Text(t.text(.installersMessage, size: bytes(cleaner.selectedSize)))
         }
     }
 
@@ -230,8 +236,8 @@ struct OptimizeToolView: View {
                         .labelsHidden().disabled(optimizer.running)
                     Image(systemName: job.symbol).frame(width: 22).foregroundStyle(Color.accentColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(job.title)
-                        Text(job.detail).font(.caption).foregroundStyle(.secondary)
+                        Text(job.title(t))
+                        Text(job.detail(t)).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     switch optimizer.outcome(job) {
@@ -247,8 +253,8 @@ struct OptimizeToolView: View {
                 HStack {
                     Image(systemName: "touchid").foregroundStyle(Color.accentColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Touch ID for sudo")
-                        Text(touchError ?? "Approve Terminal sudo with your fingerprint. Asks for your password once.")
+                        Text(t.text(.touchTitle))
+                        Text(touchError ?? t.text(.touchCaption))
                             .font(.caption).foregroundStyle(touchError == nil ? Color.secondary : Color.orange)
                     }
                     Spacer()
@@ -260,9 +266,9 @@ struct OptimizeToolView: View {
             }
             Divider()
             HStack {
-                Text("Tasks need no administrator password.").foregroundStyle(.secondary)
+                Text(t.text(.noAdmin)).foregroundStyle(.secondary)
                 Spacer()
-                Button("Run \(selected.count) tasks") {
+                Button(t.text(.runTasks, n: selected.count)) {
                     optimizer.run(SystemOptimizer.Job.allCases.filter(selected.contains))
                 }
                 .buttonStyle(.borderedProminent).disabled(selected.isEmpty || optimizer.running)

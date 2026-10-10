@@ -28,10 +28,10 @@ struct CleanerSettings: View {
             Picker("", selection: $tool) {
                 Label(l10n.s.cleanerName, systemImage: "sparkles")
                     .tag(Tool.system)
-                Label("Disk", systemImage: "chart.pie").tag(Tool.disk)
-                Label("Projects", systemImage: "shippingbox").tag(Tool.projects)
-                Label("Installers", systemImage: "shippingbox.and.arrow.backward").tag(Tool.installers)
-                Label("Optimize", systemImage: "wand.and.stars").tag(Tool.optimize)
+                Label(StorageToolsStrings.current.text(.tabDisk), systemImage: "chart.pie").tag(Tool.disk)
+                Label(StorageToolsStrings.current.text(.tabProjects), systemImage: "shippingbox").tag(Tool.projects)
+                Label(StorageToolsStrings.current.text(.tabInstallers), systemImage: "shippingbox.and.arrow.backward").tag(Tool.installers)
+                Label(StorageToolsStrings.current.text(.tabOptimize), systemImage: "wand.and.stars").tag(Tool.optimize)
                 if whatsAppEnabled {
                     Label(FeatureStrings.whatsAppDownloads(l10n.language).title,
                           systemImage: "arrow.down.doc")

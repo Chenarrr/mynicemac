@@ -224,27 +224,27 @@ final class SystemOptimizer: ObservableObject {
         case thumbnails, savedStates, dns, launchServices, networkDSStore, restartDock, restartFinder
         var id: String { rawValue }
 
-        var title: String {
+        func title(_ t: StorageToolsStrings) -> String {
             switch self {
-            case .thumbnails: return "Quick Look cache"
-            case .savedStates: return "Old app states"
-            case .dns: return "DNS cache"
-            case .launchServices: return "Open With menu"
-            case .networkDSStore: return "Network .DS_Store"
-            case .restartDock: return "Restart Dock"
-            case .restartFinder: return "Restart Finder"
+            case .thumbnails: return t.text(.jobThumbnails)
+            case .savedStates: return t.text(.jobSavedStates)
+            case .dns: return t.text(.jobDNS)
+            case .launchServices: return t.text(.jobLaunchServices)
+            case .networkDSStore: return t.text(.jobNetworkDSStore)
+            case .restartDock: return t.text(.jobRestartDock)
+            case .restartFinder: return t.text(.jobRestartFinder)
             }
         }
 
-        var detail: String {
+        func detail(_ t: StorageToolsStrings) -> String {
             switch self {
-            case .thumbnails: return "Reset Quick Look thumbnails. Fixes stale or blank previews."
-            case .savedStates: return "Move saved app windows older than 30 days to the Trash."
-            case .dns: return "Flush the DNS cache for your account."
-            case .launchServices: return "Rebuild the Open With database. Fixes duplicate or missing apps."
-            case .networkDSStore: return "Stop Finder writing .DS_Store on network and USB volumes."
-            case .restartDock: return "Reload the Dock. Fixes stuck icons and Mission Control glitches."
-            case .restartFinder: return "Reload Finder. Fixes a frozen window or a slow desktop."
+            case .thumbnails: return t.text(.jobThumbnailsInfo)
+            case .savedStates: return t.text(.jobSavedStatesInfo)
+            case .dns: return t.text(.jobDNSInfo)
+            case .launchServices: return t.text(.jobLaunchServicesInfo)
+            case .networkDSStore: return t.text(.jobNetworkDSStoreInfo)
+            case .restartDock: return t.text(.jobRestartDockInfo)
+            case .restartFinder: return t.text(.jobRestartFinderInfo)
             }
         }
 
@@ -283,10 +283,11 @@ final class SystemOptimizer: ObservableObject {
     }
 
     private static func exec(_ path: String, _ args: [String], timeout: TimeInterval = 60) -> Outcome {
-        guard FileManager.default.isExecutableFile(atPath: path) else { return .failed("Tool missing") }
+        guard FileManager.default.isExecutableFile(atPath: path) else { return .failed(StorageToolsStrings.current.text(.outToolMissing)) }
         let result = BoundedProcessRunner.run(path, args, timeout: timeout, maxOutputBytes: 4_096)
-        if result.timedOut { return .failed("Timed out") }
-        return result.status == 0 ? .ok("Done") : .failed("Exit \(result.status)")
+        if result.timedOut { return .failed(StorageToolsStrings.current.text(.outTimedOut)) }
+        return result.status == 0 ? .ok(StorageToolsStrings.current.text(.outDone))
+            : .failed(StorageToolsStrings.current.text(.outExit, n: Int(result.status)))
     }
 
     private static func perform(_ task: Job) -> Outcome {
@@ -319,7 +320,7 @@ final class SystemOptimizer: ObservableObject {
                       !UninstallerSupport.isSymbolicLink(child) else { continue }
                 if (try? fm.trashItem(at: child, resultingItemURL: nil)) != nil { moved += 1 }
             }
-            return .ok("\(moved) moved")
+            return .ok(StorageToolsStrings.current.text(.outMoved, n: moved))
         }
     }
 }
