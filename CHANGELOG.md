@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Cleaner: Disk, Projects, Installers, Optimize
+
+- Cleaner has four new tabs. **Disk** sizes a folder's contents, biggest first,
+  and opens folders on click. **Projects** finds rebuildable folders
+  (`node_modules`, `target`, `Pods`, `.build`, venvs…) beside a project file;
+  recent ones start unchecked. **Installers** lists leftover `.dmg` and `.pkg`
+  files in Downloads and Desktop. **Optimize** runs seven user level
+  maintenance tasks and has a Touch ID for sudo switch (asks for your password
+  once). Every removal goes to the Trash after a confirm.
+
+
 ### Window layout
 
 - A repeated shortcut cycles sizes, the way Rectangle does: Left Half again
