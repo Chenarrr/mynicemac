@@ -2,6 +2,14 @@
 
 One menu bar icon doing the job of a dozen paid Mac apps. Runs entirely on your Mac — no account, no telemetry, no subscription.
 
+## Install
+
+Download the notarized DMG from the Releases page and drag Nex to Applications, or:
+
+```sh
+brew install --cask NexDevKRD/nex/nex     # once the tap is published (Tools/homebrew/nex.rb)
+```
+
 ## Build
 
 ```sh
@@ -29,6 +37,18 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 | **Clipboard** | History with previews, pinned entries, notes typed by hand, text snippets, file shelf |
 | **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
 | **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage, Bitwarden/Vaultwarden passwords with fill-in |
+
+## Automation
+
+Nex shows up in Shortcuts, Spotlight and Siri: Keep Mac Awake, Let Mac Sleep, Arrange Front Window, Next Wallpaper and more. Add the **Nex** filter to a Focus to keep the Mac awake while it is on. Select a link anywhere → Services → *Clean URL with Nex*. Settings → Advanced can save your setup to iCloud Drive and restore it on another Mac.
+
+## Releasing
+
+```sh
+./build.sh && Tools/release.sh 0.23.6    # DMG, notarized + stapled, with a SHA-256
+```
+
+Pushing a `v*` tag does the same in CI (`.github/workflows/release.yml`; secrets are listed in the file).
 
 ## Layout
 

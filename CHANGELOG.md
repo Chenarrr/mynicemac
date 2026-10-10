@@ -13,6 +13,34 @@
   once). Every removal goes to the Trash after a confirm.
 
 
+### Site and clipboard
+
+- `docs/site/index.html` is a static landing page (light/dark, no external
+  assets; media slots are placeholders until real captures exist), deployed by
+  `.github/workflows/pages.yml` once Pages is enabled in repo settings.
+- Clipboard history marks entries that arrived through Universal Clipboard.
+
+### Shortcuts, Spotlight and Siri
+
+- Nex now ships its App Intents metadata. Until now `build.sh` never produced
+  it, so Shortcuts could not see even the Nexwall actions.
+- New actions: Keep Mac Awake (with minutes), Let Mac Sleep, Is Mac Kept Awake,
+  and Arrange Front Window (halves, thirds, quarters, maximize, centre,
+  restore, previous and next display). They also show up in Spotlight.
+- A Focus filter: add Nex to a Focus and the Mac stays awake while it is on.
+- A Services menu entry, Clean URL with Nex, for a selected link in any app.
+- Settings › Advanced can save your setup to iCloud Drive and restore it on
+  another Mac.
+- Two more first-run starting points, Developer and Designer.
+
+### Releases
+
+- `Tools/release.sh <version>` packs the built app into a DMG, signs and
+  notarizes it with a Developer ID, staples the ticket and writes a SHA-256.
+- `.github/workflows/release.yml` does the same for a pushed `v*` tag and
+  publishes a GitHub Release whose notes are this section.
+- `Tools/homebrew/nex.rb` is the Homebrew cask for a tap.
+
 ### Window layout
 
 - A repeated shortcut cycles sizes, the way Rectangle does: Left Half again
