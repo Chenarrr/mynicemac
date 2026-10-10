@@ -26750,6 +26750,18 @@ struct MetricsTests {
                "Documents is never removable")
         expect(StorageToolsSupport.isSafeToRemove(NSHomeDirectory() + "/Developer/app/node_modules"),
                "a project artifact is removable")
+        for language in AppLanguage.allCases {
+            let strings = StorageToolsStrings.localized(language)
+            for key in StorageToolsStrings.Key.allCases {
+                expect(strings.table[key] != nil, "storage tools \(language) has \(key)")
+                let english = StorageToolsStrings.enUS.table[key] ?? ""
+                let mine = strings.table[key] ?? ""
+                for token in ["{n}", "{size}", "{name}"] {
+                    expect(english.contains(token) == mine.contains(token),
+                           "storage tools \(language) \(key) keeps \(token) like English")
+                }
+            }
+        }
         expect(StorageToolsSupport.isInstaller("App-1.2.DMG"), "dmg is an installer, any case")
         expect(!StorageToolsSupport.isInstaller("notes.pdf"), "a pdf is not an installer")
         expect(StorageToolsSupport.touchIDEnabled(in: "auth       sufficient     pam_tid.so\n"),
