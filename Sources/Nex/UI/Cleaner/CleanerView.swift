@@ -12,7 +12,7 @@ struct CleanerSettings: View {
     @State private var tool = Tool.system
 
     private enum Tool: String {
-        case system, whatsApp
+        case system, disk, projects, installers, optimize, whatsApp
     }
 
     /// A panel surface can ask for a specific tool; the hint is one-shot.
@@ -25,32 +25,39 @@ struct CleanerSettings: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if whatsAppEnabled {
-                Picker("", selection: $tool) {
-                    Label(l10n.s.cleanerName, systemImage: "sparkles")
-                        .tag(Tool.system)
+            Picker("", selection: $tool) {
+                Label(l10n.s.cleanerName, systemImage: "sparkles")
+                    .tag(Tool.system)
+                Label("Disk", systemImage: "chart.pie").tag(Tool.disk)
+                Label("Projects", systemImage: "shippingbox").tag(Tool.projects)
+                Label("Installers", systemImage: "shippingbox.and.arrow.backward").tag(Tool.installers)
+                Label("Optimize", systemImage: "wand.and.stars").tag(Tool.optimize)
+                if whatsAppEnabled {
                     Label(FeatureStrings.whatsAppDownloads(l10n.language).title,
                           systemImage: "arrow.down.doc")
                         .tag(Tool.whatsApp)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 440)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 14)
-
-                Divider()
             }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 680)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
 
-            if whatsAppEnabled, tool == .whatsApp {
-                WhatsAppDownloadsSettings()
-            } else {
-                CleanerView()
+            Divider()
+
+            switch tool {
+            case .whatsApp where whatsAppEnabled: WhatsAppDownloadsSettings()
+            case .disk: DiskToolView()
+            case .projects: ProjectsToolView()
+            case .installers: InstallersToolView()
+            case .optimize: OptimizeToolView()
+            default: CleanerView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
-            if !whatsAppEnabled { tool = .system }
+            if !whatsAppEnabled, tool == .whatsApp { tool = .system }
             consumeToolHint()
         }
         .onChange(of: router.cleanerTool) { _, _ in consumeToolHint() }
