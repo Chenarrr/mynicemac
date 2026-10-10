@@ -29,11 +29,13 @@ trap 'exit 1' INT TERM HUP
 DEV=0
 INSTALL=0
 TEST=0
+UNIVERSAL=0
 for arg in "$@"; do
     case "$arg" in
         --dev)     DEV=1 ;;
         --install) INSTALL=1 ;;
         --test)    TEST=1 ;;
+        --universal) UNIVERSAL=1 ;;   # arm64 + x86_64 (release builds)
     esac
 done
 
@@ -140,6 +142,29 @@ write_swift_output_file_map() {
             print -r -- "    \"swift-dependencies\": \"$object_dir/$artifact.swiftdeps\""
             print -r -- "  }"
         done
+        print -r -- "}"
+    } > "$output_file"
+}
+
+# Release builds: one object + one const-values file per source, so the App
+# Intents metadata step sees every file. A single shared -emit-const-values-path
+# is overwritten by the parallel whole-module jobs and ends up empty.
+write_swift_const_values_map() {
+    local output_file="$1"
+    local object_dir="$2"
+    shift 2
+    local source artifact sep=""
+
+    {
+        print -r -- "{"
+        for source in "$@"; do
+            artifact="${source//\//__}"
+            artifact="${artifact%.swift}"
+            print -rn -- "$sep"
+            sep=$',\n'
+            print -rn -- "  \"$source\": {\"object\": \"$object_dir/$artifact.o\", \"const-values\": \"$object_dir/$artifact.swiftconstvalues\"}"
+        done
+        print -r -- ""
         print -r -- "}"
     } > "$output_file"
 }
@@ -490,9 +515,51 @@ if (( DEV )); then
 else
     rm -rf build
     mkdir -p build
-    swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -target "$TARGET" -sdk "$SDK" \
+    # The const-values side output feeds appintentsmetadataprocessor below.
+    # Without Metadata.appintents in the bundle, Shortcuts, Spotlight and Siri
+    # never see Nex's App Intents.
+    print -r -- '["AppIntent","EntityQuery","AppEntity","TransientEntity","AppEnum","AppShortcutProviding","AppShortcutsProvider","AnyResolverProviding","AppIntentsPackage","DynamicOptionsProvider","_IntentValueRepresentable","_AssistantIntentsProvider","_GenerativeFunctionExtractable","IntentValueQuery","Resolver","ControlConfigurationIntent"]' \
+        > build/const-protocols.json
+    INTENTS_OBJECT_DIR="$PWD/build/objects"
+    mkdir -p "$INTENTS_OBJECT_DIR"
+    write_swift_const_values_map build/output-file-map.json "$INTENTS_OBJECT_DIR" "${APP_SOURCES[@]}"
+    swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -num-threads "$(sysctl -n hw.logicalcpu)" \
+        -output-file-map build/output-file-map.json -target "$TARGET" -sdk "$SDK" \
         "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
+        -Xfrontend -const-gather-protocols-file -Xfrontend "$PWD/build/const-protocols.json" \
+        -emit-const-values \
         "${APP_SOURCES[@]}" -o "build/$EXECUTABLE"
+
+    echo "▸ Extracting App Intents metadata…"
+    INTENTS_PROCESSOR="$(xcrun --find appintentsmetadataprocessor 2>/dev/null || true)"
+    if [[ -n "$INTENTS_PROCESSOR" ]]; then
+        print -rl -- "${APP_SOURCES[@]/#/$PWD/}" > build/intents-sources.txt
+        print -rl -- "$INTENTS_OBJECT_DIR"/*.swiftconstvalues > build/intents-consts.txt
+        if "$INTENTS_PROCESSOR" --output "$PWD/build/appintents" \
+            --toolchain-dir "$(dirname "$(dirname "$(dirname "$INTENTS_PROCESSOR")")")" \
+            --module-name "$EXECUTABLE" --sdk-root "$SDK" \
+            --xcode-version "$(xcodebuild -version 2>/dev/null | awk '/Build version/{print $3}')" \
+            --platform-family macOS --deployment-target 14.0 --target-triple "$TARGET" \
+            --source-file-list "$PWD/build/intents-sources.txt" \
+            --swift-const-vals-list "$PWD/build/intents-consts.txt" >/dev/null 2>&1; then
+            echo "✓ App Intents metadata"
+        else
+            rm -rf build/appintents
+            echo "  App Intents metadata skipped: processor failed"
+        fi
+    else
+        echo "  App Intents metadata skipped: appintentsmetadataprocessor not found (needs Xcode)"
+    fi
+
+    if (( UNIVERSAL )); then
+        echo "▸ Compiling Intel slice (x86_64)…"
+        swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -num-threads "$(sysctl -n hw.logicalcpu)" \
+            -target "x86_64-apple-macosx14.0" -sdk "$SDK" \
+            "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
+            "${APP_SOURCES[@]}" -o "build/$EXECUTABLE-x86_64"
+        lipo -create "build/$EXECUTABLE" "build/$EXECUTABLE-x86_64" -output "build/$EXECUTABLE-universal"
+        mv "build/$EXECUTABLE-universal" "build/$EXECUTABLE"
+    fi
 fi
 
 echo "▸ Compiling protected fan helper…"
@@ -505,12 +572,32 @@ swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIAN
     Sources/FanControlHelper/main.swift \
     -o "build/$FAN_HELPER_ID"
 "build/$FAN_HELPER_ID" --selftest
+if (( UNIVERSAL )); then
+    swiftc -O -target "x86_64-apple-macosx14.0" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
+        Sources/Nex/Services/FanControl/FanControlSupport.swift \
+        Sources/Nex/Services/FanControl/FanControlXPC.swift \
+        Sources/Nex/Services/SystemMonitor/SMCClient.swift \
+        Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
+        Sources/Nex/Services/FanControl/FanControlHardware.swift \
+        Sources/FanControlHelper/main.swift \
+        -o "build/$FAN_HELPER_ID-x86_64"
+    lipo -create "build/$FAN_HELPER_ID" "build/$FAN_HELPER_ID-x86_64" -output "build/$FAN_HELPER_ID.universal"
+    mv "build/$FAN_HELPER_ID.universal" "build/$FAN_HELPER_ID"
+fi
 
 echo "▸ Compiling Now Playing adapter…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
     -module-name NexNowPlaying \
     Sources/NowPlayingAdapter/NowPlayingAdapter.swift \
     -o "build/$NOW_PLAYING_ADAPTER"
+if (( UNIVERSAL )); then
+    swiftc -O -target "x86_64-apple-macosx14.0" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
+        -module-name NexNowPlaying \
+        Sources/NowPlayingAdapter/NowPlayingAdapter.swift \
+        -o "build/$NOW_PLAYING_ADAPTER-x86_64"
+    lipo -create "build/$NOW_PLAYING_ADAPTER" "build/$NOW_PLAYING_ADAPTER-x86_64" -output "build/$NOW_PLAYING_ADAPTER.universal"
+    mv "build/$NOW_PLAYING_ADAPTER.universal" "build/$NOW_PLAYING_ADAPTER"
+fi
 
 # Nexpad is Nexpad (GPL-3.0, Vendor/Nexpad), built here and bundled as
 # a helper app that Nex launches. It needs full Xcode; with Command Line
@@ -518,13 +605,15 @@ swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
 # ENABLE_PREVIEWS=YES makes its script phase skip the SwiftUpdater helper: a
 # copy that lives inside Nex must not update itself out from under Nex.
 NEXPAD_APP=""
+NEXPAD_ARCH_FLAGS=()
+(( UNIVERSAL )) && NEXPAD_ARCH_FLAGS=(ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO)
 if [[ -f Vendor/Nexpad/Nexpad.xcodeproj/project.pbxproj ]] \
     && xcodebuild -version >/dev/null 2>&1; then
     echo "▸ Building Nexpad (Nexpad)…"
     if xcodebuild -project Vendor/Nexpad/Nexpad.xcodeproj -scheme Nexpad \
         -configuration Release -derivedDataPath build/nexpad \
         CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
-        ENABLE_PREVIEWS=YES -quiet build >/dev/null 2>&1; then
+        ENABLE_PREVIEWS=YES "${NEXPAD_ARCH_FLAGS[@]}" -quiet build >/dev/null 2>&1; then
         NEXPAD_APP="build/nexpad/Build/Products/Release/Nexpad.app"
     else
         echo "  Nexpad skipped: Vendor/Nexpad did not build (see build/nexpad)"
@@ -601,6 +690,8 @@ if (( DEV )); then
     /usr/libexec/PlistBuddy -c "Set :CFBundleName Nex (Developer)" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nex (Developer)" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $EXECUTABLE" "$STAGE/Contents/Info.plist"
+[[ -d build/appintents/Metadata.appintents ]] \
+    && ditto build/appintents/Metadata.appintents "$STAGE/Contents/Resources/Metadata.appintents"
     FAN_PLIST="$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
     /usr/libexec/PlistBuddy -c "Set :Label $FAN_HELPER_ID" "$FAN_PLIST"
     /usr/libexec/PlistBuddy -c "Set :BundleProgram Contents/Library/LaunchServices/$FAN_HELPER_ID" "$FAN_PLIST"
