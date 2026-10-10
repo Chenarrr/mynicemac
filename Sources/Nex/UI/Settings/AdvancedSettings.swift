@@ -13,6 +13,7 @@ struct AdvancedSettings: View {
     @State private var cleared = false
     @State private var exported = false
     @State private var importFailed = false
+    @State private var iCloudMessage: String?
     @State private var pendingImport: [String: Any]?
     @State private var showImportConfirm = false
     @State private var profiles = SettingsBackup.profiles()
@@ -62,6 +63,42 @@ struct AdvancedSettings: View {
                     Text(backup.invalidFile)
                         .font(.caption)
                         .foregroundStyle(.orange)
+                }
+            }
+
+            // ponytail: English only, like the rest of what this fork adds.
+            Section("iCloud Drive") {
+                Text("Keep your setup in iCloud Drive and bring it to another Mac in one click. Restoring replaces every setting and relaunches Nex.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if SettingsBackup.iCloudFile == nil {
+                    Text("iCloud Drive is off on this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                } else {
+                    HStack(spacing: 10) {
+                        Button {
+                            iCloudMessage = SettingsBackup.saveToICloud()
+                                ? "Saved to iCloud Drive › Nex." : "Could not save to iCloud Drive."
+                        } label: {
+                            Label("Save to iCloud", systemImage: "icloud.and.arrow.up")
+                        }
+                        Button {
+                            if let settings = SettingsBackup.settingsFromICloud() {
+                                iCloudMessage = nil
+                                pendingImport = settings
+                                showImportConfirm = true
+                            } else {
+                                iCloudMessage = "No Nex settings found in iCloud Drive yet."
+                            }
+                        } label: {
+                            Label("Restore from iCloud", systemImage: "icloud.and.arrow.down")
+                        }
+                    }
+                    if let iCloudMessage {
+                        Text(iCloudMessage).font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
 

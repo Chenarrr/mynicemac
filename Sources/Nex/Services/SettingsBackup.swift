@@ -62,6 +62,48 @@ enum SettingsBackup {
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
+    /// iCloud Drive's folder, nil when the Mac is not signed in to iCloud Drive.
+    /// A plain file in that folder syncs to every Mac on the account with no
+    /// entitlement, so a second Mac is one click from this setup.
+    static var iCloudFile: URL? {
+        let drive = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: drive.path) else { return nil }
+        return drive.appendingPathComponent("Nex", isDirectory: true)
+            .appendingPathComponent("Nex Settings.plist")
+    }
+
+    /// Writes the current settings to iCloud Drive. False when iCloud Drive is
+    /// off or the write failed.
+    @discardableResult
+    static func saveToICloud() -> Bool {
+        guard let url = iCloudFile else { return false }
+        ScratchpadService.shared.prepareForSettingsBackup()
+        let defaults = UserDefaults.standard
+        let payload = SettingsBackupSupport.payload(appVersion: AppInfo.version) {
+            defaults.object(forKey: $0)
+        }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: payload,
+                                                             format: .xml,
+                                                             options: 0) else { return false }
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// The settings another Mac saved to iCloud Drive; nil when there are none
+    /// (or the file is still downloading).
+    static func settingsFromICloud() -> [String: Any]? {
+        guard let url = iCloudFile, FileManager.default.fileExists(atPath: url.path)
+        else { return nil }
+        return readSettings(at: url)
+    }
+
     /// Switches to a profile: the same replace-and-relaunch an import does.
     @discardableResult
     static func applyProfile(named name: String) -> Bool {
