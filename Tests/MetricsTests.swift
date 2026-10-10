@@ -26734,6 +26734,34 @@ struct MetricsTests {
         expectClose(sweep.angle(at: 10 + sweep.closingDuration + 0.1) ?? -1, 28, "the preview sweep holds shut")
         expect(sweep.angle(at: 10 + sweep.totalDuration + 0.01) == nil, "the preview sweep ends, so the service hands back to the sensor")
 
+        // Storage tools: a folder is only an artifact beside its project file.
+        expect(StorageToolsSupport.isArtifact(name: "node_modules", siblings: ["package.json"]),
+               "node_modules beside package.json is an artifact")
+        expect(!StorageToolsSupport.isArtifact(name: "node_modules", siblings: ["README.md"]),
+               "node_modules with no project file is left alone")
+        expect(!StorageToolsSupport.isArtifact(name: "build", siblings: ["package.json"]),
+               "a bare build folder is not proof of a Gradle project")
+        expect(StorageToolsSupport.isArtifact(name: "__pycache__", siblings: []),
+               "__pycache__ is always a cache")
+        expect(!StorageToolsSupport.isArtifact(name: "vendor", siblings: ["go.mod"]),
+               "Go vendor is committed code, never an artifact")
+        expect(!StorageToolsSupport.isSafeToRemove("/Users/x"), "a home root is never removable")
+        expect(!StorageToolsSupport.isSafeToRemove(NSHomeDirectory() + "/Documents"),
+               "Documents is never removable")
+        expect(StorageToolsSupport.isSafeToRemove(NSHomeDirectory() + "/Developer/app/node_modules"),
+               "a project artifact is removable")
+        expect(StorageToolsSupport.isInstaller("App-1.2.DMG"), "dmg is an installer, any case")
+        expect(!StorageToolsSupport.isInstaller("notes.pdf"), "a pdf is not an installer")
+        expect(StorageToolsSupport.touchIDEnabled(in: "auth       sufficient     pam_tid.so\n"),
+               "an active pam_tid line means Touch ID is on")
+        expect(!StorageToolsSupport.touchIDEnabled(in: "# auth sufficient pam_tid.so\n"),
+               "a commented pam_tid line means Touch ID is off")
+        let nowDate = Date()
+        expect(StorageToolsSupport.isRecent(nowDate.addingTimeInterval(-86_400), now: nowDate),
+               "yesterday is recent")
+        expect(!StorageToolsSupport.isRecent(nowDate.addingTimeInterval(-10 * 86_400), now: nowDate),
+               "ten days ago is not recent")
+
         scratchPaths.forEach { try? FileManager.default.removeItem(at: $0) }
 
         if failures.isEmpty {
