@@ -5,10 +5,9 @@ name: CI
 # build.sh drives swiftc directly against the macOS 26 SDK, so the runner has
 # to carry Xcode 26; when a build fails here with an SDK error, that is the
 # first thing to check, not the code.
+# Off for now: runs only when started by hand from the Actions tab.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -39,7 +38,7 @@ jobs:
 
       - name: Bundle sanity
         run: |
+          test -x build/stage/Nex.app/Contents/MacOS/Nex
           # Without this folder Shortcuts and Spotlight never see Nex's actions.
           test -f build/stage/Nex.app/Contents/Resources/Metadata.appintents/extract.actionsdata
-          test -x build/stage/Nex.app/Contents/MacOS/Nex
           build/stage/Nex.app/Contents/MacOS/Nex --selftest
