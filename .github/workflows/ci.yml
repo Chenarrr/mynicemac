@@ -39,5 +39,7 @@ jobs:
 
       - name: Bundle sanity
         run: |
+          # Without this folder Shortcuts and Spotlight never see Nex's actions.
+          test -f build/stage/Nex.app/Contents/Resources/Metadata.appintents/extract.actionsdata
           test -x build/stage/Nex.app/Contents/MacOS/Nex
           build/stage/Nex.app/Contents/MacOS/Nex --selftest

@@ -1,6 +1,6 @@
 import AppIntents
 
-/// Shortcuts actions. The three things automation ever wants from a wallpaper app:
+/// Shortcuts actions (the provider listing them is NexShortcuts). The three things automation ever wants from a wallpaper app:
 /// set this one, stop while I present, move on.
 struct SetWallpaperIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Wallpaper"
@@ -43,14 +43,5 @@ struct NextWallpaperIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         AppModel.shared?.rotateNow()
         return .result()
-    }
-}
-
-struct NexwallShortcuts: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: NextWallpaperIntent(),
-                    phrases: ["Next wallpaper in \(.applicationName)"],
-                    shortTitle: "Next Wallpaper",
-                    systemImageName: "forward.end.fill")
     }
 }
