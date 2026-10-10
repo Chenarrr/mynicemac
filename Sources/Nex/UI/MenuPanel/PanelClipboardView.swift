@@ -227,6 +227,11 @@ struct PanelClipboardView: View {
                     .font(.system(size: 9.5, weight: .bold))
                     .foregroundStyle(Color.accentColor)
             }
+            if entry.remote == true {
+                Label("Universal Clipboard", systemImage: "iphone.and.arrow.forward")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
             entryPreview(entry)
             HStack(spacing: 6) {
                 Button {

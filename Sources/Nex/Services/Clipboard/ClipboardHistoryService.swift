@@ -591,6 +591,8 @@ final class ClipboardHistoryService: ObservableObject {
             let content: CapturedContent? = changeCount != sinceChangeCount
                 ? Self.readPasteboard(includeImagesFiles: includeImagesFiles)
                 : nil
+            let remote = content != nil && ClipboardHistorySensitiveText.isRemote(
+                (NSPasteboard.general.types ?? []).map(\.rawValue))
             DispatchQueue.main.async {
                 guard let self, self.captureGeneration == generation else { return }
                 self.captureInFlight = false
@@ -603,6 +605,8 @@ final class ClipboardHistoryService: ObservableObject {
                 guard changeCount > self.lastChangeCount else { return }
                 self.lastChangeCount = changeCount
                 guard self.isRunning, !excludedSource, let content else { return }
+                self.captureIsRemote = remote
+                defer { self.captureIsRemote = false }
                 switch content {
                 case .files(let paths): self.promoteFiles(paths)
                 case .image(let image): self.promoteImage(image)
@@ -805,7 +809,12 @@ final class ClipboardHistoryService: ObservableObject {
         entries.firstIndex { !$0.isPinned } ?? entries.endIndex
     }
 
+    /// Whether the capture being promoted came through Universal Clipboard.
+    private var captureIsRemote = false
+
     private func insertPromoted(_ entry: ClipboardHistoryEntry) {
+        var entry = entry
+        entry.remote = captureIsRemote ? true : nil
         if entry.isPinned {
             entries.insert(entry, at: 0)
         } else {

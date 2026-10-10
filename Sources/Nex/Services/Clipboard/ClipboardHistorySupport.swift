@@ -24,6 +24,9 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
     let imageHash: String?
     let imageWidth: Int?
     let imageHeight: Int?
+    /// True when the copy arrived through Universal Clipboard. Optional so
+    /// history saved before this field existed still decodes.
+    var remote: Bool?
 
     init(id: UUID = UUID(),
          text: String,
@@ -506,6 +509,14 @@ enum ClipboardHistorySensitiveText {
     /// mark written on its own item as well as one written next to the text.
     static func isConcealed(_ types: [String]) -> Bool {
         types.contains(concealedPasteboardType)
+    }
+
+    /// Set by macOS on content that came from another device through
+    /// Universal Clipboard.
+    static let remotePasteboardType = "com.apple.is-remote-clipboard"
+
+    static func isRemote(_ types: [String]) -> Bool {
+        types.contains(remotePasteboardType)
     }
 
     /// A credential is a short thing. Past this much text, or this many words,
