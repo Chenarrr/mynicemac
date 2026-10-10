@@ -654,6 +654,12 @@ if [[ -n "$ADAPTIVE_SKIP" ]]; then
     cp "$ICON_TMP/actool.log" build/actool-failure.log 2>/dev/null || true
     echo "  adaptive icon skipped: $ADAPTIVE_SKIP (Dock falls back to AppIcon.icns)"
 fi
+# --- widgets: WidgetKit extension + Control Center control (skipped without Xcode/WidgetKit)
+WIDGETS_APPEX=""
+if [[ -x Tools/build-widgets.sh ]]; then
+    WIDGETS_APPEX="$(NEX_BUNDLE_ID="$APP_BUNDLE_ID" Tools/build-widgets.sh build/widgets | tail -1)" || WIDGETS_APPEX=""
+    [[ "$WIDGETS_APPEX" == *.appex && -d "$WIDGETS_APPEX" ]] || WIDGETS_APPEX=""
+fi
 echo "▸ Assembling and signing bundle…"
 STAGE_TMP="$(mktemp -d)"
 STAGE="$STAGE_TMP/$APP_NAME.app"
@@ -679,7 +685,13 @@ if [[ -n "$NEXPAD_APP" ]]; then
         || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
     cp Vendor/Nexpad/LICENSE "$NEXPAD_STAGE/Contents/Resources/LICENSE"
 fi
+if [[ -n "$WIDGETS_APPEX" ]]; then
+    mkdir -p "$STAGE/Contents/PlugIns"
+    ditto --noextattr --noqtn "$WIDGETS_APPEX" "$STAGE/Contents/PlugIns/NexWidgets.appex"
+fi
 cp CHANGELOG.md "$STAGE/Contents/Resources/CHANGELOG.md"
+[[ -d build/appintents/Metadata.appintents ]] \
+    && ditto build/appintents/Metadata.appintents "$STAGE/Contents/Resources/Metadata.appintents"
 for lproj in Resources/*.lproj(N); do
     cp -R "$lproj" "$STAGE/Contents/Resources/"
 done
@@ -690,8 +702,6 @@ if (( DEV )); then
     /usr/libexec/PlistBuddy -c "Set :CFBundleName Nex (Developer)" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nex (Developer)" "$STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable $EXECUTABLE" "$STAGE/Contents/Info.plist"
-[[ -d build/appintents/Metadata.appintents ]] \
-    && ditto build/appintents/Metadata.appintents "$STAGE/Contents/Resources/Metadata.appintents"
     FAN_PLIST="$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
     /usr/libexec/PlistBuddy -c "Set :Label $FAN_HELPER_ID" "$FAN_PLIST"
     /usr/libexec/PlistBuddy -c "Set :BundleProgram Contents/Library/LaunchServices/$FAN_HELPER_ID" "$FAN_PLIST"
@@ -797,6 +807,16 @@ codesign_now_playing_adapter() {
     fi
 }
 
+# widgets: the sandboxed appex needs its own entitlements, signed before the app.
+codesign_widgets() {
+    local appex="$1/Contents/PlugIns/NexWidgets.appex"
+    [[ -d "$appex" ]] || return 0
+    local id="${DEVID:--}"
+    [[ -z "$DEVID" ]] && legacy_identity_installed && id="$LEGACY_IDENTITY"
+    local opts=(); [[ -n "$DEVID" ]] && opts=(--options runtime --timestamp)
+    codesign --force --strip-disallowed-xattrs "${opts[@]}" --entitlements Tools/widgets.entitlements --sign "$id" "$appex"
+}
+
 sign_bundle() {
     local bundle="$1"
     local executable="$bundle/Contents/MacOS/$EXECUTABLE"
@@ -814,6 +834,7 @@ sign_bundle() {
     [[ -d "$nexpad" ]] && codesign_nexpad "$nexpad"
     [[ -f "$helper" ]] && codesign_fan_helper "$helper"
     [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
+    codesign_widgets "$bundle"
     codesign_app "$bundle"
 
     # If local filesystem metadata invalidates the first signature, sign once
@@ -824,6 +845,7 @@ sign_bundle() {
         [[ -d "$nexpad" ]] && codesign_nexpad "$nexpad"
         [[ -f "$helper" ]] && codesign_fan_helper "$helper"
         [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
+        codesign_widgets "$bundle"
         codesign_app "$bundle"
     fi
     [[ -f "$executable" ]] && codesign --verify --strict "$executable"
