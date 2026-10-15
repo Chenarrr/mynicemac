@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Key remapping: layers and actions
+
+- A key can do something else when pressed on its own, with Shift, or with
+  Alt Gr: another key, typed text, a shortcut, or opening an app, file or URL.
+  Only the chosen keyboard changes. The mapping table sends such a key as a
+  spare key (F16 to F20, keypad equals, the JIS keys) on that keyboard alone,
+  and an event tap turns the spare key into the output.
+- Plain swaps stay in the system table and still hold in password fields;
+  layers and actions need Accessibility and pause in secure input. On quit,
+  or without Accessibility, bound keys fall back to plain keys.
+- A ProtoArc EKM04 picture, and a preset for UK ISO boards that types the
+  printed symbols (`"` `£` `@` `#` `~` `€` `¬`).
+- Export for Ubuntu writes a script that installs keyd and the same keyboard
+  setup, matched by the same vendor and product id.
+
 ### Cleaner: Disk, Projects, Installers, Optimize
 
 - Cleaner has four new tabs. **Disk** sizes a folder's contents, biggest first,

@@ -33,7 +33,7 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 | **Look** | Your accent colour everywhere, your choice of menu bar icon, light/dark |
 | **Desktop** | Nexwall living wallpapers, Nexfold lid fold (the screen hinges over the desktop as you close the lid, on Macs with a hinge sensor), Nexpad app grid (Nexpad, bundled), window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
 | **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments, mirroring, main display, rotation where the display offers it, colour profiles, automatic brightness, every reported mode, forced HiDPI, virtual displays, a live window of any display (PiP) |
-| **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, key remapping on a picture of each keyboard |
+| **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, key remapping on a picture of each keyboard: per-keyboard Shift / Alt Gr symbols, text, shortcuts, app launch, UK ISO preset, keyd export for Linux |
 | **Clipboard** | History with previews, pinned entries, notes typed by hand, text snippets, file shelf |
 | **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
 | **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage, Bitwarden/Vaultwarden passwords with fill-in |
@@ -63,3 +63,7 @@ Tools/                   icon and brand generators, smoke scripts
 ```
 
 More in [docs/](docs/): [architecture](docs/ARCHITECTURE.md), [Nexwall](docs/NEXWALL.md), [permissions](docs/PERMISSIONS.md), [privacy](docs/PRIVACY.md), [troubleshooting](docs/TROUBLESHOOTING.md).
+
+## Linux
+
+Same keyboard setup on Ubuntu: `sh linux/install.sh` (see [linux/README.md](linux/README.md)).
