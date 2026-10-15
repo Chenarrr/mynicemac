@@ -6,6 +6,9 @@ import SwiftUI
 struct KeyRemapKeyboardCanvas: View {
     let form: KeyRemapLayoutForm
     let rules: [KeyRemapRule]
+    /// Keys with layers or actions; drawn with their Shift and Alt Gr output
+    /// in the cap's corners.
+    let bindings: [KeyRemapBinding]
     let selected: UInt64?
     /// Lit briefly when the real key is pressed, so the picture answers.
     let pressed: UInt64?
@@ -22,6 +25,9 @@ struct KeyRemapKeyboardCanvas: View {
     private var keys: [KeyRemapLayoutKey] { KeyRemapLayout.keys(for: form) }
     private var destinations: [UInt64: UInt64] {
         Dictionary(uniqueKeysWithValues: rules.map { ($0.source, $0.destination) })
+    }
+    private var bound: [UInt64: KeyRemapBinding] {
+        Dictionary(bindings.map { ($0.source, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     var body: some View {
@@ -55,7 +61,11 @@ struct KeyRemapKeyboardCanvas: View {
     @ViewBuilder
     private func cap(_ key: KeyRemapLayoutKey, unit: CGFloat) -> some View {
         let remappable = !KeyRemapLayout.unmappableUsages.contains(key.usage)
+        let binding = bound[key.usage]
         let destination = destinations[key.usage]
+        let badge: String? = binding.flatMap { $0.normal.map(KeyActionSupport.capLabel) }
+            ?? destination.map { KeyActionSupport.capLabel(.key($0)) }
+        let remapped = destination != nil || binding != nil
         let isSelected = selected == key.usage
         let isPressed = pressed == key.usage
         Button {
@@ -70,10 +80,12 @@ struct KeyRemapKeyboardCanvas: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .foregroundStyle(legendColor(remappable: remappable,
                                                  selected: isSelected,
-                                                 remapped: destination != nil))
-                if let destination {
-                    Text(destination == KeyRemapSupport.disabledUsage
-                        ? "×" : KeyRemapLayout.legend(for: destination))
+                                                 remapped: remapped))
+                if let binding {
+                    layerLegends(binding, unit: unit)
+                }
+                if let badge {
+                    Text(badge)
                         .font(.system(size: max(7, unit * 0.26), weight: .bold, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -87,29 +99,51 @@ struct KeyRemapKeyboardCanvas: View {
             .background(
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
                     .fill(fill(remappable: remappable, selected: isSelected,
-                               remapped: destination != nil, pressed: isPressed))
+                               remapped: remapped, pressed: isPressed))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
                     .strokeBorder(border(remappable: remappable, selected: isSelected,
-                                         remapped: destination != nil, pressed: isPressed),
+                                         remapped: remapped, pressed: isPressed),
                                   lineWidth: isSelected || isPressed ? 1.5 : 1)
             )
         }
         .buttonStyle(.plain)
         .disabled(!remappable)
-        .help(remappable ? capHelp(key, destination: destination) : notRemappableLabel)
-        .accessibilityLabel(capHelp(key, destination: destination))
+        .help(remappable ? capHelp(key, destination: destination, binding: binding) : notRemappableLabel)
+        .accessibilityLabel(capHelp(key, destination: destination, binding: binding))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .contextMenu {
-            if destination != nil {
+            if remapped {
                 Button(resetLabel) { onClear(key.usage) }
             }
         }
     }
 
-    private func capHelp(_ key: KeyRemapLayoutKey, destination: UInt64?) -> String {
+    /// Shift's output top left, Alt Gr's bottom left, the way ISO caps print
+    /// their extra symbols.
+    private func layerLegends(_ binding: KeyRemapBinding, unit: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(binding.shift.map(KeyActionSupport.capLabel) ?? " ")
+            Spacer(minLength: 0)
+            Text(binding.altGr.map(KeyActionSupport.capLabel) ?? " ")
+        }
+        .font(.system(size: max(7, unit * 0.24), weight: .semibold, design: .rounded))
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .foregroundStyle(Color.accentColor)
+        .padding(.horizontal, 3)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func capHelp(_ key: KeyRemapLayoutKey, destination: UInt64?, binding: KeyRemapBinding?) -> String {
         let name = KeyRemapSupport.keyName(key.usage) ?? key.legend
+        if let binding {
+            let parts = [("", binding.normal), ("⇧ ", binding.shift), ("Alt Gr ", binding.altGr)]
+                .compactMap { prefix, output in output.map { prefix + KeyActionSupport.capLabel($0) } }
+            return "\(name) -> \(parts.joined(separator: ", "))"
+        }
         guard let destination else { return name }
         let target = destination == KeyRemapSupport.disabledUsage
             ? disabledOption

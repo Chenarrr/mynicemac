@@ -190,8 +190,9 @@ enum KeyRemapSupport {
         var result: [KeyRemapRule] = []
         for rule in rules {
             guard device(fromID: rule.deviceID) != nil,
-                  keyName(rule.source) != nil,
-                  rule.destination == disabledUsage || keyName(rule.destination) != nil,
+                  keyName(rule.source) != nil || isMediaSource(rule.source),
+                  rule.destination == disabledUsage || keyName(rule.destination) != nil
+                      || KeyActionSupport.isSpare(rule.destination),
                   rule.source != rule.destination
             else { continue }
             let key = "\(rule.deviceID)|\(rule.source)"
@@ -199,6 +200,26 @@ enum KeyRemapSupport {
             result.append(rule)
         }
         return result
+    }
+
+    /// A key on the consumer or Apple page: what a PC keyboard's F row sends
+    /// in its media mode, written as a twin of the F key.
+    static func isMediaSource(_ usage: UInt64) -> Bool {
+        let page = usage & 0xFFFFFFFF00000000
+        return page == consumerUsagePage || page == appleKeyboardUsagePage & 0xFFFFFFFF00000000
+    }
+
+    // MARK: - Twins
+
+    /// Per keyboard, the media code each F key sends when its Fn lock is off.
+    static func decodeTwins(_ stored: String) -> [String: [UInt64: UInt64]] {
+        guard let data = stored.data(using: .utf8),
+              let raw = try? JSONDecoder().decode([String: [String: UInt64]].self, from: data)
+        else { return [:] }
+        return raw.mapValues { pairs in
+            Dictionary(pairs.compactMap { key, twin in UInt64(key).map { ($0, twin) } },
+                       uniquingKeysWith: { first, _ in first })
+        }
     }
 
     static func rules(_ rules: [KeyRemapRule], forDevice deviceID: String) -> [KeyRemapRule] {

@@ -231,6 +231,8 @@ enum DefaultsKey {
     static let keyRemapRules = "keyRemapRules"                 // JSON array of rules
     static let keyRemapAppliedRules = "keyRemapAppliedRules"   // what was last written to the keyboards
     static let keyRemapLayouts = "keyRemapLayouts"             // JSON [deviceID: KeyRemapLayoutForm]
+    static let keyRemapBindings = "keyRemapBindings"           // JSON array of per-key actions and layers
+    static let keyRemapTwins = "keyRemapTwins"                 // JSON [deviceID: [F key usage: media code]]
     static let passwordsEnabled = "passwordsEnabled"
     static let passwordsShortcut = "passwordsShortcut"
     static let passwordsServerURL = "passwordsServerURL"
@@ -1088,6 +1090,8 @@ enum Defaults {
         DefaultsKey.keyRemapRules: "",
         DefaultsKey.keyRemapAppliedRules: "",
         DefaultsKey.keyRemapLayouts: "",
+        DefaultsKey.keyRemapBindings: "",
+        DefaultsKey.keyRemapTwins: "",
         DefaultsKey.passwordsEnabled: false,
         DefaultsKey.passwordsShortcut: GlobalShortcut.passwordsDefault.storageValue,
         DefaultsKey.passwordsServerURL: "",

@@ -2413,6 +2413,49 @@ struct MetricsTests {
         expect(KeyRemapSupport.matchingArgument(vendorID: 1452, productID: 591)
                 == "{\"VendorID\":1452,\"ProductID\":591}",
                "the matching argument names one keyboard")
+        // MARK: Key actions
+        do {
+            let ku = KeyRemapSupport.usage
+            let board = "9354:32880"
+            expect(Set(KeyActionSupport.spares.map(\.keyCode)).count == KeyActionSupport.spares.count
+                    && !KeyActionSupport.isSpare(SuperKeySupport.triggerUsage),
+                   "spare keys are distinct and never the super key's")
+            let plain = KeyActionSupport.applying(.key(ku(0x29)), layer: .normal, source: ku(0x39),
+                                                  deviceID: board, rules: [], bindings: [])
+            let layered = KeyActionSupport.applying(.text("!"), layer: .shift, source: ku(0x39),
+                                                    deviceID: board, rules: plain.rules, bindings: plain.bindings)
+            let back = KeyActionSupport.applying(nil, layer: .shift, source: ku(0x39), deviceID: board,
+                                                 rules: layered.rules, bindings: layered.bindings)
+            expect(plain.bindings.isEmpty && layered.rules.isEmpty && layered.bindings.count == 1
+                    && back.rules == plain.rules && back.bindings.isEmpty,
+                   "a swap stays a plain rule, a layer makes a binding, clearing it goes back")
+            let uk = KeyActionSupport.ukPrintedLegends(deviceID: board)
+            let planned = KeyActionSupport.plan(rules: uk.rules, bindings: uk.bindings, tapAvailable: true)
+            expect(planned.actions.count == uk.bindings.count
+                    && KeyActionSupport.plan(rules: [], bindings: uk.bindings, tapAvailable: false).hidRules.isEmpty,
+                   "bindings get spare keys only while the tap runs")
+            let two = KeyActionEntry(binding: KeyRemapBinding(deviceID: board, source: ku(0x1F),
+                                                              shift: .text("\""), altGr: .text("€")),
+                                     spare: KeyActionSupport.spares[0].usage,
+                                     originalKeyCode: Int64(kVK_ANSI_2))
+            expect(KeyActionSupport.resolve(two, flags: []) == .key(keyCode: Int64(kVK_ANSI_2), flags: [])
+                    && KeyActionSupport.resolve(two, flags: .maskShift) == .text("\"")
+                    && KeyActionSupport.resolve(two, flags: CGEventFlags(rawValue: CGEventFlags.maskAlternate.rawValue
+                                                                       | KeyActionSupport.rightOptionBit)) == .text("€")
+                    && KeyActionSupport.resolve(two, flags: .maskCommand)
+                        == .key(keyCode: Int64(kVK_ANSI_2), flags: .maskCommand),
+                   "Shift and Alt Gr pick their layer, shortcuts keep the key itself")
+            let conf = KeydExport.config(deviceID: board, deviceName: "Wireless Receiver",
+                                         rules: uk.rules, bindings: uk.bindings)
+            expect(conf.contains("[ids]\n248a:8070\n") && conf.contains("2 = S-apostrophe")
+                    && conf.contains("4 = €")
+                    && KeydExport.expression(.shortcut(KeyRemapShortcut(usage: ku(0x19), command: true))) == "S-insert",
+                   "rules export as a keyd config for the same keyboard")
+            let hostile = KeydExport.script(deviceID: board, deviceName: "Evil\nrm -rf / #'$(x)`y`",
+                                            rules: uk.rules, bindings: uk.bindings)
+            expect(!hostile.contains("\nrm -rf") && !hostile.contains("$(x)"),
+                   "a device name never reaches the script as a command")
+        }
         expect(SuperKeySupport.consistentMappings(
             "  RegistryID Key\n  1 UserKeyMapping (\n"
                 + "{HIDKeyboardModifierMappingDst = 30064771113;"
@@ -15872,6 +15915,13 @@ struct MetricsTests {
                    "every passwords string is set for \(language.rawValue)")
             expect(passwordsValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in passwords strings (\(language.rawValue))")
+            let keyActionValues = Mirror(
+                reflecting: FeatureStrings.keyAction(language)
+            ).children.compactMap { $0.value as? String }
+            expect(keyActionValues.count == 22 && keyActionValues.allSatisfy { !$0.isEmpty },
+                   "every key action string is set for \(language.rawValue)")
+            expect(keyActionValues.allSatisfy { !$0.contains("—") },
+                   "no em-dash in key action strings (\(language.rawValue))")
             let keyRemapValues = Mirror(
                 reflecting: FeatureStrings.keyRemap(language)
             ).children.compactMap { $0.value as? String }

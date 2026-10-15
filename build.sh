@@ -416,7 +416,10 @@ if (( TEST )); then
         Sources/Nex/Services/SuperKey/SuperKeySupport.swift \
         Sources/Nex/Services/KeyRemap/KeyRemapSupport.swift \
         Sources/Nex/Services/KeyRemap/KeyRemapLayout.swift \
+        Sources/Nex/Services/KeyRemap/KeyActionSupport.swift \
+        Sources/Nex/Services/KeyRemap/KeydExport.swift \
         Sources/Nex/Core/KeyRemapStrings.swift \
+        Sources/Nex/Core/KeyActionStrings.swift \
         Sources/Nex/Core/BrandIconStrings.swift \
         Sources/Nex/Core/PasswordsStrings.swift \
         Sources/Nex/Services/Passwords/PasswordsSupport.swift \

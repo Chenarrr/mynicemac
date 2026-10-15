@@ -19,6 +19,7 @@ struct KeyRemapLayoutKey: Identifiable, Equatable {
 /// keyboard, so cases can be added but never renamed.
 enum KeyRemapLayoutForm: String, CaseIterable, Identifiable {
     case macBook, ansi60, ansi65, ansi75, ansiTKL, ansiFull, iso60, iso65, iso75, isoTKL, isoFull
+    case protoArcEKM04
 
     var id: String { rawValue }
 
@@ -26,7 +27,7 @@ enum KeyRemapLayoutForm: String, CaseIterable, Identifiable {
     /// beside the left Shift and the one beside Return).
     var isISO: Bool {
         switch self {
-        case .iso60, .iso65, .iso75, .isoTKL, .isoFull: true
+        case .iso60, .iso65, .iso75, .isoTKL, .isoFull, .protoArcEKM04: true
         default: false
         }
     }
@@ -54,6 +55,7 @@ enum KeyRemapLayout {
         case .isoTKL: return tenkeyless(iso: true)
         case .ansiFull: return tenkeyless(iso: false) + numpad(x: 18.5)
         case .isoFull: return tenkeyless(iso: true) + numpad(x: 18.5)
+        case .protoArcEKM04: return protoArcEKM04()
         }
     }
 
@@ -134,6 +136,20 @@ enum KeyRemapLayout {
     static func usage(forKeyCode keyCode: Int64) -> UInt64? {
         usagesByKeyCode[keyCode]
     }
+
+    /// The other way round: the key code an event carries for a usage, so a
+    /// key the event tap stands in for can be posted as itself.
+    static func keyCode(forUsage usage: UInt64) -> Int64? {
+        keyCodesByUsage[usage]
+    }
+
+    private static let keyCodesByUsage: [UInt64: Int64] = {
+        var map: [UInt64: Int64] = [:]
+        for (code, usage) in usagesByKeyCode where !unmappableUsages.contains(usage) {
+            map[usage] = code
+        }
+        return map
+    }()
 
     private static let usagesByKeyCode: [Int64: UInt64] = {
         let pairs: [(Int, UInt64)] = [
@@ -316,6 +332,29 @@ enum KeyRemapLayout {
         keys += row(y: 0, x: 15.25, [(u(0x49), 1), (u(0x4A), 1), (u(0x4B), 1)])
         keys += row(y: 1, x: 15.25, [(u(0x4C), 1), (u(0x4D), 1), (u(0x4E), 1)])
         keys += arrowCluster(x: 15.25, y: 4, stacked: false)
+        return keys
+    }
+
+    /// ProtoArc EKM04: a split ergonomic ISO board. The right half sits one
+    /// unit apart; the two space bars send the same key, so one bar spans the
+    /// gap. Small stacked arrows sit right of the right Ctrl, and the top row
+    /// ends in print screen and forward delete.
+    private static func protoArcEKM04() -> [KeyRemapLayoutKey] {
+        let gap = 1.0
+        let rightHalf: Set<UInt64> = Set([0x24, 0x25, 0x26, 0x27, 0x2D, 0x2E, 0x2A,
+                                          0x1C, 0x18, 0x0C, 0x12, 0x13, 0x2F, 0x30, 0x28,
+                                          0x0B, 0x0D, 0x0E, 0x0F, 0x33, 0x34, 0x32,
+                                          0x11, 0x10, 0x36, 0x37, 0x38, 0xE5].map(u))
+        var keys = mainBlock(iso: true, width: 15, bottomRow: .generic(width: 15))
+            .filter { $0.y < 4 }
+            .map { rightHalf.contains($0.usage) ? key($0.usage, x: $0.x + gap, y: $0.y,
+                                                      width: $0.width, height: $0.height) : $0 }
+        keys += row(y: -1, [(u(0x29), 1)] + (0..<6).map { (u(0x3A + UInt64($0)), 1.0) })
+        keys += row(y: -1, x: 7 + gap, (6..<12).map { (u(0x3A + UInt64($0)), 1.0) }
+                                       + [(u(0x46), 1), (u(0x4C), 1)])
+        keys += row(y: 4, [(u(0xE0), 1.25), (fnPlaceholder, 1), (u(0xE3), 1.25), (u(0xE2), 1.25),
+                           (u(0x2C), 5.75), (u(0xE6), 1.25), (u(0xE4), 1.25)])
+        keys += arrowCluster(x: 13, y: 4, stacked: true)
         return keys
     }
 

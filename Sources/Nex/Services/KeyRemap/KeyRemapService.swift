@@ -24,6 +24,11 @@ final class KeyRemapService: ObservableObject {
 
     @Published private(set) var devices: [KeyRemapDevice] = []
     @Published private(set) var failure: KeyRemapFailure?
+    /// Bound keys left without a spare key, all of them being taken.
+    @Published private(set) var overflowCount = 0
+    /// Bound keys exist but the event tap cannot run (no Accessibility, or
+    /// the session is switched away), so they act as their plain keys.
+    @Published private(set) var actionsWaiting = false
 
     private let hidutilPath = "/usr/bin/hidutil"
     private let queue = DispatchQueue(label: "com.nex.app.key-remap")
@@ -33,7 +38,12 @@ final class KeyRemapService: ObservableObject {
     private var pendingApply: DispatchWorkItem?
     private var superKeyObserver: NSObjectProtocol?
 
-    private init() {}
+    private init() {
+        // Bound keys only send spare keys while the tap can answer them.
+        SessionActivity.shared.onChange { [weak self] _ in
+            DispatchQueue.main.async { self?.syncWithPreferences() }
+        }
+    }
 
     // MARK: - Preferences
 
@@ -48,10 +58,48 @@ final class KeyRemapService: ObservableObject {
             && UserDefaults.standard.bool(forKey: DefaultsKey.keyRemapEnabled)
     }
 
+    var twins: [String: [UInt64: UInt64]] {
+        KeyRemapSupport.decodeTwins(UserDefaults.standard.string(forKey: DefaultsKey.keyRemapTwins) ?? "")
+    }
+
+    var bindings: [KeyRemapBinding] {
+        KeyActionSupport.decodeBindings(
+            UserDefaults.standard.string(forKey: DefaultsKey.keyRemapBindings) ?? "")
+    }
+
     func setRules(_ rules: [KeyRemapRule]) {
         UserDefaults.standard.set(KeyRemapSupport.encodeRules(rules),
                                   forKey: DefaultsKey.keyRemapRules)
         syncWithPreferences()
+    }
+
+    func setRules(_ rules: [KeyRemapRule], bindings: [KeyRemapBinding]) {
+        UserDefaults.standard.set(KeyRemapSupport.encodeRules(rules),
+                                  forKey: DefaultsKey.keyRemapRules)
+        UserDefaults.standard.set(KeyActionSupport.encodeBindings(bindings),
+                                  forKey: DefaultsKey.keyRemapBindings)
+        syncWithPreferences()
+    }
+
+    /// What the table and the tap should hold right now.
+    private func currentPlan() -> KeyActionPlan {
+        guard wantsMapping else { return KeyActionPlan() }
+        return KeyActionSupport.plan(rules: rules,
+                                     bindings: bindings,
+                                     tapAvailable: KeyActionService.shared.canRun,
+                                     twins: twins)
+    }
+
+    /// For quitting: bound keys go back to their plain keys, since nothing
+    /// will be left to answer their spare keys. Launch puts them back.
+    func dropActionsNow() {
+        pendingApply?.cancel()
+        pendingApply = nil
+        KeyActionService.shared.suspend()
+        let fallback = wantsMapping
+            ? KeyActionSupport.plan(rules: rules, bindings: bindings, tapAvailable: false, twins: twins).hidRules
+            : []
+        queue.sync { _ = self.applyNow(rules: fallback) }
     }
 
     func syncWithPreferences() {
@@ -68,6 +116,7 @@ final class KeyRemapService: ObservableObject {
     /// Removes every entry this feature wrote, and waits for it. For the
     /// uninstaller: quitting on its own leaves the rules in place on purpose.
     func clearNow() {
+        KeyActionService.shared.suspend()
         stopDeviceMonitoring()
         pendingApply?.cancel()
         pendingApply = nil
@@ -224,7 +273,13 @@ final class KeyRemapService: ObservableObject {
     /// mapping property, and a burst of rule edits should write once.
     private func scheduleApply() {
         pendingApply?.cancel()
-        let wanted = wantsMapping ? rules : []
+        let plan = currentPlan()
+        let wanted = plan.hidRules
+        // The tap learns the new spare keys first, so a spare key the table
+        // starts sending is never left unanswered.
+        KeyActionService.shared.update(actions: plan.actions)
+        overflowCount = plan.overflow.count
+        actionsWaiting = wantsMapping && !bindings.isEmpty && !KeyActionService.shared.canRun
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.queue.async {
