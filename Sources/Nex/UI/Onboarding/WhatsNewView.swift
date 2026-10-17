@@ -87,7 +87,7 @@ struct UpdateShowcaseIntroView: View {
                         .font(.system(size: 24, weight: .bold))
                         .multilineTextAlignment(.center)
                     Text(l10n.s.updateShowcaseMessage)
-                        .font(.system(size: 13.5))
+                        .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -150,7 +150,7 @@ struct ReleaseNotesContent: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("v\(release.version)")
                     .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(isLatest ? Color.accentColor : .primary)
+                    .foregroundStyle(isLatest ? Theme.accent : .primary)
                 if let date = release.date {
                     Text(date)
                         .font(.caption)
@@ -172,10 +172,10 @@ struct ReleaseNotesContent: View {
         HStack(alignment: .top, spacing: 9) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 18, alignment: .center)
             Text(l10n.s.obWhatsNewFallback)
-                .font(.system(size: 12.5))
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -207,10 +207,10 @@ struct ReleaseNotesContent: View {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: iconName(for: sectionTitle))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
                     .frame(width: 18, alignment: .center)
                 Text(text)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -269,7 +269,7 @@ private struct UpdateShowcaseMediaSurface: View {
     var body: some View {
         VStack(spacing: 8) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .fill(Color.primary.opacity(0.06))
 
                 switch state {
@@ -278,18 +278,18 @@ private struct UpdateShowcaseMediaSurface: View {
                         ProgressView()
                             .controlSize(.small)
                         Text(l10n.s.homebrewLoading)
-                            .font(.system(size: 12.5, weight: .medium))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.secondary)
                     }
                 case let .ready(url):
                     if url.pathExtension.lowercased() == "gif" {
                         AnimatedFileGIF(url: url)
                             .id(gifReloadID)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
                             .padding(10)
                     } else {
                         ControlledVideoView(url: url)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
                             .padding(10)
                     }
                 case .failed:
@@ -298,7 +298,7 @@ private struct UpdateShowcaseMediaSurface: View {
                             .font(.system(size: 30, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text(l10n.s.updateShowcaseUnavailable)
-                            .font(.system(size: 12.5, weight: .medium))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: 360)
@@ -306,9 +306,9 @@ private struct UpdateShowcaseMediaSurface: View {
                 }
             }
             .aspectRatio(16.0 / 9.0, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .stroke(.quaternary, lineWidth: 1)
             )
 
