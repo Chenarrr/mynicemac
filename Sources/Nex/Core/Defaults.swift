@@ -348,6 +348,8 @@ enum DefaultsKey {
     static let quickSwitchReopen = "quickSwitchReopen"
     static let quickSwitchLetters = "quickSwitchLetters"
     static let quickSwitchUsage = "quickSwitchUsage"
+    static let clipboardHistoryOCR = "clipboardHistoryOCR"
+    static let clipboardQuickPasteKeys = "clipboardQuickPasteKeys"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
@@ -1413,6 +1415,8 @@ enum Defaults {
         DefaultsKey.quickSwitchInstant: true,
         DefaultsKey.quickSwitchLaunchApps: true,
         DefaultsKey.quickSwitchReopen: true,
+        DefaultsKey.clipboardHistoryOCR: true,
+        DefaultsKey.clipboardQuickPasteKeys: true,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,

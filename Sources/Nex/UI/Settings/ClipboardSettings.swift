@@ -21,6 +21,8 @@ struct ClipboardSettings: View {
     @AppStorage(DefaultsKey.clipboardAutoClearOnSleep) private var autoClearOnSleep = false
     @AppStorage(DefaultsKey.clipboardAutoClearOnDisplaySleep) private var autoClearOnDisplaySleep = false
     @AppStorage(DefaultsKey.clipboardAutoClearOnScreenLock) private var autoClearOnScreenLock = false
+    @AppStorage(DefaultsKey.clipboardHistoryOCR) private var recognizeText = true
+    @AppStorage(DefaultsKey.clipboardQuickPasteKeys) private var quickPasteKeys = true
 
     private var text: ClipboardFeatureStrings {
         FeatureStrings.clipboard(l10n.language)
@@ -59,6 +61,18 @@ struct ClipboardSettings: View {
                     Toggle(text.skipSensitive, isOn: $skipSensitive)
                         .disabled(!enabled)
                     Text(text.skipSensitiveCaption)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    // ponytail: English only, like the rest of what this fork adds.
+                    Toggle("Read text in copied images", isOn: $recognizeText)
+                        .disabled(!enabled)
+                    Text("Screenshots and images become searchable by the words in them. Done on this Mac.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Toggle("Paste with ⌃⌘1 to ⌃⌘9", isOn: $quickPasteKeys)
+                        .disabled(!enabled)
+                        .onChange(of: quickPasteKeys) { _, _ in ClipboardQuickPasteHotkeys.shared.syncWithPreferences() }
+                    Text("Pastes the first nine clips straight into the app in front. Search with @link, @image, @color, @code or @ and an app name.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ClipboardIgnoredAppsList()
