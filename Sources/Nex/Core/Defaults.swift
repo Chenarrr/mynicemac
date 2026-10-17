@@ -334,6 +334,7 @@ enum DefaultsKey {
     static let notchHiddenModules = "notchHiddenModules"
     static let notchMusicActivity = "notchMusicActivity"
     static let notchHideInCaptures = "notchHideInCaptures"
+    static let notchSystemHUD = "notchSystemHUD"
     static let notchFocusEndsAt = "notchFocusEndsAt"
     static let notchFocusMinutes = "notchFocusMinutes"
     static let notchFocusSessionsToday = "notchFocusSessionsToday"
@@ -1409,7 +1410,7 @@ enum Defaults {
         DefaultsKey.nexfoldDarkness: 1.0,
         DefaultsKey.notchEnabled: true,
         DefaultsKey.notchScreen: "builtIn",
-        DefaultsKey.notchHoverDelay: 0.05,
+        DefaultsKey.notchHoverDelay: 0.0,
         DefaultsKey.notchHaptics: true,
         DefaultsKey.notchBackground: "glass",
         DefaultsKey.notchTintStrength: 1.0,
@@ -1420,6 +1421,7 @@ enum Defaults {
         DefaultsKey.notchHiddenModules: "",
         DefaultsKey.notchMusicActivity: true,
         DefaultsKey.notchHideInCaptures: false,
+        DefaultsKey.notchSystemHUD: true,
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,
         DefaultsKey.quickSwitchTrigger: "both",
