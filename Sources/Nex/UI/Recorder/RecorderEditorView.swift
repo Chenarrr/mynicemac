@@ -203,7 +203,7 @@ struct RecorderEditorView: View {
     private var stage: some View {
         GeometryReader { proxy in
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .fill(Color.black.opacity(0.72))
                 PlayerSurface(player: model.player)
                 if model.isAimingZoom {
@@ -231,9 +231,9 @@ struct RecorderEditorView: View {
                     blurPicker(in: proxy.size)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
             }
         }
@@ -515,7 +515,7 @@ struct RecorderEditorView: View {
             Button(strings.cancelButton) { model.cancelExport() }
                 .buttonStyle(.borderless)
                 .font(.system(size: 11))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -590,9 +590,9 @@ private struct RecorderSharedLinkView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.primary.opacity(0.055),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
             }
 
@@ -873,7 +873,7 @@ private struct Filmstrip: View {
                     .offset(x: endX)
                     .allowsHitTesting(false)
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.9), lineWidth: 2)
+                    .strokeBorder(Theme.accent.opacity(0.9), lineWidth: 2)
                     .frame(width: endX - startX)
                     .offset(x: startX)
                     .allowsHitTesting(false)
@@ -910,7 +910,7 @@ private struct Filmstrip: View {
 
     private func handle(height: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(Color.accentColor)
+            .fill(Theme.accent)
             .frame(width: handleWidth, height: height)
             .overlay {
                 RoundedRectangle(cornerRadius: 1.5, style: .continuous)
