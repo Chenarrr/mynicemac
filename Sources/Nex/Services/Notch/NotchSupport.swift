@@ -1,0 +1,176 @@
+import AppKit
+
+/// One page of the open notch. The raw value is persisted in the module
+/// order, so cases can be added but never renamed.
+enum NotchModule: String, CaseIterable, Identifiable {
+    case home, media, calendar, shelf, clipboard, system, timer, claude
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .home: "Home"
+        case .media: "Media"
+        case .calendar: "Calendar"
+        case .shelf: "Shelf"
+        case .clipboard: "Clipboard"
+        case .system: "System"
+        case .timer: "Focus"
+        case .claude: "Claude"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .home: "house.fill"
+        case .media: "music.note"
+        case .calendar: "calendar"
+        case .shelf: "tray.full.fill"
+        case .clipboard: "doc.on.clipboard.fill"
+        case .system: "cpu.fill"
+        case .timer: "timer"
+        case .claude: "gauge.with.needle.fill"
+        }
+    }
+
+    /// Modules that only make sense while the feature behind them is
+    /// installed in the hub.
+    var isAvailable: Bool {
+        switch self {
+        case .shelf: AppFeature.shelf.isAvailable
+        case .clipboard: AppFeature.clipboardHistory.isAvailable
+        case .claude: AppFeature.claudeUsage.isAvailable
+        default: true
+        }
+    }
+}
+
+enum NotchModuleOrder {
+    static let standard = NotchModule.allCases
+
+    /// The saved order, with unknown names dropped and modules added after
+    /// the save appended, so an update never hides a new page.
+    static func decode(_ raw: String?) -> [NotchModule] {
+        let saved = (raw ?? "").split(separator: ",").compactMap { NotchModule(rawValue: String($0)) }
+        var seen = Set<NotchModule>()
+        let ordered = saved.filter { seen.insert($0).inserted }
+        return ordered + standard.filter { !seen.contains($0) }
+    }
+
+    static func encode(_ modules: [NotchModule]) -> String {
+        modules.map(\.rawValue).joined(separator: ",")
+    }
+
+    static func hidden(_ raw: String?) -> Set<NotchModule> {
+        Set((raw ?? "").split(separator: ",").compactMap { NotchModule(rawValue: String($0)) })
+    }
+}
+
+enum NotchBackground: String, CaseIterable, Identifiable {
+    case glass, solid
+    var id: String { rawValue }
+    var title: String { self == .glass ? "Liquid Glass" : "Solid" }
+}
+
+/// Which display carries the notch.
+enum NotchScreenChoice: String, CaseIterable, Identifiable {
+    case builtIn, main, cursor
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .builtIn: "Built-in display"
+        case .main: "Main display"
+        case .cursor: "Display with the pointer"
+        }
+    }
+}
+
+/// Where the hardware notch is, or where a notch would be on a screen
+/// without one, in global screen coordinates.
+struct NotchGeometry: Equatable {
+    let screenFrame: CGRect
+    /// The camera housing (or the stand-in for it).
+    let notchRect: CGRect
+    let hasHardwareNotch: Bool
+
+    /// The menu bar height a notchless screen gets when the menu bar is
+    /// hidden and the visible frame cannot tell.
+    static let fallbackBarHeight: CGFloat = 24
+    /// A stand-in notch on a screen without one: about the width of the
+    /// real one on a 14-inch MacBook Pro.
+    static let notchlessWidth: CGFloat = 190
+
+    static func resolve(screenFrame: CGRect, visibleFrame: CGRect, safeAreaTop: CGFloat,
+                        leftArea: CGRect?, rightArea: CGRect?) -> NotchGeometry {
+        if safeAreaTop > 0, let leftArea, let rightArea, rightArea.minX > leftArea.maxX {
+            let width = rightArea.minX - leftArea.maxX
+            let rect = CGRect(x: screenFrame.midX - width / 2, y: screenFrame.maxY - safeAreaTop,
+                              width: width, height: safeAreaTop)
+            return NotchGeometry(screenFrame: screenFrame, notchRect: rect, hasHardwareNotch: true)
+        }
+        let gap = screenFrame.maxY - visibleFrame.maxY
+        let height = (16...64).contains(gap) ? gap : fallbackBarHeight
+        let rect = CGRect(x: screenFrame.midX - notchlessWidth / 2, y: screenFrame.maxY - height,
+                          width: notchlessWidth, height: height)
+        return NotchGeometry(screenFrame: screenFrame, notchRect: rect, hasHardwareNotch: false)
+    }
+
+    static func resolve(for screen: NSScreen) -> NotchGeometry {
+        resolve(screenFrame: screen.frame, visibleFrame: screen.visibleFrame,
+                safeAreaTop: screen.safeAreaInsets.top,
+                leftArea: screen.auxiliaryTopLeftArea, rightArea: screen.auxiliaryTopRightArea)
+    }
+
+    static func screen(for choice: NotchScreenChoice) -> NSScreen? {
+        let screens = NSScreen.screens
+        switch choice {
+        case .builtIn:
+            return screens.first { $0.safeAreaInsets.top > 0 }
+                ?? screens.first { CGDisplayIsBuiltin($0.displayID) != 0 }
+                ?? NSScreen.main
+        case .main:
+            return screens.first
+        case .cursor:
+            let point = NSEvent.mouseLocation
+            return screens.first { $0.frame.contains(point) } ?? screens.first
+        }
+    }
+}
+
+/// The open notch's size, and how much the closed one grows for a live
+/// activity on either side of the camera.
+enum NotchMetrics {
+    static let expandedSize = CGSize(width: 640, height: 196)
+    static let activityWing: CGFloat = 34
+    static let closedCornerRadius: CGFloat = 8
+    static let expandedCornerRadius: CGFloat = 26
+}
+
+/// A focus timer's state, persisted so it survives a relaunch.
+struct NotchFocusState: Equatable {
+    var endsAt: Date?
+    var minutes: Int
+    var sessionsToday: Int
+    var lastSessionDay: String
+    var streak: Int
+
+    static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    /// A finished session counts toward today; a gap of more than a day
+    /// resets the streak.
+    mutating func completeSession(at now: Date, calendar: Calendar = .current) {
+        let today = Self.dayFormatter.string(from: now)
+        if lastSessionDay != today {
+            let yesterday = calendar.date(byAdding: .day, value: -1, to: now).map(Self.dayFormatter.string(from:))
+            streak = lastSessionDay == yesterday ? streak + 1 : 1
+            sessionsToday = 0
+            lastSessionDay = today
+        }
+        sessionsToday += 1
+        endsAt = nil
+    }
+}
