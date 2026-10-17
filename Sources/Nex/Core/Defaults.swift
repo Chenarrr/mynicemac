@@ -8,6 +8,10 @@ enum DefaultsKey {
     static let language = "appLanguage"                   // AppLanguage.rawValue
     static let appearance = "appAppearance"               // AppAppearance.rawValue
     static let liquidGlassEnabled = "liquidGlassEnabled"  // Liquid Glass visual styling on macOS 26+
+    static let designCornerStyle = "designCornerStyle"    // NexCornerStyle raw value
+    static let designDensity = "designDensity"            // NexDensity raw value
+    static let designGlassStyle = "designGlassStyle"      // NexGlassStyle raw value
+    static let designMotion = "designMotion"              // NexMotion raw value
     static let clamshellPreferred = "clamshellPreferred"  // closed-lid mode: external display attached, or a session running
     static let onboardingStep = "onboardingStep"          // resume point if onboarding is interrupted
     static let featuresOnboardingVersion = "featuresOnboardingVersion" // last feature-tour marker handled
@@ -236,6 +240,7 @@ enum DefaultsKey {
     static let passwordsEnabled = "passwordsEnabled"
     static let passwordsShortcut = "passwordsShortcut"
     static let passwordsServerURL = "passwordsServerURL"
+    static let claudeAutoStartDefaulted = "claudeAutoStartDefaulted" // one-time switch-on of auto-start
     static let passwordsSource = "passwordsSource"   // PasswordsSource raw value; absent = inferred from the server
     static let passwordsEmail = "passwordsEmail"
     static let passwordsKDF = "passwordsKDF"                       // JSON KDFParams
@@ -902,7 +907,7 @@ enum Defaults {
 
     static let registeredDefaults: [String: Any] = [
         DefaultsKey.appearance: AppAppearance.fallback.rawValue,
-        DefaultsKey.liquidGlassEnabled: false,
+        DefaultsKey.liquidGlassEnabled: true,
         DefaultsKey.clamshellPreferred: false,
         DefaultsKey.defaultDuration: 0,
         DefaultsKey.batteryLimit: 10,
