@@ -24,15 +24,12 @@ struct URLCleanerSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(l10n.s.urlCleanerEnable, isOn: $enabled)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.urlCleaner), subtitle: SettingsPageSubtitles.pageSubtitle(.urlCleaner)) {
+            NexSettingsGroup {
+                NexToggleRow(title: l10n.s.urlCleanerEnable, icon: "link", subtitle: l10n.s.urlCleanerEnableCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, _ in
                         URLCleanerService.shared.syncWithPreferences()
                     }
-                Text(l10n.s.urlCleanerEnableCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 Text(l10n.s.urlCleanerLocalNote)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
@@ -44,14 +41,12 @@ struct URLCleanerSettings: View {
                     // took out is the only place someone can see that the
                     // rules did anything to a link they copied.
                     if !cleaner.lastRemoved.isEmpty {
-                        Text(removedSummary(cleaner.lastRemoved))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(removedSummary(cleaner.lastRemoved))
                     }
                 }
             }
 
-            Section(l10n.s.urlCleanerRulesTitle) {
+            NexSettingsGroup(l10n.s.urlCleanerRulesTitle) {
                 ForEach(URLCleaning.ruleGroups(rules: rules)) { group in
                     DisclosureGroup {
                         parameterGrid(for: group)
@@ -87,18 +82,14 @@ struct URLCleanerSettings: View {
                     addSiteRow
                         .disclosureIndent()
                 }
-                Text(l10n.s.urlCleanerRulesCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.urlCleanerRulesCaption)
                 // Why the list is as long as it is. Without this the length
                 // reads as "we delete a lot from your links", when a real link
                 // only ever carries a handful of these.
-                Text(l10n.s.urlCleanerRulesCoverageCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.urlCleanerRulesCoverageCaption)
             }
 
-            Section(l10n.s.urlCleanerManualTitle) {
+            NexSettingsGroup(l10n.s.urlCleanerManualTitle) {
                 HStack(spacing: 8) {
                     TextField("", text: $input, prompt: Text(l10n.s.urlCleanerInputPlaceholder))
                         .textFieldStyle(.roundedBorder)
@@ -135,14 +126,11 @@ struct URLCleanerSettings: View {
                         .truncationMode(.middle)
                         .textSelection(.enabled)
                     if let message {
-                        Text(message)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(message)
                     }
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     /// Two columns keep a long site list (Bilibili has two dozen names) inside
