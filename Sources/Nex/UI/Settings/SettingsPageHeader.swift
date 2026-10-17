@@ -30,12 +30,7 @@ struct SettingsPageHeader: View {
 
 enum SettingsPageSubtitles {
     /// Pages that draw their own header.
-    static func drawsOwnHeader(_ page: SettingsPage) -> Bool {
-        switch page {
-        case .notch, .quickSwitch, .keySounds, .batteryCare, .about, .releaseNotes: true
-        default: false
-        }
-    }
+    static func drawsOwnHeader(_ page: SettingsPage) -> Bool { true }
 
     static func subtitle(for page: SettingsPage) -> String? {
         switch page {
