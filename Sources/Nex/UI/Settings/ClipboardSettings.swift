@@ -29,16 +29,13 @@ struct ClipboardSettings: View {
     }
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.clipboard), subtitle: SettingsPageSubtitles.pageSubtitle(.clipboard)) {
             if AppFeature.clipboardHistory.isAvailable {
-                Section {
-                    Toggle(text.enable, isOn: $enabled)
+                NexSettingsGroup {
+                    NexToggleRow(title: text.enable, icon: "text.alignleft", subtitle: text.caption, isOn: $enabled)
                         .onChange(of: enabled) { _, _ in
                             ClipboardHistoryService.shared.syncWithPreferences()
                         }
-                    Text(text.caption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     Text(text.localNote)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
@@ -52,59 +49,48 @@ struct ClipboardSettings: View {
 
                 clipboardShortcutSection
 
-                Section {
-                    Toggle(text.includeImagesFiles, isOn: $includeImagesFiles)
+                NexSettingsGroup {
+                    NexToggleRow(title: text.includeImagesFiles, icon: "photo", subtitle: text.includeImagesFilesCaption, isOn: $includeImagesFiles)
                         .disabled(!enabled)
-                    Text(text.includeImagesFilesCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle(text.skipSensitive, isOn: $skipSensitive)
+                    NexToggleRow(title: text.skipSensitive, icon: "lock", subtitle: text.skipSensitiveCaption, isOn: $skipSensitive)
                         .disabled(!enabled)
-                    Text(text.skipSensitiveCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     // ponytail: English only, like the rest of what this fork adds.
-                    Toggle("Read text in copied images", isOn: $recognizeText)
+                    NexToggleRow(title: "Read text in copied images", icon: "photo", subtitle: "Screenshots and images become searchable by the words in them. Done on this Mac.", isOn: $recognizeText)
                         .disabled(!enabled)
-                    Text("Screenshots and images become searchable by the words in them. Done on this Mac.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle("Paste with ⌃⌘1 to ⌃⌘9", isOn: $quickPasteKeys)
+                    NexToggleRow(title: "Paste with ⌃⌘1 to ⌃⌘9", icon: "doc.on.clipboard", subtitle: "Pastes the first nine clips straight into the app in front. Search with @link, @image, @color, @code or @ and an app name.", isOn: $quickPasteKeys)
                         .disabled(!enabled)
                         .onChange(of: quickPasteKeys) { _, _ in ClipboardQuickPasteHotkeys.shared.syncWithPreferences() }
-                    Text("Pastes the first nine clips straight into the app in front. Search with @link, @image, @color, @code or @ and an app name.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     ClipboardIgnoredAppsList()
                         .disabled(!enabled)
-                    Picker(text.limit, selection: $limit) {
-                        ForEach(Defaults.allowedClipboardHistoryLimits, id: \.self) { value in
-                            Text(value == 0 ? text.limitUnlimited : "\(value)").tag(value)
+                    NexSettingsRow(text.limit, icon: "text.alignleft") {
+                        Picker("", selection: $limit) {
+                            ForEach(Defaults.allowedClipboardHistoryLimits, id: \.self) { value in
+                                Text(value == 0 ? text.limitUnlimited : "\(value)").tag(value)
+                            }
                         }
+                            .labelsHidden()
+                            .frame(width: 200)
+                        .disabled(!enabled)
                     }
-                    .disabled(!enabled)
                 }
 
                 // Its own section because it is the one setting here that keeps
                 // working with capture off: the panel entry stays, saying so,
                 // and still opens the saved items. Sitting among the disabled
                 // rows it read as one that had been missed.
-                Section {
-                    Toggle(text.showInPanel, isOn: $showInPanel)
+                NexSettingsGroup {
+                    NexToggleRow(title: text.showInPanel, icon: "rectangle.on.rectangle", isOn: $showInPanel)
                 }
 
                 clipboardAutoClearSection
             }
 
             if AppFeature.finderCutPaste.isAvailable {
-                Section {
-                    Toggle(text.pasteImageAsFile, isOn: $pasteImageAsFile)
+                NexSettingsGroup {
+                    NexToggleRow(title: text.pasteImageAsFile, icon: "doc.on.clipboard", subtitle: text.pasteImageAsFileCaption, isOn: $pasteImageAsFile)
                         .onChange(of: pasteImageAsFile) { _, _ in
                             FinderCutPaste.shared.syncWithPreferences()
                         }
-                    Text(text.pasteImageAsFileCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if pasteImageAsFile, !permissions.accessibility {
                         PermissionRow(kind: .accessibility)
                     }
@@ -112,22 +98,17 @@ struct ClipboardSettings: View {
             }
 
             if AppFeature.pastePlain.isAvailable {
-                Section {
-                    Toggle(l10n.s.pastePlainName, isOn: $pastePlainEnabled)
+                NexSettingsGroup {
+                    NexToggleRow(title: l10n.s.pastePlainName, icon: "doc.on.clipboard", subtitle: l10n.s.pastePlainCaption, isOn: $pastePlainEnabled)
                         .onChange(of: pastePlainEnabled) { _, _ in
                             PastePlainService.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.pastePlainCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     ShortcutPreferenceRow(role: .pastePlain,
                                           isEnabled: pastePlainEnabled) {
                         PastePlainService.shared.syncWithPreferences()
                     }
                     if pastePlainEnabled, pastePlain.shortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                     if pastePlainEnabled, !permissions.accessibility {
                         PermissionRow(kind: .accessibility)
@@ -142,7 +123,6 @@ struct ClipboardSettings: View {
                 clipboardStatsSection
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             limit = Defaults.sanitizedClipboardHistoryLimit(limit)
             autoClearDelay = Defaults.sanitizedClipboardAutoClearDelay(autoClearDelay)
@@ -164,8 +144,8 @@ struct ClipboardSettings: View {
 
     @ViewBuilder
     private var clipboardShortcutSection: some View {
-        Section(text.shortcut) {
-            Toggle(text.shortcut, isOn: $shortcutEnabled)
+        NexSettingsGroup(text.shortcut) {
+            NexToggleRow(title: text.shortcut, icon: "keyboard", isOn: $shortcutEnabled)
                 .onChange(of: shortcutEnabled) { _, _ in
                     ClipboardHistoryService.shared.syncHotkey()
                 }
@@ -176,13 +156,9 @@ struct ClipboardSettings: View {
                 ClipboardHistoryService.shared.syncHotkey()
             }
             if enabled, shortcutEnabled, history.shortcutRegistrationFailed {
-                Text(l10n.s.shortcutUnavailable)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
             }
-            Text(text.shortcutCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(text.shortcutCaption)
             Button {
                 ClipboardHistoryService.shared.showHistoryWindow()
             } label: {
@@ -197,9 +173,9 @@ struct ClipboardSettings: View {
     // someone who keeps no history is exactly who reaches for it.
     @ViewBuilder
     private var clipboardAutoClearSection: some View {
-        Section {
+        NexSettingsGroup {
             HStack {
-                Toggle(text.autoClearEnable, isOn: $autoClearOnDelay)
+                NexToggleRow(title: text.autoClearEnable, icon: "trash", isOn: $autoClearOnDelay)
                     .onChange(of: autoClearOnDelay) { _, _ in
                         ClipboardAutoClearService.shared.syncWithPreferences()
                     }
@@ -211,21 +187,18 @@ struct ClipboardSettings: View {
                     .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
-            Toggle(text.autoClearOnSleep, isOn: $autoClearOnSleep)
+            NexToggleRow(title: text.autoClearOnSleep, icon: "trash", isOn: $autoClearOnSleep)
                 .onChange(of: autoClearOnSleep) { _, _ in
                     ClipboardAutoClearService.shared.syncWithPreferences()
                 }
-            Toggle(text.autoClearOnDisplaySleep, isOn: $autoClearOnDisplaySleep)
+            NexToggleRow(title: text.autoClearOnDisplaySleep, icon: "trash", isOn: $autoClearOnDisplaySleep)
                 .onChange(of: autoClearOnDisplaySleep) { _, _ in
                     ClipboardAutoClearService.shared.syncWithPreferences()
                 }
-            Toggle(text.autoClearOnScreenLock, isOn: $autoClearOnScreenLock)
+            NexToggleRow(title: text.autoClearOnScreenLock, icon: "trash", subtitle: text.autoClearCaption, isOn: $autoClearOnScreenLock)
                 .onChange(of: autoClearOnScreenLock) { _, _ in
                     ClipboardAutoClearService.shared.syncWithPreferences()
                 }
-            Text(text.autoClearCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -239,7 +212,7 @@ struct ClipboardSettings: View {
     }()
 
     private var clipboardStatsSection: some View {
-            Section {
+            NexSettingsGroup {
                 HStack {
                     Text("\(history.pinnedEntries.count)")
                     Text(text.pinned)
