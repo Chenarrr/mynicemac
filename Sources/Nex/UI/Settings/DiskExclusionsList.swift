@@ -37,7 +37,7 @@ struct DiskExclusionsList: View {
                         Image(systemName: "minus.circle.fill")
                             .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .accessibilityLabel(strings.removeButton)
                 }
             }
@@ -57,7 +57,7 @@ struct DiskExclusionsList: View {
                         customDraft = ""
                         showingCustomField = false
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .controlSize(.small)
                 }
             } else {
