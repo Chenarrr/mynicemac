@@ -35,8 +35,8 @@ struct CommandBarSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.commandBar), subtitle: SettingsPageSubtitles.pageSubtitle(.commandBar)) {
+            NexSettingsGroup {
                 // One choice, open it or recenter it, so one row. Neither
                 // carries an icon: a ⌘ glyph in front of "Open the bar now"
                 // reads as the shortcut that opens it, which it is not.
@@ -74,14 +74,11 @@ struct CommandBarSettings: View {
                 // No callback: the bar reads this on every open, and opening
                 // Settings has already hidden it, so the two can never be on
                 // screen with a stale value between them.
-                Toggle(text.compactModeToggle, isOn: $compactMode)
-                Text(text.compactModeCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexToggleRow(title: text.compactModeToggle, icon: "text.alignleft", subtitle: text.compactModeCaption, isOn: $compactMode)
                 // Not the shared "Global shortcut" label the other feature
                 // pages use: this page already has an "open the bar" button at
                 // the top, so the toggle has to say which of the two it arms.
-                Toggle(text.shortcutToggle, isOn: $shortcutEnabled)
+                NexToggleRow(title: text.shortcutToggle, icon: "keyboard", isOn: $shortcutEnabled)
                     .onChange(of: shortcutEnabled) { _, _ in
                         CommandBarService.shared.syncWithPreferences()
                     }
@@ -89,26 +86,22 @@ struct CommandBarSettings: View {
                     CommandBarService.shared.syncWithPreferences()
                 }
                 if shortcutEnabled, service.shortcutRegistrationFailed {
-                    Text(l10n.s.shortcutUnavailable)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                 }
             } header: {
                 Text(text.pageTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 Button {
                     showsAppShortcuts = true
                 } label: {
                     Label(text.appCenterTitle, systemImage: "app.badge")
                 }
-                Text(text.appCenterCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(text.appCenterCaption)
             }
 
-            Section {
+            NexSettingsGroup {
                 ForEach(CommandBarSource.allCases) { source in
                     Toggle(isOn: binding(for: source)) {
                         Label(title(for: source), systemImage: source.symbolName)
@@ -118,19 +111,13 @@ struct CommandBarSettings: View {
             } header: {
                 Text(text.sourcesTitle)
             } footer: {
-                Text(text.sourcesCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(text.sourcesCaption)
             }
 
-            Section {
-                Text(text.filesCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup {
+                NexSettingsNote(text.filesCaption)
                 if fileScopes.isEmpty {
-                    Text(text.filesEmpty)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.filesEmpty)
                 }
                 ForEach(fileScopes, id: \.self) { scope in
                     HStack(spacing: 8) {
@@ -159,9 +146,7 @@ struct CommandBarSettings: View {
                 }
                 if showsFileOptions {
                     Group {
-                        Text(text.filesIgnoreCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(text.filesIgnoreCaption)
                         ForEach(fileIgnores, id: \.self) { pattern in
                             HStack(spacing: 8) {
                                 Image(systemName: "eye.slash")
@@ -193,11 +178,9 @@ struct CommandBarSettings: View {
                 Text(text.filesTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 if links.isEmpty {
-                    Text(text.linksEmpty)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.linksEmpty)
                 }
                 ForEach(links) { link in
                     HStack(spacing: 8) {
@@ -230,11 +213,9 @@ struct CommandBarSettings: View {
                 Text(text.linksTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 if boundRows.isEmpty {
-                    Text(text.rowShortcutsEmpty)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.rowShortcutsEmpty)
                 }
                 ForEach(boundRows, id: \.key) { entry in
                     HStack {
@@ -249,9 +230,7 @@ struct CommandBarSettings: View {
                         // A combination another app already holds never fires,
                         // and a row showing a dead key is worse than no key.
                         if service.refusedRowShortcutKeys.contains(entry.key) {
-                            Text(l10n.s.shortcutUnavailable)
-                                .font(.caption)
-                                .foregroundStyle(.orange)
+                            NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                         }
                         Button(text.removeButton) { removeRowShortcut(entry.key) }
                             .buttonStyle(.bordered)
@@ -262,11 +241,9 @@ struct CommandBarSettings: View {
                 Text(text.rowShortcutsTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 if named.isEmpty {
-                    Text(text.namedEmpty)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.namedEmpty)
                 }
                 ForEach(named, id: \.key) { entry in
                     HStack {
@@ -287,11 +264,9 @@ struct CommandBarSettings: View {
                 Text(text.namedTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 if pinned.isEmpty {
-                    Text(text.pinnedEmpty)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.pinnedEmpty)
                 }
                 ForEach(pinned, id: \.key) { entry in
                     HStack {
@@ -308,11 +283,9 @@ struct CommandBarSettings: View {
                 Text(text.pinnedTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 if hidden.isEmpty {
-                    Text(text.hiddenEmpty)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.hiddenEmpty)
                 }
                 ForEach(hidden, id: \.key) { entry in
                     HStack {
@@ -332,7 +305,6 @@ struct CommandBarSettings: View {
                 Text(text.hiddenTitle)
             }
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $showsAppShortcuts) {
             CommandBarAppShortcutsView()
         }
