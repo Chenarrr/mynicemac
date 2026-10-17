@@ -60,7 +60,7 @@ struct FanControlCurveEditor: View {
                     } label: {
                         Image(systemName: "minus.circle")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .foregroundStyle(.secondary)
                     .help(strings.removeSensor)
                     .accessibilityLabel(strings.removeSensor)
@@ -79,7 +79,7 @@ struct FanControlCurveEditor: View {
                 Text(strings.fanSpeed)
                 Spacer().frame(width: 20)
             }
-            .font(.system(size: 9.5))
+            .font(.system(size: 10))
             .foregroundStyle(.secondary)
 
             ForEach(curve.wrappedValue.points.indices, id: \.self) { pointIndex in
@@ -139,7 +139,7 @@ struct FanControlCurveEditor: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .bold))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .foregroundStyle(.secondary)
             .frame(width: 16)
             .help(strings.removePoint)
