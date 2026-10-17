@@ -24,9 +24,9 @@ struct DisplayArrangementView: View {
                         get: { isMirroring },
                         set: { on in _ = on ? service.mirrorAll() : service.extendAll() }
                     ))
-                    .toggleStyle(.switch)
+                    .toggleStyle(.nexSwitch)
                     .controlSize(.mini)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
 
                     Picker("Main display", selection: Binding(
                         get: { service.displays.first(where: \.isMain)?.id ?? 0 },
@@ -37,7 +37,7 @@ struct DisplayArrangementView: View {
                         }
                     }
                     .controlSize(.mini)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .help("The menu bar moves to this display.")
                 }
 
@@ -52,7 +52,7 @@ struct DisplayArrangementView: View {
                         }
                     }
                     .controlSize(.mini)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                 }
 
                 if let error = service.lastError {
