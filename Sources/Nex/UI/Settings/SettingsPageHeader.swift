@@ -12,25 +12,33 @@ struct SettingsPageHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: 28, weight: .bold))
+                .font(.system(size: 30, weight: .bold))
                 .contentTransition(.opacity)
             if let subtitle {
                 Text(subtitle)
-                    .font(.system(size: 13))
+                    .font(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Lines up with the section titles of the grouped forms below.
         .padding(.horizontal, 38)
-        .padding(.top, 22)
+        .padding(.top, 18)
         .padding(.bottom, 2)
     }
 }
 
 enum SettingsPageSubtitles {
     /// Pages that draw their own header.
-    static func drawsOwnHeader(_ page: SettingsPage) -> Bool { true }
+    /// Pages built on `NexSettingsPage`; every other page gets the shared
+    /// header from the shell.
+    static func drawsOwnHeader(_ page: SettingsPage) -> Bool {
+        switch page {
+        case .notch, .quickSwitch, .keySounds, .batteryCare, .about, .releaseNotes, .desktop, .shelf,
+             .general: true
+        default: false
+        }
+    }
 
     static func subtitle(for page: SettingsPage) -> String? {
         switch page {
