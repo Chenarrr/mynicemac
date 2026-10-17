@@ -321,6 +321,24 @@ enum DefaultsKey {
     static let nexfoldStartAngle = "nexfoldStartAngle"
     static let nexfoldFrost = "nexfoldFrost"
     static let nexfoldDarkness = "nexfoldDarkness"
+    static let notchEnabled = "notchEnabled"
+    static let notchScreen = "notchScreen"
+    static let notchHoverDelay = "notchHoverDelay"
+    static let notchHaptics = "notchHaptics"
+    static let notchBackground = "notchBackground"
+    static let notchTintStrength = "notchTintStrength"
+    static let notchGradientReach = "notchGradientReach"
+    static let notchClearBottom = "notchClearBottom"
+    static let notchGlassDepth = "notchGlassDepth"
+    static let notchModuleOrder = "notchModuleOrder"
+    static let notchHiddenModules = "notchHiddenModules"
+    static let notchMusicActivity = "notchMusicActivity"
+    static let notchHideInCaptures = "notchHideInCaptures"
+    static let notchFocusEndsAt = "notchFocusEndsAt"
+    static let notchFocusMinutes = "notchFocusMinutes"
+    static let notchFocusSessionsToday = "notchFocusSessionsToday"
+    static let notchFocusLastDay = "notchFocusLastDay"
+    static let notchFocusStreak = "notchFocusStreak"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
@@ -1365,6 +1383,20 @@ enum Defaults {
         DefaultsKey.nexfoldStartAngle: 92.0,
         DefaultsKey.nexfoldFrost: 125.0,
         DefaultsKey.nexfoldDarkness: 1.0,
+        DefaultsKey.notchEnabled: true,
+        DefaultsKey.notchScreen: "builtIn",
+        DefaultsKey.notchHoverDelay: 0.05,
+        DefaultsKey.notchHaptics: true,
+        DefaultsKey.notchBackground: "glass",
+        DefaultsKey.notchTintStrength: 1.0,
+        DefaultsKey.notchGradientReach: 0.6,
+        DefaultsKey.notchClearBottom: 0.3,
+        DefaultsKey.notchGlassDepth: 0.5,
+        DefaultsKey.notchModuleOrder: "",
+        DefaultsKey.notchHiddenModules: "",
+        DefaultsKey.notchMusicActivity: true,
+        DefaultsKey.notchHideInCaptures: false,
+        DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,
