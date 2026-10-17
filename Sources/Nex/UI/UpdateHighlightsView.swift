@@ -91,7 +91,7 @@ struct UpdateHighlightsView: View {
                 HStack(spacing: 6) {
                     ForEach(pages.indices, id: \.self) { dot in
                         Circle()
-                            .fill(dot == clamped ? Color.accentColor : Color.primary.opacity(0.18))
+                            .fill(dot == clamped ? Theme.accent : Color.primary.opacity(0.18))
                             .frame(width: 7, height: 7)
                     }
                 }
@@ -131,9 +131,9 @@ struct UpdateHighlightsView: View {
             UpdateHighlightArtwork(imageName: highlight.imageName, fallbackSymbol: highlight.symbol)
                 .frame(width: 500, height: 268)
                 .accessibilityHidden(true)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                         .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
                 }
                 .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
@@ -142,7 +142,7 @@ struct UpdateHighlightsView: View {
                 HStack(spacing: 7) {
                     Image(systemName: highlight.symbol)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
                     Text(highlight.title)
                         .font(.title3.weight(.semibold))
@@ -180,7 +180,7 @@ private struct UpdateHighlightArtwork: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color.accentColor.opacity(0.18),
+                colors: [Theme.accent.opacity(0.18),
                          Color.purple.opacity(0.08),
                          Color.primary.opacity(0.025)],
                 startPoint: .topLeading,
@@ -190,9 +190,9 @@ private struct UpdateHighlightArtwork: View {
                 Image(nsImage: image)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                             .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
                     }
                     .shadow(color: .black.opacity(0.24), radius: 10, y: 5)
