@@ -75,7 +75,7 @@ struct FeatureHubSettings: View {
                     HStack(spacing: 10) {
                         Image(systemName: "arrow.clockwise.circle.fill")
                             .font(.system(size: 22))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Theme.accent)
                         Text(hub.restartNote)
                             .font(.callout)
                             .fixedSize(horizontal: false, vertical: true)
@@ -86,7 +86,7 @@ struct FeatureHubSettings: View {
                         .buttonStyle(.borderedProminent)
                     }
                     .padding(.vertical, 4)
-                    .listRowBackground(Color.accentColor.opacity(0.12))
+                    .listRowBackground(Theme.accent.opacity(0.12))
                 }
             }
             if tab == .features {
@@ -266,7 +266,7 @@ private struct PresetCard: View {
             HStack(spacing: 6) {
                 Image(systemName: preset.symbolName)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
                 Text(name)
                     .font(.system(size: 12, weight: .semibold))
                     .lineLimit(1)
@@ -336,7 +336,7 @@ private struct FeatureHubRow: View {
                 } label: {
                     rowContent(showsChevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(accessibilityTitle). \(feature.hubDescription(hub))")
                 .accessibilityAddTraits(.isLink)
@@ -378,7 +378,7 @@ private struct FeatureHubRow: View {
         .padding(.vertical, 1)
         .overlay {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(Color.accentColor.opacity(isHighlighted ? 0.10 : 0))
+                .fill(Theme.accent.opacity(isHighlighted ? 0.10 : 0))
                 .allowsHitTesting(false)
         }
     }
@@ -405,7 +405,7 @@ private struct FeatureHubRow: View {
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.accentColor))
+                            .background(Capsule().fill(Theme.accent))
                             .accessibilityHidden(true)
                     }
                     ForEach(feature.permissions, id: \.self) { permission in
