@@ -90,7 +90,7 @@ struct AppBundleList<Accessory: View>: View {
                         Image(systemName: "minus.circle.fill")
                             .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .accessibilityLabel(removeLabel)
                 }
             }
