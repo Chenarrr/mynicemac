@@ -1259,16 +1259,13 @@ struct SwitcherSettings: View {
     }
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.switcher), subtitle: SettingsPageSubtitles.pageSubtitle(.switcher)) {
             if AppFeature.switcher.isAvailable {
-                Section(l10n.s.switcherSection) {
-                    Toggle(l10n.s.switcherEnable, isOn: $switcherEnabled)
+                NexSettingsGroup(l10n.s.switcherSection) {
+                    NexToggleRow(title: l10n.s.switcherEnable, icon: "power", subtitle: l10n.s.switcherEnableCaption, isOn: $switcherEnabled)
                         .onChange(of: switcherEnabled) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.switcherEnableCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     ShortcutPreferenceRow(role: .switcher,
                                           isEnabled: switcherEnabled,
                                           label: l10n.s.switcherShortcutHintApps) {
@@ -1279,18 +1276,14 @@ struct SwitcherSettings: View {
                                           label: l10n.s.switcherShortcutHintWindows) {
                         AppSwitcher.shared.syncWithPreferences()
                     }
-                    Text(l10n.s.switcherWindowShortcutCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.switcherWindowShortcutCaption)
                     Toggle(l10n.s.switcherTakeOverSystemShortcuts,
                            isOn: $switcherTakeOverSystemShortcuts)
                         .disabled(!switcherEnabled)
                         .onChange(of: switcherTakeOverSystemShortcuts) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.switcherTakeOverSystemShortcutsCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.switcherTakeOverSystemShortcutsCaption)
                     Text(String(format: l10n.s.switcherUsageHintFormat,
                                 GlobalShortcutRole.switcher.savedShortcut.displayString))
                         .font(.caption)
@@ -1310,20 +1303,14 @@ struct SwitcherSettings: View {
                     }
                     SettingsCaptionText(l10n.s.switcherAppearanceDelayCaption)
 
-                    Toggle(l10n.s.switcherSearchPin, isOn: $switcherSearchPinEnabled)
+                    NexToggleRow(title: l10n.s.switcherSearchPin, icon: "magnifyingglass", subtitle: l10n.s.switcherSearchPinCaption, isOn: $switcherSearchPinEnabled)
                         .disabled(!switcherEnabled)
-                    Text(l10n.s.switcherSearchPinCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
-                    Toggle(l10n.s.switcherSimpleMode, isOn: $switcherSimpleMode)
+                    NexToggleRow(title: l10n.s.switcherSimpleMode, icon: "slider.horizontal.3", subtitle: l10n.s.switcherSimpleModeCaption, isOn: $switcherSimpleMode)
                         .disabled(!switcherEnabled)
                         .onChange(of: switcherSimpleMode) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.switcherSimpleModeCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
                     Toggle(String(format: l10n.s.switcherIconRowMode, switcherShortcutDisplayString),
                            isOn: $switcherIconRowMode)
@@ -1331,62 +1318,62 @@ struct SwitcherSettings: View {
                         .onChange(of: switcherIconRowMode) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.switcherIconRowModeCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.switcherIconRowModeCaption)
 
                     if switcherSimpleMode || switcherIconRowMode {
                         Toggle(l10n.s.switcherShowShortcutHints,
                                isOn: $switcherShowShortcutHints)
                             .disabled(!switcherEnabled)
-                        Text(l10n.s.switcherShowShortcutHintsCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(l10n.s.switcherShowShortcutHintsCaption)
                     }
 
-                    Toggle(l10n.s.switcherMergeTabs, isOn: $switcherMergeTabs)
+                    NexToggleRow(title: l10n.s.switcherMergeTabs, icon: "slider.horizontal.3", subtitle: l10n.s.switcherMergeTabsCaption, isOn: $switcherMergeTabs)
                         .disabled(!switcherEnabled)
-                    Text(l10n.s.switcherMergeTabsCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
-                    Picker(l10n.s.switcherMinimizedPlacementLabel, selection: $switcherMinimizedPlacement) {
-                        Text(l10n.s.switcherMinimizedPlacementNormal).tag(WindowSwitchMinimizedPlacement.normal.rawValue)
-                        Text(l10n.s.switcherMinimizedPlacementEnd).tag(WindowSwitchMinimizedPlacement.end.rawValue)
-                        Text(l10n.s.switcherMinimizedPlacementHidden).tag(WindowSwitchMinimizedPlacement.hidden.rawValue)
-                    }
-                    .disabled(!switcherEnabled)
-                    .onChange(of: switcherMinimizedPlacement) { _, _ in
-                        AppSwitcher.shared.syncWithPreferences()
+                    NexSettingsRow(l10n.s.switcherMinimizedPlacementLabel, icon: "slider.horizontal.3") {
+
+                        Picker("", selection: $switcherMinimizedPlacement) {
+                            Text(l10n.s.switcherMinimizedPlacementNormal).tag(WindowSwitchMinimizedPlacement.normal.rawValue)
+                            Text(l10n.s.switcherMinimizedPlacementEnd).tag(WindowSwitchMinimizedPlacement.end.rawValue)
+                            Text(l10n.s.switcherMinimizedPlacementHidden).tag(WindowSwitchMinimizedPlacement.hidden.rawValue)
+                        }
+
+                            .labelsHidden()
+
+                            .frame(width: 200)
+                        .disabled(!switcherEnabled)
+                        .onChange(of: switcherMinimizedPlacement) { _, _ in
+                            AppSwitcher.shared.syncWithPreferences()
+                        }
+
                     }
 
-                    Toggle(l10n.s.switcherShowFullscreenWindows, isOn: $switcherShowFullscreenWindows)
+                    NexToggleRow(title: l10n.s.switcherShowFullscreenWindows, icon: "macwindow", isOn: $switcherShowFullscreenWindows)
                         .disabled(!switcherEnabled)
                         .onChange(of: switcherShowFullscreenWindows) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
 
-                    Picker(l10n.s.switcherScreenPlacementLabel, selection: $switcherScreenPlacement) {
-                        Text(l10n.s.switcherScreenPlacementPointer).tag(SwitcherScreenPlacement.pointer.rawValue)
-                        Text(l10n.s.switcherScreenPlacementMenuBar).tag(SwitcherScreenPlacement.menuBar.rawValue)
-                        Text(l10n.s.switcherScreenPlacementActiveWindow).tag(SwitcherScreenPlacement.activeWindow.rawValue)
+                    NexSettingsRow(l10n.s.switcherScreenPlacementLabel, icon: "display", subtitle: l10n.s.switcherScreenPlacementCaption) {
+
+                        Picker("", selection: $switcherScreenPlacement) {
+                            Text(l10n.s.switcherScreenPlacementPointer).tag(SwitcherScreenPlacement.pointer.rawValue)
+                            Text(l10n.s.switcherScreenPlacementMenuBar).tag(SwitcherScreenPlacement.menuBar.rawValue)
+                            Text(l10n.s.switcherScreenPlacementActiveWindow).tag(SwitcherScreenPlacement.activeWindow.rawValue)
+                        }
+
+                            .labelsHidden()
+
+                            .frame(width: 200)
+                        .disabled(!switcherEnabled)
+
                     }
-                    .disabled(!switcherEnabled)
-                    Text(l10n.s.switcherScreenPlacementCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
-                    Toggle(l10n.s.switcherCurrentDisplayOnly, isOn: $switcherCurrentDisplayOnly)
+                    NexToggleRow(title: l10n.s.switcherCurrentDisplayOnly, icon: "display", subtitle: l10n.s.switcherCurrentDisplayOnlyCaption, isOn: $switcherCurrentDisplayOnly)
                         .disabled(!switcherEnabled)
-                    Text(l10n.s.switcherCurrentDisplayOnlyCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
-                    Toggle(l10n.s.switcherCurrentSpaceOnly, isOn: $switcherCurrentSpaceOnly)
+                    NexToggleRow(title: l10n.s.switcherCurrentSpaceOnly, icon: "square.split.2x1", subtitle: l10n.s.switcherCurrentSpaceOnlyCaption, isOn: $switcherCurrentSpaceOnly)
                         .disabled(!switcherEnabled)
-                    Text(l10n.s.switcherCurrentSpaceOnlyCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
                     Picker(l10n.s.switcherWindowlessApps,
                            selection: switcherWindowlessAppsSelection) {
@@ -1395,17 +1382,15 @@ struct SwitcherSettings: View {
                         Text(l10n.s.switcherWindowlessAppsAll).tag(SwitcherWindowlessApps.all.rawValue)
                     }
                     .disabled(!switcherEnabled || switcherTakeOverSystemShortcuts)
-                    Text(l10n.s.switcherWindowlessAppsCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.switcherWindowlessAppsCaption)
                     SwitcherAppRulesList()
                 }
                 .settingsSectionAnchor(.switcher)
             }
             if AppFeature.dockPreview.isAvailable {
-                Section {
+                NexSettingsGroup {
                     do {
-                        Toggle(l10n.s.dockPreviewEnable, isOn: $dockPreviewEnabled)
+                        NexToggleRow(title: l10n.s.dockPreviewEnable, icon: "eye", isOn: $dockPreviewEnabled)
                             .onChange(of: dockPreviewEnabled) { _, _ in
                                 DockPreviewService.shared.syncWithPreferences()
                             }
@@ -1454,31 +1439,22 @@ struct SwitcherSettings: View {
             // it gets its own section here. It used to sit under the Dock Preview
             // header, which named one feature over the controls of two.
             if AppFeature.dockClick.isAvailable {
-                Section {
+                NexSettingsGroup {
                     do {
-                        Toggle(l10n.s.dockClickMinimize, isOn: $dockClickMinimize)
+                        NexToggleRow(title: l10n.s.dockClickMinimize, icon: "cursorarrow.click", subtitle: l10n.s.dockClickMinimizeCaption, isOn: $dockClickMinimize)
                             .onChange(of: dockClickMinimize) { _, enabled in
                                 if enabled { dockClickHide = false }
                                 DockClickService.shared.syncWithPreferences()
                             }
-                        Text(l10n.s.dockClickMinimizeCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Toggle(l10n.s.dockClickHide, isOn: $dockClickHide)
+                        NexToggleRow(title: l10n.s.dockClickHide, icon: "cursorarrow.click", subtitle: l10n.s.dockClickHideCaption, isOn: $dockClickHide)
                             .onChange(of: dockClickHide) { _, enabled in
                                 if enabled { dockClickMinimize = false }
                                 DockClickService.shared.syncWithPreferences()
                             }
-                        Text(l10n.s.dockClickHideCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Toggle(l10n.s.dockClickCycleWindows, isOn: $dockClickCycleWindows)
+                        NexToggleRow(title: l10n.s.dockClickCycleWindows, icon: "cursorarrow.click", subtitle: l10n.s.dockClickCycleWindowsCaption, isOn: $dockClickCycleWindows)
                             .onChange(of: dockClickCycleWindows) { _, _ in
                                 DockClickService.shared.syncWithPreferences()
                             }
-                        Text(l10n.s.dockClickCycleWindowsCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
                 } header: {
                     Text(FeatureStrings.hub(l10n.language).titleDockClick)
@@ -1486,19 +1462,21 @@ struct SwitcherSettings: View {
                 .settingsSectionAnchor(.dockClick)
             }
             if AppFeature.switcher.isAvailable || AppFeature.dockPreview.isAvailable {
-                Section {
-                    Picker(l10n.s.previewSizeLabel, selection: $previewSize) {
-                        Text(l10n.s.previewSizeSmall).tag("small")
-                        Text(l10n.s.previewSizeNormal).tag("normal")
-                        Text(l10n.s.previewSizeLarge).tag("large")
-                        Text(l10n.s.previewSizeXLarge).tag("xlarge")
+                NexSettingsGroup {
+                    NexSettingsRow(l10n.s.previewSizeLabel, icon: "eye") {
+                        Picker("", selection: $previewSize) {
+                            Text(l10n.s.previewSizeSmall).tag("small")
+                            Text(l10n.s.previewSizeNormal).tag("normal")
+                            Text(l10n.s.previewSizeLarge).tag("large")
+                            Text(l10n.s.previewSizeXLarge).tag("xlarge")
+                        }
+                            .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .onChange(of: previewSize) { _, _ in
+                            AppSwitcher.shared.syncWithPreferences()
+                        }
                     }
-                    .pickerStyle(.segmented)
-                    .onChange(of: previewSize) { _, _ in
-                        AppSwitcher.shared.syncWithPreferences()
-                    }
-                    Toggle(l10n.s.minimalWindowPreviews, isOn: $minimalPreviews)
-                    SettingsCaptionText(l10n.s.minimalWindowPreviewsCaption)
+                    NexToggleRow(title: l10n.s.minimalWindowPreviews, icon: "eye", subtitle: l10n.s.minimalWindowPreviewsCaption, isOn: $minimalPreviews)
                     WindowPreviewExclusionsList()
                 } header: {
                     Text(FeatureStrings.windowPreviewExclusions(l10n.language).sectionTitle)
@@ -1506,7 +1484,7 @@ struct SwitcherSettings: View {
             }
             if switcherEngaged || dockPreviewEngaged {
                 if !permissions.accessibility {
-                    Section(l10n.s.permissionRequired) {
+                    NexSettingsGroup(l10n.s.permissionRequired) {
                         PermissionRow(kind: .accessibility)
                     }
                 }
@@ -1514,13 +1492,12 @@ struct SwitcherSettings: View {
                    SwitcherSupport.needsScreenRecording(switcherEnabled: switcherEngaged,
                                                         simpleMode: switcherSimpleMode,
                                                         dockPreviewEnabled: dockPreviewEngaged) {
-                    Section {
+                    NexSettingsGroup {
                         PermissionRow(kind: .screenRecording)
                     }
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     private var dockPreviewCaption: String {
