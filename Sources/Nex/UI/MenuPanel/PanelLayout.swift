@@ -252,9 +252,9 @@ struct PanelSection<Content: View>: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
             } else {
-                sectionTitle(title)
+                // The panel's toolbar already names the section in front.
                 Spacer(minLength: 0)
             }
             if supportsEditing {
@@ -283,7 +283,7 @@ struct PanelSection<Content: View>: View {
         Button(action: toggleEditing) {
             if isEditing {
                 Label("OK", systemImage: "checkmark")
-                    .font(.system(size: 10.5, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .labelStyle(.titleAndIcon)
                     .padding(.horizontal, 8)
                     .frame(height: 24)
@@ -295,11 +295,11 @@ struct PanelSection<Content: View>: View {
                     .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .foregroundStyle(isEditing ? Color.white : Color.secondary)
         .background(
             RoundedRectangle(cornerRadius: isEditing ? 8 : 6, style: .continuous)
-                .fill(isEditing ? Color.accentColor : Color.clear)
+                .fill(isEditing ? Theme.accent : Color.clear)
         )
         .help(isEditing ? l10n.s.uninstallerDoneTitle : l10n.s.menuEdit)
     }
@@ -309,11 +309,11 @@ struct PanelSection<Content: View>: View {
             action()
         } label: {
             Image(systemName: "arrow.counterclockwise")
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.system(size: 11, weight: .semibold))
                 .frame(width: 22, height: 22)
                 .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
         .background(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -404,14 +404,14 @@ struct PanelInlineHideButton: View {
         } label: {
             Image(systemName: isVisible ? "eye.slash.fill" : "eye.fill")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(isVisible ? Color.secondary : Color.accentColor)
+                .foregroundStyle(isVisible ? Color.secondary : Theme.accent)
                 .frame(width: 24, height: 22)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill((isVisible ? Color.primary : Color.accentColor).opacity(0.10))
+                        .fill((isVisible ? Color.primary : Theme.accent).opacity(0.10))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(isVisible ? l10n.s.panelHideItem : l10n.s.panelShowItem)
         .accessibilityLabel(isVisible ? l10n.s.panelHideItem : l10n.s.panelShowItem)
     }
@@ -422,7 +422,7 @@ struct PanelHiddenBadge: View {
 
     var body: some View {
         Label(l10n.s.panelHiddenItem, systemImage: "eye.slash.fill")
-            .font(.system(size: 9.5, weight: .bold))
+            .font(.system(size: 10, weight: .bold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
