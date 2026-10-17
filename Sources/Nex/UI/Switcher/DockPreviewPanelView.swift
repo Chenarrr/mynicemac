@@ -168,13 +168,13 @@ private struct DockPreviewPanelContent: View {
         .frame(width: stacksVertically ? DockPreviewSupport.cardWidth
                    + DockPreviewSupport.panelPadding * 2 : nil,
                height: stacksVertically ? nil : cardRunHeight)
-        .background(HUDBackdrop(cornerRadius: 18,
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(18),
                                 opacity: DockPreviewSupport.sanitizedBackgroundOpacity(backgroundOpacity)))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous))
         // The hairline keeps its full strength as the material fades: it is what
         // still draws the panel's shape once the frost stops doing it.
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
                 .strokeBorder(minimalPreviews ? Color.clear : Color.white.opacity(0.12), lineWidth: 1)
         )
     }
@@ -228,8 +228,8 @@ private struct DockPreviewPanelContent: View {
                         .font(.system(size: 12, weight: .semibold))
                         .frame(width: 22, height: 20)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.accentColor)
+                .buttonStyle(.nexPress)
+                .foregroundStyle(Theme.accent)
                 .help(l10n.s.dockPreviewUnpinPanel)
                 .accessibilityLabel(l10n.s.dockPreviewUnpinPanel)
                 Button {
@@ -239,7 +239,7 @@ private struct DockPreviewPanelContent: View {
                         .font(.system(size: 11, weight: .bold))
                         .frame(width: 20, height: 20)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .foregroundStyle(Color.secondary)
                 .help(l10n.s.dockPreviewClosePanel)
                 .accessibilityLabel(l10n.s.dockPreviewClosePanel)
@@ -328,7 +328,7 @@ private struct DockPreviewPanelContent: View {
                 .help(l10n.s.dockPreviewNextWindow)
                 .accessibilityLabel(l10n.s.dockPreviewNextWindow)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .foregroundStyle(Color.secondary)
             .padding(.horizontal, 3)
             .padding(.vertical, 1)
@@ -394,7 +394,7 @@ private struct DockPreviewCard: View {
     var body: some View {
         VStack(spacing: DockPreviewSupport.cardTitleSpacing) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .fill(minimalPreviews ? Color.clear : Color.white.opacity(0.06))
 
                 if let preview {
@@ -461,16 +461,16 @@ private struct DockPreviewCard: View {
         // the card instead put every child in the transaction, so arriving on a
         // card re-composited the shadowed app badge and it blinked once.
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .fill(isSelected ? Color.white.opacity(0.14) : Color.clear)
                 .animation(.spring(response: 0.2, dampingFraction: 0.82), value: isSelected)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
+                .strokeBorder(isSelected ? Theme.accent : Color.clear, lineWidth: 2)
                 .animation(.spring(response: 0.2, dampingFraction: 0.82), value: isSelected)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .overlay {
             if window.windowID != nil {
                 DockPreviewMiddleClick(onClose: onMiddleClick)
@@ -540,7 +540,7 @@ private struct DockPreviewCard: View {
                     .foregroundStyle(.primary)
                 if let subtitle = window.displaySubtitle {
                     Text(subtitle)
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .foregroundStyle(.secondary)
@@ -598,7 +598,7 @@ private struct DockPreviewCard: View {
                 .frame(width: 16, height: 16)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .opacity(showsPreviewControls ? 1 : 0)
         .allowsHitTesting(showsPreviewControls)
         .onHover { isCloseHovering = $0 }
@@ -622,7 +622,7 @@ private struct DockPreviewCard: View {
                 .frame(width: 16, height: 16)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .opacity(showsPreviewControls && !window.isFullscreen ? 1 : 0)
         .allowsHitTesting(showsPreviewControls && !window.isFullscreen)
         .onHover { isMinimizeHovering = $0 }
