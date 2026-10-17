@@ -57,34 +57,33 @@ struct RadialMenuSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(text.enableLabel, isOn: $enabled)
-                Text(text.hubDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.radialMenu), subtitle: SettingsPageSubtitles.pageSubtitle(.radialMenu)) {
+            NexSettingsGroup {
+                NexToggleRow(title: text.enableLabel, icon: "text.alignleft", subtitle: text.hubDescription, isOn: $enabled)
                 if service.registrationFailed {
-                    Text(l10n.s.shortcutInvalid)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(l10n.s.shortcutInvalid, color: .orange)
                 }
-                Picker(text.activationModeLabel, selection: $activationModeRaw) {
-                    Text(text.activationModePressOrHold)
-                        .tag(RadialMenuActivationMode.pressOrHold.rawValue)
-                    Text(text.activationModePress)
-                        .tag(RadialMenuActivationMode.press.rawValue)
-                    Text(text.activationModeHold)
-                        .tag(RadialMenuActivationMode.hold.rawValue)
+                NexSettingsRow(text.activationModeLabel, icon: "text.alignleft", subtitle: text.activationModeCaption) {
+                    Picker("", selection: $activationModeRaw) {
+                        Text(text.activationModePressOrHold)
+                            .tag(RadialMenuActivationMode.pressOrHold.rawValue)
+                        Text(text.activationModePress)
+                            .tag(RadialMenuActivationMode.press.rawValue)
+                        Text(text.activationModeHold)
+                            .tag(RadialMenuActivationMode.hold.rawValue)
+                    }
+                        .labelsHidden()
+                        .frame(width: 200)
+                    .disabled(!enabled)
                 }
-                .disabled(!enabled)
-                Text(text.activationModeCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Picker(text.positionLabel, selection: $atPointer) {
-                    Text(text.positionPointer).tag(true)
-                    Text(text.positionCenter).tag(false)
+                NexSettingsRow(text.positionLabel, icon: "text.alignleft") {
+                    Picker("", selection: $atPointer) {
+                        Text(text.positionPointer).tag(true)
+                        Text(text.positionCenter).tag(false)
+                    }
+                        .labelsHidden()
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
                 Button(text.tryButton) {
                     RadialMenuService.shared.presentPreview(for: selectedProfile)
                 }
@@ -93,7 +92,7 @@ struct RadialMenuSettings: View {
             }
 
             if RadialMenuSupport.needsAccessibility(profiles), !permissions.accessibility {
-                Section {
+                NexSettingsGroup {
                     PermissionRow(kind: .accessibility)
                     Text(RadialMenuSupport.usesWindowLayout(currentProfileItems)
                          ? FeatureStrings.windowLayout(l10n.language).missingPermission
@@ -103,14 +102,14 @@ struct RadialMenuSettings: View {
                 }
             }
 
-            Section {
+            NexSettingsGroup {
                 profileManagementRow
                 profileConfigurationRows
             } header: {
                 Text(text.profilesHeader)
             }
 
-            Section {
+            NexSettingsGroup {
                 RadialMenuVisualCanvas(
                     items: level,
                     profileColor: selectedProfile.color.color(for: colorScheme),
@@ -126,9 +125,7 @@ struct RadialMenuSettings: View {
                 )
                 .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
 
-                Text(text.canvasHint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(text.canvasHint)
 
                 if level.count < RadialMenuSupport.maxItemsPerWheel {
                     Button {
@@ -151,9 +148,7 @@ struct RadialMenuSettings: View {
                         .foregroundStyle(Theme.accent)
                     }
                     if level.isEmpty {
-                        Text(text.emptyCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(text.emptyCaption)
                     }
                     ForEach(level) { item in
                         RadialItemRow(item: item,
@@ -170,12 +165,9 @@ struct RadialMenuSettings: View {
             } header: {
                 Text(text.actionsHeader)
             } footer: {
-                Text(level.count >= RadialMenuSupport.maxItemsPerWheel ? text.limitCaption : text.hubDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(level.count >= RadialMenuSupport.maxItemsPerWheel ? text.limitCaption : text.hubDescription)
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             if selectedProfileID == nil || !profiles.contains(where: { $0.id == selectedProfileID }) {
                 selectedProfileID = profiles.first?.id
