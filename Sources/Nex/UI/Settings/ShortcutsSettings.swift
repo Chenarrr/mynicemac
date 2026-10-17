@@ -33,15 +33,13 @@ struct ShortcutsSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Text(l10n.s.shortcutsPageCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.shortcuts), subtitle: SettingsPageSubtitles.pageSubtitle(.shortcuts)) {
+            NexSettingsGroup {
+                NexSettingsNote(l10n.s.shortcutsPageCaption)
             }
 
             ForEach(visibleGroups, id: \.self) { group in
-                Section(groupTitle(group)) {
+                NexSettingsGroup(groupTitle(group)) {
                     ForEach(featuresWithShortcuts(in: group), id: \.self) { feature in
                         if feature == .screenshot {
                             captureGroupRows
@@ -56,20 +54,17 @@ struct ShortcutsSettings: View {
             }
 
             if AppFeature.commandBar.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         showsAppShortcuts = true
                     } label: {
                         Label(FeatureStrings.commandBar(l10n.language).appCenterTitle,
                               systemImage: "app.badge")
                     }
-                    Text(FeatureStrings.commandBar(l10n.language).appCenterCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(FeatureStrings.commandBar(l10n.language).appCenterCaption)
                 }
             }
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $showsAppShortcuts) {
             CommandBarAppShortcutsView()
         }
