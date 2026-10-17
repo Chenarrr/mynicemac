@@ -43,7 +43,7 @@ struct CommandBarAppShortcutsView: View {
                         Button { query = "" } label: {
                             Image(systemName: "xmark.circle.fill")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .accessibilityLabel(text.removeButton)
                     }
                 }
@@ -93,7 +93,7 @@ struct CommandBarAppShortcutsView: View {
                         service.togglePin(entry)
                     } label: {
                         Image(systemName: pinned ? "pin.fill" : "pin")
-                            .foregroundStyle(pinned ? Color.accentColor : Color.secondary)
+                            .foregroundStyle(pinned ? Theme.accent : Color.secondary)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderless)
