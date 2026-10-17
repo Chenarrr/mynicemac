@@ -31,10 +31,11 @@ struct DesktopSettings: View {
     }
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: "Desktop",
+                        subtitle: SettingsPageSubtitles.subtitle(for: .desktop) ?? "") {
             if AppFeature.nexpad.isAvailable {
-                Section("Nexpad") {
-                    Toggle("Open with a shortcut", isOn: $nexpadShortcutEnabled)
+                NexSettingsGroup("Nexpad") {
+                    NexToggleRow(title: "Open with a shortcut", icon: "keyboard", isOn: $nexpadShortcutEnabled)
                         .onChange(of: nexpadShortcutEnabled) { _, _ in NexpadService.shared.syncWithPreferences() }
                     shortcutRow(shortcut: nexpadShortcut, enabled: nexpadShortcutEnabled,
                                 role: .nexpad, error: $nexpadError,
@@ -42,23 +43,30 @@ struct DesktopSettings: View {
                                 reset: { nexpadShortcutRaw = GlobalShortcut.nexpadDefault.storageValue
                                          NexpadService.shared.syncWithPreferences() },
                                 isDefault: nexpadShortcut == .nexpadDefault)
-                    Toggle("Extra menu bar button", isOn: $nexpadMenuBarButton)
+                    NexToggleRow(title: "Extra menu bar button", icon: "menubar.rectangle",
+                                 subtitle: "Nexpad opens its own settings from the grid. This adds an icon beside Nex.",
+                                 isOn: $nexpadMenuBarButton)
                         .onChange(of: nexpadMenuBarButton) { _, _ in NexpadService.shared.syncWithPreferences() }
-                    Text("Nexpad opens its own settings from the grid. This adds an icon beside Nex.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Button("Open Nexpad") { NexpadService.shared.show() }
+                    NexSettingsRow("Open Nexpad", icon: "square.grid.3x3") {
+                        Button("Open Nexpad") { NexpadService.shared.show() }
+                    }
                 }
             }
 
             if AppFeature.nexwall.isAvailable {
-                Section("Nexwall") {
+                NexSettingsGroup("Nexwall") {
                     if let reason = nexwall.blockedReason {
-                        Text(reason).font(.caption).foregroundStyle(.orange)
+                        NexSettingsRow("Play wallpapers", icon: "exclamationmark.triangle", subtitle: reason) {
+                            EmptyView()
+                        }
+                        .foregroundStyle(.orange)
                     } else if let model = nexwall.model {
-                        Toggle("Play wallpapers", isOn: Binding(get: { model.isEnabled },
-                                                                set: { model.setEnabled($0) }))
+                        NexToggleRow(title: "Play wallpapers", icon: "play.rectangle",
+                                     isOn: Binding(get: { model.isEnabled },
+                                                   set: { model.setEnabled($0) }))
                     }
-                    Toggle("Play or pause with a shortcut", isOn: $nexwallShortcutEnabled)
+                    NexToggleRow(title: "Play or pause with a shortcut", icon: "keyboard",
+                                 isOn: $nexwallShortcutEnabled)
                         .onChange(of: nexwallShortcutEnabled) { _, _ in NexwallService.shared.syncWithPreferences() }
                     shortcutRow(shortcut: nexwallShortcut, enabled: nexwallShortcutEnabled,
                                 role: .nexwall, error: $nexwallError,
@@ -66,61 +74,72 @@ struct DesktopSettings: View {
                                 reset: { nexwallShortcutRaw = GlobalShortcut.nexwallDefault.storageValue
                                          NexwallService.shared.syncWithPreferences() },
                                 isDefault: nexwallShortcut == .nexwallDefault)
-                    Button("Open Nexwall") { NexwallService.shared.show() }
-                    Text("Import wallpapers and choose one per display in the Nexwall window.")
-                        .font(.caption).foregroundStyle(.secondary)
+                    NexSettingsRow("Open Nexwall", icon: "photo.on.rectangle",
+                                   subtitle: "Import wallpapers and choose one per display in the Nexwall window.") {
+                        Button("Open Nexwall") { NexwallService.shared.show() }
+                    }
                 }
             }
 
             if AppFeature.nexfold.isAvailable {
-                Section("Nexfold") {
-                    Toggle("Fold the screen as the lid closes", isOn: $nexfoldEnabled)
+                NexSettingsGroup("Nexfold") {
+                    NexToggleRow(title: "Fold the screen as the lid closes", icon: "laptopcomputer",
+                                 isOn: $nexfoldEnabled)
                         .onChange(of: nexfoldEnabled) { _, _ in NexfoldService.shared.syncWithPreferences() }
                     switch nexfold.status {
                     case .noSensor:
-                        Text("This Mac has no lid angle sensor. Nexfold needs a MacBook Air (M2 or later), a 14/16-inch MacBook Pro (2021 or later) or the 2019 16-inch MacBook Pro.")
-                            .font(.caption).foregroundStyle(.orange)
+                        NexSettingsRow("No lid angle sensor", icon: "exclamationmark.triangle",
+                                       subtitle: "This Mac has no lid angle sensor. Nexfold needs a MacBook Air (M2 or later), a 14/16-inch MacBook Pro (2021 or later) or the 2019 16-inch MacBook Pro.") {
+                            EmptyView()
+                        }
+                        .foregroundStyle(.orange)
                     case .needsPermission:
-                        HStack {
-                            Text("Screen Recording is needed to see the desktop it folds. Nothing is stored.")
-                                .font(.caption).foregroundStyle(.orange)
-                            Spacer()
+                        NexSettingsRow("Screen Recording", icon: "exclamationmark.triangle",
+                                       subtitle: "Screen Recording is needed to see the desktop it folds. Nothing is stored.") {
                             Button("Grant…") { permissions.requestScreenRecording() }
                         }
+                        .foregroundStyle(.orange)
                     case .ready, .off:
                         EmptyView()
                     }
-                    LabeledContent("Starts at") {
-                        Slider(value: $nexfoldStartAngle, in: 60...120, step: 1) { Text("Starts at") }
-                            .frame(width: 180)
-                        Text("\(Int(nexfoldStartAngle))°").monospacedDigit().frame(width: 40, alignment: .trailing)
-                    }
-                    LabeledContent("Frost") {
-                        Slider(value: $nexfoldFrost, in: 0...250, step: 5) { Text("Frost") }
-                            .frame(width: 180)
-                        Text("\(Int(nexfoldFrost))").monospacedDigit().frame(width: 40, alignment: .trailing)
-                    }
-                    LabeledContent("Darkness") {
-                        Slider(value: $nexfoldDarkness, in: 0...1, step: 0.05) { Text("Darkness") }
-                            .frame(width: 180)
-                        Text("\(Int(nexfoldDarkness * 100))%").monospacedDigit().frame(width: 40, alignment: .trailing)
-                    }
-                    HStack {
-                        Button("Preview Fold") { NexfoldService.shared.preview() }
-                            .disabled(nexfold.status != .ready || nexfold.isActive)
-                        if nexfold.sensorAvailable {
-                            Text("Lid at \(Int(nexfold.angle))°").font(.caption).foregroundStyle(.secondary)
+                    NexSettingsRow("Starts at", icon: "angle") {
+                        sliderControl("\(Int(nexfoldStartAngle))°") {
+                            Slider(value: $nexfoldStartAngle, in: 60...120, step: 1) { Text("Starts at") }
                         }
                     }
-                    Text("Close the lid slowly to see it. Preview plays one close-and-reopen without touching the lid.")
-                        .font(.caption).foregroundStyle(.secondary)
+                    NexSettingsRow("Frost", icon: "snowflake") {
+                        sliderControl("\(Int(nexfoldFrost))") {
+                            Slider(value: $nexfoldFrost, in: 0...250, step: 5) { Text("Frost") }
+                        }
+                    }
+                    NexSettingsRow("Darkness", icon: "moon") {
+                        sliderControl("\(Int(nexfoldDarkness * 100))%") {
+                            Slider(value: $nexfoldDarkness, in: 0...1, step: 0.05) { Text("Darkness") }
+                        }
+                    }
+                    NexSettingsRow("Preview Fold", icon: "play.circle",
+                                   subtitle: "Close the lid slowly to see it. Preview plays one close-and-reopen without touching the lid.") {
+                        HStack {
+                            if nexfold.sensorAvailable {
+                                Text("Lid at \(Int(nexfold.angle))°").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Button("Preview Fold") { NexfoldService.shared.preview() }
+                                .disabled(nexfold.status != .ready || nexfold.isActive)
+                        }
+                    }
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             NexwallService.shared.syncWithPreferences()
             NexfoldService.shared.syncWithPreferences()
+        }
+    }
+
+    private func sliderControl<S: View>(_ value: String, @ViewBuilder slider: () -> S) -> some View {
+        HStack(spacing: 12) {
+            slider().labelsHidden().frame(width: 180)
+            Text(value).monospacedDigit().frame(width: 40, alignment: .trailing)
         }
     }
 
@@ -132,36 +151,39 @@ struct DesktopSettings: View {
                              save: @escaping (GlobalShortcut) -> Void,
                              reset: @escaping () -> Void,
                              isDefault: Bool) -> some View {
-        HStack(spacing: 8) {
-            Text("Shortcut")
-            Spacer()
-            ShortcutRecorderButton(
-                shortcut: shortcut,
-                isEnabled: enabled,
-                waitingTitle: l10n.s.shortcutPressKeys,
-                notCapturedAction: { error.wrappedValue = l10n.s.shortcutNotCaptured },
-                recordingChanged: { recording in if recording { error.wrappedValue = nil } },
-                invalidAction: { error.wrappedValue = l10n.s.shortcutInvalid },
-                captureAction: { candidate in
-                    if let conflict = GlobalShortcutRole.conflict(for: candidate, excluding: role) {
-                        error.wrappedValue = String(format: l10n.s.shortcutConflictFormat, conflict.title(l10n.s))
-                        return
+        VStack(alignment: .leading, spacing: 0) {
+            NexSettingsRow("Shortcut", icon: "command") {
+                HStack(spacing: 8) {
+                ShortcutRecorderButton(
+                    shortcut: shortcut,
+                    isEnabled: enabled,
+                    waitingTitle: l10n.s.shortcutPressKeys,
+                    notCapturedAction: { error.wrappedValue = l10n.s.shortcutNotCaptured },
+                    recordingChanged: { recording in if recording { error.wrappedValue = nil } },
+                    invalidAction: { error.wrappedValue = l10n.s.shortcutInvalid },
+                    captureAction: { candidate in
+                        if let conflict = GlobalShortcutRole.conflict(for: candidate, excluding: role) {
+                            error.wrappedValue = String(format: l10n.s.shortcutConflictFormat, conflict.title(l10n.s))
+                            return
+                        }
+                        if candidate.conflictsWithSystemShortcut {
+                            error.wrappedValue = String(format: l10n.s.shortcutConflictFormat, "macOS")
+                            return
+                        }
+                        error.wrappedValue = nil
+                        save(candidate)
                     }
-                    if candidate.conflictsWithSystemShortcut {
-                        error.wrappedValue = String(format: l10n.s.shortcutConflictFormat, "macOS")
-                        return
-                    }
-                    error.wrappedValue = nil
-                    save(candidate)
-                }
-            )
-            .frame(width: 108)
-            .disabled(!enabled)
-            Button(l10n.s.shortcutReset) { reset(); error.wrappedValue = nil }
-                .disabled(!enabled || isDefault)
-        }
-        if let message = error.wrappedValue {
-            Text(message).font(.caption).foregroundStyle(.red)
+                )
+                .frame(width: 108)
+                .disabled(!enabled)
+                Button(l10n.s.shortcutReset) { reset(); error.wrappedValue = nil }
+                    .disabled(!enabled || isDefault)
+            }
+            }
+            if let message = error.wrappedValue {
+                Text(message).font(.caption).foregroundStyle(.red)
+                    .padding(.leading, 50).padding(.trailing, 14).padding(.bottom, 10)
+            }
         }
     }
 }
