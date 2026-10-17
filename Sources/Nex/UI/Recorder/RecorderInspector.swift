@@ -106,7 +106,7 @@ struct RecorderInspector: View {
             VStack(spacing: 6) {
                 lookPreview(look, icon: icon)
                 Text(title)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
@@ -115,25 +115,25 @@ struct RecorderInspector: View {
             .padding(.horizontal, 5)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.1)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous)
+                    .fill(selected ? Theme.accent.opacity(0.1)
                                    : Color.white.opacity(hovered ? 0.07 : 0.035))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor.opacity(0.72)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous)
+                    .strokeBorder(selected ? Theme.accent.opacity(0.72)
                                            : Color.white.opacity(hovered ? 0.14 : 0.07),
                                   lineWidth: selected ? 1.25 : 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.28))
+                    .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.28))
                     .padding(6)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .onHover { isInside in hoveredLook = isInside ? look : nil }
     }
 
@@ -224,7 +224,7 @@ struct RecorderInspector: View {
                 }
                 .padding(9)
                 .background(Color.white.opacity(0.04),
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
             }
         }
     }
@@ -244,7 +244,7 @@ struct RecorderInspector: View {
                                   onReset: @escaping () -> Void) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .foregroundStyle(Color(white: 0.72))
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
@@ -253,7 +253,7 @@ struct RecorderInspector: View {
                 .controlSize(.mini)
                 .onTapGesture(count: 2) { onReset() }
             Text(String(format: "%.0f%%", locale: MetricFormat.locale, value * 100))
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(Color(white: 0.86))
                 .frame(width: 34, alignment: .trailing)
@@ -281,7 +281,7 @@ struct RecorderInspector: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.accent)
             .keyboardShortcut(.escape, modifiers: [])
             sectionTitle(strings.thisZoomLabel)
             valueSlider(title: strings.zoomAmountLabel,
@@ -315,8 +315,8 @@ struct RecorderInspector: View {
                 if !segment.followsPointer {
                     Button(strings.zoomPickSpotHint) { model.beginAiming() }
                         .buttonStyle(.borderless)
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(Color.accentColor)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.accent)
                 }
             }
             Button(strings.removeZoom) { model.removeSelectedZoom() }
@@ -343,7 +343,7 @@ struct RecorderInspector: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.accent)
             .keyboardShortcut(.escape, modifiers: [])
             sectionTitle(strings.thisTextLabel)
 
@@ -395,7 +395,7 @@ struct RecorderInspector: View {
                             .overlay {
                                 Circle().strokeBorder(
                                     overlay.palette == palette
-                                        ? Color.accentColor : Color.white.opacity(0.18),
+                                        ? Theme.accent : Color.white.opacity(0.18),
                                     lineWidth: overlay.palette == palette ? 2.5 : 1)
                             }
                             .onTapGesture {
@@ -432,7 +432,7 @@ struct RecorderInspector: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.accent)
             .keyboardShortcut(.escape, modifiers: [])
             sectionTitle(strings.thisImageLabel)
 
@@ -501,7 +501,7 @@ struct RecorderInspector: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.accent)
             .keyboardShortcut(.escape, modifiers: [])
             sectionTitle(strings.thisBlurLabel)
 
@@ -515,7 +515,7 @@ struct RecorderInspector: View {
             .controlSize(.small)
             .disabled(model.isPickingBlurArea)
             Text(model.isPickingBlurArea ? strings.blurPickAreaHint : strings.blurCaption)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -543,7 +543,7 @@ struct RecorderInspector: View {
                     ForEach(rows[row], id: \.rawValue) { anchor in
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(selected == anchor
-                                  ? Color.accentColor.opacity(0.85)
+                                  ? Theme.accent.opacity(0.85)
                                   : Color.white.opacity(0.08))
                             .frame(height: 20)
                             .onTapGesture {
@@ -592,7 +592,7 @@ struct RecorderInspector: View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle(strings.pointerSectionLabel)
             Toggle(strings.pointerShowToggle, isOn: boolBinding(\.showsPointer))
-                .toggleStyle(.switch)
+                .toggleStyle(.nexSwitch)
                 .controlSize(.mini)
             if model.document.showsPointer {
                 Picker(strings.pointerSmoothingLabel, selection: smoothingBinding) {
@@ -613,7 +613,7 @@ struct RecorderInspector: View {
                             onChange: { doubleBinding(\.pointerSize).wrappedValue = $0 },
                             onReset: { doubleBinding(\.pointerSize).wrappedValue = 1 })
                 Toggle(strings.clickRingToggle, isOn: boolBinding(\.showsClickRing))
-                    .toggleStyle(.switch)
+                    .toggleStyle(.nexSwitch)
                     .controlSize(.mini)
             }
         }
@@ -628,7 +628,7 @@ struct RecorderInspector: View {
                 Toggle(strings.zoomToggle, isOn: Binding(
                     get: { model.document.zoomEnabled },
                     set: model.setAutomaticZoomEnabled))
-                    .toggleStyle(.switch)
+                    .toggleStyle(.nexSwitch)
                     .controlSize(.mini)
             }
             if model.document.zoomEnabled {
@@ -636,10 +636,10 @@ struct RecorderInspector: View {
                     Toggle(strings.typingZoomToggle, isOn: Binding(
                         get: { model.document.zoomsOnTyping },
                         set: model.setTypingZoomEnabled))
-                        .toggleStyle(.switch)
+                        .toggleStyle(.nexSwitch)
                         .controlSize(.mini)
                     Text(strings.typingZoomCaption)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -656,13 +656,13 @@ struct RecorderInspector: View {
                         if model.hasPointerTrack {
                             Button(strings.regenerateZooms) { model.regenerateZooms() }
                                 .buttonStyle(.borderless)
-                                .font(.system(size: 10.5, weight: .medium))
-                                .foregroundStyle(Color.accentColor)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(Theme.accent)
                         }
                     }
                     .padding(11)
                     .background(Color.white.opacity(0.035),
-                                in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous))
                 }
             }
         }
@@ -672,17 +672,17 @@ struct RecorderInspector: View {
         VStack(spacing: 9) {
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.12))
+                    .fill(Theme.accent.opacity(0.12))
                     .frame(width: 38, height: 38)
                 Image(systemName: "plus.magnifyingglass")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
             }
             VStack(spacing: 3) {
                 Text(strings.zoomEmptyTitle)
                     .font(.system(size: 12, weight: .semibold))
                 Text(strings.zoomEmptyCaption)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -702,9 +702,9 @@ struct RecorderInspector: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 14)
         .background(Color.white.opacity(0.035),
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
         }
     }
