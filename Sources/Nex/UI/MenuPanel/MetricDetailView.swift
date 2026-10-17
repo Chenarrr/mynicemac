@@ -128,7 +128,7 @@ struct ActivityMonitorButton: View {
                 .background(Circle().fill(Color.primary.opacity(isHovered ? 0.1 : 0)))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .onHover { isHovered = $0 }
         .help(l10n.s.monitorOpenActivityMonitor)
         .accessibilityLabel(l10n.s.monitorOpenActivityMonitor)
@@ -196,8 +196,9 @@ struct MetricDetailView: View {
                     Text(primaryValue)
                         .font(.system(size: 28, weight: .semibold, design: .rounded))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                     Text(secondaryValue)
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -252,7 +253,7 @@ struct MetricDetailView: View {
         if down.count >= 2 || up.count >= 2 {
             let peak = max(down.max() ?? 0, up.max() ?? 0, 1)
             ZStack {
-                Sparkline(values: down, color: .accentColor, maxValue: peak, showsZeroBaseline: true)
+                Sparkline(values: down, color: Theme.accent, maxValue: peak, showsZeroBaseline: true)
                 Sparkline(values: up,
                           color: PanelMetricColor.green(for: colorScheme),
                           maxValue: peak,
@@ -312,6 +313,7 @@ struct MetricDetailView: View {
                     Text("↓\(mbps(down)) ↑\(mbps(up)) Mbps")
                         .font(.system(size: 11, weight: .semibold))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                 }
             }
             if case .failed = speed.phase {
@@ -338,7 +340,7 @@ struct MetricDetailView: View {
             }
             if processRows.isEmpty {
                 Text(processRowsLoading ? l10n.s.breakdownMeasuring : emptyProcessText)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.tertiary)
             } else {
                 ForEach(processRows) { row in
@@ -523,7 +525,7 @@ struct MetricDetailView: View {
     private var summaryColor: Color {
         switch kind {
         case .cpu, .network:
-            return .accentColor
+            return Theme.accent
         case .gpu:
             return PanelMetricColor.cyan(for: colorScheme)
         case .memory:
@@ -560,7 +562,7 @@ struct MetricDetailView: View {
         if row.wrapsValue {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Text(row.value)
                     .font(.system(size: 11, weight: .medium))
@@ -571,7 +573,7 @@ struct MetricDetailView: View {
         } else {
             HStack(spacing: 8) {
                 Text(row.title)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -582,6 +584,7 @@ struct MetricDetailView: View {
                     Text(row.value)
                         .font(.system(size: 11, weight: .medium))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .truncationMode(.middle)
