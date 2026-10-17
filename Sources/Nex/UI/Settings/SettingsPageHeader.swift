@@ -29,13 +29,21 @@ struct SettingsPageHeader: View {
 }
 
 enum SettingsPageSubtitles {
+    /// The page's name exactly as the sidebar shows it, in the user's language.
+    static func title(_ page: SettingsPage) -> String {
+        let l10n = L10n.shared
+        let source = SuperKeySource.sanitized(UserDefaults.standard.string(forKey: DefaultsKey.superKeySource))
+        return SettingsDirectory.sections(l10n.s, language: l10n.language, superKeySource: source)
+            .lazy.flatMap(\.items).first { $0.page == page }?.title ?? ""
+    }
+
     /// Pages that draw their own header.
     /// Pages built on `NexSettingsPage`; every other page gets the shared
     /// header from the shell.
     static func drawsOwnHeader(_ page: SettingsPage) -> Bool {
         switch page {
         case .notch, .quickSwitch, .keySounds, .batteryCare, .about, .releaseNotes, .desktop, .shelf,
-             .general: true
+             .general, .energy: true
         default: false
         }
     }
