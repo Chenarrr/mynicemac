@@ -71,7 +71,7 @@ struct URLCleanerSettings: View {
                                 Image(systemName: "minus.circle")
                                     .frame(width: 20, height: 20)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.nexPress)
                             .foregroundStyle(.secondary)
                             .disabled(group.enabledCount == 0)
                             .help(l10n.s.urlCleanerRulesRemoveSiteButton)
@@ -112,7 +112,7 @@ struct URLCleanerSettings: View {
                             .foregroundStyle(Color.secondary.opacity(canClearInput ? 1 : 0.35))
                             .frame(width: 22, height: 22)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .help(l10n.s.urlCleanerClearButton)
                     .disabled(!canClearInput)
                 }
@@ -164,7 +164,7 @@ struct URLCleanerSettings: View {
                             Image(systemName: "minus.circle")
                                 .foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .help(l10n.s.urlCleanerRulesRemoveButton)
                     }
                     Spacer(minLength: 0)
