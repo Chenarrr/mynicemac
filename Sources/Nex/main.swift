@@ -6,6 +6,7 @@ Defaults.register()
 MouseAccelerationGuard.runIfRequestedAndExit()
 MouseAccelerationService.recoverPendingAtLaunch()
 
+UISnapshot.runIfRequestedAndExit()
 if CommandLine.arguments.contains("--selftest") {
     SelfTest.runAndExit()
 }
