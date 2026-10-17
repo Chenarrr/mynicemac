@@ -56,7 +56,7 @@ struct PanelQuickTogglesView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.uninstallerCancel)
         }
     }
