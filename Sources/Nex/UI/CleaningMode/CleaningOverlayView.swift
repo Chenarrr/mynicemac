@@ -52,7 +52,7 @@ struct CleaningOverlayView: View {
                             .fill(Color.white)
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .padding(.top, 6)
 
             Text(l10n.s.cleaningOverlayMouseHint)
@@ -98,10 +98,10 @@ struct CleaningOverlayView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(HUDBackdrop(cornerRadius: 16))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(HUDBackdrop(cornerRadius: NexRadius.scaled(16)))
+            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.22), radius: 16, x: 0, y: 6)
@@ -126,7 +126,7 @@ struct CleaningOverlayView: View {
         HStack(spacing: 4) {
             ForEach(0..<manager.unlockThreshold, id: \.self) { index in
                 Circle()
-                    .fill(index < manager.unlockProgress ? Color.accentColor : Color.primary.opacity(0.2))
+                    .fill(index < manager.unlockProgress ? Theme.accent : Color.primary.opacity(0.2))
                     .frame(width: 6, height: 6)
             }
         }
