@@ -118,7 +118,7 @@ struct MainWindow: View {
         if isDropTargeted {
             ZStack {
                 NexwallStyle.accent.opacity(0.06)
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(12))
                     .strokeBorder(NexwallStyle.accent, lineWidth: 3)
                     .padding(6)
                 VStack(spacing: 8) {
@@ -129,7 +129,7 @@ struct MainWindow: View {
                         .font(.nexSans(15, weight: .medium))
                 }
                 .padding(NexwallStyle.space3)
-                .background(.regularMaterial, in: .rect(cornerRadius: 14))
+                .background(.regularMaterial, in: .rect(cornerRadius: NexRadius.scaled(14)))
             }
             .allowsHitTesting(false)
             .accessibilityLabel("Drop to add wallpapers")
@@ -155,7 +155,7 @@ struct MainWindow: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(NexwallStyle.muted)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help("Stop fitting")
                 .accessibilityLabel("Stop fitting")
             }
