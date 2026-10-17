@@ -44,9 +44,9 @@ struct RadialMenuVisualCanvas: View {
         .frame(height: canvasHeight)
         .frame(maxWidth: .infinity)
         .background(stageBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .strokeBorder(Color.white.opacity(colorScheme == .light ? 0.12 : 0.14), lineWidth: 0.8)
         )
         .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0.28), radius: 10, y: 4)
@@ -68,7 +68,7 @@ struct RadialMenuVisualCanvas: View {
                     }
                     .foregroundStyle(profileColor)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(text.backButton)
             } else {
                 Text(text.pageTitle)
