@@ -206,7 +206,7 @@ struct SystemSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 if breakdownRows.isEmpty {
                     Text(breakdownIsLoading ? l10n.s.breakdownMeasuring : emptyBreakdownText(for: kind))
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(.tertiary)
                         .padding(.leading, 38)
                 } else {
@@ -280,6 +280,7 @@ struct SystemSection: View {
             Text(value.map { MetricFormat.temperature($0, unit: displayTemperatureUnit) } ?? "-")
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
@@ -309,7 +310,7 @@ struct SystemSection: View {
                          kind: .cpu, editing: editing, visible: $sysCPU)
                 if graphCPU, monitor.snapshot.cpuHistory.count >= 2 {
                     Sparkline(values: monitor.snapshot.cpuHistory,
-                              color: .accentColor,
+                              color: Theme.accent,
                               maxValue: 1,
                               showsZeroBaseline: true)
                         .frame(height: 22)
@@ -347,7 +348,7 @@ struct SystemSection: View {
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
                 Text("\(l10n.s.systemUptime) \(Self.uptimeString())")
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
                 if editing {
@@ -384,7 +385,7 @@ struct SystemSection: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
             }
         }
     }
@@ -408,6 +409,7 @@ struct SystemSection: View {
             Text(fraction.map { String(format: "%.0f%%", locale: MetricFormat.locale, $0 * 100) } ?? "-")
                 .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
+                .contentTransition(.numericText())
                 .frame(width: 38, alignment: .trailing)
             trailing()
         }
@@ -439,7 +441,7 @@ struct SystemSection: View {
                         memoryRowContent(isInteractive: true)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                 }
                 memorySecondaryRow(l10n.s.memoryCompressed, monitor.snapshot.memoryCompressed)
                 memorySecondaryRow(l10n.s.memoryCachedFiles, monitor.snapshot.memoryCached)
@@ -462,12 +464,13 @@ struct SystemSection: View {
         if let bytes {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text(formatMemory(bytes))
                     .font(.system(size: 11, weight: .medium))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
             }
             .padding(.leading, 16)
@@ -491,6 +494,7 @@ struct SystemSection: View {
                 Text("\(formatMemory(used)) / \(formatMemory(total))")
                     .font(.system(size: 11, weight: .medium))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
             }
         }
@@ -498,7 +502,7 @@ struct SystemSection: View {
 
     private func subsectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 10.5, weight: .semibold))
+            .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)
     }
 
@@ -525,7 +529,7 @@ struct SystemSection: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     if editing {
                         PanelInlineHideButton(isVisible: $sysAlerts)
                     }
@@ -563,7 +567,7 @@ struct UsageBar: View {
 
     private var barColor: Color {
         switch fraction {
-        case ..<0.6: return .accentColor
+        case ..<0.6: return Theme.accent
         case ..<0.85: return PanelMetricColor.yellow(for: colorScheme)
         default: return PanelMetricColor.red(for: colorScheme)
         }
