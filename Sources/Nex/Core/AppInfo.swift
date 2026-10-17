@@ -6,10 +6,10 @@ enum AppInfo {
     static let name = "Nex"
     static let copyright = "© 2026 Nex"
     static let websiteURL = URL(string: "https://nex.dev")!
-    static let repositoryURL = URL(string: "https://github.com/NexDevKRD/mynicemac")!
+    static let repositoryURL = URL(string: "https://github.com/Chenarrr/mynicemac")!
     /// Where a bug report or feature request goes: an issue on the repository,
     /// prefilled by `FeedbackService`. Nothing is posted to any other server.
-    static let newIssueURL = URL(string: "https://github.com/NexDevKRD/mynicemac/issues/new")!
+    static let newIssueURL = URL(string: "https://github.com/Chenarrr/mynicemac/issues/new")!
 
     /// The bundle version. The fallback only applies to the bare binary
     /// (e.g. `--selftest`), never the shipped app, which reads its Info.plist.
