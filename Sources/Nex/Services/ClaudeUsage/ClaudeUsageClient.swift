@@ -140,6 +140,9 @@ struct ClaudeUsageClient {
         switch http.statusCode {
         case 200: return data
         case 401, 403: throw ClaudeUsageError.unauthorized
+        case 429:
+            let retry = http.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init)
+            throw ClaudeUsageError.rateLimited(retryAfter: retry)
         default: throw ClaudeUsageError.http(http.statusCode)
         }
     }
