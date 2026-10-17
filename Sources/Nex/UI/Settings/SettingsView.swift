@@ -69,7 +69,16 @@ struct SettingsView: View {
                     // height of its content: a page with a few hundred rows
                     // (Kill Process) would otherwise grow the whole window.
                     GeometryReader { geometry in
-                        detail
+                        VStack(spacing: 0) {
+                            if !SettingsPageSubtitles.drawsOwnHeader(router.page), let title = pageTitle {
+                                SettingsPageHeader(title: title,
+                                                   subtitle: SettingsPageSubtitles.subtitle(for: router.page))
+                            }
+                            detail
+                                // Forms show the window's glow through, so
+                                // every page sits on the same ground.
+                                .scrollContentBackground(.hidden)
+                        }
                             .settingsSectionFocus(for: router.page)
                             .id(router.page)
                             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)),
@@ -387,129 +396,128 @@ struct GeneralSettings: View {
     private var feedbackStrings: FeedbackStrings { FeatureStrings.feedback(l10n.language) }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(l10n.s.launchAtLogin, isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, enabled in
-                        do {
-                            try LaunchAtLogin.setEnabled(enabled)
-                            loginError = nil
-                        } catch {
-                            loginError = error.localizedDescription
-                            launchAtLogin = LaunchAtLogin.isEnabled
+        NexSettingsPage(title: l10n.s.tabGeneral, subtitle: SettingsPageSubtitles.pageSubtitle(.general)) {
+            NexSettingsGroup("Startup") {
+                NexSettingsRow(l10n.s.launchAtLogin, icon: "power", subtitle: loginError) {
+                    Toggle("", isOn: $launchAtLogin)
+                        .labelsHidden()
+                        .toggleStyle(.nexSwitch)
+                        .onChange(of: launchAtLogin) { _, enabled in
+                            do {
+                                try LaunchAtLogin.setEnabled(enabled)
+                                loginError = nil
+                            } catch {
+                                loginError = error.localizedDescription
+                                launchAtLogin = LaunchAtLogin.isEnabled
+                            }
+                        }
+                        .onAppear { launchAtLogin = LaunchAtLogin.isEnabled }
+                }
+                NexSettingsRow(l10n.s.languageLabel, icon: "globe") {
+                    Picker("", selection: $l10n.language) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(language.displayName).tag(language)
                         }
                     }
-                    .onAppear { launchAtLogin = LaunchAtLogin.isEnabled }
-                if let loginError {
-                    Text(loginError)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
-                Picker(l10n.s.languageLabel, selection: $l10n.language) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.displayName).tag(language)
-                    }
+                    .labelsHidden()
+                    .frame(width: 200)
                 }
             }
             // How Nex looks, then how it feels: two short groups instead of
             // one long list, the way System Settings splits Appearance.
-            Section(appearanceStrings.label) {
-                Picker("Theme", selection: $appearance.appearance) {
-                    ForEach(AppAppearance.allCases) { option in
-                        Text(option.title(appearanceStrings)).tag(option)
-                    }
+            NexSettingsGroup(appearanceStrings.label) {
+                NexSettingsRow("Theme", icon: "circle.lefthalf.filled", subtitle: "Follow the system or pick a side") {
+                    NexSegmented(options: AppAppearance.allCases.map { ($0, $0.title(appearanceStrings)) },
+                                 selection: $appearance.appearance)
                 }
-                .pickerStyle(.segmented)
                 AccentPickerRow()
                 AppIconPickerRow()
             }
-            Section("Interface") {
+            NexSettingsGroup("Interface") {
 #if compiler(>=6.2)
                 if #available(macOS 26.0, *) {
-                    Toggle(appearanceStrings.liquidGlass, isOn: $appearance.liquidGlassEnabled)
+                    NexToggleRow(title: appearanceStrings.liquidGlass, icon: "drop.fill",
+                                 subtitle: "Glass panels and controls on macOS 26",
+                                 isOn: $appearance.liquidGlassEnabled)
                 }
 #endif
                 NexDesignSettingsRows()
             }
-            Section(l10n.s.menuBarSection) {
-                LabeledContent("Menu bar icon") {
+            NexSettingsGroup(l10n.s.menuBarSection) {
+                NexSettingsRow("Menu bar icon", icon: "menubar.rectangle", subtitle: l10n.s.showMenuBarIconCaption) {
                     Button(l10n.s.showMenuBarIcon) {
                         appDelegate()?.reshowStatusItem()
                     }
                     .buttonStyle(.bordered)
                 }
-                Text(l10n.s.showMenuBarIconCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
             // The panel hosts more than monitoring, so its layout editor lives
             // here with the app-wide options rather than on the Monitor page
             // (which the hub can hide entirely).
-            Section(l10n.s.monitorOrderSection) {
+            NexSettingsGroup(l10n.s.monitorOrderSection) {
                 PanelOrderEditor()
-                Text(l10n.s.monitorOrderHint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .nexGroupInset()
+                NexSettingsNote(l10n.s.monitorOrderHint)
             }
             .settingsSectionAnchor(.panelConfiguration)
             if AppFeature.keepAwake.isAvailable {
-                Section(l10n.s.globalHotkeySection) {
-                    Toggle(l10n.s.hotkeyToggle, isOn: $hotkeyEnabled)
-                        .onChange(of: hotkeyEnabled) { _, enabled in
-                            HotkeyManager.shared.setEnabled(enabled)
-                        }
+                NexSettingsGroup(l10n.s.globalHotkeySection) {
+                    NexSettingsRow(l10n.s.hotkeyToggle, icon: "keyboard", subtitle: l10n.s.hotkeyCaption) {
+                        Toggle("", isOn: $hotkeyEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.nexSwitch)
+                            .onChange(of: hotkeyEnabled) { _, enabled in
+                                HotkeyManager.shared.setEnabled(enabled)
+                            }
+                    }
                     ShortcutPreferenceRow(role: .keepAwake, isEnabled: hotkeyEnabled) {
                         HotkeyManager.shared.syncWithPreferences()
                     }
+                    .nexGroupInset()
                     if hotkeyEnabled, hotkeys.registrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
-                    Text(l10n.s.hotkeyCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             }
             if AppFeature.musicBlock.isAvailable {
-                Section(l10n.s.musicBlockSection) {
-                    Toggle(l10n.s.musicBlockTitle, isOn: $musicBlockEnabled)
-                        .onChange(of: musicBlockEnabled) { _, _ in
-                            MusicLaunchBlocker.shared.syncWithPreferences()
-                        }
+                NexSettingsGroup(l10n.s.musicBlockSection) {
+                    NexSettingsRow(l10n.s.musicBlockTitle, icon: "music.note", subtitle: l10n.s.musicBlockCaption) {
+                        Toggle("", isOn: $musicBlockEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.nexSwitch)
+                            .onChange(of: musicBlockEnabled) { _, _ in
+                                MusicLaunchBlocker.shared.syncWithPreferences()
+                            }
+                    }
                     if musicBlockEnabled {
-                        HStack {
-                            Text(l10n.s.musicBlockReplacementLabel)
-                            Spacer()
-                            Text(musicBlockReplacementName)
-                                .foregroundStyle(.secondary)
-                            Button(l10n.s.musicBlockChooseApp) { chooseMusicReplacement() }
-                            if !musicBlockReplacementPath.isEmpty {
-                                Button {
-                                    musicBlockReplacementPath = ""
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
+                        NexSettingsRow(l10n.s.musicBlockReplacementLabel, icon: "arrow.triangle.swap") {
+                            HStack {
+                                Text(musicBlockReplacementName)
+                                    .foregroundStyle(.secondary)
+                                Button(l10n.s.musicBlockChooseApp) { chooseMusicReplacement() }
+                                if !musicBlockReplacementPath.isEmpty {
+                                    Button {
+                                        musicBlockReplacementPath = ""
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                    }
+                                    .buttonStyle(.nexPress)
+                                    .foregroundStyle(.secondary)
                                 }
-                                .buttonStyle(.nexPress)
-                                .foregroundStyle(.secondary)
                             }
                         }
                     }
-                    SettingsCaptionText(l10n.s.musicBlockCaption)
                 }
                 .settingsSectionAnchor(.musicBlocking)
             }
-            Section(feedbackStrings.sectionTitle) {
-                Button {
-                    appDelegate()?.openFeedbackWindow()
-                } label: {
-                    Label(feedbackStrings.openButton,
-                          systemImage: "bubble.left.and.text.bubble.right")
+            NexSettingsGroup(feedbackStrings.sectionTitle) {
+                NexSettingsRow(feedbackStrings.openButton, icon: "bubble.left.and.text.bubble.right",
+                               subtitle: feedbackStrings.sectionCaption) {
+                    Button("Open") { appDelegate()?.openFeedbackWindow() }
+                        .buttonStyle(.bordered)
                 }
-                SettingsCaptionText(feedbackStrings.sectionCaption)
             }
         }
-        .formStyle(.grouped)
     }
 
     private var musicBlockReplacementName: String {
