@@ -42,7 +42,7 @@ struct PanelAppUpdatesView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.menuSettings)
             .accessibilityLabel(l10n.s.menuSettings)
             Button(action: onClose) {
@@ -51,7 +51,7 @@ struct PanelAppUpdatesView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.uninstallerCancel)
         }
     }
