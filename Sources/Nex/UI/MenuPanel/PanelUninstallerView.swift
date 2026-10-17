@@ -75,7 +75,7 @@ struct PanelUninstallerView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.uninstallerCancel)
         }
     }
@@ -88,7 +88,7 @@ struct PanelUninstallerView: View {
                 choose()
             } label: {
                 Label(l10n.s.uninstallerChoose, systemImage: "plus.app")
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -117,19 +117,19 @@ struct PanelUninstallerView: View {
     }
 
     private var dropZone: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
             .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-            .foregroundStyle(dropTargeted ? Color.accentColor : Color.secondary.opacity(0.35))
+            .foregroundStyle(dropTargeted ? Theme.accent : Color.secondary.opacity(0.35))
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(dropTargeted ? Color.accentColor.opacity(0.08) : Color.primary.opacity(0.025))
+                RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
+                    .fill(dropTargeted ? Theme.accent.opacity(0.08) : Color.primary.opacity(0.025))
             )
             .frame(height: 108)
             .overlay(
                 VStack(spacing: 6) {
                     Image(systemName: "arrow.down.app")
                         .font(.system(size: 28, weight: .light))
-                        .foregroundStyle(dropTargeted ? Color.accentColor : .secondary)
+                        .foregroundStyle(dropTargeted ? Theme.accent : .secondary)
                     Text(l10n.s.uninstallerDropTitle)
                         .font(.system(size: 12, weight: .semibold))
                     Text(l10n.s.uninstallerDropSubtitle)
@@ -155,7 +155,7 @@ struct PanelUninstallerView: View {
                         .resizable()
                         .frame(width: 18, height: 18)
                     Text(target.name)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
                 }
             }
@@ -185,10 +185,10 @@ struct PanelUninstallerView: View {
                     .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(target.name)
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .lineLimit(1)
                     Text(target.bundleID ?? target.url.path)
-                        .font(.system(size: 9.5))
+                        .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -199,6 +199,7 @@ struct PanelUninstallerView: View {
                 Text(Self.byteString(uninstaller.totalSize))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                 Text(l10n.s.uninstallerFoundTitle)
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
@@ -208,7 +209,7 @@ struct PanelUninstallerView: View {
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .disabled(uninstaller.isRemovingWithHomebrew)
         }
     }
@@ -261,7 +262,7 @@ struct PanelUninstallerView: View {
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
             }
             Spacer(minLength: 0)
             Button {
@@ -269,12 +270,13 @@ struct PanelUninstallerView: View {
             } label: {
                 Image(systemName: "folder")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.cleanerRevealInFinder)
             .accessibilityLabel(l10n.s.cleanerRevealInFinder)
             Text(Self.byteString(item.size))
                 .font(.system(size: 10))
                 .monospacedDigit()
+                .contentTransition(.numericText())
                 .foregroundStyle(.secondary)
         }
         .frame(minHeight: 24)
@@ -290,6 +292,7 @@ struct PanelUninstallerView: View {
                 Text(Self.byteString(uninstaller.selectedSize))
                     .font(.system(size: 10))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
             }
             HStack {
@@ -360,14 +363,14 @@ struct PanelUninstallerView: View {
                 }
                 if let error = homebrew.errorMessage, !error.isEmpty {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 9.5))
+                        .font(.system(size: 10))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Label(String(format: l10n.s.uninstallerHomebrewPackageFormat, package.displayName),
                       systemImage: "shippingbox")
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
