@@ -9,15 +9,12 @@ struct AutoQuitSettings: View {
     @State private var showingAppPicker = false
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(l10n.s.autoQuitEnable, isOn: $enabled)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.autoQuit), subtitle: SettingsPageSubtitles.pageSubtitle(.autoQuit)) {
+            NexSettingsGroup {
+                NexToggleRow(title: l10n.s.autoQuitEnable, icon: "xmark.app", subtitle: l10n.s.autoQuitEnableCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, _ in
                         AutoQuitService.shared.syncWithPreferences()
                     }
-                Text(l10n.s.autoQuitEnableCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if enabled, service.isRunning {
                     Label(l10n.s.autoQuitActiveNow, systemImage: "checkmark.circle.fill")
                         .font(.caption)
@@ -25,18 +22,16 @@ struct AutoQuitSettings: View {
                 }
             }
 
-            Section(l10n.s.autoQuitHowTitle) {
+            NexSettingsGroup(l10n.s.autoQuitHowTitle) {
                 bullet("rectangle.badge.xmark", l10n.s.autoQuitStep1)
                 bullet("bolt.fill", l10n.s.autoQuitStep2)
-                Text(l10n.s.autoQuitPredictableNote)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.autoQuitPredictableNote)
             }
 
             // The exception list has one reader, the window check, and that only
             // runs while the feature does. With the switch off every edit here
             // is a no-op, so the list follows it.
-            Section(l10n.s.autoQuitExceptionsTitle) {
+            NexSettingsGroup(l10n.s.autoQuitExceptionsTitle) {
                 if sortedExceptions.isEmpty {
                     Text(l10n.s.autoQuitExceptionsEmpty)
                         .font(.callout)
@@ -72,18 +67,15 @@ struct AutoQuitSettings: View {
                 }
                 .disabled(!enabled)
 
-                Text(l10n.s.autoQuitExceptionsCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.autoQuitExceptionsCaption)
             }
 
             if enabled, !permissions.accessibility {
-                Section(l10n.s.permissionRequired) {
+                NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                 }
             }
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $showingAppPicker) {
             appPickerSheet
         }
