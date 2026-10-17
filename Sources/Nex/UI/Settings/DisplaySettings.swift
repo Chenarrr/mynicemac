@@ -20,15 +20,15 @@ struct DisplaySettings: View {
     @State private var hiDPINotice: String?
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.displays), subtitle: SettingsPageSubtitles.pageSubtitle(.displays)) {
             if arrangement.displays.isEmpty {
-                Section {
+                NexSettingsGroup {
                     Text("No displays found.").foregroundStyle(.secondary)
                 }
             }
 
             ForEach(arrangement.displays) { display in
-                Section(display.name) {
+                NexSettingsGroup(display.name) {
                     resolutionPicker(display)
                     profilePicker(display)
                     adjustmentSliders(display)
@@ -62,7 +62,7 @@ struct DisplaySettings: View {
             }
 
             if arrangement.displays.count > 1 {
-                Section("Arrangement") {
+                NexSettingsGroup("Arrangement") {
                     Toggle("Mirror displays", isOn: Binding(
                         get: { arrangement.displays.contains { $0.mirrorsDisplay != nil } },
                         set: { on in _ = on ? arrangement.mirrorAll() : arrangement.extendAll() }
@@ -80,7 +80,7 @@ struct DisplaySettings: View {
                 }
             }
 
-            Section("Resolution list") {
+            NexSettingsGroup("Resolution list") {
                 Toggle("Hide the sizes that are not HiDPI", isOn: Binding(
                     get: { resolutions.hiDPIOnly },
                     set: { resolutions.hiDPIOnly = $0 }
@@ -95,7 +95,7 @@ struct DisplaySettings: View {
             }
 
             if VirtualDisplayService.isSupported {
-                Section("Virtual displays") {
+                NexSettingsGroup("Virtual displays") {
                     VirtualDisplaysView()
                     Text("Displays that exist only in software: somewhere to park windows, a desktop for a Mac with no screen, or a surface to show in a window.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -103,12 +103,11 @@ struct DisplaySettings: View {
             }
 
             if let error = arrangement.lastError ?? profiles.lastError ?? streams.lastError {
-                Section {
+                NexSettingsGroup {
                     Text(error).foregroundStyle(.orange)
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             brightness.refresh()
             resolutions.refresh()
