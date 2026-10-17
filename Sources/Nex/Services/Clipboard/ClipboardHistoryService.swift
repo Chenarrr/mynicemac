@@ -1104,7 +1104,7 @@ final class ClipboardHistoryService: ObservableObject {
         }
     }
 
-    private static func postPasteShortcut() {
+    static func postPasteShortcut() {
         guard let source = CGEventSource(stateID: .hidSystemState),
               let keyDown = CGEvent(keyboardEventSource: source,
                                     virtualKey: CGKeyCode(kVK_ANSI_V),
