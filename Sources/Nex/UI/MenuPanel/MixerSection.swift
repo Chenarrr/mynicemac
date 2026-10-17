@@ -91,13 +91,13 @@ struct MixerSection: View {
                         .frame(width: 12)
                         .rotationEffect(.degrees(optionsExpanded ? 90 : 0))
                     Text(l10n.s.keepAwakeOptions)
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
 
             if optionsExpanded {
                 VStack(alignment: .leading, spacing: 8) {
@@ -123,10 +123,10 @@ struct MixerSection: View {
             HStack(spacing: 8) {
                 Label {
                     Text(l10n.s.mixerSystemOutputTitle)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                 } icon: {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                 }
                 .foregroundStyle(.secondary)
 
@@ -179,8 +179,9 @@ struct MixerSection: View {
                                           editingID: $editingVolumeID,
                                           accessibilityLabel: l10n.s.mixerSystemOutputTitle) {
                         Text("\(Int((volume * 100).rounded()))%")
-                            .font(.system(size: 10.5, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                             .monospacedDigit()
+                            .contentTransition(.numericText())
                             .foregroundStyle(.secondary)
                     } onCommit: {
                         mixer.setCurrentOutputVolume($0)
@@ -199,10 +200,10 @@ struct MixerSection: View {
             HStack(spacing: 8) {
                 Label {
                     Text(l10n.s.mixerSoundEffectsOutputTitle)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                 } icon: {
                     Image(systemName: "bell.fill")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                 }
                 .foregroundStyle(.secondary)
 
@@ -281,10 +282,10 @@ struct MixerSection: View {
             Toggle(l10n.s.mixerLowerOnHeadphonesDisconnect,
                    isOn: $lowerOnHeadphonesDisconnect)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
 
             Text(l10n.s.mixerLowerOnHeadphonesDisconnectCaption)
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -294,13 +295,14 @@ struct MixerSection: View {
                             in: Defaults.minimumMixerHeadphonesDisconnectVolumePercent...100,
                             step: 5) {
                         Text(l10n.s.mixerHeadphonesDisconnectVolume)
-                            .font(.system(size: 10.5, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                     }
                     .controlSize(.small)
                     Spacer(minLength: 6)
                     Text("\(headphonesDisconnectDisplayPercent)%")
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                         .foregroundStyle(.secondary)
                         .frame(width: 38, alignment: .trailing)
                 }
@@ -323,14 +325,14 @@ struct MixerSection: View {
         VStack(alignment: .leading, spacing: 3) {
             Toggle(l10n.s.preciseVolumeRollerEnable, isOn: $preciseVolumeRollerEnabled)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .onChange(of: preciseVolumeRollerEnabled) { _, enabled in
                     if enabled { permissions.requestAccessibility() }
                     PreciseVolumeRollerService.shared.syncWithPreferences()
                 }
 
             Text(l10n.s.preciseVolumeRollerCaption)
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -341,7 +343,7 @@ struct MixerSection: View {
                     Label(l10n.s.permissionOpenSettings, systemImage: "hand.raised")
                 }
                 .buttonStyle(.link)
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
             } else if preciseVolumeRoller.tapFailed {
                 inputMessage(l10n.s.preciseVolumeRollerTapFailed,
                              systemImage: "exclamationmark.triangle")
@@ -353,7 +355,7 @@ struct MixerSection: View {
         VStack(alignment: .leading, spacing: 5) {
             Toggle(l10n.s.soundOutputSwitcherEnable, isOn: $soundOutputSwitcherEnabled)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .onChange(of: soundOutputSwitcherEnabled) { _, enabled in
                     if enabled, soundOutputSwitcherUIDs.isEmpty,
                        let current = mixer.currentOutputDeviceUID,
@@ -364,7 +366,7 @@ struct MixerSection: View {
                 }
 
             Text(l10n.s.soundOutputSwitcherCaption)
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -384,7 +386,7 @@ struct MixerSection: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(l10n.s.soundOutputSwitcherDevices)
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
 
                     if universalOutputDevices.isEmpty {
@@ -393,7 +395,7 @@ struct MixerSection: View {
                         ForEach(universalOutputDevices) { device in
                             Toggle(isOn: soundOutputSwitcherSelectionBinding(for: device.uid)) {
                                 Text(outputDeviceTitle(device))
-                                    .font(.system(size: 10.5))
+                                    .font(.system(size: 11))
                                     .lineLimit(1)
                                     .truncationMode(.middle)
                             }
@@ -435,10 +437,10 @@ struct MixerSection: View {
             HStack(spacing: 8) {
                 Label {
                     Text(l10n.s.mixerInputTitle)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                 } icon: {
                     Image(systemName: "mic.fill")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                 }
                 .foregroundStyle(.secondary)
 
@@ -547,7 +549,7 @@ struct MixerSection: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .accessibilityLabel(l10n.s.mixerVisibleApps)
             .accessibilityValue(mixer.hiddenApps.isEmpty
                                 ? l10n.s.mixerAllShown
@@ -557,7 +559,7 @@ struct MixerSection: View {
                 ForEach(listChoices) { choice in
                     Toggle(isOn: listedBinding(for: choice)) {
                         Text(choice.name)
-                            .font(.system(size: 10.5))
+                            .font(.system(size: 11))
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
@@ -591,7 +593,7 @@ struct MixerSection: View {
             Spacer(minLength: 6)
             Toggle(label, isOn: $hideInactiveApps)
                 .labelsHidden()
-                .toggleStyle(.switch)
+                .toggleStyle(.nexSwitch)
                 .controlSize(.mini)
                 .accessibilityLabel(label)
         }
@@ -622,7 +624,7 @@ struct MixerSection: View {
 
     private func inputMessage(_ text: String, systemImage: String) -> some View {
         Label(text, systemImage: systemImage)
-            .font(.system(size: 9.5))
+            .font(.system(size: 10))
             .foregroundStyle(.secondary)
             .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
@@ -681,7 +683,7 @@ struct MixerSection: View {
     private var permissionHint: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(l10n.s.mixerPermissionBody)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(l10n.s.permissionOpenSettings) {
@@ -731,7 +733,7 @@ private struct MixerRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(app.name)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
 
@@ -747,7 +749,7 @@ private struct MixerRow: View {
                     //: the row explains itself instead of the
                     // app silently missing from the mixer.
                     Text(l10n.s.mixerBypassedCaption)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -774,8 +776,9 @@ private struct MixerRow: View {
                                         .foregroundStyle(boostColor)
                                 }
                                 Text("\(Int((app.volume * 100).rounded()))%")
-                                    .font(.system(size: 10.5, weight: .medium))
+                                    .font(.system(size: 11, weight: .medium))
                                     .monospacedDigit()
+                                    .contentTransition(.numericText())
                                     .foregroundStyle(isBoosting ? boostColor : Color.secondary)
                             }
                         } onCommit: {
@@ -786,11 +789,11 @@ private struct MixerRow: View {
                             mixer.setVolume(1, for: app)
                         } label: {
                             Image(systemName: "arrow.counterclockwise")
-                                .font(.system(size: 9.5, weight: .semibold))
+                                .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(isBoosting ? boostColor : Color.secondary)
                                 .frame(width: 14)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .help(l10n.s.mixerResetTooltip)
                         .opacity(isAtUnity ? 0 : 1)
                         .disabled(isAtUnity)
@@ -805,12 +808,12 @@ private struct MixerRow: View {
                                                  : Color.secondary)
                                 .frame(width: 16)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                     }
 
                     if app.outputDeviceUnavailable {
                         Label(l10n.s.mixerOutputFallback, systemImage: "speaker.badge.exclamationmark")
-                            .font(.system(size: 9.5))
+                            .font(.system(size: 10))
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -897,7 +900,7 @@ private struct EditableVolumePercent<Label: View>: View {
                                             onSubmit: commit,
                                             onCancel: cancel)
                 Text("%")
-                    .font(.system(size: 9.5, weight: .medium))
+                    .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
@@ -909,7 +912,7 @@ private struct EditableVolumePercent<Label: View>: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1)
+                    .strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1)
             )
             .opacity(isEditing ? 1 : 0)
             .allowsHitTesting(isEditing)
@@ -920,7 +923,7 @@ private struct EditableVolumePercent<Label: View>: View {
                     .frame(width: width, alignment: .trailing)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .opacity(isEditing ? 0 : 1)
             .allowsHitTesting(!isEditing)
             .accessibilityLabel("\(accessibilityLabel) \(currentPercent)%")
