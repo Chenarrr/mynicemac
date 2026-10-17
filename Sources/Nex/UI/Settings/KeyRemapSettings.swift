@@ -436,13 +436,33 @@ struct KeyRemapSettings: View {
         KeyRemapService.shared.setRules(result.rules, bindings: result.bindings)
     }
 
+    /// Nex's mouse back and forward shortcuts, by keyd's names for the
+    /// buttons, so the export carries them along.
+    private func mouseShortcuts() -> [String: KeyRemapShortcut] {
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.mouseButtonShortcutsEnabled) else { return [:] }
+        let mappings = MouseButtonShortcutSupport.decode(
+            UserDefaults.standard.dictionary(forKey: DefaultsKey.mouseButtonShortcuts) as? [String: String])
+        let names: [Int64: String] = [MouseButtonShortcutSupport.backButtonNumber: "mouseback",
+                                      MouseButtonShortcutSupport.forwardButtonNumber: "mouseforward"]
+        var result: [String: KeyRemapShortcut] = [:]
+        for (button, shortcut) in mappings {
+            guard let name = names[button], let usage = KeyRemapLayout.usage(forKeyCode: shortcut.keyCode) else { continue }
+            result[name] = KeyRemapShortcut(usage: usage,
+                                            command: shortcut.modifiers.contains(.command),
+                                            shift: shortcut.modifiers.contains(.shift),
+                                            option: shortcut.modifiers.contains(.option),
+                                            control: shortcut.modifiers.contains(.control))
+        }
+        return result
+    }
+
     private func exportForLinux(_ device: KeyRemapDevice) {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = KeydExport.scriptFileName(deviceName: device.name)
         panel.allowedContentTypes = [.shellScript]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         let script = KeydExport.script(deviceID: device.id, deviceName: device.name,
-                                       rules: rules, bindings: bindings)
+                                       rules: rules, bindings: bindings, mouse: mouseShortcuts())
         do {
             try script.write(to: url, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)

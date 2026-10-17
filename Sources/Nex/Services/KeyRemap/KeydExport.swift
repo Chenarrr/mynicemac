@@ -16,7 +16,8 @@ enum KeydExport {
     static func config(deviceID: String,
                        deviceName: String,
                        rules: [KeyRemapRule],
-                       bindings: [KeyRemapBinding]) -> String {
+                       bindings: [KeyRemapBinding],
+                       mouse: [String: KeyRemapShortcut] = [:]) -> String {
         guard let ids = keydID(deviceID) else { return "" }
         var main: [String] = []
         var shift: [String] = []
@@ -41,9 +42,15 @@ enum KeydExport {
             }
         }
 
+        // Mouse buttons, by keyd's name for them; the mouse on the same
+        // receiver shares the keyboard's id.
+        for (button, shortcut) in mouse.sorted(by: { $0.key < $1.key }) {
+            if let value = linuxShortcut(shortcut) { main.append("\(button) = \(value)") }
+        }
+
         var text = "# \(safeName(deviceName)), from Nex. Linux layout: English (US).\n"
         for note in skipped { text += "# skipped: \(note)\n" }
-        text += "\n[ids]\n\(ids)\n\n[main]\n"
+        text += mouse.isEmpty ? "\n[ids]\n\(ids)\n\n[main]\n" : "\n[ids]\nk:\(ids)\nm:\(ids)\n\n[main]\n"
         text += main.joined(separator: "\n") + (main.isEmpty ? "" : "\n")
         if !shift.isEmpty { text += "\n[shift]\n" + shift.joined(separator: "\n") + "\n" }
         if !altGr.isEmpty { text += "\n[altgr]\n" + altGr.joined(separator: "\n") + "\n" }
@@ -54,8 +61,9 @@ enum KeydExport {
     static func script(deviceID: String,
                        deviceName: String,
                        rules: [KeyRemapRule],
-                       bindings: [KeyRemapBinding]) -> String {
-        let conf = config(deviceID: deviceID, deviceName: deviceName, rules: rules, bindings: bindings)
+                       bindings: [KeyRemapBinding],
+                       mouse: [String: KeyRemapShortcut] = [:]) -> String {
+        let conf = config(deviceID: deviceID, deviceName: deviceName, rules: rules, bindings: bindings, mouse: mouse)
         // The name comes from the device itself and the script runs as root,
         // so it only ever lands in comments, and the heredoc delimiter is one
         // the config cannot contain.
@@ -91,7 +99,7 @@ enum KeydExport {
         \(conf)\(delimiter)
         # Opened links go to the person who ran the installer.
         sed -i "s/\(userPlaceholder)/${SUDO_USER:-root}/g" \(file)
-
+        \(conf.contains(" = \(clipboardKeys)") ? clipboardInstaller(file: file) : "")
         systemctl enable --now keyd
         keyd reload
 
@@ -129,6 +137,47 @@ enum KeydExport {
         }
         let name = String(String.UnicodeScalarView(kept)).trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? "Keyboard" : String(name.prefix(60))
+    }
+
+    /// What Nex's clipboard history becomes: the Clipboard Indicator GNOME
+    /// extension, whose menu opens with Ctrl+F9.
+    static let clipboardKeys = "C-f9"
+
+    /// Installs Clipboard Indicator when extensions.gnome.org has a build for
+    /// the running GNOME, or CopyQ instead, rewriting the key to match.
+    static func clipboardInstaller(file: String) -> String {
+        """
+        # Clipboard history, like Nex's on the Mac.
+        user="${SUDO_USER:-root}"
+        uid=$(id -u "$user")
+        as_user() { runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" "$@"; }
+        ext=clipboard-indicator@tudmotu.com
+        shell=$(gnome-shell --version 2>/dev/null | grep -o '[0-9]*' | head -1 || true)
+        apt-get install -y curl python3 >/dev/null 2>&1 || true
+        url=""
+        if [ -n "$shell" ]; then
+            url=$(curl -fsS "https://extensions.gnome.org/extension-info/?uuid=$ext&shell_version=$shell" \\
+                | python3 -c 'import sys,json; d=json.load(sys.stdin); v=sys.argv[1]; print(d["download_url"] if v in d["shell_version_map"] else "")' "$shell" 2>/dev/null || true)
+        fi
+        if [ -n "$url" ]; then
+            curl -fsSL "https://extensions.gnome.org$url" -o /tmp/nex-clipboard.zip
+            as_user gnome-extensions install --force /tmp/nex-clipboard.zip
+            enabled=$(as_user gsettings get org.gnome.shell enabled-extensions)
+            case "$enabled" in *"$ext"*) ;; *)
+                as_user gsettings set org.gnome.shell enabled-extensions \\
+                    "$(echo "$enabled" | sed "s/@as //; s/]$/, '$ext']/; s/\\[, /[/")" ;;
+            esac
+            rm -f /tmp/nex-clipboard.zip
+        else
+            apt-get install -y copyq
+            home=$(getent passwd "$user" | cut -d: -f6)
+            mkdir -p "$home/.config/autostart"
+            cp /usr/share/applications/com.github.hluk.copyq.desktop "$home/.config/autostart/" 2>/dev/null || true
+            chown -R "$user" "$home/.config/autostart"
+            sed -i "s/= \(clipboardKeys)$/= command(systemd-run --user --machine=$user@ copyq toggle)/" \(file)
+        fi
+
+        """
     }
 
     static func scriptFileName(deviceName: String) -> String {
@@ -188,6 +237,8 @@ enum KeydExport {
 
     /// Mac system keys as the Linux desktop (GNOME) does the same job.
     private static let linuxSystemKeys: [UInt64: String] = [
+        KeyRemapSupport.usage(0x69): "brightnessdown",  // F14, the Mac's brightness down
+        KeyRemapSupport.usage(0x6A): "brightnessup",    // F15, brightness up
         KeyRemapSupport.appleUsage(0x0010): "leftmeta", // Mission Control: activities overview
         KeyRemapSupport.appleUsage(0x0001): "leftmeta", // Spotlight: activities search
         KeyRemapSupport.appleUsage(0x0004): "M-a",      // Launchpad: app grid
@@ -209,8 +260,12 @@ enum KeydExport {
             return "M-up" // Nex maximize
         case (u(0x14), (true, false, false, true)):
             return "M-l" // lock screen
+        case (u(0x2B), (false, false, false, true)):
+            return "A-tab" // switch apps
         case (u(0x19), (false, true, false, false)):
-            return nil // Nex clipboard history; Linux needs a clipboard manager
+            return clipboardKeys // Nex clipboard history
+        case (u(0x06), (false, false, false, true)):
+            return "C-insert" // copy, in terminals too
         default:
             break
         }
