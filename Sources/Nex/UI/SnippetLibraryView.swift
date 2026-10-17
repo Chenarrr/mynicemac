@@ -22,8 +22,8 @@ struct SnippetLibraryView: View {
             footer
         }
         .frame(width: 460)
-        .background(HUDBackdrop(cornerRadius: 22, contrast: .high))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(22), contrast: .high))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(22), style: .continuous))
         .onChange(of: library.presentationID) { _, _ in
             searchFocused = true
         }
@@ -50,7 +50,7 @@ struct SnippetLibraryView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.tertiary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
             }
         }
         .padding(.horizontal, 16)
@@ -169,10 +169,10 @@ struct SnippetLibraryView: View {
             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.18) : .clear)
+                    .fill(selected ? Theme.accent.opacity(0.18) : .clear)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .onHover { inside in
             if inside { library.select(snippet.id) }
         }
@@ -193,7 +193,7 @@ struct SnippetLibraryView: View {
             Button(text.manageButton) {
                 openSnippetSettings()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .font(.caption)
             .foregroundStyle(.secondary)
         }
