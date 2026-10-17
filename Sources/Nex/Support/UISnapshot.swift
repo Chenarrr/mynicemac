@@ -23,6 +23,16 @@ enum UISnapshot {
                            to: folder.appendingPathComponent("panel-\(section.rawValue)-\(name).png"))
                 }
                 render(ClaudePopoverView(), size: nil, dark: dark, to: folder.appendingPathComponent("claude-\(name).png"))
+                for module in NotchModule.allCases {
+                    NotchService.shared.loadSnapshotPreview(module: module, expanded: true)
+                    render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
+                           dark: true, to: folder.appendingPathComponent("notch-\(module.rawValue)-\(name).png"))
+                }
+                NotchService.shared.loadSnapshotPreview(module: .home, expanded: false)
+                render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
+                       dark: true, to: folder.appendingPathComponent("notch-closed-\(name).png"))
+                render(AccentTinted { NotchSettings() }, size: NSSize(width: 820, height: 900), dark: dark,
+                       to: folder.appendingPathComponent("settings-notch-\(name).png"))
                 render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
                        to: folder.appendingPathComponent("settings-\(name).png"))
             }
