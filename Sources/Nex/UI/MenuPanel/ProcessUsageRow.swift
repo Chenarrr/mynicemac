@@ -15,7 +15,7 @@ struct ProcessUsageRow: View {
                 } label: {
                     content
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
             } else {
                 content
             }
@@ -29,13 +29,14 @@ struct ProcessUsageRow: View {
                 .resizable()
                 .frame(width: iconSize, height: iconSize)
             Text(row.name)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 0)
             Text(value)
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
+                .contentTransition(.numericText())
                 .foregroundStyle(.secondary)
         }
         .contentShape(Rectangle())
