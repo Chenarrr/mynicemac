@@ -34,7 +34,7 @@ struct PanelURLCleanerView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.uninstallerCancel)
         }
     }
@@ -43,7 +43,7 @@ struct PanelURLCleanerView: View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle(l10n.s.urlCleanerEnable, isOn: $autoClean)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .onChange(of: autoClean) { _, _ in
                     URLCleanerService.shared.syncWithPreferences()
                 }
@@ -77,7 +77,7 @@ struct PanelURLCleanerView: View {
                         .foregroundStyle(Color.secondary.opacity(canClearInput ? 1 : 0.35))
                         .frame(width: 20, height: 20)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(l10n.s.urlCleanerClearButton)
                 .disabled(!canClearInput)
             }
@@ -113,7 +113,7 @@ struct PanelURLCleanerView: View {
         } else {
             VStack(alignment: .leading, spacing: 5) {
                 Text(output)
-                    .font(.system(size: 10.5, design: .monospaced))
+                    .font(.system(size: 11, design: .monospaced))
                     .lineLimit(3)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
