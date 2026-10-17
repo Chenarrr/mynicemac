@@ -330,7 +330,7 @@ struct CleanerView: View {
                 .padding(11)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
 
             if whatsAppExpanded {
                 VStack(alignment: .leading, spacing: 8) {
@@ -481,7 +481,7 @@ struct CleanerView: View {
                     .padding(11)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
 
                 if scheduleExpanded {
                     VStack(alignment: .leading, spacing: 8) {
@@ -586,7 +586,7 @@ struct CleanerView: View {
                 }
                 Toggle(l10n.s.cleanerScheduleNotifyToggle, isOn: $scheduleNotify)
                     .toggleStyle(.checkbox)
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                 if scheduleNotify, notificationsDenied {
                     Text(l10n.s.cleanerNotifDenied)
                         .font(.caption2)
@@ -728,7 +728,7 @@ struct CleanerView: View {
             Button { cleaner.reset() } label: {
                 Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
         }
         .padding(compact ? 12 : 16)
     }
@@ -767,12 +767,12 @@ struct CleanerView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title(for: group)).font(.system(size: 13, weight: .medium))
                     Text(caption(for: group))
-                        .font(.system(size: 10.5)).foregroundStyle(.secondary)
+                        .font(.system(size: 11)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Text(Self.byteString(group_items.reduce(0) { $0 + $1.size }))
-                    .font(.system(size: 11.5)).foregroundStyle(.secondary).monospacedDigit()
+                    .font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit()
             }
             .padding(.vertical, 3)
         }
@@ -904,7 +904,7 @@ struct PanelCleanerView: View {
                         .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .accessibilityLabel(l10n.s.menuClose)
             }
             CleanerView(compact: true)
