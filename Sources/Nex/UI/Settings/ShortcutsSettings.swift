@@ -333,7 +333,7 @@ private struct CentralWindowLayoutShortcutRow: View {
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .disabled(shortcut == nil)
                         .help(l10n.s.shortcutClear)
                         .accessibilityLabel(l10n.s.shortcutClear)
