@@ -31,7 +31,7 @@ struct ClaudeSection: View {
                 }
             }
             .panelCard()
-            .onAppear { Task { await store.refreshAll() } }
+            .onAppear { Task { await store.refreshIfStale() } }
             .task { local = await ClaudeLocalUsage.shared.summary() }
         }
     }
@@ -43,7 +43,7 @@ struct ClaudeSection: View {
     private func localRows(_ summary: ClaudeLocalUsage.Summary) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "internaldrive")
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.secondary)
                 .frame(width: 16)
             Text("From this Mac's session logs")
@@ -52,119 +52,204 @@ struct ClaudeSection: View {
         }
         HStack {
             Text("Last 5 hours")
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
             Spacer()
             Text("\(ClaudeLocalUsage.compact(summary.fiveHourTokens)) tokens")
-                .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
         }
         HStack {
             Text("Last 7 days")
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
             Spacer()
             Text("\(ClaudeLocalUsage.compact(summary.sevenDayTokens)) tokens")
-                .font(.system(size: 10.5, weight: .semibold).monospacedDigit())
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
         }
     }
 
     // MARK: Account card
 
+    /// One account: the session ring and its status first, the weekly
+    /// allowances below, the controls last, so the most important reading is
+    /// the most obvious one.
     private func accountCard(_ account: ClaudeAccount) -> some View {
         let state = store.states[account.id]
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Text(account.label)
-                    .font(.system(size: 11, weight: .semibold))
-                if state?.isStale == true {
-                    Text("stale")
-                        .font(.system(size: 9))
+                    .font(.system(size: 12, weight: .semibold))
+                Spacer()
+                Menu {
+                    Button("Refresh Now") {
+                        // A fresh sign-in is picked up now, not when the old
+                        // token would have expired.
+                        ClaudeCodeCredentialReader.forgetCachedToken()
+                        Task { await store.refresh(account) }
+                    }
+                    if account.supportsAutoStart {
+                        Button("Start a Session Now") { Task { await store.startWindow(account) } }
+                    }
+                    Divider()
+                    Button("Remove Account", role: .destructive) { store.remove(account) }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                 }
-                Spacer()
-                Button {
-                    // Drop the cached token so a fresh sign-in is picked up now
-                    // rather than when the old token would have expired.
-                    ClaudeCodeCredentialReader.forgetCachedToken()
-                    Task { await store.refresh(account) }
-                } label: {
-                    Image(systemName: "arrow.clockwise").font(.system(size: 9, weight: .semibold))
-                }
-                .buttonStyle(.plain)
-                .help("Refresh now")
-                Button {
-                    store.remove(account)
-                } label: {
-                    Image(systemName: "trash").font(.system(size: 9))
-                }
-                .buttonStyle(.plain)
-                .help("Remove this account")
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Account actions")
             }
 
-            if state?.snapshot == nil, account.kind == .claudeCode, let local {
-                localRows(local)
-            }
             if let snapshot = state?.snapshot {
-                bar(title: "Session", subtitle: "5-hour rolling window",
-                    percent: snapshot.session.percent(at: Date()), resetsAt: snapshot.session.resetsAt)
-                bar(title: "All models", subtitle: "Weekly",
-                    percent: snapshot.weekly.percent(at: Date()), resetsAt: snapshot.weekly.resetsAt)
-                ForEach(snapshot.models.prefix(3), id: \.name) { model in
-                    bar(title: model.name, subtitle: "Weekly",
-                        percent: model.percent, resetsAt: model.resetsAt)
+                sessionHero(account, snapshot: snapshot, stale: state?.isStale == true)
+                VStack(spacing: 8) {
+                    bar(title: "Weekly · all models",
+                        percent: snapshot.weekly.percent(at: Date()), resetsAt: snapshot.weekly.resetsAt)
+                    ForEach(snapshot.models.prefix(3), id: \.name) { model in
+                        bar(title: "Weekly · \(model.name)", percent: model.percent, resetsAt: model.resetsAt)
+                    }
                 }
+            } else if account.kind == .claudeCode, let local {
+                localRows(local)
             } else if state?.isLoading == true {
-                Text("Loading…").font(.system(size: 10.5)).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.small)
+                    Text("Reading usage…").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
             }
 
             if let error = state?.error {
-                Text(error).font(.system(size: 10)).foregroundStyle(.red)
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.orange)
             }
 
-            HStack(spacing: 10) {
-                Toggle("Menu bar", isOn: binding(for: account, keyPath: \.showsInMenuBar))
-                    .toggleStyle(.switch).controlSize(.mini)
-                    .font(.system(size: 10))
+            HStack(spacing: 14) {
                 if account.supportsAutoStart {
                     Toggle("Auto-start", isOn: binding(for: account, keyPath: \.autoStart))
-                        .toggleStyle(.switch).controlSize(.mini)
-                        .font(.system(size: 10))
-                        .help("Opens the next 5-hour window on its own, as soon as the old one resets.")
+                        .help("Starts the next 5-hour session the moment the current one resets.")
                 }
+                Toggle("Menu bar", isOn: binding(for: account, keyPath: \.showsInMenuBar))
             }
-            .padding(.top, 2)
+            .toggleStyle(.nexSwitch)
+            .controlSize(.mini)
+            .font(.system(size: 11))
+        }
+        .padding(.vertical, 2)
+        .animation(AppAppearanceController.shared.motion.spring, value: store.phases[account.id])
+    }
 
-            if !account.supportsAutoStart {
-                Text("Auto-start needs the Claude Code login; a session key cannot open a window.")
-                    .font(.system(size: 9))
+    /// The ring, the number and one sentence saying what happens next.
+    private func sessionHero(_ account: ClaudeAccount, snapshot: ClaudeUsageSnapshot, stale: Bool) -> some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            let percent = snapshot.session.percent(at: context.date)
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.primary.opacity(0.1), lineWidth: 7)
+                    Circle()
+                        .trim(from: 0, to: max(0.001, min(1, percent / 100)))
+                        .stroke(color(for: percent).gradient,
+                                style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text("\(Int(percent.rounded()))%")
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .tracking(-0.3)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: percent))
+                }
+                .frame(width: 64, height: 64)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Session \(Int(percent.rounded())) percent used")
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("5-hour session")
+                        .font(.system(size: 11, weight: .semibold))
+                    statusLine(account, snapshot: snapshot, now: context.date)
+                    if stale {
+                        Text("Showing the last reading")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    /// Status in one line, with the symbol for its kind: counting, about to
+    /// start, starting, started, or failed.
+    @ViewBuilder
+    private func statusLine(_ account: ClaudeAccount, snapshot: ClaudeUsageSnapshot, now: Date) -> some View {
+        let phase = store.phases[account.id]
+        switch phase {
+        case .starting:
+            HStack(spacing: 5) {
+                ProgressView().controlSize(.mini)
+                Text("Starting a new session…")
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(Theme.accent)
+        case .started(let at) where now.timeIntervalSince(at) < 15 * 60:
+            Label("New session started", systemImage: "checkmark.circle.fill")
+                .symbolEffect(.bounce, value: at)
+                .font(.system(size: 11))
+                .foregroundStyle(.green)
+        case .failed(let message):
+            Label(message, systemImage: "xmark.octagon.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(.red)
+        default:
+            if let resetsAt = snapshot.session.resetsAt, resetsAt > now {
+                let soon = resetsAt.timeIntervalSince(now) <= 5 * 60
+                Label(soon && account.autoStart
+                        ? "Next session starts in \(Self.countdown(to: resetsAt, from: now))"
+                        : "Resets in \(Self.countdown(to: resetsAt, from: now))",
+                      systemImage: soon ? "clock.badge.exclamationmark" : "clock")
+                    .font(.system(size: 11))
+                    .foregroundStyle(soon ? .orange : .secondary)
+            } else {
+                Label(account.autoStart ? "Starts with your next reset" : "No session running",
+                      systemImage: "moon.zzz")
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 2)
     }
 
-    private func bar(title: String, subtitle: String, percent: Double, resetsAt: Date?) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+    static func countdown(to date: Date, from now: Date) -> String {
+        let minutes = max(0, Int(date.timeIntervalSince(now) / 60))
+        if minutes < 1 { return "under a minute" }
+        if minutes < 60 { return "\(minutes) min" }
+        let hours = minutes / 60, rest = minutes % 60
+        return rest == 0 ? "\(hours) h" : "\(hours) h \(rest) min"
+    }
+
+    private func bar(title: String, percent: Double, resetsAt: Date?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Text(title).font(.system(size: 10.5, weight: .medium))
-                Text(subtitle).font(.system(size: 9)).foregroundStyle(.secondary)
+                Text(title).font(.system(size: 11, weight: .medium))
                 Spacer()
                 Text("\(Int(percent.rounded()))%")
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(color(for: percent))
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: percent))
             }
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.primary.opacity(0.12))
+                    Capsule().fill(Color.primary.opacity(0.1))
                     Capsule()
-                        .fill(color(for: percent))
+                        .fill(color(for: percent).gradient)
                         .frame(width: max(0, min(1, percent / 100)) * geometry.size.width)
                 }
             }
-            .frame(height: 4)
+            .frame(height: 5)
             if let resetsAt {
-                Text("Resets \(Self.resetFormatter.string(from: resetsAt))")
-                    .font(.system(size: 9))
-                    .foregroundStyle(.secondary)
+                Text("Resets \(resetsAt.formatted(.relative(presentation: .named)))")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.tertiary)
             }
         }
     }
@@ -206,8 +291,6 @@ struct ClaudeSection: View {
             Text("Refresh every")
                 .font(.system(size: 10))
             Picker("", selection: $pollInterval) {
-                Text("15 seconds").tag(15.0)
-                Text("30 seconds").tag(30.0)
                 Text("1 minute").tag(60.0)
                 Text("5 minutes").tag(300.0)
                 Text("15 minutes").tag(900.0)
@@ -216,6 +299,7 @@ struct ClaudeSection: View {
             .controlSize(.mini)
             .font(.system(size: 10))
             .frame(maxWidth: 130)
+            .onAppear { if pollInterval < 60 { pollInterval = 60 } }
             .onChange(of: pollInterval) { _, _ in
                 // The timer is built from the interval, so it is rebuilt.
                 store.start()
@@ -227,7 +311,7 @@ struct ClaudeSection: View {
 
     private var emptyState: some View {
         Text("No accounts yet. Add the one Claude Code is signed into, or paste a claude.ai session key for another.")
-            .font(.system(size: 10.5))
+            .font(.system(size: 11))
             .foregroundStyle(.secondary)
     }
 
@@ -238,9 +322,9 @@ struct ClaudeSection: View {
             Button("Add this Mac's Claude Code account") {
                 store.add(ClaudeAccount(label: "Claude Code", kind: .claudeCode, autoStart: false))
             }
-            .font(.system(size: 10.5))
-            .buttonStyle(.plain)
-            .foregroundStyle(Color.accentColor)
+            .font(.system(size: 11))
+            .buttonStyle(.nexPress)
+            .foregroundStyle(Theme.accent)
         }
 
         if isAddingAccount {
@@ -262,9 +346,9 @@ struct ClaudeSection: View {
             }
         } else {
             Button("Add another account…") { isAddingAccount = true }
-                .font(.system(size: 10.5))
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.accentColor)
+                .font(.system(size: 11))
+                .buttonStyle(.nexPress)
+                .foregroundStyle(Theme.accent)
         }
     }
 
