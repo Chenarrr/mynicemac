@@ -163,24 +163,20 @@ struct NexDesignSettingsRows: View {
     @ObservedObject private var appearance = AppAppearanceController.shared
 
     var body: some View {
-        Picker("Corners", selection: $appearance.cornerStyle) {
-            ForEach(NexCornerStyle.allCases) { Text($0.title).tag($0) }
+        NexSettingsRow("Corners", icon: "square.on.circle", subtitle: "How round every card and panel is") {
+            NexSegmented(options: NexCornerStyle.allCases.map { ($0, $0.title) }, selection: $appearance.cornerStyle)
         }
-        .pickerStyle(.segmented)
-        Picker("Density", selection: $appearance.density) {
-            ForEach(NexDensity.allCases) { Text($0.title).tag($0) }
+        NexSettingsRow("Density", icon: "rectangle.compress.vertical", subtitle: "Room around controls") {
+            NexSegmented(options: NexDensity.allCases.map { ($0, $0.title) }, selection: $appearance.density)
         }
-        .pickerStyle(.segmented)
         if LiquidGlassSupport.isSupported, appearance.liquidGlassEnabled {
-            Picker("Surfaces", selection: $appearance.glassStyle) {
-                ForEach(NexGlassStyle.allCases) { Text($0.title).tag($0) }
+            NexSettingsRow("Surfaces", icon: "drop.halffull", subtitle: "Clear glass, frosted glass or solid") {
+                NexSegmented(options: NexGlassStyle.allCases.map { ($0, $0.title) }, selection: $appearance.glassStyle)
             }
-            .pickerStyle(.segmented)
         }
-        Picker("Animations", selection: $appearance.motion) {
-            ForEach(NexMotion.allCases) { Text($0.title).tag($0) }
+        NexSettingsRow("Animations", icon: "wand.and.stars", subtitle: "Reduce Motion always wins") {
+            NexSegmented(options: NexMotion.allCases.map { ($0, $0.title) }, selection: $appearance.motion)
         }
-        .pickerStyle(.segmented)
     }
 }
 
