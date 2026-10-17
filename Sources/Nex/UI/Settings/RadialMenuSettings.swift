@@ -147,8 +147,8 @@ struct RadialMenuSettings: View {
                             Label("\(text.backButton)  \(openSubmenu.displayName(text))",
                                   systemImage: "chevron.backward")
                         }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Color.accentColor)
+                        .buttonStyle(.nexPress)
+                        .foregroundStyle(Theme.accent)
                     }
                     if level.isEmpty {
                         Text(text.emptyCaption)
@@ -532,7 +532,7 @@ private struct RadialMenuColorPicker: View {
                     .frame(width: 22, height: 22)
                     .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(color.title(strings))
                 .accessibilityLabel(color.title(strings))
             }
@@ -634,7 +634,7 @@ private struct RadialItemRow: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             if let openChildren {
                 Button(action: openChildren) {
                     HStack(spacing: 5) {
@@ -839,8 +839,8 @@ private struct RadialItemEditor: View {
                             Image(systemName: "chevron.forward")
                         }
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
+                    .buttonStyle(.nexPress)
+                    .foregroundStyle(Theme.accent)
                 }
             }
 
@@ -1105,15 +1105,15 @@ private struct RadialSymbolPicker: View {
             .frame(width: 34, height: 30)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.06))
+                    .fill(selected ? Theme.accent.opacity(0.14) : Color.secondary.opacity(0.06))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.13),
+                    .strokeBorder(selected ? Theme.accent.opacity(0.75) : Color.secondary.opacity(0.13),
                                   lineWidth: selected ? 1.2 : 1)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(symbol ?? text.automaticLabel)
     }
 
