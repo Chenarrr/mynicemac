@@ -490,7 +490,7 @@ private struct WindowLayoutActionRow: View {
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .disabled(!shortcutEnabled || shortcut == nil)
                 .help(l10n.s.shortcutClear)
                 .accessibilityLabel(l10n.s.shortcutClear)
