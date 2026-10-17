@@ -1,0 +1,219 @@
+import SwiftUI
+
+/// The design system's dials: how round, how dense, how much glass, how much
+/// motion. Each is a stored choice the person makes in Settings › General;
+/// every shared surface (cards, panels, HUDs) reads them, so a change repaints
+/// the whole app at once. Raw values are stored, so cases can be added but
+/// never renamed.
+///
+/// ponytail: English only, like the rest of what this fork adds.
+enum NexCornerStyle: String, CaseIterable, Identifiable {
+    case sharp, standard, round
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .sharp: "Sharp"
+        case .standard: "Standard"
+        case .round: "Round"
+        }
+    }
+
+    /// Cards and panel sections.
+    var card: CGFloat {
+        switch self {
+        case .sharp: 6
+        case .standard: 12
+        case .round: 18
+        }
+    }
+
+    /// Floating panels and HUDs, a step rounder than what sits inside them so
+    /// the corners nest the way the system's own windows do.
+    var panel: CGFloat { card + 6 }
+}
+
+enum NexDensity: String, CaseIterable, Identifiable {
+    case compact, standard, spacious
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .compact: "Compact"
+        case .standard: "Standard"
+        case .spacious: "Spacious"
+        }
+    }
+
+    /// Multiplies every padding the shared surfaces use.
+    var scale: CGFloat {
+        switch self {
+        case .compact: 0.75
+        case .standard: 1
+        case .spacious: 1.3
+        }
+    }
+
+    var controlSize: ControlSize {
+        switch self {
+        case .compact: .small
+        case .standard: .regular
+        case .spacious: .large
+        }
+    }
+}
+
+enum NexGlassStyle: String, CaseIterable, Identifiable {
+    case clear, regular, solid
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .clear: "Clear"
+        case .regular: "Glass"
+        case .solid: "Solid"
+        }
+    }
+}
+
+enum NexMotion: String, CaseIterable, Identifiable {
+    case off, fast, standard
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .off: "Off"
+        case .fast: "Fast"
+        case .standard: "Standard"
+        }
+    }
+
+    /// Speeds every animation under a root view up, or removes it; Reduce
+    /// Motion always wins and takes them away.
+    func apply(to transaction: inout Transaction, reduceMotion: Bool) {
+        if reduceMotion || self == .off {
+            transaction.animation = nil
+            transaction.disablesAnimations = true
+        } else if self == .fast {
+            transaction.animation = transaction.animation?.speed(1.7)
+        }
+    }
+
+    /// The spring new code animates with, already matched to the choice.
+    var spring: Animation? {
+        switch self {
+        case .off: nil
+        // Critically damped: no overshoot on things that only appear or
+        // change, the default Apple ships for interface motion.
+        case .fast: .spring(response: 0.25, dampingFraction: 1)
+        case .standard: .spring(response: 0.35, dampingFraction: 1)
+        }
+    }
+}
+
+extension View {
+    /// Puts the design choices into effect for a whole window or panel: the
+    /// accent, the control size and the motion. Root views call it once.
+    func nexDesign() -> some View {
+        modifier(NexDesignModifier())
+    }
+}
+
+private struct NexDesignModifier: ViewModifier {
+    @ObservedObject private var appearance = AppAppearanceController.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .tint(appearance.accent)
+            .controlSize(appearance.density.controlSize)
+            .transaction { appearance.motion.apply(to: &$0, reduceMotion: reduceMotion) }
+    }
+}
+
+/// A radius drawn at the standard style, scaled to the person's corner
+/// choice, so every hand-picked radius in the app follows the one setting.
+enum NexRadius {
+    static func scaled(_ standard: CGFloat) -> CGFloat {
+        standard * AppAppearanceController.shared.cornerStyle.card / NexCornerStyle.standard.card
+    }
+}
+
+/// The glass a surface should wear right now, or nil for the solid fallback:
+/// macOS 26 with glass switched on, Reduce Transparency off, and the person
+/// not having asked for solid surfaces.
+enum NexGlass {
+    static func wanted(reduceTransparency: Bool) -> NexGlassStyle? {
+        guard LiquidGlassSupport.isSupported, !reduceTransparency else { return nil }
+        let appearance = AppAppearanceController.shared
+        guard appearance.liquidGlassEnabled, appearance.glassStyle != .solid else { return nil }
+        return appearance.glassStyle
+    }
+
+#if compiler(>=6.2)
+    @available(macOS 26.0, *)
+    static func glass(_ style: NexGlassStyle) -> Glass {
+        style == .clear ? .clear : .regular
+    }
+#endif
+}
+
+/// The design rows in Settings › General.
+struct NexDesignSettingsRows: View {
+    @ObservedObject private var appearance = AppAppearanceController.shared
+
+    var body: some View {
+        Picker("Corners", selection: $appearance.cornerStyle) {
+            ForEach(NexCornerStyle.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        Picker("Density", selection: $appearance.density) {
+            ForEach(NexDensity.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        if LiquidGlassSupport.isSupported, appearance.liquidGlassEnabled {
+            Picker("Surfaces", selection: $appearance.glassStyle) {
+                ForEach(NexGlassStyle.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+        }
+        Picker("Animations", selection: $appearance.motion) {
+            ForEach(NexMotion.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+    }
+}
+
+/// The system switch, plus the light tap a Force Touch trackpad gives when a
+/// control settles, the way the system's own switches feel.
+struct NexSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration)
+            .toggleStyle(.switch)
+            .onChange(of: configuration.isOn) { _, _ in
+                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            }
+    }
+}
+
+extension ToggleStyle where Self == NexSwitchToggleStyle {
+    static var nexSwitch: NexSwitchToggleStyle { NexSwitchToggleStyle() }
+}
+
+/// A plain button that answers the instant it is pressed: a slight shrink
+/// and dim on press, back on release, the way the system's own controls
+/// respond on touch-down rather than on click.
+struct NexPressButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .opacity(configuration.isPressed ? 0.72 : 1)
+            .animation(.spring(response: 0.18, dampingFraction: 1), value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == NexPressButtonStyle {
+    static var nexPress: NexPressButtonStyle { NexPressButtonStyle() }
+}
