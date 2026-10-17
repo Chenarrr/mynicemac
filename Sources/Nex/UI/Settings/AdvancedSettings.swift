@@ -26,11 +26,9 @@ struct AdvancedSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section(backup.title) {
-                Text(backup.description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.advanced), subtitle: SettingsPageSubtitles.pageSubtitle(.advanced)) {
+            NexSettingsGroup(backup.title) {
+                NexSettingsNote(backup.description)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
                     Button {
@@ -60,22 +58,16 @@ struct AdvancedSettings: View {
                     }
                 }
                 if importFailed {
-                    Text(backup.invalidFile)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(backup.invalidFile, color: .orange)
                 }
             }
 
             // ponytail: English only, like the rest of what this fork adds.
-            Section("iCloud Drive") {
-                Text("Keep your setup in iCloud Drive and bring it to another Mac in one click. Restoring replaces every setting and relaunches Nex.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup("iCloud Drive") {
+                NexSettingsNote("Keep your setup in iCloud Drive and bring it to another Mac in one click. Restoring replaces every setting and relaunches Nex.")
                     .fixedSize(horizontal: false, vertical: true)
                 if SettingsBackup.iCloudFile == nil {
-                    Text("iCloud Drive is off on this Mac.")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote("iCloud Drive is off on this Mac.", color: .orange)
                 } else {
                     HStack(spacing: 10) {
                         Button {
@@ -103,10 +95,8 @@ struct AdvancedSettings: View {
             }
 
             // ponytail: English only, like the rest of what this fork adds.
-            Section("Profiles") {
-                Text("A whole set of settings, saved under a name. Switching to one replaces every setting and relaunches Nex — the same thing importing a backup does.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup("Profiles") {
+                NexSettingsNote("A whole set of settings, saved under a name. Switching to one replaces every setting and relaunches Nex — the same thing importing a backup does.")
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(profiles, id: \.self) { profile in
                     HStack {
@@ -136,10 +126,8 @@ struct AdvancedSettings: View {
                 }
             }
 
-            Section(l10n.s.advancedResetSection) {
-                Text(l10n.s.advancedResetDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup(l10n.s.advancedResetSection) {
+                NexSettingsNote(l10n.s.advancedResetDescription)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(role: .destructive) {
                     showClearConfirm = true
@@ -155,10 +143,8 @@ struct AdvancedSettings: View {
                 }
             }
 
-            Section(l10n.s.advancedUninstallSection) {
-                Text(l10n.s.advancedUninstallDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup(l10n.s.advancedUninstallSection) {
+                NexSettingsNote(l10n.s.advancedUninstallDescription)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(role: .destructive) {
                     showUninstallConfirm = true
@@ -168,7 +154,6 @@ struct AdvancedSettings: View {
                 .disabled(working)
             }
         }
-        .formStyle(.grouped)
         .alert(l10n.s.advancedClearConfirmTitle, isPresented: $showClearConfirm) {
             Button(l10n.s.uninstallerCancel, role: .cancel) {}
             Button(l10n.s.advancedClearButton, role: .destructive) {
