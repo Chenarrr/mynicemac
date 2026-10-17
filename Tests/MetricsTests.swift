@@ -24309,7 +24309,7 @@ struct MetricsTests {
         expect(!commandBarSettingsSource.contains("Label(text.openButton, systemImage:")
                 && !commandBarSettingsSource.contains("Label(text.resetPositionButton, systemImage:"),
                "neither command bar action button wears an icon")
-        expect(commandBarSettingsSource.contains("Toggle(text.shortcutToggle,")
+        expect(commandBarSettingsSource.contains("NexToggleRow(title: text.shortcutToggle,")
                 && !commandBarSettingsSource.contains("l10n.s.quickToolShortcutToggle"),
                "the command bar shortcut toggle says what the shortcut opens")
         group {
