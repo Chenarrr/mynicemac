@@ -24,6 +24,10 @@ struct NexSettingsPage<Content: View>: View {
             .padding(.top, 18)
             .padding(.bottom, 28)
             .frame(maxWidth: 820, alignment: .leading)
+            // Plain controls left inside a page read as rows too: the label on
+            // the left, the switch or value on the right.
+            .toggleStyle(NexRowToggleStyle())
+            .labeledContentStyle(NexRowLabeledContentStyle())
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollContentBackground(.hidden)
@@ -31,19 +35,53 @@ struct NexSettingsPage<Content: View>: View {
     }
 }
 
-struct NexSettingsGroup<Content: View>: View {
+struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
     let title: String?
-    @ViewBuilder var content: Content
+    let content: Content
+    let header: Header
+    let footer: Footer
 
-    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content)
+    where Header == EmptyView, Footer == EmptyView {
         self.title = title
         self.content = content()
+        self.header = EmptyView()
+        self.footer = EmptyView()
+    }
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder header: () -> Header)
+    where Footer == EmptyView {
+        self.title = title
+        self.content = content()
+        self.header = header()
+        self.footer = EmptyView()
+    }
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer)
+    where Header == EmptyView {
+        self.title = title
+        self.content = content()
+        self.header = EmptyView()
+        self.footer = footer()
+    }
+
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content,
+         @ViewBuilder header: () -> Header, @ViewBuilder footer: () -> Footer) {
+        self.title = title
+        self.content = content()
+        self.header = header()
+        self.footer = footer()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let title {
                 Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .padding(.leading, 6)
+            }
+            if Header.self != EmptyView.self {
+                header
                     .font(.system(size: 14, weight: .semibold))
                     .padding(.leading, 6)
             }
@@ -80,6 +118,12 @@ struct NexSettingsGroup<Content: View>: View {
                 RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
                     .strokeBorder(SettingsShellStyle.hairline)
             )
+            if Footer.self != EmptyView.self {
+                footer
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 6)
+            }
         }
     }
 }
@@ -240,5 +284,33 @@ struct NexSegmented<Value: Hashable>: View {
         }
         .padding(3)
         .background(Capsule().fill(SettingsShellStyle.track))
+    }
+}
+
+
+/// A switch with its label on the left and the switch on the right, the
+/// way every row in the app reads.
+struct NexRowToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            configuration.label
+                .font(.system(size: 14))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Toggle("", isOn: configuration.$isOn)
+                .labelsHidden()
+                .toggleStyle(.nexSwitch)
+        }
+    }
+}
+
+/// `LabeledContent` laid out like a row: label left, value right.
+struct NexRowLabeledContentStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            configuration.label
+                .font(.system(size: 14))
+            Spacer(minLength: 12)
+            configuration.content
+        }
     }
 }
