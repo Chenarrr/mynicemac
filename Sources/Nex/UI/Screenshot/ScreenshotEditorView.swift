@@ -535,7 +535,7 @@ struct ScreenshotEditorView: View {
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1)
+                        .strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1)
                 )
                 .offset(x: (annotation.rect.minX + pad) * zoom - 6,
                         y: (annotation.rect.minY + pad) * zoom - 3)
@@ -581,9 +581,9 @@ struct ScreenshotEditorView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
                             .fill(toolOptionsShown
-                                    ? Color.accentColor.opacity(0.22) : .clear)
+                                    ? Theme.accent.opacity(0.22) : .clear)
                     )
-                    .foregroundStyle(toolOptionsShown ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(toolOptionsShown ? Theme.accent : Color.secondary)
                     .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
             .buttonStyle(.borderless)
@@ -597,9 +597,9 @@ struct ScreenshotEditorView: View {
             }
         }
         .padding(5)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.18), radius: 16, y: 5)
@@ -617,23 +617,23 @@ struct ScreenshotEditorView: View {
             model.tool = tool
         } label: {
             Image(systemName: tool.screenshotSymbolName)
-                .font(.system(size: 13.5, weight: .medium))
+                .font(.system(size: 14, weight: .medium))
                 .symbolEffect(.bounce, value: isActive)
                 .frame(width: 33, height: 29)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(isActive
-                                ? Color.accentColor.opacity(0.22)
+                                ? Theme.accent.opacity(0.22)
                                 : isHovered ? Color.primary.opacity(0.08) : .clear)
                 )
-                .foregroundStyle(isActive ? Color.accentColor : Color.primary.opacity(0.85))
+                .foregroundStyle(isActive ? Theme.accent : Color.primary.opacity(0.85))
                 .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .scaleEffect(isHovered && !isActive ? 1.06 : 1)
                 .overlay(alignment: .topTrailing) {
                     if let shortcutNumber {
                         Text("\(shortcutNumber)")
                             .font(.system(size: 8, weight: .bold, design: .rounded))
-                            .foregroundStyle(isActive ? Color.accentColor : Color.secondary)
+                            .foregroundStyle(isActive ? Theme.accent : Color.secondary)
                             .padding(2)
                             .opacity(isHovered || isActive ? 0.9 : 0)
                     }
@@ -662,7 +662,7 @@ struct ScreenshotEditorView: View {
                 .frame(width: 24, height: 24)
         }
         .buttonStyle(.borderless)
-        .tint(.accentColor)
+        .tint(Theme.accent)
         .screenshotSafeHelp(l10n.s.qrResultTitle)
         .accessibilityLabel(l10n.s.qrResultTitle)
     }
@@ -767,9 +767,9 @@ struct ScreenshotEditorView: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.16), radius: 14, y: 4)
@@ -936,7 +936,7 @@ struct ScreenshotEditorView: View {
                 Text(model.sticker.glyph)
                     .font(.system(size: 16))
                 Text(strings.toolSticker)
-                    .font(.system(size: 11.5, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 7)
@@ -1004,12 +1004,12 @@ struct ScreenshotEditorView: View {
             model.stroke = stroke
         } label: {
             Capsule()
-                .fill(selected ? Color.accentColor : Color.primary.opacity(0.6))
+                .fill(selected ? Theme.accent : Color.primary.opacity(0.6))
                 .frame(width: 15, height: height)
                 .frame(width: 25, height: 24)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(selected ? Color.accentColor.opacity(0.18) : .clear)
+                        .fill(selected ? Theme.accent.opacity(0.18) : .clear)
                 )
         }
         .buttonStyle(.borderless)
@@ -1022,15 +1022,15 @@ struct ScreenshotEditorView: View {
             model.annotationShadowsEnabled.toggle()
         } label: {
             Image(systemName: "circle.lefthalf.filled")
-                .font(.system(size: 12.5, weight: .medium))
+                .font(.system(size: 13, weight: .medium))
                 .frame(width: 25, height: 24)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(model.annotationShadowsEnabled
-                                ? Color.accentColor.opacity(0.20) : .clear)
+                                ? Theme.accent.opacity(0.20) : .clear)
                 )
                 .foregroundStyle(model.annotationShadowsEnabled
-                                    ? Color.accentColor : Color.primary.opacity(0.65))
+                                    ? Theme.accent : Color.primary.opacity(0.65))
                 .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.borderless)
@@ -1065,7 +1065,7 @@ struct ScreenshotEditorView: View {
                 }
             }
             Text(strings.backdropLabel)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 7)
@@ -1120,7 +1120,7 @@ struct ScreenshotEditorView: View {
                 model.zoomOverride = nil
             }
             Text(zoomPercentLabel)
-                .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+                .font(.system(size: 11, weight: .medium).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 38)
                 .lineLimit(1)
@@ -1145,7 +1145,7 @@ struct ScreenshotEditorView: View {
         Button(action: action) {
             label()
                 .frame(width: 30, height: 20)
-                .background(active ? Color.accentColor : .clear,
+                .background(active ? Theme.accent : .clear,
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .foregroundStyle(active ? Color.white : Color.primary.opacity(0.85))
                 .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1231,9 +1231,9 @@ private struct ScreenshotEditorSharedLinkView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.primary.opacity(0.055),
-                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
             }
 
