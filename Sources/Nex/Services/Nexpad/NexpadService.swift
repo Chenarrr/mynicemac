@@ -92,6 +92,7 @@ final class NexpadService: ObservableObject {
                                      accessibilityDescription: "Nexpad")
         item.button?.target = self
         item.button?.action = #selector(statusItemClicked)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
     }
 
@@ -100,5 +101,15 @@ final class NexpadService: ObservableObject {
         statusItem = nil
     }
 
-    @objc private func statusItemClicked() { toggle() }
+    @objc private func statusItemClicked() {
+        let event = NSApp.currentEvent
+        guard event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true,
+              let button = statusItem?.button else { return toggle() }
+        StatusItemMenu.show(from: button, items: [
+            .init(title: "Open Nexpad") { [weak self] in self?.toggle() },
+        ], settingsPage: .desktop, hide: {
+            UserDefaults.standard.set(false, forKey: DefaultsKey.nexpadMenuBarButton)
+            NexpadService.shared.syncWithPreferences()
+        })
+    }
 }
