@@ -45,7 +45,7 @@ struct ScreenshotCaptureSettings: View {
 
     var body: some View {
         Group {
-            Section {
+            NexSettingsGroup {
                 HStack(spacing: 10) {
                     Button {
                         ScreenshotService.shared.capture()
@@ -62,10 +62,8 @@ struct ScreenshotCaptureSettings: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
-                Text(strings.panelCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Toggle(strings.fullScreenShortcutTitle, isOn: $fullScreenShortcutEnabled)
+                NexSettingsNote(strings.panelCaption)
+                NexToggleRow(title: strings.fullScreenShortcutTitle, icon: "keyboard", isOn: $fullScreenShortcutEnabled)
                     .onChange(of: fullScreenShortcutEnabled) { _, _ in
                         ScreenshotService.shared.syncWithPreferences()
                     }
@@ -74,11 +72,9 @@ struct ScreenshotCaptureSettings: View {
                     ScreenshotService.shared.syncWithPreferences()
                 }
                 if fullScreenShortcutEnabled, service.fullScreenShortcutRegistrationFailed {
-                    Text(l10n.s.shortcutUnavailable)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                 }
-                Toggle(strings.editLastCapture, isOn: $lastCaptureShortcutEnabled)
+                NexToggleRow(title: strings.editLastCapture, icon: "slider.horizontal.3", isOn: $lastCaptureShortcutEnabled)
                     .onChange(of: lastCaptureShortcutEnabled) { _, _ in
                         ScreenshotService.shared.syncWithPreferences()
                     }
@@ -88,11 +84,9 @@ struct ScreenshotCaptureSettings: View {
                 }
                 if lastCaptureShortcutEnabled,
                    service.lastCaptureShortcutRegistrationFailed {
-                    Text(l10n.s.shortcutUnavailable)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                 }
-                Toggle(strings.editClipboardImage, isOn: $clipboardShortcutEnabled)
+                NexToggleRow(title: strings.editClipboardImage, icon: "doc.on.clipboard", isOn: $clipboardShortcutEnabled)
                     .onChange(of: clipboardShortcutEnabled) { _, _ in
                         ScreenshotService.shared.syncWithPreferences()
                     }
@@ -101,9 +95,7 @@ struct ScreenshotCaptureSettings: View {
                     ScreenshotService.shared.syncWithPreferences()
                 }
                 if clipboardShortcutEnabled, service.clipboardShortcutRegistrationFailed {
-                    Text(l10n.s.shortcutUnavailable)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                 }
                 if !permissions.screenRecording {
                     PermissionRow(kind: .screenRecording)
@@ -113,34 +105,38 @@ struct ScreenshotCaptureSettings: View {
             }
             .settingsSectionAnchor(.screenshot)
 
-            Section {
-                Toggle(strings.freezeToggle, isOn: $freeze)
-                Text(strings.freezeCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Toggle(strings.hideNexWindowsToggle, isOn: $hideNexWindows)
-                Picker(strings.delayLabel, selection: $delay) {
-                    ForEach(ScreenshotSupport.allowedDelays, id: \.self) { seconds in
-                        if seconds == 0 {
-                            Text(strings.delayOff).tag(0)
-                        } else {
-                            Text(String(format: strings.delaySecondsFormat, seconds)).tag(seconds)
+            NexSettingsGroup {
+                NexToggleRow(title: strings.freezeToggle, icon: "slider.horizontal.3", subtitle: strings.freezeCaption, isOn: $freeze)
+                NexToggleRow(title: strings.hideNexWindowsToggle, icon: "macwindow", isOn: $hideNexWindows)
+                NexSettingsRow(strings.delayLabel, icon: "slider.horizontal.3") {
+                    Picker("", selection: $delay) {
+                        ForEach(ScreenshotSupport.allowedDelays, id: \.self) { seconds in
+                            if seconds == 0 {
+                                Text(strings.delayOff).tag(0)
+                            } else {
+                                Text(String(format: strings.delaySecondsFormat, seconds)).tag(seconds)
+                            }
                         }
                     }
+                        .labelsHidden()
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
-                Toggle(strings.pointerToggle, isOn: $includePointer)
-                Toggle(strings.lastRegionToggle, isOn: $showLastRegion)
+                NexToggleRow(title: strings.pointerToggle, icon: "slider.horizontal.3", isOn: $includePointer)
+                NexToggleRow(title: strings.lastRegionToggle, icon: "slider.horizontal.3", isOn: $showLastRegion)
                 DisclosureGroup {
-                    Toggle(strings.loupeStartsOnToggle, isOn: $loupeStartsOn)
-                    Toggle(strings.loupeRememberZoomToggle, isOn: $rememberLoupeZoom)
+                    NexToggleRow(title: strings.loupeStartsOnToggle, icon: "play", isOn: $loupeStartsOn)
+                    NexToggleRow(title: strings.loupeRememberZoomToggle, icon: "slider.horizontal.3", isOn: $rememberLoupeZoom)
                     if !rememberLoupeZoom {
-                        Picker(strings.loupeDefaultZoomLabel, selection: $loupeDefaultZoom) {
-                            ForEach(ScreenshotSupport.captureLoupeDefaultZooms, id: \.self) { zoom in
-                                Text(zoom.formatted(
-                                    .number.precision(.fractionLength(0...1))) + "×")
-                                    .tag(zoom)
+                        NexSettingsRow(strings.loupeDefaultZoomLabel, icon: "slider.horizontal.3") {
+                            Picker("", selection: $loupeDefaultZoom) {
+                                ForEach(ScreenshotSupport.captureLoupeDefaultZooms, id: \.self) { zoom in
+                                    Text(zoom.formatted(
+                                        .number.precision(.fractionLength(0...1))) + "×")
+                                        .tag(zoom)
+                                }
                             }
+                                .labelsHidden()
+                                .frame(width: 200)
                         }
                     }
                     Picker(strings.loupeWheelZoomLabel,
@@ -149,9 +145,7 @@ struct ScreenshotCaptureSettings: View {
                         Text(strings.loupeZoomStepped).tag(true)
                     }
                     .pickerStyle(.segmented)
-                    Text(strings.loupeZoomOptionCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(strings.loupeZoomOptionCaption)
                     previewPositionRow
                     previewFocusRow
                     defaultActionRow
@@ -160,21 +154,15 @@ struct ScreenshotCaptureSettings: View {
                 }
             }
 
-            Section {
-                Toggle(strings.autoCopyToggle, isOn: $copyToClipboard)
-                Text(strings.autoCopyCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup {
+                NexToggleRow(title: strings.autoCopyToggle, icon: "doc.on.doc", subtitle: strings.autoCopyCaption, isOn: $copyToClipboard)
                 folderRow
                 subfolderRow
                 fileNameRow
-                Toggle(strings.downscaleToggle, isOn: $downscale)
-                Text(strings.downscaleCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexToggleRow(title: strings.downscaleToggle, icon: "slider.horizontal.3", subtitle: strings.downscaleCaption, isOn: $downscale)
             }
 
-            Section {
+            NexSettingsGroup {
                 ScreenshotToolOrderControls(orderRaw: $toolOrderRaw,
                                             shortcutsEnabled: $toolShortcutsEnabled,
                                             showsTitle: false)
@@ -182,7 +170,7 @@ struct ScreenshotCaptureSettings: View {
                 Text(strings.toolShortcutsTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 Button {
                     showingSharePrivacy = true
                 } label: {
@@ -219,40 +207,42 @@ struct ScreenshotCaptureSettings: View {
 
     private var defaultActionRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Picker(strings.defaultActionLabel, selection: $defaultActionRaw) {
-                Text(strings.defaultActionNone).tag(ScreenshotDefaultAction.none.rawValue)
-                Text(strings.saveButton).tag(ScreenshotDefaultAction.save.rawValue)
-                Text(strings.defaultActionSaveAndCopy).tag(ScreenshotDefaultAction.saveAndCopy.rawValue)
-                Text(strings.copyButton).tag(ScreenshotDefaultAction.copy.rawValue)
-                Text(strings.editButton).tag(ScreenshotDefaultAction.edit.rawValue)
+            NexSettingsRow(strings.defaultActionLabel, icon: "slider.horizontal.3", subtitle: strings.defaultActionCaption) {
+                Picker("", selection: $defaultActionRaw) {
+                    Text(strings.defaultActionNone).tag(ScreenshotDefaultAction.none.rawValue)
+                    Text(strings.saveButton).tag(ScreenshotDefaultAction.save.rawValue)
+                    Text(strings.defaultActionSaveAndCopy).tag(ScreenshotDefaultAction.saveAndCopy.rawValue)
+                    Text(strings.copyButton).tag(ScreenshotDefaultAction.copy.rawValue)
+                    Text(strings.editButton).tag(ScreenshotDefaultAction.edit.rawValue)
+                }
+                    .labelsHidden()
+                    .frame(width: 200)
             }
-            Text(strings.defaultActionCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
     private var previewFocusRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle(strings.previewFocusToggle, isOn: $previewTakesFocus)
-            Text(strings.previewFocusCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexToggleRow(title: strings.previewFocusToggle, icon: "scope", subtitle: strings.previewFocusCaption, isOn: $previewTakesFocus)
         }
     }
 
     private var previewPositionRow: some View {
-        Picker(strings.previewPositionLabel, selection: $previewPositionRaw) {
-            Text(strings.previewPositionAutomatic)
-                .tag(ScreenshotSupport.QuickPreviewPosition.automatic.rawValue)
-            Text(strings.previewPositionTopLeft)
-                .tag(ScreenshotSupport.QuickPreviewPosition.topLeft.rawValue)
-            Text(strings.previewPositionTopRight)
-                .tag(ScreenshotSupport.QuickPreviewPosition.topRight.rawValue)
-            Text(strings.previewPositionBottomLeft)
-                .tag(ScreenshotSupport.QuickPreviewPosition.bottomLeft.rawValue)
-            Text(strings.previewPositionBottomRight)
-                .tag(ScreenshotSupport.QuickPreviewPosition.bottomRight.rawValue)
+        NexSettingsRow(strings.previewPositionLabel, icon: "eye") {
+            Picker("", selection: $previewPositionRaw) {
+                Text(strings.previewPositionAutomatic)
+                    .tag(ScreenshotSupport.QuickPreviewPosition.automatic.rawValue)
+                Text(strings.previewPositionTopLeft)
+                    .tag(ScreenshotSupport.QuickPreviewPosition.topLeft.rawValue)
+                Text(strings.previewPositionTopRight)
+                    .tag(ScreenshotSupport.QuickPreviewPosition.topRight.rawValue)
+                Text(strings.previewPositionBottomLeft)
+                    .tag(ScreenshotSupport.QuickPreviewPosition.bottomLeft.rawValue)
+                Text(strings.previewPositionBottomRight)
+                    .tag(ScreenshotSupport.QuickPreviewPosition.bottomRight.rawValue)
+            }
+                .labelsHidden()
+                .frame(width: 200)
         }
     }
 
@@ -296,9 +286,7 @@ struct ScreenshotCaptureSettings: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            Text(strings.subfolderCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(strings.subfolderCaption)
         }
     }
 
@@ -316,9 +304,7 @@ struct ScreenshotCaptureSettings: View {
                     .truncationMode(.middle)
             }
             .fixedSize(horizontal: false, vertical: true)
-            Text(strings.fileNamePatternCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(strings.fileNamePatternCaption)
             if ScreenshotSupport.fileNamePatternUsesNumber(fileNamePattern) {
                 HStack {
                     Text(strings.fileNumberStartLabel)
