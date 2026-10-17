@@ -13,20 +13,21 @@ struct NexSettingsPage<Content: View>: View {
             VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 28, weight: .bold))
+                        .font(.system(size: 30, weight: .bold))
                     Text(subtitle)
-                        .font(.system(size: 13))
+                        .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                 }
                 content
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 760, alignment: .leading)
+            .padding(.horizontal, 32)
+            .padding(.top, 18)
+            .padding(.bottom, 28)
+            .frame(maxWidth: 820, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollContentBackground(.hidden)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .scrollIndicators(.automatic)
     }
 }
 
@@ -43,15 +44,16 @@ struct NexSettingsGroup<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             if let title {
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .padding(.leading, 4)
+                    .font(.system(size: 14, weight: .semibold))
+                    .padding(.leading, 6)
             }
             VStack(spacing: 0) {
                 if #available(macOS 15.0, *) {
                     Group(subviews: content) { rows in
                         ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                             if index > 0 {
-                                Divider().padding(.leading, 50)
+                                Rectangle().fill(SettingsShellStyle.hairline).frame(height: 1)
+                                    .padding(.leading, 54).padding(.trailing, 18)
                             }
                             row
                         }
@@ -61,12 +63,12 @@ struct NexSettingsGroup<Content: View>: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
-                    .fill(Color.primary.opacity(0.045))
+                RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
+                    .fill(SettingsShellStyle.cardFill)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.06))
+                RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
+                    .strokeBorder(SettingsShellStyle.hairline)
             )
         }
     }
@@ -109,10 +111,10 @@ struct NexSettingsRow<Control: View>: View {
             .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 14, weight: .medium))
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -120,8 +122,8 @@ struct NexSettingsRow<Control: View>: View {
             Spacer(minLength: 12)
             control
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 13)
         .contentShape(Rectangle())
     }
 }
@@ -160,5 +162,47 @@ struct NexPercentSliderRow: View {
                     .contentTransition(.numericText())
             }
         }
+    }
+}
+
+/// A segmented control: a quiet track with an accent
+/// pill that slides to the chosen option.
+struct NexSegmented<Value: Hashable>: View {
+    let options: [(value: Value, title: String)]
+    @Binding var selection: Value
+    var minWidth: CGFloat = 0
+    @Namespace private var pill
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                let selected = option.value == selection
+                Button {
+                    withAnimation(AppAppearanceController.shared.motion.spring) { selection = option.value }
+                } label: {
+                    Text(option.title)
+                        .font(.system(size: 13, weight: selected ? .semibold : .medium))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.75))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .frame(minWidth: minWidth)
+                        .background {
+                            if selected {
+                                Capsule()
+                                    .fill(Theme.accent)
+                                    .matchedGeometryEffect(id: "pill", in: pill)
+                                    .shadow(color: Theme.accent.opacity(0.35), radius: 6, y: 2)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.nexPress)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Capsule().fill(SettingsShellStyle.track))
     }
 }
