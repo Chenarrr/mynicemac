@@ -39,6 +39,8 @@ struct ClipboardQuickPanelView: View {
         VStack(spacing: 0) {
             toolbar
             if isAddingNote { noteComposer }
+            ClipboardTypeChips(query: $history.quickQuery)
+                .padding(.bottom, 8)
             Divider()
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
@@ -306,6 +308,69 @@ struct ClipboardQuickPanelView: View {
 /// skip the rows a change did not touch. Before this every hover, and every
 /// row passing under a still pointer during a scroll, rebuilt the whole list,
 /// which is what made a flick stall for a quarter second at a time.
+/// Where a clip came from and what it is, in one quiet line.
+struct ClipboardSourceLine: View {
+    let entry: ClipboardHistoryEntry
+
+    var body: some View {
+        let type = entry.contentType
+        HStack(spacing: 5) {
+            Image(systemName: type.symbol)
+            if type != .text { Text(type.title.lowercased()) }
+            if let source = entry.sourceApp {
+                Image(nsImage: InstalledApps.icon(for: source))
+                    .resizable()
+                    .frame(width: 11, height: 11)
+                Text(InstalledApps.name(for: source))
+                    .lineLimit(1)
+            }
+        }
+        .font(.system(size: 10))
+        .foregroundStyle(.tertiary)
+    }
+}
+
+/// One chip per kind of clip; a chip puts its `@tag` into the search, so
+/// typing and tapping filter the same way.
+struct ClipboardTypeChips: View {
+    @Binding var query: String
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(ClipboardContentType.allCases) { type in
+                    let active = ClipboardSearchTags.split(query).types.contains(type)
+                    Button {
+                        withAnimation(AppAppearanceController.shared.motion.spring) { toggle(type, active: active) }
+                    } label: {
+                        Label(type.title, systemImage: type.symbol)
+                            .font(.system(size: 11, weight: .medium))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(active ? Theme.accent.opacity(0.22) : Color.primary.opacity(0.06)))
+                            .foregroundStyle(active ? Theme.accent : Color.secondary)
+                    }
+                    .buttonStyle(.nexPress)
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+    }
+
+    private func toggle(_ type: ClipboardContentType, active: Bool) {
+        var words = query.split(separator: " ").map(String.init)
+        if active {
+            words.removeAll { word in
+                let tag = word.lowercased()
+                return tag == "@\(type.rawValue)" || tag == "@\(type.rawValue)s"
+            }
+        } else {
+            words.append("@\(type.rawValue)")
+        }
+        query = words.joined(separator: " ") + (words.isEmpty ? "" : " ")
+    }
+}
+
 private struct QuickEntryRow: View, Equatable {
     let entry: ClipboardHistoryEntry
     let shortcutIndex: Int?
@@ -414,11 +479,24 @@ private struct QuickEntryRow: View, Equatable {
     private func entryContent(_ entry: ClipboardHistoryEntry) -> some View {
         switch entry.kind {
         case .text:
-            Text(entry.preview)
-                .font(.system(size: 12))
-                .lineLimit(2)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .center, spacing: 8) {
+                if let color = ClipboardContentType.color(from: entry.text) {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color(red: color.red, green: color.green, blue: color.blue, opacity: color.alpha))
+                        .frame(width: 26, height: 26)
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.12)))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.preview)
+                        .font(.system(size: entry.contentType == .code ? 11 : 12,
+                                      design: entry.contentType == .code ? .monospaced : .default))
+                        .lineLimit(2)
+                        .truncationMode(.tail)
+                    ClipboardSourceLine(entry: entry)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         case .image:
             HStack(alignment: .center, spacing: 8) {
                 if let name = entry.imageFile,
