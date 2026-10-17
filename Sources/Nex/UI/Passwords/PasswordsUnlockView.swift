@@ -15,8 +15,48 @@ struct PasswordsUnlockView: View {
     var compact = false
 
     private var strings: PasswordsStrings { FeatureStrings.passwords(l10n.language) }
+    private var sourceStrings: PasswordsSourceStrings { FeatureStrings.passwordsSource(l10n.language) }
 
     var body: some View {
+        if repromptFor == nil, store.source == .onePassword {
+            onePasswordUnlock
+        } else {
+            masterPasswordUnlock
+        }
+    }
+
+    /// 1Password approves on its side; Nex only asks it for the list.
+    private var onePasswordUnlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                Text(strings.locked).font(.system(size: compact ? 12 : 13, weight: .semibold))
+            }
+            if OnePasswordCLI.path == nil {
+                Text(sourceStrings.onePasswordMissing)
+                    .font(.caption).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            } else {
+                HStack(spacing: 8) {
+                    Button {
+                        Task { await store.connectOnePassword() }
+                    } label: {
+                        Label(sourceStrings.onePasswordUnlock, systemImage: "touchid")
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(store.isBusy)
+                    if store.isBusy { ProgressView().controlSize(.small) }
+                }
+            }
+            if let error = store.lastError {
+                Text(error).font(.caption).foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var masterPasswordUnlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "lock.fill")

@@ -236,6 +236,7 @@ enum DefaultsKey {
     static let passwordsEnabled = "passwordsEnabled"
     static let passwordsShortcut = "passwordsShortcut"
     static let passwordsServerURL = "passwordsServerURL"
+    static let passwordsSource = "passwordsSource"   // PasswordsSource raw value; absent = inferred from the server
     static let passwordsEmail = "passwordsEmail"
     static let passwordsKDF = "passwordsKDF"                       // JSON KDFParams
     static let passwordsDeviceIdentifier = "passwordsDeviceIdentifier"

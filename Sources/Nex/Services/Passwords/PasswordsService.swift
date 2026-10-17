@@ -62,6 +62,12 @@ final class PasswordsService: ObservableObject {
     private func togglePanel() {
         guard isAvailable else { return }
         noteActivity()
+        // Apple's Passwords app cannot be read by other apps; the shortcut
+        // brings it up instead, and its own AutoFill does the rest.
+        if PasswordsSource.current() == .apple {
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Passwords.app"))
+            return
+        }
         PasswordsPanelService.shared.toggle()
     }
 

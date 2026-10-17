@@ -142,6 +142,8 @@ struct PasswordItem: Identifiable, Hashable {
     let favorite: Bool
     let reprompt: Bool
     let isOrganization: Bool
+    /// Its secrets live in another app (1Password) and are asked for on use.
+    var external = false
 
     var hosts: [String] {
         uris.compactMap { entry in

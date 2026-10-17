@@ -171,9 +171,25 @@ final class PasswordsPanelService: ObservableObject {
             return
         }
         let pressReturn = UserDefaults.standard.bool(forKey: DefaultsKey.passwordsPressReturnAfterFill)
+        guard !item.external else {
+            // 1Password hands the password over only now, after its approval.
+            Task { @MainActor in
+                guard let password = await PasswordsStore.shared.password(for: item) else {
+                    NSSound.beep()
+                    return
+                }
+                self.type(item, password: password, mode: mode, pressReturn: pressReturn, targetPID: targetPID)
+            }
+            return
+        }
+        type(item, password: item.password, mode: mode, pressReturn: pressReturn, targetPID: targetPID)
+    }
+
+    private func type(_ item: PasswordItem, password: String, mode: PasswordsTyping.Mode,
+                      pressReturn: Bool, targetPID: pid_t?) {
         // A beat for the panel to leave the screen; the target kept focus.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            PasswordsTyping.type(username: item.username, password: item.password,
+            PasswordsTyping.type(username: item.username, password: password,
                                  mode: mode, pressReturn: pressReturn, targetPID: targetPID) { outcome in
                 switch outcome {
                 case .typed:
@@ -183,7 +199,7 @@ final class PasswordsPanelService: ObservableObject {
                 case .secureInput:
                     // Nothing may be typed into a secure field. The password
                     // goes to the clipboard instead, briefly.
-                    PasswordsService.shared.copy(item.password, label: "password")
+                    PasswordsService.shared.copy(password, label: "password")
                     QuickToolHUD.show(icon: "lock.fill",
                                       message: FeatureStrings.passwords(L10n.shared.language).secureInputBlocked)
                 }
@@ -210,13 +226,19 @@ final class PasswordsPanelService: ObservableObject {
         case .username:
             PasswordsService.shared.copy(item.username, label: strings.usernameLabel)
             flash(String(format: strings.copiedFormat, strings.usernameLabel))
-        case .password:
-            PasswordsService.shared.copy(item.password, label: strings.passwordLabel)
-            flash(String(format: strings.copiedFormat, strings.passwordLabel))
-        case .code:
-            guard let totp = item.totp, let params = TOTPGenerator.parse(totp) else { return }
-            PasswordsService.shared.copy(TOTPGenerator.code(params, at: Date()), label: strings.copyCode)
-            flash(String(format: strings.copiedFormat, strings.copyCode))
+        case .password, .code:
+            Task { @MainActor in
+                let value = field == .password
+                    ? await PasswordsStore.shared.password(for: item)
+                    : await PasswordsStore.shared.oneTimeCode(for: item)
+                guard let value, !value.isEmpty else {
+                    if item.external { NSSound.beep() }
+                    return
+                }
+                let label = field == .password ? strings.passwordLabel : strings.copyCode
+                PasswordsService.shared.copy(value, label: label)
+                self.flash(String(format: strings.copiedFormat, label))
+            }
         }
     }
 

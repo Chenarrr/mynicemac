@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Passwords: the account, the lock, the shortcut. Signing in runs as a
@@ -19,6 +20,7 @@ struct PasswordsSettings: View {
     @State private var touchIDError: String?
 
     private var strings: PasswordsStrings { FeatureStrings.passwords(l10n.language) }
+    private var sourceStrings: PasswordsSourceStrings { FeatureStrings.passwordsSource(l10n.language) }
 
     var body: some View {
         Form {
@@ -35,8 +37,13 @@ struct PasswordsSettings: View {
                 caption(strings.enableCaption)
             }
             if enabled {
-                accountSection
-                if store.state != .signedOut { lockSection }
+                sourceSection
+                switch store.source {
+                case .onePassword: onePasswordSection
+                case .apple: appleSection
+                default: accountSection
+                }
+                if store.state != .signedOut, store.source.usesBitwarden { lockSection }
                 Section(strings.shortcutSection) {
                     ShortcutPreferenceRow(role: .passwords, isEnabled: enabled) {
                         service.syncWithPreferences()
@@ -55,6 +62,55 @@ struct PasswordsSettings: View {
         .formStyle(.grouped)
         .sheet(isPresented: $showingLogin) { PasswordsLoginSheet() }
         .sheet(isPresented: $showingNewItem) { PasswordsNewItemSheet() }
+    }
+
+    private var sourceSection: some View {
+        Section {
+            Picker(sourceStrings.sourceLabel, selection: Binding(
+                get: { store.source },
+                set: { store.setSource($0) }
+            )) {
+                ForEach(PasswordsSource.allCases) { source in
+                    Text(sourceTitle(source)).tag(source)
+                }
+            }
+        }
+    }
+
+    private func sourceTitle(_ source: PasswordsSource) -> String {
+        switch source {
+        case .bitwarden: sourceStrings.sourceBitwarden
+        case .bitwardenEU: sourceStrings.sourceBitwardenEU
+        case .selfHosted: sourceStrings.sourceSelfHosted
+        case .onePassword: sourceStrings.sourceOnePassword
+        case .apple: sourceStrings.sourceApple
+        }
+    }
+
+    private var onePasswordSection: some View {
+        Section(sourceStrings.sourceOnePassword) {
+            caption(sourceStrings.onePasswordCaption)
+            if store.state == .unlocked {
+                HStack {
+                    Text(String(format: strings.itemsCountFormat, store.items.count)).foregroundStyle(.secondary)
+                    Spacer()
+                    if store.isBusy { ProgressView().controlSize(.small) }
+                    Button(strings.syncNow) { Task { try? await store.sync() } }.disabled(store.isBusy)
+                    Button(strings.lockNow) { store.lock() }
+                }
+            } else {
+                PasswordsUnlockView()
+            }
+        }
+    }
+
+    private var appleSection: some View {
+        Section(sourceStrings.sourceApple) {
+            caption(sourceStrings.appleCaption)
+            Button(sourceStrings.openApplePasswords) {
+                NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Passwords.app"))
+            }
+        }
     }
 
     private var accountSection: some View {
@@ -161,7 +217,9 @@ private struct PasswordsLoginSheet: View {
             Form {
                 switch step {
                 case nil:
-                    TextField(strings.serverLabel, text: $server, prompt: Text(strings.serverPlaceholder))
+                    if store.source == .selfHosted {
+                        TextField(strings.serverLabel, text: $server, prompt: Text(strings.serverPlaceholder))
+                    }
                     TextField(strings.emailLabel, text: $email)
                     if creating {
                         TextField(strings.nameLabel, text: $name)

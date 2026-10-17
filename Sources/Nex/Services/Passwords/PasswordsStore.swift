@@ -58,6 +58,18 @@ final class PasswordsStore: ObservableObject {
     /// Reads, off the main thread, the two facts the interface needs about the
     /// keychain: whether a session and a vault key are stored.
     private func refreshStoredSecrets() {
+        // Neither of these keeps anything in the keychain: 1Password holds
+        // its own secrets, Apple's Passwords app is only opened.
+        switch source {
+        case .onePassword:
+            state = OnePasswordCLI.path == nil ? .signedOut : (state == .unlocked ? .unlocked : .locked)
+            return
+        case .apple:
+            state = .signedOut
+            return
+        default:
+            break
+        }
         Task.detached(priority: .utility) {
             let session = PasswordsSecrets.read(.refreshToken) != nil
             let key = PasswordsSecrets.readString(.protectedUserKey) != nil
@@ -71,10 +83,57 @@ final class PasswordsStore: ObservableObject {
         }
     }
 
+    // MARK: - Source
+
+    var source: PasswordsSource { PasswordsSource.current() }
+
+    /// Switching closes the open vault; the other source's sign-in, if any,
+    /// stays stored for when it is picked again.
+    func setSource(_ source: PasswordsSource) {
+        let previous = self.source
+        guard source != previous else { return }
+        // One Bitwarden session at a time: another server means a fresh sign-in.
+        if previous.usesBitwarden, source.usesBitwarden { signOut() }
+        lock()
+        lastError = nil
+        UserDefaults.standard.set(source.rawValue, forKey: DefaultsKey.passwordsSource)
+        state = .signedOut
+        refreshStoredSecrets()
+        objectWillChange.send()
+    }
+
+    /// 1Password: lists the logins, which asks the person to approve in
+    /// 1Password the first time. That approval is the unlock.
+    func connectOnePassword() async {
+        _ = try? await withBusy {
+            let listed = try await OnePasswordCLI.listLogins()
+            guard source == .onePassword else { return }
+            items = listed
+            folders = []
+            state = .unlocked
+            lastSync = Date()
+        }
+    }
+
+    /// The password and, when asked, the current code, fetched from 1Password
+    /// on use; a Bitwarden item already holds them.
+    func password(for item: PasswordItem) async -> String? {
+        guard item.external else { return item.password }
+        return try? await withBusy { try await OnePasswordCLI.password(itemID: item.id) }
+    }
+
+    func oneTimeCode(for item: PasswordItem) async -> String? {
+        guard item.external else {
+            guard let totp = item.totp, let params = TOTPGenerator.parse(totp) else { return nil }
+            return TOTPGenerator.code(params, at: Date())
+        }
+        return try? await withBusy { try await OnePasswordCLI.oneTimeCode(itemID: item.id) }
+    }
+
     // MARK: - Account
 
     var serverText: String {
-        UserDefaults.standard.string(forKey: DefaultsKey.passwordsServerURL) ?? ""
+        source.fixedServer ?? UserDefaults.standard.string(forKey: DefaultsKey.passwordsServerURL) ?? ""
     }
 
     var email: String {
@@ -136,7 +195,9 @@ final class PasswordsStore: ObservableObject {
             let kdf = try await client.prelogin(email: normalized)
             guard kdf.isSupported else { throw PasswordsError.unsupportedKDF("argon2id") }
             let (masterKey, hash) = try await Self.derive(password: masterPassword, email: normalized, kdf: kdf)
-            UserDefaults.standard.set(server.base.absoluteString, forKey: DefaultsKey.passwordsServerURL)
+            if source == .selfHosted {
+                UserDefaults.standard.set(server.base.absoluteString, forKey: DefaultsKey.passwordsServerURL)
+            }
             UserDefaults.standard.set(normalized, forKey: DefaultsKey.passwordsEmail)
             UserDefaults.standard.set(try? JSONEncoder().encode(kdf), forKey: DefaultsKey.passwordsKDF)
             pendingLogin = PendingLogin(client: client, email: normalized, kdf: kdf,
@@ -248,6 +309,7 @@ final class PasswordsStore: ObservableObject {
     }
 
     func signOut() {
+        guard source.usesBitwarden else { lock(); return }
         lock()
         pendingLogin = nil
         hasSession = false
@@ -357,6 +419,10 @@ final class PasswordsStore: ObservableObject {
     // MARK: - Sync
 
     func sync() async throws {
+        if source == .onePassword {
+            if state == .unlocked { await connectOnePassword() }
+            return
+        }
         guard state == .unlocked, let userKey, let client else { return }
         try await withBusy {
             let data = try await authorized(client) { try await client.sync(accessToken: $0) }
