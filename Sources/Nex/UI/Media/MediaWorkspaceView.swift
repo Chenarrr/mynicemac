@@ -198,7 +198,7 @@ struct MediaWorkspaceView: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 22, height: 22)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(l10n.s.uninstallerCancel)
             }
         }
@@ -247,9 +247,9 @@ struct MediaWorkspaceView: View {
                     .padding(compact ? 9 : 12)
                     .padding(.trailing, inputURLs.isEmpty ? 0 : (compact ? 30 : 34))
                     .frame(maxWidth: .infinity, minHeight: compact ? 52 : 62, alignment: .leading)
-                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .frame(maxWidth: .infinity, minHeight: compact ? 52 : 62, alignment: .leading)
 
                 if !inputURLs.isEmpty {
@@ -262,19 +262,19 @@ struct MediaWorkspaceView: View {
                             .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
                             .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .help(l10n.s.mediaCancel)
                     .padding(.trailing, compact ? 8 : 10)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: compact ? 52 : 62, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isDropTargeted ? Color.accentColor.opacity(0.16) : PanelSurface.controlFill(for: colorScheme))
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                    .fill(isDropTargeted ? Theme.accent.opacity(0.16) : PanelSurface.controlFill(for: colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(isDropTargeted ? Color.accentColor.opacity(0.7) : PanelSurface.border(for: colorScheme),
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                    .strokeBorder(isDropTargeted ? Theme.accent.opacity(0.7) : PanelSurface.border(for: colorScheme),
                                   lineWidth: isDropTargeted ? 1.2 : 0.8)
             )
             .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
@@ -793,7 +793,7 @@ struct MediaWorkspaceView: View {
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                     }
                 }
             }
@@ -901,18 +901,18 @@ struct MediaWorkspaceView: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: compact ? 28 : 32)
-            .foregroundStyle(selected ? Color.accentColor : Color.primary.opacity(0.78))
+            .foregroundStyle(selected ? Theme.accent : Color.primary.opacity(0.78))
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.16) : PanelSurface.controlFill(for: colorScheme))
+                    .fill(selected ? Theme.accent.opacity(0.16) : PanelSurface.controlFill(for: colorScheme))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor.opacity(0.45) : PanelSurface.border(for: colorScheme),
+                    .strokeBorder(selected ? Theme.accent.opacity(0.45) : PanelSurface.border(for: colorScheme),
                                   lineWidth: 0.8)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
     }
 
     private func fpsSliderRow(value: Binding<Double>, range: ClosedRange<Double>) -> some View {
