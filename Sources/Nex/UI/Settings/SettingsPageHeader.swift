@@ -43,7 +43,7 @@ enum SettingsPageSubtitles {
     static func drawsOwnHeader(_ page: SettingsPage) -> Bool {
         switch page {
         case .notch, .quickSwitch, .keySounds, .batteryCare, .about, .releaseNotes, .desktop, .shelf,
-             .general, .energy: true
+             .general, .energy, .mouse: true
         default: false
         }
     }

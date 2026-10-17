@@ -963,15 +963,15 @@ struct MouseSettings: View {
     }
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.mouse), subtitle: SettingsPageSubtitles.pageSubtitle(.mouse)) {
             if AppFeature.scrollInverter.isAvailable {
-                Section(l10n.s.scrollSection) {
-                    Toggle(l10n.s.invertVerticalScroll, isOn: $invertVertical)
+                NexSettingsGroup(l10n.s.scrollSection) {
+                    NexToggleRow(title: l10n.s.invertVerticalScroll, icon: "arrow.up.arrow.down", isOn: $invertVertical)
                         .onChange(of: invertVertical) { _, _ in
                             ScrollInverter.shared.syncWithPreferences()
                             if scrollDirectionEnabled { permissions.requestAccessibility() }
                         }
-                    Toggle(l10n.s.invertHorizontalScroll, isOn: $invertHorizontal)
+                    NexToggleRow(title: l10n.s.invertHorizontalScroll, icon: "arrow.up.arrow.down", isOn: $invertHorizontal)
                         .onChange(of: invertHorizontal) { _, _ in
                             ScrollInverter.shared.syncWithPreferences()
                             if scrollDirectionEnabled { permissions.requestAccessibility() }
@@ -980,14 +980,10 @@ struct MouseSettings: View {
                         HStack(spacing: 6) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(.green)
-                            Text(l10n.s.scrollActiveNow)
-                                .font(.caption)
-                                .foregroundStyle(.green)
+                            NexSettingsNote(l10n.s.scrollActiveNow, color: .green)
                         }
                     }
-                    Text(l10n.s.scrollTrackpadNote)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.scrollTrackpadNote)
                     if scrollDirectionEnabled {
                         MouseExceptionsList(scope: .scrollDirection)
                     }
@@ -995,13 +991,12 @@ struct MouseSettings: View {
                 .settingsSectionAnchor(.scrollDirection)
             }
             if AppFeature.focusFollowsMouse.isAvailable {
-                Section(l10n.s.focusFollowsMouseName) {
-                    Toggle(l10n.s.focusFollowsMouseName, isOn: $focusFollowsMouseEnabled)
+                NexSettingsGroup(l10n.s.focusFollowsMouseName) {
+                    NexToggleRow(title: l10n.s.focusFollowsMouseName, icon: "scope", subtitle: l10n.s.focusFollowsMouseCaption, isOn: $focusFollowsMouseEnabled)
                         .onChange(of: focusFollowsMouseEnabled) { _, enabled in
                             FocusFollowsMouseService.shared.syncWithPreferences()
                             if enabled { Permissions.shared.requestAccessibility() }
                         }
-                    SettingsCaptionText(l10n.s.focusFollowsMouseCaption)
                     if focusFollowsMouseEnabled {
                         HStack {
                             Slider(value: focusFollowsMouseDelayBinding,
@@ -1021,15 +1016,12 @@ struct MouseSettings: View {
                 .settingsSectionAnchor(.focusFollowsMouse)
             }
             if AppFeature.smoothScroll.isAvailable {
-                Section(l10n.s.smoothScrollName) {
-                    Toggle(l10n.s.smoothScrollName, isOn: $smoothScrollEnabled)
+                NexSettingsGroup(l10n.s.smoothScrollName) {
+                    NexToggleRow(title: l10n.s.smoothScrollName, icon: "scroll", subtitle: l10n.s.smoothScrollCaption, isOn: $smoothScrollEnabled)
                         .onChange(of: smoothScrollEnabled) { _, enabled in
                             SmoothScrollService.shared.syncWithPreferences()
                             if enabled { permissions.requestAccessibility() }
                         }
-                    Text(l10n.s.smoothScrollCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if smoothScrollEnabled {
                         HStack {
                             Slider(value: smoothScrollStepBinding,
@@ -1065,27 +1057,21 @@ struct MouseSettings: View {
                 .settingsSectionAnchor(.smoothScroll)
             }
             if AppFeature.mouseAcceleration.isAvailable {
-                Section(l10n.s.mouseAccelerationName) {
-                    Toggle(l10n.s.mouseAccelerationName, isOn: $mouseAccelerationDisabled)
+                NexSettingsGroup(l10n.s.mouseAccelerationName) {
+                    NexToggleRow(title: l10n.s.mouseAccelerationName, icon: "speedometer", subtitle: l10n.s.mouseAccelerationCaption, isOn: $mouseAccelerationDisabled)
                         .onChange(of: mouseAccelerationDisabled) { _, _ in
                             MouseAccelerationService.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.mouseAccelerationCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 .settingsSectionAnchor(.mouseAcceleration)
             }
             if AppFeature.mouseNavigation.isAvailable {
-                Section(l10n.s.mouseNavigationSection) {
-                    Toggle(l10n.s.mouseNavigationEnable, isOn: $mouseNavigationEnabled)
+                NexSettingsGroup(l10n.s.mouseNavigationSection) {
+                    NexToggleRow(title: l10n.s.mouseNavigationEnable, icon: "arrow.left.arrow.right", subtitle: l10n.s.mouseNavigationCaption, isOn: $mouseNavigationEnabled)
                         .onChange(of: mouseNavigationEnabled) { _, enabled in
                             MouseNavigationService.shared.syncWithPreferences()
                             if enabled { permissions.requestAccessibility() }
                         }
-                    Text(l10n.s.mouseNavigationCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if mouseNavigationEnabled, mouseNavigation.isRunning {
                         Label(l10n.s.mouseNavigationActiveNow, systemImage: "checkmark.circle.fill")
                             .font(.caption)
@@ -1101,13 +1087,12 @@ struct MouseSettings: View {
                 MouseButtonShortcutsSection()
             }
             if AppFeature.mouseClickDebounce.isAvailable {
-                Section(mouseClickDebounceText.title) {
-                    Toggle(mouseClickDebounceText.title, isOn: $mouseClickDebounceEnabled)
+                NexSettingsGroup(mouseClickDebounceText.title) {
+                    NexToggleRow(title: mouseClickDebounceText.title, icon: "hand.tap", subtitle: mouseClickDebounceText.caption, isOn: $mouseClickDebounceEnabled)
                         .onChange(of: mouseClickDebounceEnabled) { _, enabled in
                             MouseClickDebounceService.shared.syncWithPreferences()
                             if enabled { permissions.requestAccessibility() }
                         }
-                    SettingsCaptionText(mouseClickDebounceText.caption)
                     if mouseClickDebounceEnabled {
                         DisclosureGroup(isExpanded: $mouseClickDebounceMoreOptionsExpanded) {
                             Stepper(value: mouseClickDebounceWindowBinding,
@@ -1130,32 +1115,28 @@ struct MouseSettings: View {
                 .settingsSectionAnchor(.mouseClickDebounce)
             }
             if AppFeature.middleClick.isAvailable {
-                Section(l10n.s.middleClickSection) {
-                    Toggle(l10n.s.middleClickEnable, isOn: $middleClickEnabled)
+                NexSettingsGroup(l10n.s.middleClickSection) {
+                    NexToggleRow(title: l10n.s.middleClickEnable, icon: "computermouse", subtitle: l10n.s.middleClickEnableCaption, isOn: $middleClickEnabled)
                         .onChange(of: middleClickEnabled) { _, enabled in
                             MiddleClickService.shared.syncWithPreferences()
                             if enabled { permissions.requestAccessibility() }
                         }
-                    Text(l10n.s.middleClickEnableCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if middleClickEnabled {
-                        Picker(l10n.s.middleClickTapPicker, selection: $middleClickTapFingers) {
-                            Text(l10n.s.middleClickTapOff).tag(0)
-                            Text(l10n.s.middleClickTapThreeFingers).tag(3)
-                            Text(l10n.s.middleClickTapFourFingers).tag(4)
+                        NexSettingsRow(l10n.s.middleClickTapPicker, icon: "computermouse", subtitle: l10n.s.middleClickTapCaption) {
+                            Picker("", selection: $middleClickTapFingers) {
+                                Text(l10n.s.middleClickTapOff).tag(0)
+                                Text(l10n.s.middleClickTapThreeFingers).tag(3)
+                                Text(l10n.s.middleClickTapFourFingers).tag(4)
+                            }
+                                .labelsHidden()
+                                .frame(width: 200)
+                            .onChange(of: middleClickTapFingers) { _, _ in
+                                MiddleClickService.shared.syncWithPreferences()
+                            }
                         }
-                        .onChange(of: middleClickTapFingers) { _, _ in
-                            MiddleClickService.shared.syncWithPreferences()
-                        }
-                        Text(l10n.s.middleClickTapCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
                     if middleClickEnabled, middleClick.systemDragGestureConflict {
-                        Text(l10n.s.middleClickDragConflict)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.middleClickDragConflict, color: .orange)
                     }
                     if middleClickEnabled {
                         MouseExceptionsList(scope: .middleClick)
@@ -1164,12 +1145,11 @@ struct MouseSettings: View {
                 .settingsSectionAnchor(.middleClick)
             }
             if accessibilityNoteVisible {
-                Section(l10n.s.permissionRequired) {
+                NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             MiddleClickService.shared.refreshDragGestureConflict()
         }
