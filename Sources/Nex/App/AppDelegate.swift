@@ -237,6 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         isTerminating = true
         // Quitting properly means the start worked, whenever it happened.
         endStartupWatch()
+        // Never leave the charger switched off behind us.
+        BatteryCareService.shared.restoreBeforeTermination()
         if AppFeature.brightness.isAvailable {
             BrightnessService.shared.restoreDisplaysBeforeTermination()
         }
