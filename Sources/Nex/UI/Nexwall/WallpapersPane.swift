@@ -149,9 +149,9 @@ private struct MediaTile: View {
             .padding(.vertical, 8)
         }
         .background(NexwallStyle.surface)
-        .clipShape(.rect(cornerRadius: 10))
+        .clipShape(.rect(cornerRadius: NexRadius.scaled(10)))
         .overlay {
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(10))
                 .strokeBorder(usedCount > 0 ? NexwallStyle.accent : NexwallStyle.line,
                               lineWidth: usedCount > 0 ? 2 : 1)
         }
@@ -269,14 +269,14 @@ private struct AddTile: View {
             .frame(maxWidth: .infinity)
             .frame(height: 152)
             .background(hovering ? NexwallStyle.accentSoft : NexwallStyle.surface)
-            .clipShape(.rect(cornerRadius: 10))
+            .clipShape(.rect(cornerRadius: NexRadius.scaled(10)))
             .overlay {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10))
                     .strokeBorder(hovering ? NexwallStyle.accent : NexwallStyle.line,
                                   style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .animation(NexwallStyle.ease, value: hovering)
         .onHover { hovering = $0 }
     }
@@ -302,9 +302,9 @@ private struct DropWell: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 54)
-        .background(NexwallStyle.surface, in: .rect(cornerRadius: 12))
+        .background(NexwallStyle.surface, in: .rect(cornerRadius: NexRadius.scaled(12)))
         .overlay {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12))
                 .strokeBorder(NexwallStyle.line, style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
         }
     }
