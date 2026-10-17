@@ -38,12 +38,12 @@ struct DiskToolView: View {
             List(disk.entries) { entry in
                 HStack(spacing: 10) {
                     Image(systemName: entry.isDirectory ? "folder.fill" : "doc")
-                        .foregroundStyle(entry.isDirectory ? Color.accentColor : .secondary)
+                        .foregroundStyle(entry.isDirectory ? Theme.accent : .secondary)
                         .frame(width: 20)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(entry.name).lineLimit(1)
                         GeometryReader { geo in
-                            Capsule().fill(Color.accentColor.opacity(0.35))
+                            Capsule().fill(Theme.accent.opacity(0.35))
                                 .frame(width: geo.size.width * CGFloat(Double(entry.size) / Double(max(disk.largest, 1))),
                                        height: 4)
                         }.frame(height: 4)
@@ -234,7 +234,7 @@ struct OptimizeToolView: View {
                     Toggle("", isOn: Binding(get: { selected.contains(job) },
                                              set: { if $0 { selected.insert(job) } else { selected.remove(job) } }))
                         .labelsHidden().disabled(optimizer.running)
-                    Image(systemName: job.symbol).frame(width: 22).foregroundStyle(Color.accentColor)
+                    Image(systemName: job.symbol).frame(width: 22).foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(job.title(t))
                         Text(job.detail(t)).font(.caption).foregroundStyle(.secondary)
@@ -251,7 +251,7 @@ struct OptimizeToolView: View {
             if TouchIDSudo.supported {
                 Divider()
                 HStack {
-                    Image(systemName: "touchid").foregroundStyle(Color.accentColor)
+                    Image(systemName: "touchid").foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t.text(.touchTitle))
                         Text(touchError ?? t.text(.touchCaption))
