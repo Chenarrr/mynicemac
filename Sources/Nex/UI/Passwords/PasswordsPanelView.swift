@@ -21,8 +21,8 @@ struct PasswordsPanelView: View {
             footer
         }
         .frame(width: 460)
-        .background(HUDBackdrop(cornerRadius: 22, contrast: .high))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(22), contrast: .high))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(22), style: .continuous))
         .onChange(of: panel.presentationID) { _, _ in searchFocused = true }
         .onChange(of: panel.query) { _, _ in panel.refreshPanelLayout() }
         .onChange(of: store.state) { _, _ in panel.refreshPanelLayout() }
@@ -44,7 +44,7 @@ struct PasswordsPanelView: View {
                     Button { panel.query = "" } label: {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                 }
             } else {
                 Text(strings.pageTitle)
@@ -96,7 +96,7 @@ struct PasswordsPanelView: View {
                     ForEach(sections) { section in
                         if let title = section.title {
                             Text(title)
-                                .font(.system(size: 10.5, weight: .semibold))
+                                .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .textCase(.uppercase)
                                 .padding(.horizontal, 14)
@@ -126,7 +126,7 @@ struct PasswordsPanelView: View {
             HStack(spacing: 10) {
                 Image(systemName: item.isOrganization ? "person.2.fill" : (item.reprompt ? "lock.fill" : "key.fill"))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(selected ? Theme.accent : Color.secondary)
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.isOrganization ? strings.sharedItem : item.name)
@@ -149,11 +149,11 @@ struct PasswordsPanelView: View {
             .padding(.vertical, 7)
             .background(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.16) : Color.clear)
+                    .fill(selected ? Theme.accent.opacity(0.16) : Color.clear)
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .disabled(item.isOrganization)
         .contextMenu {
             Button(strings.fill) { panel.fill(item, mode: .both) }
@@ -168,13 +168,13 @@ struct PasswordsPanelView: View {
     private var footer: some View {
         HStack {
             Text(panel.notice ?? strings.footerHint)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .foregroundStyle(panel.notice == nil ? .secondary : .primary)
                 .lineLimit(1)
             Spacer()
             if store.state == .unlocked {
                 Text(String(format: strings.itemsCountFormat, store.items.count))
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -196,7 +196,7 @@ struct TOTPBadge: View {
                 .font(.system(size: 12, weight: .semibold, design: .monospaced))
             Circle()
                 .trim(from: 0, to: CGFloat(remaining) / CGFloat(params.period))
-                .stroke(remaining <= 5 ? Color.red : Color.accentColor, lineWidth: 2)
+                .stroke(remaining <= 5 ? Color.red : Theme.accent, lineWidth: 2)
                 .rotationEffect(.degrees(-90))
                 .frame(width: 12, height: 12)
         }
