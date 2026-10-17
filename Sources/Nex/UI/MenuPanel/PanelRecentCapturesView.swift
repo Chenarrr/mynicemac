@@ -62,7 +62,7 @@ struct RecentCapturesView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(text.clear)
             .accessibilityLabel(text.clear)
             .disabled(visibleEntries.isEmpty)
@@ -73,7 +73,7 @@ struct RecentCapturesView: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 22, height: 22)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(l10n.s.uninstallerCancel)
                 .accessibilityLabel(l10n.s.uninstallerCancel)
             }
@@ -84,7 +84,7 @@ struct RecentCapturesView: View {
     private var content: some View {
         if visibleEntries.isEmpty {
             Text(text.empty)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -107,16 +107,16 @@ struct RecentCapturesView: View {
             preview(entry)
             VStack(alignment: .leading, spacing: 5) {
                 Text(entry.kind == .screenshot ? text.screenshot : text.recording)
-                    .font(.system(size: 11.5, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                 if entry.kind == .recording, let name = entry.recordingURL?.lastPathComponent {
                     Text(name)
-                        .font(.system(size: 9.5))
+                        .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 Text(entry.createdAt, style: .relative)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
                 HStack(spacing: 6) {
                     Button(entry.kind == .screenshot ? text.restore : text.open) {
@@ -175,7 +175,7 @@ struct RecentCapturesWindowView: View {
         RecentCapturesView(onClose: onClose)
             .padding(14)
             .frame(width: 440)
-            .background(HUDBackdrop(cornerRadius: 18, contrast: .high))
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(HUDBackdrop(cornerRadius: NexRadius.scaled(18), contrast: .high))
+            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous))
     }
 }
