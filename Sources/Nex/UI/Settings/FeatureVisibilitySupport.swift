@@ -9,6 +9,7 @@ enum SettingsPage: Hashable {
     case mouse, switcher, keyDebounce, keyRemap, superKey, passwords, cutPaste, autoQuit, quitProtection, cleaner, uninstaller, urlCleaner, homebrew, appUpdates, media, clipboard, windowLayout, shelf, quickTools, textSnippets, screenshot, radialMenu, commandBar, killProcess
     case shortcuts, advanced, about, releaseNotes, support
     case desktop
+    case notch
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -203,6 +204,7 @@ extension AppFeature {
         // row has nowhere else to send you.
         case .claudeUsage: return FeatureSettingsDestination(.features)
         case .nexpad, .nexwall, .nexfold: return FeatureSettingsDestination(.desktop)
+        case .notch: return FeatureSettingsDestination(.notch)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -299,6 +301,7 @@ enum FeatureVisibilitySupport {
         case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
         case .radialMenu: return [.radialMenu]
         case .desktop: return [.nexpad, .nexwall, .nexfold]
+        case .notch: return [.notch]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
             return []
