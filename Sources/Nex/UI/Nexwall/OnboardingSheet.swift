@@ -57,7 +57,7 @@ struct OnboardingSheet: View {
 
             HStack {
                 Button("Skip") { finish() }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .foregroundStyle(NexwallStyle.muted)
                 Spacer()
                 Button(page == pages.count - 1 ? "Start" : "Next") {
