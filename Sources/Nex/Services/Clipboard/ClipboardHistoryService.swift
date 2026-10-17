@@ -87,6 +87,7 @@ final class ClipboardHistoryService: ObservableObject {
             stop()
             unregisterHotkey()
         }
+        ClipboardQuickPasteHotkeys.shared.syncWithPreferences()
     }
 
     /// Skips capturing pasteboard changes up to the given change count. Quick
@@ -385,7 +386,38 @@ final class ClipboardHistoryService: ObservableObject {
     private var filterCache: (query: String, stamp: Int, imageLabel: String,
                               result: [ClipboardHistoryEntry])?
 
+    /// Reads the words in a copied image off the main thread, then files
+    /// them on the entry so search finds the screenshot by its content.
+    private func recognizeText(in data: Data, for id: UUID) {
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.clipboardHistoryOCR) else { return }
+        ClipboardTextRecognizer.recognize(data) { [weak self] text in
+            DispatchQueue.main.async {
+                guard let self, let text, !text.isEmpty,
+                      let index = self.entries.firstIndex(where: { $0.id == id }) else { return }
+                self.entries[index].ocrText = text
+                self.save()
+            }
+        }
+    }
+
+    /// `@type` and `@app` tags narrow the list first; the remaining words
+    /// rank as before.
     func filteredEntries(matching query: String) -> [ClipboardHistoryEntry] {
+        let tags = ClipboardSearchTags.split(query)
+        guard !tags.types.isEmpty || !tags.apps.isEmpty else { return rankedEntries(matching: query) }
+        let appNames = Dictionary(uniqueKeysWithValues: Set(entries.compactMap(\.sourceApp)).map {
+            ($0, InstalledApps.name(for: $0).lowercased())
+        })
+        return rankedEntries(matching: tags.rest).filter { entry in
+            (tags.types.isEmpty || tags.types.contains(entry.contentType))
+                && (tags.apps.isEmpty || tags.apps.allSatisfy { tag in
+                    guard let source = entry.sourceApp else { return false }
+                    return appNames[source]?.contains(tag) == true || source.lowercased().contains(tag)
+                })
+        }
+    }
+
+    private func rankedEntries(matching query: String) -> [ClipboardHistoryEntry] {
         // One ranking pass over a large history of long texts costs real
         // time, and SwiftUI asks for the filtered list many times per
         // render. The last result is reused until the query, the language
@@ -687,23 +719,27 @@ final class ClipboardHistoryService: ObservableObject {
         let hash = image.hash
         if let existing = entries.first(where: { $0.kind == .image && $0.imageHash == hash }) {
             entries.removeAll { $0.id == existing.id }
-            insertPromoted(ClipboardHistoryEntry(id: existing.id,
-                                                 text: "",
-                                                 copiedAt: Date(),
-                                                 pinnedAt: existing.pinnedAt,
-                                                 kind: .image,
-                                                 imageFile: existing.imageFile,
-                                                 imageHash: hash,
-                                                 imageWidth: existing.imageWidth,
-                                                 imageHeight: existing.imageHeight))
+            var refreshed = ClipboardHistoryEntry(id: existing.id,
+                                                  text: "",
+                                                  copiedAt: Date(),
+                                                  pinnedAt: existing.pinnedAt,
+                                                  kind: .image,
+                                                  imageFile: existing.imageFile,
+                                                  imageHash: hash,
+                                                  imageWidth: existing.imageWidth,
+                                                  imageHeight: existing.imageHeight)
+            refreshed.ocrText = existing.ocrText
+            insertPromoted(refreshed)
         } else {
             guard let name = ClipboardImageStore.store(image.data) else { return }
-            insertPromoted(ClipboardHistoryEntry(text: "",
-                                                 kind: .image,
-                                                 imageFile: name,
-                                                 imageHash: hash,
-                                                 imageWidth: image.width,
-                                                 imageHeight: image.height))
+            let entry = ClipboardHistoryEntry(text: "",
+                                              kind: .image,
+                                              imageFile: name,
+                                              imageHash: hash,
+                                              imageWidth: image.width,
+                                              imageHeight: image.height)
+            insertPromoted(entry)
+            recognizeText(in: image.data, for: entry.id)
         }
         normalizeEntryOrder()
         trimToLimit()
@@ -815,6 +851,9 @@ final class ClipboardHistoryService: ObservableObject {
     private func insertPromoted(_ entry: ClipboardHistoryEntry) {
         var entry = entry
         entry.remote = captureIsRemote ? true : nil
+        if entry.sourceApp == nil, !captureIsRemote {
+            entry.sourceApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        }
         if entry.isPinned {
             entries.insert(entry, at: 0)
         } else {
