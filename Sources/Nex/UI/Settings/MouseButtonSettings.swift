@@ -130,7 +130,7 @@ struct MouseButtonShortcutsSection: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 22, height: 22)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(text.removeButton)
                 .accessibilityLabel(text.removeButton)
             }
@@ -230,7 +230,7 @@ struct MouseButtonShortcutsSection: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 22, height: 22)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(text.removeButton)
                 .accessibilityLabel(text.removeButton)
             }
