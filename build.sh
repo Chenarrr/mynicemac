@@ -55,6 +55,8 @@ else
     BUILD_CONFIGURATION="release"
 fi
 FAN_HELPER_ID="$APP_BUNDLE_ID.fan-control"
+BATTERY_TOOL="nex-battery"
+BATTERY_TOOL_ID="$APP_BUNDLE_ID.battery"
 # Now Playing is read through /usr/bin/perl loading this library; see
 # Sources/NowPlayingAdapter. Staged under Contents/Frameworks, signed on its own.
 NOW_PLAYING_ADAPTER_ID="$APP_BUNDLE_ID.now-playing"
@@ -173,6 +175,7 @@ finalize_installed_bundle_after_child() {
     local bundle="$1"
     local helper="$bundle/Contents/Library/LaunchServices/$FAN_HELPER_ID"
     local adapter="$bundle/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+    local battery="$bundle/Contents/Frameworks/$BATTERY_TOOL"
     local nexpad="$bundle/Contents/Helpers/Nexpad.app"
     local devid
     devid="$(developer_id_identity)"
@@ -186,6 +189,8 @@ finalize_installed_bundle_after_child() {
             --options runtime --timestamp --identifier "$FAN_HELPER_ID" --sign "$devid" "$helper"
         [[ -f "$adapter" ]] && codesign_with_timestamp_retry --force --strip-disallowed-xattrs \
             --options runtime --timestamp --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$devid" "$adapter"
+        [[ -f "$battery" ]] && codesign_with_timestamp_retry --force --strip-disallowed-xattrs \
+            --options runtime --timestamp --identifier "$BATTERY_TOOL_ID" --sign "$devid" "$battery"
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --entitlements "$ENTITLEMENTS" --sign "$devid" "$bundle"
     elif legacy_identity_installed; then
@@ -195,6 +200,8 @@ finalize_installed_bundle_after_child() {
             --identifier "$FAN_HELPER_ID" --sign "$LEGACY_IDENTITY" "$helper"
         [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
             --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$LEGACY_IDENTITY" "$adapter"
+        [[ -f "$battery" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
+            --identifier "$BATTERY_TOOL_ID" --sign "$LEGACY_IDENTITY" "$battery"
         /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$bundle"
     else
         [[ -d "$nexpad" ]] && /usr/bin/codesign --force --deep --strip-disallowed-xattrs --sign - "$nexpad"
@@ -202,6 +209,8 @@ finalize_installed_bundle_after_child() {
             --identifier "$FAN_HELPER_ID" --sign - "$helper"
         [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
             --identifier "$NOW_PLAYING_ADAPTER_ID" --sign - "$adapter"
+        [[ -f "$battery" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
+            --identifier "$BATTERY_TOOL_ID" --sign - "$battery"
         /usr/bin/codesign --force --strip-disallowed-xattrs --sign - "$bundle"
     fi
     [[ -f "$helper" ]] && /usr/bin/codesign --verify --strict "$helper"
@@ -442,6 +451,7 @@ if (( TEST )); then
         Sources/Nex/Services/Switcher/QuickSwitchSupport.swift \
         Sources/Nex/Services/Notch/NotchSupport.swift \
         Sources/Nex/Services/KeySounds/KeySoundSynth.swift \
+        Sources/Nex/Services/BatteryCare/BatteryCareSupport.swift \
         Sources/Nex/Services/Metrics/MetricFormat.swift \
         Sources/Nex/Services/Metrics/VMStatisticsDecoder.swift \
         Sources/Nex/Services/KeepAwakeAutomationSupport.swift \
@@ -591,6 +601,24 @@ if (( UNIVERSAL )); then
     mv "build/$FAN_HELPER_ID.universal" "build/$FAN_HELPER_ID"
 fi
 
+echo "▸ Compiling battery tool…"
+swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
+    Sources/Nex/Services/FanControl/FanControlSupport.swift \
+    Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
+    Sources/Nex/Services/SystemMonitor/SMCClient.swift \
+    Sources/BatteryTool/main.swift \
+    -o "build/$BATTERY_TOOL"
+if (( UNIVERSAL )); then
+    swiftc -O -target "x86_64-apple-macosx14.0" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
+        Sources/Nex/Services/FanControl/FanControlSupport.swift \
+        Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
+        Sources/Nex/Services/SystemMonitor/SMCClient.swift \
+        Sources/BatteryTool/main.swift \
+        -o "build/$BATTERY_TOOL-x86_64"
+    lipo -create "build/$BATTERY_TOOL" "build/$BATTERY_TOOL-x86_64" -output "build/$BATTERY_TOOL.universal"
+    mv "build/$BATTERY_TOOL.universal" "build/$BATTERY_TOOL"
+fi
+
 echo "▸ Compiling Now Playing adapter…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
     -module-name NexNowPlaying \
@@ -692,6 +720,7 @@ cp "build/$EXECUTABLE" "$STAGE/Contents/MacOS/$EXECUTABLE"
 cp "build/$FAN_HELPER_ID" "$STAGE/Contents/Library/LaunchServices/$FAN_HELPER_ID"
 mkdir -p "$STAGE/Contents/Frameworks"
 cp "build/$NOW_PLAYING_ADAPTER" "$STAGE/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+cp "build/$BATTERY_TOOL" "$STAGE/Contents/Frameworks/$BATTERY_TOOL"
 cp Resources/now-playing.pl "$STAGE/Contents/Resources/now-playing.pl"
 cp Resources/com.nex.app.fan-control.plist \
     "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
@@ -815,6 +844,19 @@ codesign_fan_helper() {
     fi
 }
 
+codesign_battery_tool() {
+    local target="$1"
+    if [[ -n "$DEVID" ]]; then
+        codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
+            --identifier "$BATTERY_TOOL_ID" --sign "$DEVID" "$target"
+    elif legacy_identity_installed; then
+        codesign --force --strip-disallowed-xattrs --identifier "$BATTERY_TOOL_ID" \
+            --sign "$LEGACY_IDENTITY" "$target"
+    else
+        codesign --force --strip-disallowed-xattrs --identifier "$BATTERY_TOOL_ID" --sign - "$target"
+    fi
+}
+
 codesign_now_playing_adapter() {
     local target="$1"
     if [[ -n "$DEVID" ]]; then
@@ -843,6 +885,7 @@ sign_bundle() {
     local executable="$bundle/Contents/MacOS/$EXECUTABLE"
     local helper="$bundle/Contents/Library/LaunchServices/$FAN_HELPER_ID"
     local adapter="$bundle/Contents/Frameworks/$NOW_PLAYING_ADAPTER"
+    local battery="$bundle/Contents/Frameworks/$BATTERY_TOOL"
     local nexpad="$bundle/Contents/Helpers/Nexpad.app"
 
     if [[ -n "$DEVID" ]]; then
@@ -855,6 +898,7 @@ sign_bundle() {
     [[ -d "$nexpad" ]] && codesign_nexpad "$nexpad"
     [[ -f "$helper" ]] && codesign_fan_helper "$helper"
     [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
+    [[ -f "$battery" ]] && codesign_battery_tool "$battery"
     codesign_widgets "$bundle"
     codesign_app "$bundle"
 
@@ -866,6 +910,7 @@ sign_bundle() {
         [[ -d "$nexpad" ]] && codesign_nexpad "$nexpad"
         [[ -f "$helper" ]] && codesign_fan_helper "$helper"
         [[ -f "$adapter" ]] && codesign_now_playing_adapter "$adapter"
+        [[ -f "$battery" ]] && codesign_battery_tool "$battery"
         codesign_widgets "$bundle"
         codesign_app "$bundle"
     fi
