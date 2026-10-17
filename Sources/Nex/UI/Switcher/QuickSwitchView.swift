@@ -15,6 +15,10 @@ struct QuickSwitchView: View {
             .overlay(RoundedRectangle(cornerRadius: NexRadius.scaled(20), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12)))
             .shadow(color: .black.opacity(0.3), radius: 24, y: 10)
+            // Grows out of the pointer as it opens.
+            .scaleEffect(service.isShown ? 1 : 0.92)
+            .opacity(service.isShown ? 1 : 0)
+            .animation(appearance.motion.spring, value: service.isShown)
             .padding(30)
             .animation(appearance.motion.spring, value: service.candidates.map(\.id))
             .animation(appearance.motion.spring, value: service.selection)
@@ -47,8 +51,9 @@ struct QuickSwitchView: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            Text(service.query.isEmpty ? "Type a letter" : service.query)
-                .foregroundStyle(service.query.isEmpty ? .secondary : .primary)
+            Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
+                .font(.system(size: service.query.isEmpty ? 13 : 17, weight: .bold, design: .rounded))
+                .foregroundStyle(service.query.isEmpty ? Color.secondary : Theme.accent)
                 .contentTransition(.numericText())
             Spacer()
         }
