@@ -23,7 +23,7 @@ E2E/
 
 # Xcode / SwiftPM user state
 *.xcodeproj
-# The vendored grid is an Xcode project, and ships with the tree.
+# Nexpad is an Xcode project, and ships with the tree.
 !Sources/Nexpad/Nexpad.xcodeproj
 xcuserdata/
 .swiftpm/
