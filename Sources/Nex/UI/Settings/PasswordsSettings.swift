@@ -31,7 +31,7 @@ struct PasswordsSettings: View {
                     Spacer()
                     Toggle("", isOn: $enabled)
                         .labelsHidden()
-                        .toggleStyle(.switch)
+                        .toggleStyle(.nexSwitch)
                         .onChange(of: enabled) { _, _ in service.syncWithPreferences() }
                 }
                 caption(strings.enableCaption)
