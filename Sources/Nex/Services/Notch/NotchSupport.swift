@@ -126,7 +126,10 @@ struct NotchGeometry: Equatable {
         switch choice {
         case .builtIn:
             return screens.first { $0.safeAreaInsets.top > 0 }
-                ?? screens.first { CGDisplayIsBuiltin($0.displayID) != 0 }
+                ?? screens.first { screen in
+                    let id = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+                    return id.map { CGDisplayIsBuiltin($0) != 0 } ?? false
+                }
                 ?? NSScreen.main
         case .main:
             return screens.first
