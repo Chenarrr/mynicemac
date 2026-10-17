@@ -188,7 +188,7 @@ struct QuitProtectionSettings: View {
                                 Image(systemName: "minus.circle.fill")
                                     .foregroundStyle(.secondary)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.nexPress)
                         }
                     }
                 }
