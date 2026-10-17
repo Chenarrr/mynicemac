@@ -34,8 +34,8 @@ struct MouseButtonShortcutsSection: View {
     private var text: MouseButtonFeatureStrings { FeatureStrings.mouseButtons(l10n.language) }
 
     var body: some View {
-        Section(text.pageTitle) {
-            Toggle(text.enableLabel, isOn: $enabled)
+        NexSettingsGroup(text.pageTitle) {
+            NexToggleRow(title: text.enableLabel, icon: "text.alignleft", subtitle: text.enableCaption, isOn: $enabled)
                 .onChange(of: enabled) { _, on in
                     if !on { stopCapture() }
                     MouseButtonShortcutService.shared.syncWithPreferences()
@@ -43,14 +43,9 @@ struct MouseButtonShortcutsSection: View {
                         permissions.requestAccessibility()
                     }
                 }
-            Text(text.enableCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
             if enabled {
                 if mappings.isEmpty, pendingButton == nil {
-                    Text(text.emptyCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.emptyCaption)
                 }
                 ForEach(MouseButtonShortcutSupport.sortedButtons(mappings), id: \.self) { button in
                     mappingRow(button, shortcut: mappings[button])
@@ -60,7 +55,7 @@ struct MouseButtonShortcutsSection: View {
                 }
                 captureRow
             }
-            Toggle(text.spacesEnableLabel, isOn: $spacesEnabled)
+            NexToggleRow(title: text.spacesEnableLabel, icon: "square.split.2x1", subtitle: text.spacesEnableCaption, isOn: $spacesEnabled)
                 .onChange(of: spacesEnabled) { _, on in
                     if !on {
                         stopSpacesCapture()
@@ -75,19 +70,11 @@ struct MouseButtonShortcutsSection: View {
                         permissions.requestAccessibility()
                     }
                 }
-            Text(text.spacesEnableCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
             if spacesEnabled {
                 spacesRow
-                Toggle(text.spacesFollowsDragLabel, isOn: $spacesFollowsDrag)
-                Text(text.spacesFollowsDragCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexToggleRow(title: text.spacesFollowsDragLabel, icon: "square.split.2x1", subtitle: text.spacesFollowsDragCaption, isOn: $spacesFollowsDrag)
                 if !spacesCommandsAreReachable {
-                    Text(text.spacesShortcutsOffNote)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(text.spacesShortcutsOffNote, color: .orange)
                 }
             }
             // One exception list for one tap: the service checks these apps
@@ -135,18 +122,12 @@ struct MouseButtonShortcutsSection: View {
                 .accessibilityLabel(text.removeButton)
             }
             if let recordError, recordErrorButton == button {
-                Text(recordError)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                NexSettingsNote(recordError, color: .orange)
             } else if recordingButton == button {
-                Text(ShortcutRecordingCaption.text(l10n.s, canClear: false))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(ShortcutRecordingCaption.text(l10n.s, canClear: false))
             }
             if shortcut != nil, RadialMenuSupport.claimsMouseButton(button) {
-                Text(text.rowWheelNote)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                NexSettingsNote(text.rowWheelNote, color: .orange)
             }
         }
     }
@@ -169,13 +150,9 @@ struct MouseButtonShortcutsSection: View {
                     Button(text.captureCancel) { stopCapture() }
                 }
                 if let captureFeedback {
-                    Text(captureFeedback)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(captureFeedback, color: .orange)
                 }
-                Text(text.captureHint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(text.captureHint)
             }
             .onReceive(service.$lastInputSeen) { seen in
                 handleCapture(seen)
@@ -210,9 +187,7 @@ struct MouseButtonShortcutsSection: View {
                     Button(text.captureCancel) { stopSpacesCapture() }
                 }
                 if let spacesFeedback {
-                    Text(spacesFeedback)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(spacesFeedback, color: .orange)
                 }
             }
             .onReceive(service.$lastInputSeen) { seen in
