@@ -217,6 +217,13 @@ enum SettingsDirectory {
                                         (.cleaningMode, [s.cleaningMenuItem, s.cleaningKeepScreenVisibleToggle]),
                                        ]),
                 // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
+                                      keywords: ["Nexpad", "Nexwall", "Nexfold", "wallpaper", "app grid", "launchpad", "shortcut", "lid", "fold"]),
+            ]),
+            // The notch, the battery and the keyboard's voice: what replaced
+            // a handful of single-purpose apps.
+            // ponytail: English only, like the rest of what this fork adds.
+            ("Notch & Power", [
                 SettingsDirectoryItem(page: .batteryCare, title: "Battery Care", icon: "battery.75percent",
                                       keywords: ["charge limit", "battery", "80%", "discharge", "top up", "sailing", "heat"]),
                 SettingsDirectoryItem(page: .keySounds, title: "Typing Sounds", icon: "keyboard.fill",
@@ -225,8 +232,6 @@ enum SettingsDirectory {
                                       keywords: ["app switcher", "middle click", "right command", "letter", "switch apps"]),
                 SettingsDirectoryItem(page: .notch, title: "Notch", icon: "rectangle.topthird.inset.filled",
                                       keywords: ["notch", "island", "live activity", "music", "calendar", "focus", "pomodoro", "shelf"]),
-                SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
-                                      keywords: ["Nexpad", "Nexwall", "Nexfold", "wallpaper", "app grid", "launchpad", "shortcut", "lid", "fold"]),
             ]),
             // Taking something off the screen, and carrying it somewhere.
             (categories.capture, [
