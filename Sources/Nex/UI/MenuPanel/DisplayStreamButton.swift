@@ -14,9 +14,9 @@ struct DisplayStreamButton: View {
         } label: {
             Image(systemName: service.isShowing(displayID) ? "pip.exit" : "pip.enter")
                 .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(service.isShowing(displayID) ? Color.accentColor : .secondary)
+                .foregroundStyle(service.isShowing(displayID) ? Theme.accent : .secondary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(service.isShowing(displayID)
               ? "Close the window showing this display"
               : "Show this display in a floating window")
