@@ -79,18 +79,18 @@ struct KeepAwakeIconPicker: View {
             .frame(height: compact ? 29 : 35)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.14)
+                    .fill(selected ? Theme.accent.opacity(0.14)
                                    : Color.secondary.opacity(0.06))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor.opacity(0.75)
+                    .strokeBorder(selected ? Theme.accent.opacity(0.75)
                                            : Color.secondary.opacity(0.13),
                                   lineWidth: selected ? 1.2 : 1)
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(icon.title(l10n.s))
         .accessibilityLabel(icon.title(l10n.s))
     }
@@ -121,16 +121,16 @@ struct KeepAwakeIconPicker: View {
             .frame(height: compact ? 24 : 28)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.12) : Color.clear)
+                    .fill(selected ? Theme.accent.opacity(0.12) : Color.clear)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor.opacity(0.7) : Color.clear,
+                    .strokeBorder(selected ? Theme.accent.opacity(0.7) : Color.clear,
                                   lineWidth: 1.1)
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(tint.title(l10n.s))
         .accessibilityLabel(tint.title(l10n.s))
     }
