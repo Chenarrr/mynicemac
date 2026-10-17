@@ -45,7 +45,7 @@ struct PanelWindowLayoutView: View {
             ])
             if let message = resultMessage {
                 Label(message, systemImage: resultSymbol)
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(resultColor)
                     .panelCard()
             }
@@ -74,10 +74,10 @@ struct PanelWindowLayoutView: View {
             } label: {
                 Image(systemName: editingActions ? "checkmark.circle.fill" : "slider.horizontal.3")
                     .font(.system(size: 14))
-                    .foregroundStyle(editingActions ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(editingActions ? Theme.accent : Color.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.menuSettings)
             .accessibilityLabel(l10n.s.menuSettings)
             Button(action: onClose) {
@@ -86,7 +86,7 @@ struct PanelWindowLayoutView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.uninstallerCancel)
             .accessibilityLabel(l10n.s.menuClose)
         }
@@ -97,13 +97,13 @@ struct PanelWindowLayoutView: View {
     private var customGroup: some View {
         if !service.customLayouts.isEmpty {
             VStack(alignment: .leading, spacing: 5) {
-                Text("Your layouts").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(.secondary)
+                Text("Your layouts").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 7) {
                     ForEach(service.customLayouts) { layout in
                         Button { service.applyCustom(layout) } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: "star").font(.system(size: 10))
-                                Text(layout.name).font(.system(size: 10.5)).lineLimit(1)
+                                Text(layout.name).font(.system(size: 11)).lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -131,12 +131,12 @@ struct PanelWindowLayoutView: View {
             Toggle(text.edgeSnapEnable, isOn: $edgeSnapEnabled)
                 .toggleStyle(.checkbox)
                 .controlSize(.small)
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .onChange(of: edgeSnapEnabled) { _, _ in
                     WindowLayoutService.shared.syncWithPreferences()
                 }
             Text(text.edgeSnapCaption)
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
             if edgeSnapEnabled {
@@ -151,12 +151,12 @@ struct PanelWindowLayoutView: View {
             }
             if systemTilingEnabled {
                 Label(text.edgeSnapSystemConflict, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
                 if edgeSnapEnabled {
                     Text(text.edgeSnapWaitingForSystem)
-                        .font(.system(size: 9.5))
+                        .font(.system(size: 10))
                         .foregroundStyle(.tertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -174,13 +174,13 @@ struct PanelWindowLayoutView: View {
             Toggle(text.shortcuts, isOn: $shortcutsEnabled)
                 .toggleStyle(.checkbox)
                 .controlSize(.small)
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .onChange(of: shortcutsEnabled) { _, _ in
                     WindowLayoutService.shared.syncWithPreferences()
                 }
             if shortcutsEnabled {
                 Text(text.shortcutsCaption)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -188,7 +188,7 @@ struct PanelWindowLayoutView: View {
             Toggle(text.gestureEnable, isOn: $gestureEnabled)
                 .toggleStyle(.checkbox)
                 .controlSize(.small)
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .onChange(of: gestureEnabled) { _, _ in
                     WindowLayoutService.shared.syncWithPreferences()
                 }
@@ -204,7 +204,7 @@ struct PanelWindowLayoutView: View {
                                    resizeText: text.gestureResize,
                                    compact: true)
                 Text(text.gestureResizeHint)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -235,7 +235,7 @@ struct PanelWindowLayoutView: View {
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 7) {
                 Text(groupTitle.uppercased())
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(.tertiary)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 7) {
                     ForEach(shown) { action in
@@ -250,7 +250,7 @@ struct PanelWindowLayoutView: View {
                                 Label(title(for: action), systemImage: editingActions
                                         ? (hidden.contains(action) ? "eye.slash" : "eye")
                                         : action.symbolName)
-                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .font(.system(size: 11, weight: .semibold))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.82)
                                 if shortcutsEnabled, action.supportsShortcut,
