@@ -612,21 +612,38 @@ NEXPAD_ARCH_FLAGS=()
 (( UNIVERSAL )) && NEXPAD_ARCH_FLAGS=(ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO)
 if [[ -f Sources/Nexpad/Nexpad.xcodeproj/project.pbxproj ]] \
     && xcodebuild -version >/dev/null 2>&1; then
+    # Rebuilt only when its sources changed: the fingerprint covers every
+    # file under Sources/Nexpad and the architecture choice.
+    NEXPAD_PRODUCT="build/nexpad/Build/Products/Release/Nexpad.app"
+    NEXPAD_HASH="$( { find Sources/Nexpad -type f -not -name '.DS_Store' -print0 | sort -z | xargs -0 shasum; echo "$UNIVERSAL"; } | shasum | cut -d' ' -f1)"
+    if [[ -d "$NEXPAD_PRODUCT" && "$(cat build/nexpad.hash 2>/dev/null)" == "$NEXPAD_HASH" ]]; then
+        echo "▸ Nexpad unchanged, reusing the last build"
+        NEXPAD_APP="$NEXPAD_PRODUCT"
+    else
     echo "▸ Building Nexpad…"
     if xcodebuild -project Sources/Nexpad/Nexpad.xcodeproj -scheme Nexpad \
         -configuration Release -derivedDataPath build/nexpad \
         CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
         ENABLE_PREVIEWS=YES "${NEXPAD_ARCH_FLAGS[@]}" -quiet build >/dev/null 2>&1; then
         NEXPAD_APP="build/nexpad/Build/Products/Release/Nexpad.app"
+        echo "$NEXPAD_HASH" > build/nexpad.hash
     else
         echo "  Nexpad skipped: Sources/Nexpad did not build (see build/nexpad)"
+    fi
     fi
 else
     echo "  Nexpad skipped: full Xcode is needed to build Sources/Nexpad"
 fi
 
-echo "▸ Generating app icon…"
-swift Tools/MakeIcon.swift build/AppIcon.iconset
+# The icon only changes with its script or the brand art; the interpreter
+# start alone costs seconds, so an unchanged icon is reused.
+ICON_HASH="$( { shasum Tools/MakeIcon.swift; find Resources/Brand -type f -print0 | sort -z | xargs -0 shasum; } | shasum | cut -d' ' -f1)"
+if [[ -f build/AppIcon.icns && -f build/MenuBarIcon.png && "$(cat build/icon.hash 2>/dev/null)" == "$ICON_HASH" ]]; then
+    echo "▸ App icon unchanged, reusing it"
+else
+    echo "▸ Generating app icon…"
+    swift Tools/MakeIcon.swift build/AppIcon.iconset && echo "$ICON_HASH" > build/icon.hash
+fi
 xattr -c -r build/AppIcon.iconset build/AppIcon.icns build/AppIcon-Light.icns build/AppIcon-Mono.icns build/AppIcon-Tinted.icns build/MenuBarIcon.png build/MenuBarIcon@2x.png build/BrandMark.png 2>/dev/null || true
 ACTOOL_BIN="$(xcrun --find actool 2>/dev/null || true)"
 ICON_TMP="$(mktemp -d)"
