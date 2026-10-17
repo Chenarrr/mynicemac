@@ -10,6 +10,7 @@ enum SettingsPage: Hashable {
     case shortcuts, advanced, about, releaseNotes, support
     case desktop
     case notch
+    case quickSwitch
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -205,6 +206,7 @@ extension AppFeature {
         case .claudeUsage: return FeatureSettingsDestination(.features)
         case .nexpad, .nexwall, .nexfold: return FeatureSettingsDestination(.desktop)
         case .notch: return FeatureSettingsDestination(.notch)
+        case .quickSwitch: return FeatureSettingsDestination(.quickSwitch)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -302,6 +304,7 @@ enum FeatureVisibilitySupport {
         case .radialMenu: return [.radialMenu]
         case .desktop: return [.nexpad, .nexwall, .nexfold]
         case .notch: return [.notch]
+        case .quickSwitch: return [.quickSwitch]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
             return []

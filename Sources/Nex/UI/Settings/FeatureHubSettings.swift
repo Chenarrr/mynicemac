@@ -710,6 +710,7 @@ extension AppFeature {
         case .nexwall: return "Nexwall"
         case .nexfold: return "Nexfold"
         case .notch: return "Notch"
+        case .quickSwitch: return "Quick Switch"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -784,6 +785,8 @@ extension AppFeature {
             return "Video and still wallpapers that play on the desktop, chosen per display."
         case .nexfold:
             return "The screen folds over the desktop as you close the lid, tracking the real hinge angle."
+        case .quickSwitch:
+            return "Press the middle mouse button or tap right ⌘, type a letter, and the app is in front. It learns your habits."
         case .notch:
             return "The notch opens on hover into music, calendar, shelf, clipboard, system and a focus timer, with live activities while closed."
         case .switcher: return hub.descSwitcher

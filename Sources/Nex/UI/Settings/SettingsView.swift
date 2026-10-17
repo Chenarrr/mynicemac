@@ -355,6 +355,7 @@ struct SettingsView: View {
         case .commandBar: CommandBarSettings()
         case .desktop: DesktopSettings()
         case .notch: NotchSettings()
+        case .quickSwitch: QuickSwitchSettings()
         case .energy: EnergySettings()
         case .monitor: MonitorSettings()
         case .displays: DisplaySettings()

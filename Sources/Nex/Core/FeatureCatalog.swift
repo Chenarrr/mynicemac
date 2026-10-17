@@ -40,6 +40,8 @@ enum AppFeature: String, CaseIterable {
     case nexfold
     // The notch as a control centre: media, calendar, shelf, clipboard and live activities
     case notch
+    // Letter switching: middle button or right Command, then a letter
+    case quickSwitch
 }
 
 /// Hub sections, in display order.
@@ -106,7 +108,7 @@ extension AppFeature {
 
     var group: FeatureGroup {
         switch self {
-        case .switcher, .dockPreview, .dockClick, .windowMaximizer, .windowLayout, .autoQuit:
+        case .switcher, .dockPreview, .dockClick, .windowMaximizer, .windowLayout, .autoQuit, .quickSwitch:
             return .windowsDock
         case .scrollInverter, .focusFollowsMouse, .smoothScroll, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts, .middleClick,
              .keyboardDebounce, .keyRemap, .textSnippets, .superKey, .quitWindowProtection, .mouseClickDebounce:
@@ -139,6 +141,7 @@ extension AppFeature {
         case .nexwall: return "play.rectangle.on.rectangle.fill"
         case .nexfold: return "laptopcomputer"
         case .notch: return "rectangle.topthird.inset.filled"
+        case .quickSwitch: return "bolt.horizontal.fill"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -227,6 +230,7 @@ extension AppFeature {
         case .nexwall: return []
         case .nexfold: return [DefaultsKey.nexfoldEnabled]
         case .notch: return [DefaultsKey.notchEnabled]
+        case .quickSwitch: return [DefaultsKey.quickSwitchEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -295,7 +299,9 @@ extension AppFeature {
              .commandBar,
              // Typing a login into the field in front, and reading the page
              // address to pick the right one.
-             .passwords:
+             .passwords,
+             // The middle button and the right Command key, through a tap.
+             .quickSwitch:
             return [.accessibility]
         case .finderCutPaste: return [.accessibility, .automationFinder]
         case .finderRename: return [.accessibility]

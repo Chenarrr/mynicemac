@@ -339,6 +339,15 @@ enum DefaultsKey {
     static let notchFocusSessionsToday = "notchFocusSessionsToday"
     static let notchFocusLastDay = "notchFocusLastDay"
     static let notchFocusStreak = "notchFocusStreak"
+    static let quickSwitchEnabled = "quickSwitchEnabled"
+    static let quickSwitchTrigger = "quickSwitchTrigger"
+    static let quickSwitchLayout = "quickSwitchLayout"
+    static let quickSwitchPlacement = "quickSwitchPlacement"
+    static let quickSwitchInstant = "quickSwitchInstant"
+    static let quickSwitchLaunchApps = "quickSwitchLaunchApps"
+    static let quickSwitchReopen = "quickSwitchReopen"
+    static let quickSwitchLetters = "quickSwitchLetters"
+    static let quickSwitchUsage = "quickSwitchUsage"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
@@ -1397,6 +1406,13 @@ enum Defaults {
         DefaultsKey.notchMusicActivity: true,
         DefaultsKey.notchHideInCaptures: false,
         DefaultsKey.notchFocusMinutes: 25,
+        DefaultsKey.quickSwitchEnabled: true,
+        DefaultsKey.quickSwitchTrigger: "both",
+        DefaultsKey.quickSwitchLayout: "list",
+        DefaultsKey.quickSwitchPlacement: "pointer",
+        DefaultsKey.quickSwitchInstant: true,
+        DefaultsKey.quickSwitchLaunchApps: true,
+        DefaultsKey.quickSwitchReopen: true,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,

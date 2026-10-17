@@ -125,6 +125,9 @@ extension AppFeature {
         // seconds only while a music activity can show.
         case .notch:
             return .periodic
+        // A tap on the middle button and on modifier changes.
+        case .quickSwitch:
+            return .mouse
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(

@@ -217,6 +217,8 @@ enum SettingsDirectory {
                                         (.cleaningMode, [s.cleaningMenuItem, s.cleaningKeepScreenVisibleToggle]),
                                        ]),
                 // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .quickSwitch, title: "Quick Switch", icon: "bolt.horizontal.fill",
+                                      keywords: ["app switcher", "middle click", "right command", "letter", "switch apps"]),
                 SettingsDirectoryItem(page: .notch, title: "Notch", icon: "rectangle.topthird.inset.filled",
                                       keywords: ["notch", "island", "live activity", "music", "calendar", "focus", "pomodoro", "shelf"]),
                 SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",

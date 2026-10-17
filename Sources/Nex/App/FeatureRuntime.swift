@@ -280,6 +280,7 @@ final class FeatureRuntime: ObservableObject {
         .nexwall: { MainActor.assumeIsolated { NexwallService.shared.syncWithPreferences() } },
         .nexfold: { MainActor.assumeIsolated { NexfoldService.shared.syncWithPreferences() } },
         .notch: { MainActor.assumeIsolated { NotchService.shared.syncWithPreferences() } },
+        .quickSwitch: { QuickSwitchService.shared.syncWithPreferences() },
         // Picture adjustments ride the brightness feature's own install state.
 
         .monitorCPU: { FeatureRuntime.syncMonitor() },
