@@ -40,6 +40,22 @@ final class AppAppearanceController: ObservableObject {
         }
     }
 
+    @Published var cornerStyle: NexCornerStyle {
+        didSet { UserDefaults.standard.set(cornerStyle.rawValue, forKey: DefaultsKey.designCornerStyle) }
+    }
+
+    @Published var density: NexDensity {
+        didSet { UserDefaults.standard.set(density.rawValue, forKey: DefaultsKey.designDensity) }
+    }
+
+    @Published var glassStyle: NexGlassStyle {
+        didSet { UserDefaults.standard.set(glassStyle.rawValue, forKey: DefaultsKey.designGlassStyle) }
+    }
+
+    @Published var motion: NexMotion {
+        didSet { UserDefaults.standard.set(motion.rawValue, forKey: DefaultsKey.designMotion) }
+    }
+
     static let defaultAccentHex = "7C5CFF"
 
     static func sanitizedHex(_ value: String?) -> String {
@@ -67,6 +83,11 @@ final class AppAppearanceController: ObservableObject {
         )
         liquidGlassEnabled = UserDefaults.standard.bool(forKey: DefaultsKey.liquidGlassEnabled)
         accentHex = Self.sanitizedHex(UserDefaults.standard.string(forKey: DefaultsKey.accentColor))
+        let defaults = UserDefaults.standard
+        cornerStyle = defaults.string(forKey: DefaultsKey.designCornerStyle).flatMap(NexCornerStyle.init) ?? .standard
+        density = defaults.string(forKey: DefaultsKey.designDensity).flatMap(NexDensity.init) ?? .standard
+        glassStyle = defaults.string(forKey: DefaultsKey.designGlassStyle).flatMap(NexGlassStyle.init) ?? .regular
+        motion = defaults.string(forKey: DefaultsKey.designMotion).flatMap(NexMotion.init) ?? .standard
     }
 
     /// The panel is a popover anchored to the menu bar item, so it takes its
