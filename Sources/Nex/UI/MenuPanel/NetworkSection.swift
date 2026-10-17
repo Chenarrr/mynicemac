@@ -144,7 +144,7 @@ struct NetworkSection: View {
                 }
                 if appRows.isEmpty {
                     Text(appRowsLoading ? l10n.s.breakdownMeasuring : l10n.s.networkAppsIdle)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(.tertiary)
                 } else {
                     ForEach(appRows) { row in
@@ -175,7 +175,7 @@ struct NetworkSection: View {
                     rateColumn(icon: "arrow.down",
                                label: l10n.s.networkDownload,
                                value: monitor.snapshot.netDownBytesPerSec,
-                               color: .accentColor)
+                               color: Theme.accent)
                     Divider().frame(height: 28)
                     rateColumn(icon: "arrow.up",
                                label: l10n.s.networkUpload,
@@ -196,7 +196,7 @@ struct NetworkSection: View {
                 .foregroundStyle(color)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value.map { MetricFormat.bytesPerSec($0) } ?? l10n.s.networkMeasuring)
-                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text(label)
@@ -214,7 +214,7 @@ struct NetworkSection: View {
         let up = monitor.snapshot.netUpHistory
         let peak = max(down.max() ?? 0, up.max() ?? 0, 1)
         return ZStack {
-            Sparkline(values: down, color: .accentColor, maxValue: peak, showsZeroBaseline: true)
+            Sparkline(values: down, color: Theme.accent, maxValue: peak, showsZeroBaseline: true)
             Sparkline(values: up,
                       color: PanelMetricColor.green(for: colorScheme),
                       maxValue: peak,
@@ -237,8 +237,9 @@ struct NetworkSection: View {
                 Spacer()
                 if let down = monitor.snapshot.netTotalDown, let up = monitor.snapshot.netTotalUp {
                     Text("↓\(MetricFormat.bytes(down))  ↑\(MetricFormat.bytes(up))")
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                         .foregroundStyle(.secondary)
                 }
                 if editing {
