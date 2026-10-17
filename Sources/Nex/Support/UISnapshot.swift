@@ -33,6 +33,12 @@ enum UISnapshot {
                        dark: true, to: folder.appendingPathComponent("notch-closed-\(name).png"))
                 render(AccentTinted { NotchSettings() }, size: NSSize(width: 820, height: 900), dark: dark,
                        to: folder.appendingPathComponent("settings-notch-\(name).png"))
+                render(AccentTinted { BatteryCareSettings() }, size: NSSize(width: 760, height: 820), dark: dark,
+                       to: folder.appendingPathComponent("settings-battery-\(name).png"))
+                render(AccentTinted { QuickSwitchSettings() }, size: NSSize(width: 760, height: 900), dark: dark,
+                       to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
+                render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
+                       to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
                 render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
                        to: folder.appendingPathComponent("settings-\(name).png"))
             }
