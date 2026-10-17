@@ -50,11 +50,13 @@ enum PanelMetricColor {
 
 enum PanelSurface {
     static func baseFill(for scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.white.opacity(0.68) : Color.black.opacity(0.42)
+        scheme == .light
+            ? Color.white.opacity(0.72)
+            : Color(red: 0.078, green: 0.082, blue: 0.094).opacity(0.78)
     }
 
     static func cardFill(for scheme: ColorScheme) -> Color {
-        scheme == .light ? Color.white.opacity(0.38) : Color.white.opacity(0.075)
+        scheme == .light ? Color.white.opacity(0.62) : Color.white.opacity(0.065)
     }
 
     static func controlFill(for scheme: ColorScheme) -> Color {
@@ -149,7 +151,13 @@ private struct PanelGlassSurface: View {
         // it to its own balloon, so the surface is a plain rectangle: rounding would
         // expose the system material at the corners, while stroking would duplicate
         // the outline AppKit already draws.
-        surface.ignoresSafeArea()
+        ZStack {
+            surface.ignoresSafeArea()
+            // The same soft accent glow the Settings window has.
+            RadialGradient(colors: [Theme.accent.opacity(colorScheme == .dark ? 0.2 : 0.1), .clear],
+                           center: .topTrailing, startRadius: 0, endRadius: 420)
+                .ignoresSafeArea()
+        }
     }
 
     @ViewBuilder
