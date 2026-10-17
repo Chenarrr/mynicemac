@@ -10,13 +10,17 @@ import SwiftUI
 /// battery runs warm.
 ///
 /// The charger is switched through `nex-battery`, a tiny root tool copied to
-/// /usr/local/libexec with a sudoers rule for its four commands. Charging is
+/// /Library/PrivilegedHelperTools (root only) with a sudoers rule for its
+/// four commands. Charging is
 /// always handed back to the system when the feature is turned off or the
 /// app quits.
 final class BatteryCareService: ObservableObject {
     static let shared = BatteryCareService()
 
-    static let toolPath = "/usr/local/libexec/nex-battery"
+    /// Every folder above it is root owned and closed to everyone else, so
+    /// the binary the rule names cannot be swapped by the user.
+    static let toolDirectory = "/Library/PrivilegedHelperTools"
+    static let toolPath = "/Library/PrivilegedHelperTools/com.nex.battery"
     static let rulePath = "/etc/sudoers.d/nex-battery"
 
     @Published private(set) var reading: BatteryCareReading?
@@ -155,7 +159,9 @@ final class BatteryCareService: ObservableObject {
         }
         let tool = Self.toolPath
         let rule = "#\(getuid()) ALL=(root) NOPASSWD: \(tool) charge on, \(tool) charge off, \(tool) adapter on, \(tool) adapter off"
-        let command = "mkdir -p /usr/local/libexec && cp '\(bundled)' \(tool) && chown root:wheel \(tool) && chmod 0755 \(tool)"
+        let directory = Self.toolDirectory
+        let command = "mkdir -p \(directory) && chown root:wheel \(directory) && chmod 1755 \(directory)"
+            + " && rm -f \(tool) && cp '\(bundled)' \(tool) && chown root:wheel \(tool) && chmod 0755 \(tool)"
             + " && mkdir -p /etc/sudoers.d && echo '\(rule)' > \(Self.rulePath) && chmod 0440 \(Self.rulePath)"
             + " && /usr/sbin/visudo -c -f \(Self.rulePath) || { rm -f \(Self.rulePath); exit 1; }"
         AdminShell.run(command, prompt: "Nex wants to set up Battery Care so it can stop charging at your limit.") { [weak self] ok in
