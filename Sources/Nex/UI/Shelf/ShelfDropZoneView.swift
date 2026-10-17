@@ -44,7 +44,7 @@ private struct ShelfPill: View {
             leadingGlyph
             if shelf.itemCount > 0 {
                 Text("\(shelf.itemCount)")
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
             }
@@ -55,17 +55,17 @@ private struct ShelfPill: View {
         }
         .padding(.horizontal, shelf.itemCount > 0 ? 12 : 11)
         .padding(.vertical, 8)
-        .background(HUDBackdrop(cornerRadius: 13))
-        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(13)))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .strokeBorder(targeted ? Color.accentColor : Color.white.opacity(0.12),
+            RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous)
+                .strokeBorder(targeted ? Theme.accent : Color.white.opacity(0.12),
                               lineWidth: targeted ? 2 : 1)
         )
         .scaleEffect(targeted ? 1.06 : 1)
-        .shadow(color: targeted ? Color.accentColor.opacity(0.32) : Color.black.opacity(0.16),
+        .shadow(color: targeted ? Theme.accent.opacity(0.32) : Color.black.opacity(0.16),
                 radius: targeted ? 12 : 7, x: 0, y: 3)
-        .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
         .onHover { hovered = $0 }
         .onTapGesture { shelf.expandDocked() }
         .help(l10n.s.shelfOpenNow)
