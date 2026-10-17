@@ -24,20 +24,23 @@ struct ScreenCaptureSettings: View {
     }
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.screenshot), subtitle: SettingsPageSubtitles.pageSubtitle(.screenshot)) {
             if !availableTools.isEmpty {
-                Section {
+                NexSettingsGroup {
                     if availableTools.count > 1 {
-                        Picker(strings.screenCaptureTitle, selection: toolSelection) {
-                            ForEach(availableTools, id: \.self) { tool in
-                                Label(tool.settingsTitle(l10n.s, language: l10n.language),
-                                      systemImage: tool.systemImageName)
-                                    .tag(tool)
+                        NexSettingsRow(strings.screenCaptureTitle, icon: "display") {
+                            Picker("", selection: toolSelection) {
+                                ForEach(availableTools, id: \.self) { tool in
+                                    Label(tool.settingsTitle(l10n.s, language: l10n.language),
+                                          systemImage: tool.systemImageName)
+                                        .tag(tool)
+                                }
                             }
+                                .labelsHidden()
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .controlSize(.large)
                         }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .controlSize(.large)
                     }
                     ToolShortcutRows(tool: currentTool, keys: currentTool.dedicatedShortcut)
                         .id(currentTool)
@@ -51,7 +54,6 @@ struct ScreenCaptureSettings: View {
 
             selectedSettings
         }
-        .formStyle(.grouped)
         .onAppear { reconcileSelection(withDestination: true) }
         .onChange(of: features.revision) { _, _ in
             reconcileSelection(withDestination: false)
@@ -106,7 +108,7 @@ private struct RecentCapturesShortcutRows: View {
 
     var body: some View {
         let role = GlobalShortcutRole.recentCaptures
-        Toggle(role.title(l10n.s), isOn: $enabled)
+        NexToggleRow(title: role.title(l10n.s), icon: "slider.horizontal.3", isOn: $enabled)
             .onChange(of: enabled) { _, _ in
                 service.syncWithPreferences()
             }
@@ -114,9 +116,7 @@ private struct RecentCapturesShortcutRows: View {
             service.syncWithPreferences()
         }
         if enabled, service.shortcutRegistrationFailed {
-            Text(l10n.s.shortcutUnavailable)
-                .font(.caption)
-                .foregroundStyle(.orange)
+            NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
         }
     }
 }
@@ -152,7 +152,7 @@ private struct ToolShortcutRows: View {
     }
 
     var body: some View {
-        Toggle(keys.role.title(l10n.s), isOn: $enabled)
+        NexToggleRow(title: keys.role.title(l10n.s), icon: "keyboard", isOn: $enabled)
             .onChange(of: enabled) { _, _ in
                 service.syncWithPreferences()
             }
@@ -163,9 +163,7 @@ private struct ToolShortcutRows: View {
                isOn: $showsCaptureMenu)
             .disabled(!enabled)
         if enabled, service.toolShortcutRegistrationFailures.contains(tool) {
-            Text(l10n.s.shortcutUnavailable)
-                .font(.caption)
-                .foregroundStyle(.orange)
+            NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
         }
     }
 }
@@ -177,23 +175,15 @@ private struct ScreenTextCaptureSettings: View {
     @AppStorage(DefaultsKey.screenOCRDetectQRCodes) private var detectsQRCodes = true
 
     var body: some View {
-        Section {
+        NexSettingsGroup {
             Button {
                 ScreenTextService.shared.capture()
             } label: {
                 Label(l10n.s.ocrName, systemImage: "text.viewfinder")
             }
-            Text(l10n.s.ocrCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Toggle(l10n.s.ocrRemoveLineBreaksToggle, isOn: $removesLineBreaks)
-            Text(l10n.s.ocrRemoveLineBreaksCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Toggle(l10n.s.ocrQRToggle, isOn: $detectsQRCodes)
-            Text(l10n.s.ocrQRCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(l10n.s.ocrCaption)
+            NexToggleRow(title: l10n.s.ocrRemoveLineBreaksToggle, icon: "trash", subtitle: l10n.s.ocrRemoveLineBreaksCaption, isOn: $removesLineBreaks)
+            NexToggleRow(title: l10n.s.ocrQRToggle, icon: "slider.horizontal.3", subtitle: l10n.s.ocrQRCaption, isOn: $detectsQRCodes)
             if !permissions.screenRecording {
                 PermissionRow(kind: .screenRecording)
             }
@@ -210,23 +200,24 @@ private struct ColorCaptureSettings: View {
     @AppStorage(DefaultsKey.colorPickerBareHex) private var usesBareHex = false
 
     var body: some View {
-        Section {
+        NexSettingsGroup {
             Button {
                 ColorSamplerService.shared.pick()
             } label: {
                 Label(l10n.s.colorPickerPickNow, systemImage: "eyedropper")
             }
-            Text(l10n.s.colorPickerCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Picker(l10n.s.colorPickerFormatLabel, selection: $format) {
-                ForEach(ColorCopyFormat.allCases) { format in
-                    Text(format.label).tag(format.rawValue)
+            NexSettingsNote(l10n.s.colorPickerCaption)
+            NexSettingsRow(l10n.s.colorPickerFormatLabel, icon: "eyedropper") {
+                Picker("", selection: $format) {
+                    ForEach(ColorCopyFormat.allCases) { format in
+                        Text(format.label).tag(format.rawValue)
+                    }
                 }
+                    .labelsHidden()
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
             if format == ColorCopyFormat.hex.rawValue {
-                Toggle(l10n.s.colorPickerBareHexToggle, isOn: $usesBareHex)
+                NexToggleRow(title: l10n.s.colorPickerBareHexToggle, icon: "eyedropper", isOn: $usesBareHex)
             }
         } header: {
             Text(l10n.s.colorPickerName)
