@@ -39,7 +39,7 @@ struct ScreenRecordingCaptureSettings: View {
 
     var body: some View {
         Group {
-            Section {
+            NexSettingsGroup {
                 Button {
                     ScreenRecorderService.shared.toggle()
                 } label: {
@@ -63,52 +63,43 @@ struct ScreenRecordingCaptureSettings: View {
             }
             .settingsSectionAnchor(.screenRecorder)
 
-            Section {
-                Picker(strings.countdownLabel, selection: $countdown) {
-                    ForEach(ScreenshotSupport.allowedDelays, id: \.self) { seconds in
-                        if seconds == 0 {
-                            Text(strings.countdownOff).tag(0)
-                        } else {
-                            Text(String(format: strings.countdownSecondsFormat, seconds)).tag(seconds)
+            NexSettingsGroup {
+                NexSettingsRow(strings.countdownLabel, icon: "slider.horizontal.3") {
+                    Picker("", selection: $countdown) {
+                        ForEach(ScreenshotSupport.allowedDelays, id: \.self) { seconds in
+                            if seconds == 0 {
+                                Text(strings.countdownOff).tag(0)
+                            } else {
+                                Text(String(format: strings.countdownSecondsFormat, seconds)).tag(seconds)
+                            }
                         }
                     }
-                }
-                .pickerStyle(.segmented)
-                VStack(alignment: .leading, spacing: 4) {
-                    Toggle(strings.systemAudioToggle, isOn: $systemAudio)
-                    Text(strings.systemAudioCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .labelsHidden()
+                    .pickerStyle(.segmented)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Toggle(strings.microphoneToggle, isOn: $microphone)
+                    NexToggleRow(title: strings.systemAudioToggle, icon: "speaker.wave.2", subtitle: strings.systemAudioCaption, isOn: $systemAudio)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    NexToggleRow(title: strings.microphoneToggle, icon: "mic", subtitle: strings.microphoneCaption, isOn: $microphone)
                         .onChange(of: microphone) { _, enabled in
                             if enabled, permissions.microphone == .undetermined {
                                 permissions.requestMicrophone()
                             }
                         }
-                    Text(strings.microphoneCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if microphone, permissions.microphone != .granted {
                         PermissionRow(kind: .microphone)
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Toggle(strings.openEditorToggle, isOn: $opensEditor)
-                    Text(strings.openEditorCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexToggleRow(title: strings.openEditorToggle, icon: "slider.horizontal.3", subtitle: strings.openEditorCaption, isOn: $opensEditor)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Toggle(strings.automaticZoomToggle, isOn: $automaticZoom)
-                    Text(strings.automaticZoomCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexToggleRow(title: strings.automaticZoomToggle, icon: "slider.horizontal.3", subtitle: strings.automaticZoomCaption, isOn: $automaticZoom)
                 }
             }
 
-            Section {
+            NexSettingsGroup {
                 folderRow
                 DisclosureHeaderRow(isExpanded: $showsMoreOptions) {
                     Text(strings.moreOptions)
@@ -117,39 +108,49 @@ struct ScreenRecordingCaptureSettings: View {
                 if showsMoreOptions {
                     Group {
                         VStack(alignment: .leading, spacing: 4) {
-                            Picker(strings.qualityLabel, selection: $qualityRaw) {
-                                Text(strings.qualitySmall).tag(RecorderSupport.Quality.small.rawValue)
-                                Text(strings.qualityBalanced).tag(RecorderSupport.Quality.balanced.rawValue)
-                                Text(strings.qualityHigh).tag(RecorderSupport.Quality.high.rawValue)
-                            }
-                            Text(strings.qualityCaption)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Picker(strings.frameRateLabel, selection: $frameRate) {
-                            ForEach(RecorderSupport.frameRates, id: \.self) { rate in
-                                Text(String(format: strings.frameRateFormat, rate)).tag(rate)
+                            NexSettingsRow(strings.qualityLabel, icon: "slider.horizontal.3", subtitle: strings.qualityCaption) {
+                                Picker("", selection: $qualityRaw) {
+                                    Text(strings.qualitySmall).tag(RecorderSupport.Quality.small.rawValue)
+                                    Text(strings.qualityBalanced).tag(RecorderSupport.Quality.balanced.rawValue)
+                                    Text(strings.qualityHigh).tag(RecorderSupport.Quality.high.rawValue)
+                                }
+                                    .labelsHidden()
+                                    .frame(width: 200)
                             }
                         }
-                        .pickerStyle(.segmented)
-                        Picker(strings.gifSizeLabel, selection: $gifSizeRaw) {
-                            Text(strings.gifSizeSmall).tag(RecorderSupport.GIFSize.small.rawValue)
-                            Text(strings.gifSizeMedium).tag(RecorderSupport.GIFSize.medium.rawValue)
-                            Text(strings.gifSizeLarge).tag(RecorderSupport.GIFSize.large.rawValue)
-                        }
-                        .pickerStyle(.segmented)
-                        Picker(strings.gifFrameRateLabel, selection: $gifFrameRate) {
-                            ForEach(RecorderSupport.gifFrameRates, id: \.self) { rate in
-                                Text(String(format: strings.frameRateFormat, rate)).tag(rate)
+                        NexSettingsRow(strings.frameRateLabel, icon: "slider.horizontal.3") {
+                            Picker("", selection: $frameRate) {
+                                ForEach(RecorderSupport.frameRates, id: \.self) { rate in
+                                    Text(String(format: strings.frameRateFormat, rate)).tag(rate)
+                                }
                             }
+                                .labelsHidden()
+                            .pickerStyle(.segmented)
                         }
-                        .pickerStyle(.segmented)
+                        NexSettingsRow(strings.gifSizeLabel, icon: "arrow.up.left.and.arrow.down.right") {
+                            Picker("", selection: $gifSizeRaw) {
+                                Text(strings.gifSizeSmall).tag(RecorderSupport.GIFSize.small.rawValue)
+                                Text(strings.gifSizeMedium).tag(RecorderSupport.GIFSize.medium.rawValue)
+                                Text(strings.gifSizeLarge).tag(RecorderSupport.GIFSize.large.rawValue)
+                            }
+                                .labelsHidden()
+                            .pickerStyle(.segmented)
+                        }
+                        NexSettingsRow(strings.gifFrameRateLabel, icon: "slider.horizontal.3") {
+                            Picker("", selection: $gifFrameRate) {
+                                ForEach(RecorderSupport.gifFrameRates, id: \.self) { rate in
+                                    Text(String(format: strings.frameRateFormat, rate)).tag(rate)
+                                }
+                            }
+                                .labelsHidden()
+                            .pickerStyle(.segmented)
+                        }
                     }
                     .disclosureIndent()
                 }
             }
 
-            Section {
+            NexSettingsGroup {
                 Button {
                     showingSharePrivacy = true
                 } label: {
