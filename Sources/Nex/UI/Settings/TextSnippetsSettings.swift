@@ -168,14 +168,14 @@ private struct SnippetRow: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             Spacer(minLength: 8)
             Text(modeLabel)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
             Toggle("", isOn: Binding(get: { snippet.enabled }, set: toggle))
                 .labelsHidden()
-                .toggleStyle(.switch)
+                .toggleStyle(.nexSwitch)
                 .controlSize(.small)
         }
         .padding(.vertical, 1)
