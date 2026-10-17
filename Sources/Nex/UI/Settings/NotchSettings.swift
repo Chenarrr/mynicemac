@@ -35,15 +35,8 @@ struct NotchSettings: View {
                 }
                 NexSettingsRow("Open delay", icon: "timer",
                                subtitle: "How long the pointer rests on the notch before it opens") {
-                    Picker("", selection: $hoverDelay) {
-                        Text("Instant").tag(0.0)
-                        Text("Short").tag(0.05)
-                        Text("Medium").tag(0.2)
-                        Text("Long").tag(0.45)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 260)
+                    NexSegmented(options: [(0.0, "Instant"), (0.05, "Short"), (0.2, "Medium"), (0.45, "Long")],
+                                 selection: $hoverDelay)
                 }
                 NexToggleRow(title: "Haptic feedback", icon: "hand.tap",
                              subtitle: "A light tap on the trackpad as the notch opens", isOn: $haptics)
@@ -54,12 +47,8 @@ struct NotchSettings: View {
 
             NexSettingsGroup("Appearance") {
                 NexSettingsRow("Background", icon: "paintbrush.pointed") {
-                    Picker("", selection: $backgroundRaw) {
-                        ForEach(NotchBackground.allCases) { Text($0.title).tag($0.rawValue) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 260)
+                    NexSegmented(options: NotchBackground.allCases.map { ($0.rawValue, $0.title) },
+                                 selection: $backgroundRaw, minWidth: 120)
                 }
                 if backgroundRaw == NotchBackground.glass.rawValue {
                     NexPercentSliderRow(title: "Tint strength", icon: "circle.lefthalf.filled",
