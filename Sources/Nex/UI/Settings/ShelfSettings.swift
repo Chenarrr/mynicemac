@@ -15,108 +15,84 @@ struct ShelfSettings: View {
     @State private var showingAppPicker = false
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(l10n.s.shelfEnable, isOn: $enabled)
+        NexSettingsPage(title: l10n.s.shelfName,
+                        subtitle: SettingsPageSubtitles.subtitle(for: .shelf) ?? "") {
+            NexSettingsGroup {
+                NexToggleRow(title: l10n.s.shelfEnable, icon: "tray.full",
+                             subtitle: l10n.s.shelfEnableCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, _ in
                         ShelfService.shared.syncWithPreferences()
                     }
-                Text(l10n.s.shelfEnableCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Label(l10n.s.shelfNoPermission, systemImage: "checkmark.shield")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsRow(l10n.s.shelfNoPermission, icon: "checkmark.shield") { EmptyView() }
             }
 
-            Section(l10n.s.shelfHowTitle) {
-                bullet("1", l10n.s.shelfStep1)
-                bullet("2", l10n.s.shelfStep2)
-                bullet("3", l10n.s.shelfStep3)
+            NexSettingsGroup(l10n.s.shelfHowTitle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    bullet("1", l10n.s.shelfStep1)
+                    bullet("2", l10n.s.shelfStep2)
+                    bullet("3", l10n.s.shelfStep3)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
             }
 
             if enabled {
-                Section {
-                    Toggle(l10n.s.shelfShortcutToggle, isOn: $shortcutEnabled)
+                NexSettingsGroup {
+                    NexToggleRow(title: l10n.s.shelfShortcutToggle, icon: "keyboard",
+                                 isOn: $shortcutEnabled)
                         .onChange(of: shortcutEnabled) { _, _ in
                             ShelfService.shared.syncHotkey()
                         }
-                    ShortcutPreferenceRow(role: .shelf, isEnabled: shortcutEnabled) {
-                        ShelfService.shared.syncHotkey()
+                    VStack(alignment: .leading, spacing: 4) {
+                        ShortcutPreferenceRow(role: .shelf, isEnabled: shortcutEnabled) {
+                            ShelfService.shared.syncHotkey()
+                        }
+                        if shortcutEnabled, shelf.hotkeyRegistrationFailed {
+                            Text(l10n.s.shortcutUnavailable)
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
                     }
-                    if shortcutEnabled, shelf.hotkeyRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Toggle(l10n.s.shelfShakeToggle, isOn: $shake)
-                            .onChange(of: shake) { _, _ in
-                                ShelfService.shared.syncDragMonitor()
-                            }
-                        Text(l10n.s.shelfShakeCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Toggle(l10n.s.shelfDropZoneToggle, isOn: $dropZone)
-                            .onChange(of: dropZone) { _, _ in
-                                ShelfService.shared.syncDragMonitor()
-                            }
-                        Text(l10n.s.shelfDropZoneCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Toggle(l10n.s.shelfEdgeToggle, isOn: $edgeDrag)
-                            .onChange(of: edgeDrag) { _, _ in
-                                ShelfService.shared.syncDragMonitor()
-                            }
-                        Text(l10n.s.shelfEdgeCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Button {
-                        ShelfService.shared.summon()
-                    } label: {
-                        Label(l10n.s.shelfOpenNow, systemImage: "tray.and.arrow.down")
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    NexToggleRow(title: l10n.s.shelfShakeToggle, icon: "hand.draw",
+                                 subtitle: l10n.s.shelfShakeCaption, isOn: $shake)
+                        .onChange(of: shake) { _, _ in
+                            ShelfService.shared.syncDragMonitor()
+                        }
+                    NexToggleRow(title: l10n.s.shelfDropZoneToggle, icon: "square.dashed",
+                                 subtitle: l10n.s.shelfDropZoneCaption, isOn: $dropZone)
+                        .onChange(of: dropZone) { _, _ in
+                            ShelfService.shared.syncDragMonitor()
+                        }
+                    NexToggleRow(title: l10n.s.shelfEdgeToggle, icon: "rectangle.righthalf.inset.filled",
+                                 subtitle: l10n.s.shelfEdgeCaption, isOn: $edgeDrag)
+                        .onChange(of: edgeDrag) { _, _ in
+                            ShelfService.shared.syncDragMonitor()
+                        }
+                    NexSettingsRow(l10n.s.shelfOpenNow, icon: "tray.and.arrow.down") {
+                        Button(l10n.s.shelfOpenNow) {
+                            ShelfService.shared.summon()
+                        }
                     }
                 }
 
-                Section(l10n.s.shelfBehaviorTitle) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Toggle(l10n.s.shelfCloseAfterDrop, isOn: $closeAfterDrop)
-                        Text(l10n.s.shelfCloseAfterDropCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Toggle(l10n.s.shelfRemoveAfterDrop, isOn: $removeAfterDrop)
-                        Text(l10n.s.shelfRemoveAfterDropCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Toggle(l10n.s.shelfClearOnClose, isOn: $clearOnClose)
-                        Text(l10n.s.shelfClearOnCloseCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                NexSettingsGroup(l10n.s.shelfBehaviorTitle) {
+                    NexToggleRow(title: l10n.s.shelfCloseAfterDrop, icon: "xmark.square",
+                                 subtitle: l10n.s.shelfCloseAfterDropCaption, isOn: $closeAfterDrop)
+                    NexToggleRow(title: l10n.s.shelfRemoveAfterDrop, icon: "tray.and.arrow.up",
+                                 subtitle: l10n.s.shelfRemoveAfterDropCaption, isOn: $removeAfterDrop)
+                    NexToggleRow(title: l10n.s.shelfClearOnClose, icon: "trash",
+                                 subtitle: l10n.s.shelfClearOnCloseCaption, isOn: $clearOnClose)
                 }
 
-                Section(l10n.s.shelfExclusionsTitle) {
+                NexSettingsGroup(l10n.s.shelfExclusionsTitle) {
                     if sortedExclusions.isEmpty {
-                        Text(l10n.s.shelfExclusionsEmpty)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                        NexSettingsRow(l10n.s.shelfExclusionsEmpty, icon: "app.dashed") { EmptyView() }
                     } else {
                         ForEach(sortedExclusions, id: \.self) { bundleID in
-                            HStack(spacing: 9) {
-                                Image(nsImage: InstalledApps.icon(for: bundleID))
-                                    .resizable()
-                                    .frame(width: 20, height: 20)
-                                Text(InstalledApps.name(for: bundleID))
-                                Spacer()
+                            NexSettingsRow(InstalledApps.name(for: bundleID),
+                                           image: InstalledApps.icon(for: bundleID)) {
                                 Button {
                                     shelf.removeAutomaticExclusion(bundleID)
                                 } label: {
@@ -127,18 +103,17 @@ struct ShelfSettings: View {
                             }
                         }
                     }
-                    Button {
-                        showingAppPicker = true
-                    } label: {
-                        Label(l10n.s.autoQuitAddApp, systemImage: "plus")
+                    NexSettingsRow(l10n.s.autoQuitAddApp, icon: "plus.app",
+                                   subtitle: l10n.s.shelfExclusionsCaption) {
+                        Button {
+                            showingAppPicker = true
+                        } label: {
+                            Label(l10n.s.autoQuitAddApp, systemImage: "plus")
+                        }
                     }
-                    Text(l10n.s.shelfExclusionsCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             }
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $showingAppPicker) {
             appPickerSheet
         }
