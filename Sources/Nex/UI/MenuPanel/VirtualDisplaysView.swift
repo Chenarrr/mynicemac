@@ -30,10 +30,10 @@ struct VirtualDisplaysView: View {
                 ForEach(service.specs) { spec in
                     HStack(spacing: 6) {
                         Image(systemName: "rectangle.on.rectangle")
-                            .font(.system(size: 9.5))
+                            .font(.system(size: 10))
                             .foregroundStyle(.secondary)
                             .frame(width: 16)
-                        Text(spec.name).font(.system(size: 10.5))
+                        Text(spec.name).font(.system(size: 11))
                         Text("\(spec.width)×\(spec.height)\(spec.hiDPI ? " HiDPI" : "")")
                             .font(.system(size: 9))
                             .foregroundStyle(.secondary)
@@ -49,7 +49,7 @@ struct VirtualDisplaysView: View {
                         } label: {
                             Image(systemName: "trash").font(.system(size: 9))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .help("Remove this display")
                     }
                 }
@@ -66,7 +66,7 @@ struct VirtualDisplaysView: View {
                         .controlSize(.mini)
                         .font(.system(size: 10))
                         Toggle("HiDPI", isOn: $newHiDPI)
-                            .toggleStyle(.switch).controlSize(.mini)
+                            .toggleStyle(.nexSwitch).controlSize(.mini)
                             .font(.system(size: 10))
                         HStack {
                             Button("Add") { add() }.controlSize(.small)
@@ -78,9 +78,9 @@ struct VirtualDisplaysView: View {
                         newName = "Virtual \(service.specs.count + 1)"
                         isAdding = true
                     }
-                    .font(.system(size: 10.5))
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
+                    .font(.system(size: 11))
+                    .buttonStyle(.nexPress)
+                    .foregroundStyle(Theme.accent)
                 }
 
                 if let error = service.lastError {
