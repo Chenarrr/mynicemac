@@ -31,14 +31,14 @@ struct KeyRemapSettings: View {
     private var bindings: [KeyRemapBinding] { KeyActionSupport.decodeBindings(storedBindings) }
 
     var body: some View {
-        Form {
-            Section {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.keyRemap), subtitle: SettingsPageSubtitles.pageSubtitle(.keyRemap)) {
+            NexSettingsGroup {
                 HStack(spacing: 10) {
                     BrandMark(width: 22, tint: .primary)
                     Text(strings.pageTitle)
                         .font(.system(size: 15, weight: .semibold))
                     Spacer()
-                    Toggle("", isOn: $enabled)
+                    NexToggleRow(title: "", icon: "slider.horizontal.3", isOn: $enabled)
                         .labelsHidden()
                         .toggleStyle(.nexSwitch)
                         .onChange(of: enabled) { _, _ in
@@ -47,29 +47,23 @@ struct KeyRemapSettings: View {
                 }
                 caption(strings.enableCaption)
                 if service.actionsWaiting {
-                    Text(actionStrings.needsAccessibility)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(actionStrings.needsAccessibility, color: .orange)
                 }
                 if service.overflowCount > 0 {
-                    Text(actionStrings.overflowWarning)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(actionStrings.overflowWarning, color: .orange)
                 }
                 if let failure = service.failure {
-                    Text(failure == .foreignMapping ? strings.foreignFailure : strings.systemFailure)
-                        .font(.caption)
-                        .foregroundStyle(.red)
+                    NexSettingsNote(failure == .foreignMapping ? strings.foreignFailure : strings.systemFailure, color: .red)
                 }
             }
             if enabled {
                 if service.devices.isEmpty {
-                    Section { caption(strings.noDevices) }
+                    NexSettingsGroup { caption(strings.noDevices) }
                 }
                 ForEach(service.devices) { device in
                     keyboardSection(device)
                 }
-                Section(strings.testTitle) {
+                NexSettingsGroup(strings.testTitle) {
                     caption(strings.testCaption)
                     Text(lastKey ?? strings.testIdle)
                         .font(.system(size: 15, weight: .semibold, design: .monospaced))
@@ -77,7 +71,6 @@ struct KeyRemapSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             KeyRemapService.shared.refreshDevices()
             startTester()
@@ -94,7 +87,7 @@ struct KeyRemapSettings: View {
         let changedCount = Set(deviceRules.map(\.source) + deviceBindings.map(\.source)).count
         let form = KeyRemapLayout.form(for: device)
         let isCollapsed = collapsed.contains(device.id)
-        Section {
+        NexSettingsGroup {
             DisclosureHeaderRow(isExpanded: expandedBinding(device.id)) {
                 Image(systemName: device.isBuiltIn ? "laptopcomputer" : "keyboard")
                     .foregroundStyle(.secondary)
@@ -109,15 +102,17 @@ struct KeyRemapSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(String(format: strings.rulesCountFormat, changedCount))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(String(format: strings.rulesCountFormat, changedCount))
             }
             if !isCollapsed {
-                Picker(strings.layoutLabel, selection: layoutBinding(device)) {
-                    ForEach(KeyRemapLayoutForm.allCases) { form in
-                        Text(form.displayName).tag(form)
+                NexSettingsRow(strings.layoutLabel, icon: "rectangle.3.group") {
+                    Picker("", selection: layoutBinding(device)) {
+                        ForEach(KeyRemapLayoutForm.allCases) { form in
+                            Text(form.displayName).tag(form)
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
                 }
                 KeyRemapKeyboardCanvas(
                     form: form,
@@ -308,9 +303,7 @@ struct KeyRemapSettings: View {
     @ViewBuilder
     private func keyboardTools(_ device: KeyRemapDevice, form: KeyRemapLayoutForm) -> some View {
         let used = min(bindings.count, KeyActionSupport.spares.count)
-        Text(String(format: actionStrings.spareCountFormat, used, KeyActionSupport.spares.count))
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        NexSettingsNote(String(format: actionStrings.spareCountFormat, used, KeyActionSupport.spares.count))
         if form.isISO {
             VStack(alignment: .leading, spacing: 4) {
                 Button(actionStrings.presetUK) { applyUKPreset(device.id) }
@@ -517,9 +510,7 @@ struct KeyRemapSettings: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        NexSettingsNote(text)
     }
 }
 
