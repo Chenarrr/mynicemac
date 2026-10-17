@@ -29,11 +29,9 @@ struct QuitProtectionSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Text(strings.intro)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.quitProtection), subtitle: SettingsPageSubtitles.pageSubtitle(.quitProtection)) {
+            NexSettingsGroup {
+                NexSettingsNote(strings.intro)
                 Label(strings.accessibilityCaption, systemImage: "hand.raised.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -57,12 +55,11 @@ struct QuitProtectionSettings: View {
                             showFeedback: $closeShowFeedback)
 
             if (quitEnabled || closeEnabled) && !permissions.accessibility {
-                Section(strings.accessibilityCaption) {
+                NexSettingsGroup(strings.accessibilityCaption) {
                     PermissionRow(kind: .accessibility)
                 }
             }
         }
-        .formStyle(.grouped)
         .sheet(item: $pickerShortcut) { shortcut in
             AppPickerView(onCancel: { pickerShortcut = nil }, onSelect: { url in
                 pickerShortcut = nil
@@ -89,19 +86,25 @@ struct QuitProtectionSettings: View {
         let currentScope = QuitProtectionSupport.scopeFor(scope.wrappedValue)
         let currentModifier = QuitProtectionSupport.extraModifierFor(extraModifier.wrappedValue)
 
-        Section(shortcut.symbol) {
+        NexSettingsGroup(shortcut.symbol) {
             Toggle(strings.enabled, isOn: enabled)
                 .onChange(of: enabled.wrappedValue) { _, _ in service.syncWithPreferences() }
-            Text(strings.enabledCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(strings.enabledCaption)
 
-            Picker(strings.mode, selection: mode) {
-                Text(strings.hold).tag(QuitProtectionMode.hold.rawValue)
-                Text(strings.doublePress).tag(QuitProtectionMode.doublePress.rawValue)
-                Text(strings.extraModifier).tag(QuitProtectionMode.extraModifier.rawValue)
+            NexSettingsRow(strings.mode, icon: "slider.horizontal.3") {
+
+                Picker("", selection: mode) {
+                    Text(strings.hold).tag(QuitProtectionMode.hold.rawValue)
+                    Text(strings.doublePress).tag(QuitProtectionMode.doublePress.rawValue)
+                    Text(strings.extraModifier).tag(QuitProtectionMode.extraModifier.rawValue)
+                }
+
+                    .labelsHidden()
+
+                    .frame(width: 200)
+                .onChange(of: mode.wrappedValue) { _, _ in service.syncWithPreferences() }
+
             }
-            .onChange(of: mode.wrappedValue) { _, _ in service.syncWithPreferences() }
 
             if currentMode == .hold {
                 Slider(value: holdDuration,
@@ -114,9 +117,7 @@ struct QuitProtectionSettings: View {
                     Text("2 s").font(.caption2)
                 }
                 .onChange(of: holdDuration.wrappedValue) { _, _ in service.syncWithPreferences() }
-                Text("\(Int(holdDuration.wrappedValue.rounded())) ms")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote("\(Int(holdDuration.wrappedValue.rounded())) ms")
             }
 
             if currentMode == .doublePress {
@@ -130,29 +131,37 @@ struct QuitProtectionSettings: View {
                     Text("1.5 s").font(.caption2)
                 }
                 .onChange(of: doubleInterval.wrappedValue) { _, _ in service.syncWithPreferences() }
-                Text("\(Int(doubleInterval.wrappedValue.rounded())) ms")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote("\(Int(doubleInterval.wrappedValue.rounded())) ms")
             }
 
             if currentMode == .extraModifier {
-                Picker(strings.modifier, selection: extraModifier) {
-                    Text("\(strings.shiftKey) (⇧)").tag(QuitProtectionExtraModifier.shift.rawValue)
-                    Text("\(strings.optionKey) (⌥)").tag(QuitProtectionExtraModifier.option.rawValue)
-                    Text("\(strings.controlKey) (⌃)").tag(QuitProtectionExtraModifier.control.rawValue)
+                NexSettingsRow(strings.modifier, icon: "command") {
+                    Picker("", selection: extraModifier) {
+                        Text("\(strings.shiftKey) (⇧)").tag(QuitProtectionExtraModifier.shift.rawValue)
+                        Text("\(strings.optionKey) (⌥)").tag(QuitProtectionExtraModifier.option.rawValue)
+                        Text("\(strings.controlKey) (⌃)").tag(QuitProtectionExtraModifier.control.rawValue)
+                    }
+                        .labelsHidden()
+                        .frame(width: 200)
+                    .onChange(of: extraModifier.wrappedValue) { _, _ in service.syncWithPreferences() }
                 }
-                .onChange(of: extraModifier.wrappedValue) { _, _ in service.syncWithPreferences() }
-                Text("\(modifierSymbol(currentModifier))\(shortcut.symbol)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote("\(modifierSymbol(currentModifier))\(shortcut.symbol)")
             }
 
-            Picker(strings.appScope, selection: scope) {
-                Text(strings.allApps).tag(QuitProtectionScope.all.rawValue)
-                Text(strings.selectedOnly).tag(QuitProtectionScope.selectedOnly.rawValue)
-                Text(strings.allExceptSelected).tag(QuitProtectionScope.allExceptSelected.rawValue)
+            NexSettingsRow(strings.appScope, icon: "app") {
+
+                Picker("", selection: scope) {
+                    Text(strings.allApps).tag(QuitProtectionScope.all.rawValue)
+                    Text(strings.selectedOnly).tag(QuitProtectionScope.selectedOnly.rawValue)
+                    Text(strings.allExceptSelected).tag(QuitProtectionScope.allExceptSelected.rawValue)
+                }
+
+                    .labelsHidden()
+
+                    .frame(width: 200)
+                .onChange(of: scope.wrappedValue) { _, _ in service.syncWithPreferences() }
+
             }
-            .onChange(of: scope.wrappedValue) { _, _ in service.syncWithPreferences() }
 
             exceptionsSection(for: shortcut, scope: currentScope, enabled: enabled.wrappedValue)
 
@@ -171,9 +180,7 @@ struct QuitProtectionSettings: View {
                     .font(.subheadline.weight(.semibold))
                 let values = service.exceptions(for: shortcut)
                 if values.isEmpty {
-                    Text(strings.noExceptions)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(strings.noExceptions)
                 } else {
                     ForEach(values, id: \.self) { bundleID in
                         HStack(spacing: 8) {
