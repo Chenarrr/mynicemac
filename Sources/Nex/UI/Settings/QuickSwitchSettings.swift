@@ -71,7 +71,7 @@ struct QuickSwitchSettings: View {
                     EmptyView()
                 }
                 ForEach(runningApps, id: \.bundleIdentifier) { app in
-                    NexSettingsRow(app.localizedName ?? "App", icon: "app") {
+                    NexSettingsRow(app.localizedName ?? "App", image: app.icon ?? NSImage()) {
                         TextField("", text: letterBinding(app.bundleIdentifier ?? ""))
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 44)

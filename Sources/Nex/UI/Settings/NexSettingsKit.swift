@@ -74,6 +74,7 @@ struct NexSettingsGroup<Content: View>: View {
 
 struct NexSettingsRow<Control: View>: View {
     let icon: String
+    var image: NSImage?
     let title: String
     let subtitle: String?
     @ViewBuilder var control: Control
@@ -85,12 +86,27 @@ struct NexSettingsRow<Control: View>: View {
         self.control = control()
     }
 
+    /// A row led by a real image, such as an app's icon.
+    init(_ title: String, image: NSImage, subtitle: String? = nil, @ViewBuilder control: () -> Control) {
+        self.title = title
+        self.icon = ""
+        self.image = image
+        self.subtitle = subtitle
+        self.control = control()
+    }
+
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 15))
-                .foregroundStyle(.secondary)
-                .frame(width: 22)
+            Group {
+                if let image {
+                    Image(nsImage: image).resizable().frame(width: 22, height: 22)
+                } else {
+                    Image(systemName: icon)
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13, weight: .medium))
