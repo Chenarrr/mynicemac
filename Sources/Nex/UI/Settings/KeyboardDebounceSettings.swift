@@ -18,18 +18,15 @@ struct KeyboardDebounceSettings: View {
     @State private var selectedWindow = Defaults.defaultKeyboardDebounceWindowMs
 
     var body: some View {
-        Form {
-            Section(l10n.s.keyDebounceName) {
-                Toggle(l10n.s.keyDebounceEnable, isOn: $enabled)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.keyDebounce), subtitle: SettingsPageSubtitles.pageSubtitle(.keyDebounce)) {
+            NexSettingsGroup(l10n.s.keyDebounceName) {
+                NexToggleRow(title: l10n.s.keyDebounceEnable, icon: "hand.tap", subtitle: l10n.s.keyDebounceCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, value in
                         KeyboardDebounceService.shared.syncWithPreferences()
                         guard value, !permissions.accessibility else { return }
                         permissions.requestAccessibility()
                         permissions.openAccessibilitySettings()
                     }
-                Text(l10n.s.keyDebounceCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if enabled, debounce.isRunning {
                     Label(l10n.s.keyDebounceActiveNow, systemImage: "checkmark.circle.fill")
                         .font(.caption)
@@ -47,18 +44,20 @@ struct KeyboardDebounceSettings: View {
                 .disabled(!enabled)
             }
 
-            Section(l10n.s.keyDebouncePerKeySection) {
-                Text(l10n.s.keyDebouncePerKeyCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            NexSettingsGroup(l10n.s.keyDebouncePerKeySection) {
+                NexSettingsNote(l10n.s.keyDebouncePerKeyCaption)
                 HStack(spacing: 8) {
-                    Picker(l10n.s.keyDebounceKeyLabel, selection: $selectedKeyCode) {
-                        Text(l10n.s.keyDebounceKeyLabel).tag(Int64?.none)
-                        ForEach(KeyboardDebounceKeyCatalog.common) { key in
-                            Text(key.label).tag(Optional(key.code))
+                    NexSettingsRow(l10n.s.keyDebounceKeyLabel, icon: "hand.tap") {
+                        Picker("", selection: $selectedKeyCode) {
+                            Text(l10n.s.keyDebounceKeyLabel).tag(Int64?.none)
+                            ForEach(KeyboardDebounceKeyCatalog.common) { key in
+                                Text(key.label).tag(Optional(key.code))
+                            }
                         }
+                            .labelsHidden()
+                            .frame(width: 200)
+                        .frame(minWidth: 160)
                     }
-                    .frame(minWidth: 160)
                     Stepper(value: $selectedWindow, in: Defaults.allowedKeyboardDebounceWindowRange, step: 5) {
                         Text("\(selectedWindow) ms")
                             .monospacedDigit()
@@ -102,12 +101,11 @@ struct KeyboardDebounceSettings: View {
             .disabled(!enabled)
 
             if enabled, !permissions.accessibility {
-                Section(l10n.s.permissionRequired) {
+                NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             globalWindow = Defaults.sanitizedKeyboardDebounceWindow(globalWindow)
             selectedWindow = Defaults.sanitizedKeyboardDebounceWindow(selectedWindow)
