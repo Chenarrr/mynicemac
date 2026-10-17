@@ -22,21 +22,19 @@ struct QuickToolsSettings: View {
     @AppStorage(DefaultsKey.cleaningModeKeepScreenVisible) private var cleaningModeKeepScreenVisible = false
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.quickTools), subtitle: SettingsPageSubtitles.pageSubtitle(.quickTools)) {
             if AppFeature.quickLauncher.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         QuickLauncherService.shared.show()
                     } label: {
                         Label(l10n.s.launcherOpenNow, systemImage: "square.grid.2x2")
                     }
-                    Text(l10n.s.launcherCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.launcherCaption)
                     Text(l10n.s.launcherEditHint)
                         .font(.caption)
                         .foregroundStyle(.tertiary)
-                    Toggle(l10n.s.quickToolShortcutToggle, isOn: $launcherShortcutEnabled)
+                    NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $launcherShortcutEnabled)
                         .onChange(of: launcherShortcutEnabled) { _, _ in
                             QuickLauncherService.shared.syncWithPreferences()
                         }
@@ -45,9 +43,7 @@ struct QuickToolsSettings: View {
                         QuickLauncherService.shared.syncWithPreferences()
                     }
                     if launcherShortcutEnabled, launcher.shortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                 } header: {
                     Text(l10n.s.launcherName)
@@ -56,7 +52,7 @@ struct QuickToolsSettings: View {
             }
 
             if AppFeature.quickToggles.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         QuickTogglesService.shared.toggleDarkMode()
                     } label: {
@@ -75,9 +71,7 @@ struct QuickToolsSettings: View {
                         }
                     }
                     DiskExclusionsList()
-                    Text(FeatureStrings.quickToggles(l10n.language).panelCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(FeatureStrings.quickToggles(l10n.language).panelCaption)
                 } header: {
                     Text(FeatureStrings.quickToggles(l10n.language).pageTitle)
                 }
@@ -86,7 +80,7 @@ struct QuickToolsSettings: View {
             }
 
             if AppFeature.micMute.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         MicMuteService.shared.toggle()
                     } label: {
@@ -98,14 +92,9 @@ struct QuickToolsSettings: View {
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }
-                    Text(l10n.s.micMuteCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle(l10n.s.micMuteMenuBarToggle, isOn: $micMenuBarIndicator)
-                    Text(l10n.s.micMuteMenuBarCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle(l10n.s.quickToolShortcutToggle, isOn: $micShortcutEnabled)
+                    NexSettingsNote(l10n.s.micMuteCaption)
+                    NexToggleRow(title: l10n.s.micMuteMenuBarToggle, icon: "filemenu.and.selection", subtitle: l10n.s.micMuteMenuBarCaption, isOn: $micMenuBarIndicator)
+                    NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $micShortcutEnabled)
                         .onChange(of: micShortcutEnabled) { _, _ in
                             MicMuteService.shared.syncWithPreferences()
                         }
@@ -114,9 +103,7 @@ struct QuickToolsSettings: View {
                         MicMuteService.shared.syncWithPreferences()
                     }
                     if micShortcutEnabled, micMute.shortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                 } header: {
                     Text(l10n.s.micMuteName)
@@ -125,17 +112,15 @@ struct QuickToolsSettings: View {
             }
 
             if AppFeature.cameraPreview.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         CameraPreviewService.shared.show()
                     } label: {
                         Label(FeatureStrings.cameraPreview(l10n.language).openButton,
                               systemImage: "web.camera")
                     }
-                    Text(FeatureStrings.cameraPreview(l10n.language).panelCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle(l10n.s.quickToolShortcutToggle, isOn: $cameraShortcutEnabled)
+                    NexSettingsNote(FeatureStrings.cameraPreview(l10n.language).panelCaption)
+                    NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $cameraShortcutEnabled)
                         .onChange(of: cameraShortcutEnabled) { _, _ in
                             CameraPreviewService.shared.syncWithPreferences()
                         }
@@ -144,9 +129,7 @@ struct QuickToolsSettings: View {
                         CameraPreviewService.shared.syncWithPreferences()
                     }
                     if cameraShortcutEnabled, cameraPreview.shortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                     if permissions.camera == .denied {
                         CameraPermissionRow()
@@ -158,16 +141,14 @@ struct QuickToolsSettings: View {
             }
 
             if AppFeature.scratchpad.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         ScratchpadService.shared.show()
                     } label: {
                         Label(FeatureStrings.scratchpad(l10n.language).openButton,
                               systemImage: "note.text")
                     }
-                    Text(FeatureStrings.scratchpad(l10n.language).panelCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(FeatureStrings.scratchpad(l10n.language).panelCaption)
                     Picker(FeatureStrings.scratchpad(l10n.language).retentionTitle,
                            selection: $scratchpadRetention) {
                         Text(FeatureStrings.scratchpad(l10n.language).retentionNever)
@@ -179,9 +160,7 @@ struct QuickToolsSettings: View {
                         Text(FeatureStrings.scratchpad(l10n.language).retentionMonth)
                             .tag(ScratchpadRetention.month.rawValue)
                     }
-                    Text(FeatureStrings.scratchpad(l10n.language).retentionCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(FeatureStrings.scratchpad(l10n.language).retentionCaption)
                     Toggle(FeatureStrings.scratchpad(l10n.language).closeOnClickOutside,
                            isOn: $scratchpadCloseOnClickOutside)
                         .onChange(of: scratchpadCloseOnClickOutside) { _, _ in
@@ -200,7 +179,7 @@ struct QuickToolsSettings: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     }
-                    Toggle(l10n.s.quickToolShortcutToggle, isOn: $scratchpadShortcutEnabled)
+                    NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $scratchpadShortcutEnabled)
                         .onChange(of: scratchpadShortcutEnabled) { _, _ in
                             ScratchpadService.shared.syncWithPreferences()
                         }
@@ -209,9 +188,7 @@ struct QuickToolsSettings: View {
                         ScratchpadService.shared.syncWithPreferences()
                     }
                     if scratchpadShortcutEnabled, scratchpad.shortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                 } header: {
                     Text(FeatureStrings.scratchpad(l10n.language).pageTitle)
@@ -220,26 +197,20 @@ struct QuickToolsSettings: View {
             }
 
             if AppFeature.cleaningMode.isAvailable {
-                Section {
+                NexSettingsGroup {
                     Button {
                         CleaningModeManager.shared.activate()
                     } label: {
                         Label(l10n.s.cleaningStartNow, systemImage: "bubbles.and.sparkles")
                     }
-                    Text(l10n.s.cleaningPanelCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle(l10n.s.cleaningKeepScreenVisibleToggle, isOn: $cleaningModeKeepScreenVisible)
-                    Text(l10n.s.cleaningKeepScreenVisibleCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.cleaningPanelCaption)
+                    NexToggleRow(title: l10n.s.cleaningKeepScreenVisibleToggle, icon: "display", subtitle: l10n.s.cleaningKeepScreenVisibleCaption, isOn: $cleaningModeKeepScreenVisible)
                 } header: {
                     Text(l10n.s.cleaningMenuItem)
                 }
                 .settingsSectionAnchor(.cleaningMode)
             }
         }
-        .formStyle(.grouped)
     }
 
     private var scratchpadBackgroundOpacityBinding: Binding<Double> {
