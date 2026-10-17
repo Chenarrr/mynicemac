@@ -118,6 +118,9 @@ enum ClaudeUsageError: Error, Equatable {
     case unauthorized
     case http(Int)
     case noCredential
+    /// 429: the usage endpoint is shared by every app reading the account, so
+    /// a busy minute is normal. Carries the server's Retry-After, if any.
+    case rateLimited(retryAfter: TimeInterval?)
 
     var message: String {
         switch self {
@@ -125,6 +128,7 @@ enum ClaudeUsageError: Error, Equatable {
         case .unauthorized: return "Sign in again"
         case .http(let code): return "Error \(code)"
         case .noCredential: return "No credential"
+        case .rateLimited: return "Busy, retrying shortly"
         }
     }
 }
