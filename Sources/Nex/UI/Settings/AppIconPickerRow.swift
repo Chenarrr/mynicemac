@@ -43,16 +43,16 @@ struct AppIconPickerRow: View {
                 }
                 .frame(width: 40, height: 40)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(selected ? Color.accentColor : Color.clear, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                        .strokeBorder(selected ? Theme.accent : Color.clear, lineWidth: 2)
                         .padding(-3)
                 )
                 Text(name(option))
                     .font(.caption2)
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(selected ? Theme.accent : Color.secondary)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityLabel(name(option))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
