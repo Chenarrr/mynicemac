@@ -16,29 +16,28 @@ struct AppUpdatesSettings: View {
     private var text: AppUpdateStrings { FeatureStrings.appUpdates(l10n.language) }
 
     var body: some View {
-        Form {
-            Section(text.pageTitle) {
-                Text(text.caption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.appUpdates), subtitle: SettingsPageSubtitles.pageSubtitle(.appUpdates)) {
+            NexSettingsGroup(text.pageTitle) {
+                NexSettingsNote(text.caption)
                 AppUpdatesListView()
                     .padding(.vertical, 2)
             }
 
-            Section(text.frequencyLabel) {
-                Picker(text.frequencyLabel, selection: frequencyBinding) {
-                    Text(text.frequencyOff).tag(AppUpdatesSupport.CheckFrequency.off)
-                    Text(text.frequencyDaily).tag(AppUpdatesSupport.CheckFrequency.daily)
-                    Text(text.frequencyWeekly).tag(AppUpdatesSupport.CheckFrequency.weekly)
+            NexSettingsGroup(text.frequencyLabel) {
+                NexSettingsRow(text.frequencyLabel, icon: "text.alignleft") {
+                    Picker("", selection: frequencyBinding) {
+                        Text(text.frequencyOff).tag(AppUpdatesSupport.CheckFrequency.off)
+                        Text(text.frequencyDaily).tag(AppUpdatesSupport.CheckFrequency.daily)
+                        Text(text.frequencyWeekly).tag(AppUpdatesSupport.CheckFrequency.weekly)
+                    }
+                        .labelsHidden()
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
                 if let next = updates.nextCheck {
-                    Text(String(format: text.nextCheckFormat, nextCheckText(next)))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(String(format: text.nextCheckFormat, nextCheckText(next)))
                 }
-                Toggle(text.notifyToggle, isOn: $notify)
+                NexToggleRow(title: text.notifyToggle, icon: "bell", isOn: $notify)
                     .disabled(AppUpdatesSupport.CheckFrequency.sanitized(frequencyRaw) == .off)
                     .onChange(of: notify) { _, value in
                         guard value else { return }
@@ -46,35 +45,28 @@ struct AppUpdatesSettings: View {
                     }
             }
 
-            Section(text.sourcesTitle) {
-                Toggle(text.includeHomebrewToggle, isOn: $includeHomebrewApps)
+            NexSettingsGroup(text.sourcesTitle) {
+                NexToggleRow(title: text.includeHomebrewToggle, icon: "text.alignleft", isOn: $includeHomebrewApps)
                     .disabled(includeHomebrewApps && enabledSourceCount == 1)
                     .onChange(of: includeHomebrewApps) { _, _ in
                         updates.sourceSelectionDidChange()
                     }
-                Toggle(text.includeStoreToggle, isOn: $includeAppStore)
+                NexToggleRow(title: text.includeStoreToggle, icon: "text.alignleft", subtitle: text.includeStoreCaption, isOn: $includeAppStore)
                     .disabled(includeAppStore && enabledSourceCount == 1)
                     .onChange(of: includeAppStore) { _, _ in
                         updates.sourceSelectionDidChange()
                     }
-                Text(text.includeStoreCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Toggle(text.includeOnlineToggle, isOn: $includeOnlineCatalog)
+                NexToggleRow(title: text.includeOnlineToggle, icon: "text.alignleft", subtitle: text.includeOnlineCaption, isOn: $includeOnlineCatalog)
                     .disabled(includeOnlineCatalog && enabledSourceCount == 1)
                     .onChange(of: includeOnlineCatalog) { _, _ in
                         updates.sourceSelectionDidChange()
                     }
-                Text(text.includeOnlineCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
-            Section {
-                Toggle(text.showInPanel, isOn: $showInPanel)
+            NexSettingsGroup {
+                NexToggleRow(title: text.showInPanel, icon: "rectangle.on.rectangle", isOn: $showInPanel)
             }
         }
-        .formStyle(.grouped)
         .onAppear { updates.checkIfNeeded() }
     }
 
