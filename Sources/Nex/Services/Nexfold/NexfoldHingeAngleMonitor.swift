@@ -8,6 +8,9 @@ import QuartzCore
 final class HingeAngleMonitor {
 
     enum PollRate: TimeInterval {
+        /// Lid wide open, far from the start angle: a hand cannot close it
+        /// past the start before the next sample.
+        case resting = 0.5
         case idle = 0.25
         case active = 0.02
     }
