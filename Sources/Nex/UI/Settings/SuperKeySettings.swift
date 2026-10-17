@@ -29,23 +29,24 @@ struct SuperKeySettings: View {
     ]
 
     var body: some View {
-        Form {
-            Section(text.pageTitle) {
-                Toggle(text.enableToggle, isOn: $enabled)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.superKey), subtitle: SettingsPageSubtitles.pageSubtitle(.superKey)) {
+            NexSettingsGroup(text.pageTitle) {
+                NexToggleRow(title: text.enableToggle, icon: "text.alignleft", isOn: $enabled)
                     .onChange(of: enabled) { _, value in
                         SuperKeyService.shared.syncWithPreferences()
                         guard value, !permissions.accessibility else { return }
                         permissions.requestAccessibility()
                         permissions.openAccessibilitySettings()
                     }
-                Picker(text.sourceKey, selection: sourceBinding) {
-                    ForEach(SuperKeySource.allCases) { source in
-                        Text(text.sourceLabel(source)).tag(source)
+                NexSettingsRow(text.sourceKey, icon: "keyboard", subtitle: text.enableCaption) {
+                    Picker("", selection: sourceBinding) {
+                        ForEach(SuperKeySource.allCases) { source in
+                            Text(text.sourceLabel(source)).tag(source)
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
                 }
-                Text(text.enableCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 Label(text.modifierKeysNote, systemImage: "info.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -69,26 +70,27 @@ struct SuperKeySettings: View {
 
             // No remapping behind this one: the key is only listened to, so
             // Command stays Command for clicks and every shortcut.
-            Section(text.bothCommandsKey) {
-                Toggle(text.soloMissionControl, isOn: $commandTapMissionControl)
+            NexSettingsGroup(text.bothCommandsKey) {
+                NexToggleRow(title: text.soloMissionControl, icon: "text.alignleft", isOn: $commandTapMissionControl)
                     .onChange(of: commandTapMissionControl) { _, _ in
                         CommandTapService.shared.syncWithPreferences()
                     }
             }
 
-            Section(text.soloSection) {
-                Picker(text.soloSection, selection: soloBinding) {
-                    Text(text.soloNothing).tag(SuperKeySoloAction.none)
-                    Text(text.soloCapsLock).tag(SuperKeySoloAction.capsLock)
-                    Text(text.soloInputSource).tag(SuperKeySoloAction.inputSource)
-                    Text(text.soloEscape).tag(SuperKeySoloAction.escape)
-                    Text(text.soloMissionControl).tag(SuperKeySoloAction.missionControl)
+            NexSettingsGroup(text.soloSection) {
+                NexSettingsRow(text.soloSection, icon: "text.alignleft", subtitle: text.soloCaption) {
+                    Picker("", selection: soloBinding) {
+                        Text(text.soloNothing).tag(SuperKeySoloAction.none)
+                        Text(text.soloCapsLock).tag(SuperKeySoloAction.capsLock)
+                        Text(text.soloInputSource).tag(SuperKeySoloAction.inputSource)
+                        Text(text.soloEscape).tag(SuperKeySoloAction.escape)
+                        Text(text.soloMissionControl).tag(SuperKeySoloAction.missionControl)
+                    }
+                        .labelsHidden()
+                        .frame(width: 200)
+                    .labelsHidden()
+                    .pickerStyle(.radioGroup)
                 }
-                .labelsHidden()
-                .pickerStyle(.radioGroup)
-                Text(text.soloCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
             .disabled(!enabled)
 
@@ -97,12 +99,11 @@ struct SuperKeySettings: View {
             }
 
             if enabled, !permissions.accessibility {
-                Section(l10n.s.permissionRequired) {
+                NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                 }
             }
         }
-        .formStyle(.grouped)
     }
 
     /// The whole feature in one line: the key you hold, and the keys it stands
