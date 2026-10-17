@@ -122,7 +122,7 @@ struct AppPickerView: View {
                         } label: {
                             AppPickerRow(app: app, compact: compact)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                     }
                 }
                 .padding(.vertical, 3)
