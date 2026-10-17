@@ -1,11 +1,10 @@
 import AppKit
 import Combine
 
-/// Nexpad: the app grid. The grid itself is Nexpad (GPL-3.0, built from
-/// Vendor/Nexpad and bundled as Contents/Helpers/Nexpad.app); Nex owns
-/// the shortcut and the optional menu bar button and asks it to show.
-/// Opening the helper while it runs is a reopen, which Nexpad treats as
-/// a toggle, so one call both shows and hides.
+/// Nexpad: the app grid, built from Sources/Nexpad and bundled as
+/// Contents/Helpers/Nexpad.app. Nex owns the shortcut and the optional menu
+/// bar button and asks it to show. Opening the helper while it runs is a
+/// reopen, which Nexpad treats as a toggle, so one call both shows and hides.
 @MainActor
 final class NexpadService: ObservableObject {
     static let shared = NexpadService()

@@ -18,7 +18,7 @@ brew install --cask NexDevKRD/nex/nex     # once the tap is published (Tools/hom
 ./build.sh --install        # install to /Applications and launch
 ```
 
-Needs macOS 14+, Apple Silicon, Xcode Command Line Tools. Plain `swiftc`, no Xcode project, no dependencies. Nexpad (the app grid) is Nexpad, vendored under `Vendor/Nexpad`; full Xcode builds it. Without Xcode the app builds without the grid.
+Needs macOS 14+, Apple Silicon, Xcode Command Line Tools. Plain `swiftc`, no Xcode project, no dependencies. Nexpad (the app grid) lives in `Sources/Nexpad`; full Xcode builds it. Without Xcode the app builds without the grid.
 
 Run `./Tools/setup-signing.sh` once before developing — it makes a local self-signed identity so Accessibility and Screen Recording grants survive rebuilds.
 
@@ -31,7 +31,7 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 | | |
 |---|---|
 | **Look** | Your accent colour everywhere, your choice of menu bar icon, light/dark |
-| **Desktop** | Nexwall living wallpapers, Nexfold lid fold (the screen hinges over the desktop as you close the lid, on Macs with a hinge sensor), Nexpad app grid (Nexpad, bundled), window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
+| **Desktop** | Nexwall living wallpapers, Nexfold lid fold (the screen hinges over the desktop as you close the lid, on Macs with a hinge sensor), Nexpad app grid, window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
 | **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments, mirroring, main display, rotation where the display offers it, colour profiles, automatic brightness, every reported mode, forced HiDPI, virtual displays, a live window of any display (PiP) |
 | **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, key remapping on a picture of each keyboard: per-keyboard Shift / Alt Gr symbols, text, shortcuts, app launch, UK ISO preset, keyd export for Linux |
 | **Clipboard** | History with previews, pinned entries, notes typed by hand, text snippets, file shelf |

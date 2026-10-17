@@ -602,7 +602,7 @@ if (( UNIVERSAL )); then
     mv "build/$NOW_PLAYING_ADAPTER.universal" "build/$NOW_PLAYING_ADAPTER"
 fi
 
-# Nexpad is Nexpad (GPL-3.0, Vendor/Nexpad), built here and bundled as
+# Nexpad (Sources/Nexpad) is built here and bundled as
 # a helper app that Nex launches. It needs full Xcode; with Command Line
 # Tools alone the app builds without a grid and the Nexpad button says so.
 # ENABLE_PREVIEWS=YES makes its script phase skip the SwiftUpdater helper: a
@@ -610,19 +610,19 @@ fi
 NEXPAD_APP=""
 NEXPAD_ARCH_FLAGS=()
 (( UNIVERSAL )) && NEXPAD_ARCH_FLAGS=(ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO)
-if [[ -f Vendor/Nexpad/Nexpad.xcodeproj/project.pbxproj ]] \
+if [[ -f Sources/Nexpad/Nexpad.xcodeproj/project.pbxproj ]] \
     && xcodebuild -version >/dev/null 2>&1; then
-    echo "▸ Building Nexpad (Nexpad)…"
-    if xcodebuild -project Vendor/Nexpad/Nexpad.xcodeproj -scheme Nexpad \
+    echo "▸ Building Nexpad…"
+    if xcodebuild -project Sources/Nexpad/Nexpad.xcodeproj -scheme Nexpad \
         -configuration Release -derivedDataPath build/nexpad \
         CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
         ENABLE_PREVIEWS=YES "${NEXPAD_ARCH_FLAGS[@]}" -quiet build >/dev/null 2>&1; then
         NEXPAD_APP="build/nexpad/Build/Products/Release/Nexpad.app"
     else
-        echo "  Nexpad skipped: Vendor/Nexpad did not build (see build/nexpad)"
+        echo "  Nexpad skipped: Sources/Nexpad did not build (see build/nexpad)"
     fi
 else
-    echo "  Nexpad skipped: full Xcode is needed to build Vendor/Nexpad"
+    echo "  Nexpad skipped: full Xcode is needed to build Sources/Nexpad"
 fi
 
 echo "▸ Generating app icon…"
@@ -680,13 +680,11 @@ if [[ -n "$NEXPAD_APP" ]]; then
     NEXPAD_STAGE="$STAGE/Contents/Helpers/Nexpad.app"
     mkdir -p "$STAGE/Contents/Helpers"
     ditto --noextattr --noqtn "$NEXPAD_APP" "$NEXPAD_STAGE"
-    # Its own name and id inside our bundle, so a Nexpad the person also
-    # installed keeps separate settings; the GPL text ships beside it.
+    # Its own name and id inside our bundle, so its settings stay its own.
     /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $APP_BUNDLE_ID.nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleName Nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Nexpad" "$NEXPAD_STAGE/Contents/Info.plist" 2>/dev/null \
         || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Nexpad" "$NEXPAD_STAGE/Contents/Info.plist"
-    cp Vendor/Nexpad/LICENSE "$NEXPAD_STAGE/Contents/Resources/LICENSE"
 fi
 if [[ -n "$WIDGETS_APPEX" ]]; then
     mkdir -p "$STAGE/Contents/PlugIns"

@@ -1,11 +1,9 @@
 import Foundation
 
 /// Pure rules for the Disk, Projects and Optimize tools of the Cleaner. Kept
-/// free of AppKit and the file system so the unit tests can pin them. The
-/// project rules follow the same idea as an earlier tool's purge (,
-/// GPL-3.0): a folder is only an artifact when a project file beside it says
-/// it can be rebuilt. This is an independent Swift implementation, no Nex
-/// code is copied.
+/// free of AppKit and the file system so the unit tests can pin them. A
+/// folder is only an artifact when a project file beside it says it can be
+/// rebuilt.
 enum StorageToolsSupport {
     /// Artifact folder name → project files, one of which must sit beside it.
     /// An empty list means the name alone is proof (it is always a cache).

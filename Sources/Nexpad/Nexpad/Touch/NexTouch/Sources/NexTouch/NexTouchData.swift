@@ -1,0 +1,69 @@
+import Foundation
+import NexTouchCore
+
+public struct NexTouchPosition: Sendable {
+    public var x: Float
+    public var y: Float
+}
+
+public struct NexTouchAxis: Sendable {
+    public var major: Float
+    public var minor: Float
+}
+
+public struct NexTouchFrame: Sendable {
+    public var deviceID: String
+    public var touches: [NexTouchData]
+}
+
+public enum NexTouchState: String, Sendable {
+    case notTouching
+    case starting
+    case hovering
+    case making
+    case touching
+    case breaking
+    case lingering
+    case leaving
+
+    init?(_ state: NexMTState) {
+        switch state {
+        case .notTouching: self = .notTouching
+        case .starting:    self = .starting
+        case .hovering:    self = .hovering
+        case .making:      self = .making
+        case .touching:    self = .touching
+        case .breaking:    self = .breaking
+        case .lingering:   self = .lingering
+        case .leaving:     self = .leaving
+        @unknown default:  return nil
+        }
+    }
+}
+
+public struct NexTouchData: CustomStringConvertible, Sendable {
+    public var deviceID: String
+    public var id: Int32
+    public var position: NexTouchPosition
+    public var total: Float
+    public var pressure: Float
+    public var axis: NexTouchAxis
+    public var angle: Float
+    public var density: Float
+    public var state: NexTouchState
+    public var timestamp: String
+
+    public var description: String {
+        var text = "device:\(deviceID), "
+        text += String(format: "id:%2d, ", id)
+        text += String(format: "pos:(%05.3f,%05.3f), ", position.x, position.y)
+        text += String(format: "total:%05.3f, ", total)
+        text += String(format: "pressure:%05.3f, ", pressure)
+        text += String(format: "axis(%05.3f,%05.3f), ", axis.major, axis.minor)
+        text += String(format: "angle:%05.3f, ", angle)
+        text += String(format: "density:%05.3f, ", density)
+        text += "\(state.rawValue), \(timestamp)"
+        return text
+    }
+}
+

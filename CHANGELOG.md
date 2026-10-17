@@ -27,7 +27,6 @@
   maintenance tasks and has a Touch ID for sudo switch (asks for your password
   once). Every removal goes to the Trash after a confirm.
 
-
 ### Site and clipboard
 
 - `docs/site/index.html` is a static landing page (light/dark, no external
@@ -164,11 +163,10 @@
 
 ### Nexpad
 
-- The grid is Nexpad now (GPL-3.0, github.com/Nex/Nexpad), its
-  source vendored under Vendor/Nexpad with Nex's name, icon and accent and no
-  onboarding of its own, built and bundled inside Nex as a helper app. Nex's own grid is gone; the shortcut, the panel button and
-  the menu bar button open the bundled app, and its folders, fuzzy search
-  and Launchpad import come with it. Needs full Xcode to build.
+- Nexpad is its own app now, built from Sources/Nexpad with Nex's name,
+  icon and accent and bundled inside Nex as a helper app. The shortcut, the
+  panel button and the menu bar button open it, with folders, fuzzy search
+  and Launchpad import. Needs full Xcode to build.
 
 ### Passwords
 
