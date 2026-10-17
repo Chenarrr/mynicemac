@@ -2,6 +2,7 @@
 import Combine
 import Darwin
 import Foundation
+import SwiftUI
 import IOKit
 import IOKit.ps
 
@@ -813,7 +814,10 @@ final class SystemMonitor: ObservableObject {
                 let planChanged = plan != self.lastPublishedPlan
                     || foregroundSampling != self.lastPublishedForeground
                 if sampledAnything || planChanged {
-                    self.snapshot = next
+                    // Numbers roll to their new value while the panel is up.
+                    withAnimation(foregroundSampling ? AppAppearanceController.shared.motion.spring : nil) {
+                        self.snapshot = next
+                    }
                     self.lastPublishedPlan = plan
                     self.lastPublishedForeground = foregroundSampling
                 }
