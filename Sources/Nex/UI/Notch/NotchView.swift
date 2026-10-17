@@ -1,0 +1,832 @@
+import AppKit
+import EventKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The whole notch: one shape that morphs between the closed island over
+/// the camera and the open control centre, with the modules inside.
+struct NotchRootView: View {
+    @EnvironmentObject private var notch: NotchService
+    @ObservedObject private var appearance = AppAppearanceController.shared
+
+    var body: some View {
+        let geometry = notch.geometry
+        let notchSize = geometry?.notchRect.size ?? CGSize(width: 190, height: 32)
+        let wing = notch.hasLiveActivity ? NotchMetrics.activityWing : 0
+        let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height)
+        let open = NotchMetrics.expandedSize
+        let size = notch.isExpanded ? open : closed
+        let radius = notch.isExpanded ? NotchMetrics.expandedCornerRadius : NotchMetrics.closedCornerRadius
+
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                NotchBackgroundView(expanded: notch.isExpanded, revision: notch.preferencesRevision)
+                    .clipShape(NotchShape(bottomRadius: radius, shoulder: notch.isExpanded ? 14 : 6))
+                if notch.isExpanded {
+                    NotchExpandedView(barHeight: notchSize.height, cameraWidth: notchSize.width)
+                        .transition(.blurReplace.combined(with: .opacity))
+                } else if notch.hasLiveActivity {
+                    NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height)
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+            .shadow(color: .black.opacity(notch.isExpanded ? 0.35 : 0), radius: 18, y: 8)
+            .animation(appearance.motion.spring, value: notch.isExpanded)
+            .animation(appearance.motion.spring, value: notch.hasLiveActivity)
+            .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
+                notch.acceptDrop(providers)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(width: open.width, height: open.height)
+        .environment(\.colorScheme, .dark)
+        .nexDesign()
+    }
+}
+
+/// A notch outline: square top edge flush with the screen, small concave
+/// shoulders where it meets the menu bar, and round bottom corners.
+struct NotchShape: Shape {
+    var bottomRadius: CGFloat
+    var shoulder: CGFloat
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(bottomRadius, shoulder) }
+        set {
+            bottomRadius = newValue.first
+            shoulder = newValue.second
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let s = min(shoulder, rect.width / 4, rect.height / 2)
+        let r = min(bottomRadius, (rect.width - 2 * s) / 2, rect.height - s)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + s, y: rect.minY + s),
+                          control: CGPoint(x: rect.minX + s, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + s, y: rect.maxY - r))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + s + r, y: rect.maxY),
+                          control: CGPoint(x: rect.minX + s, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX - s - r, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX - s, y: rect.maxY - r),
+                          control: CGPoint(x: rect.maxX - s, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX - s, y: rect.minY + s))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY),
+                          control: CGPoint(x: rect.maxX - s, y: rect.minY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Solid black, or glass darkened toward the top so the open notch still
+/// reads as growing out of the camera housing. Closed, it is always black,
+/// so it disappears into the hardware notch.
+private struct NotchBackgroundView: View {
+    let expanded: Bool
+    let revision: Int
+    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.glass.rawValue
+    @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
+    @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
+    @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3
+    @AppStorage(DefaultsKey.notchGlassDepth) private var depth = 0.5
+
+    var body: some View {
+        let glass = expanded && NotchBackground(rawValue: backgroundRaw) == .glass
+        ZStack {
+            if glass {
+                glassLayer
+                LinearGradient(stops: [
+                    .init(color: .black.opacity(tint), location: 0),
+                    .init(color: .black.opacity(tint * 0.92), location: max(0.05, reach * 0.7)),
+                    .init(color: .black.opacity(depth * 0.7 * (1 - clearBottom)), location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+            } else {
+                Color.black
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var glassLayer: some View {
+#if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            Color.clear.glassEffect(.regular, in: Rectangle())
+        } else {
+            Rectangle().fill(.ultraThinMaterial)
+        }
+#else
+        Rectangle().fill(.ultraThinMaterial)
+#endif
+    }
+}
+
+// MARK: - Closed notch activities
+
+private struct NotchActivityView: View {
+    @EnvironmentObject private var notch: NotchService
+    let cameraWidth: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        HStack(spacing: 0) {
+            leading
+                .frame(width: NotchMetrics.activityWing, height: height)
+            Spacer(minLength: cameraWidth)
+            trailing
+                .frame(width: NotchMetrics.activityWing, height: height)
+        }
+        .padding(.horizontal, 2)
+    }
+
+    @ViewBuilder
+    private var leading: some View {
+        if notch.focus.endsAt != nil {
+            Image(systemName: "timer")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+        } else if let artwork = notch.artwork {
+            Image(nsImage: artwork)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 20, height: 20)
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        } else {
+            Image(systemName: "music.note")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+    }
+
+    @ViewBuilder
+    private var trailing: some View {
+        if let endsAt = notch.focus.endsAt {
+            Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        } else {
+            NotchWaveform(playing: notch.isPlaying)
+                .frame(width: 18, height: 12)
+        }
+    }
+}
+
+/// Four bars that dance while music plays and settle when it stops.
+struct NotchWaveform: View {
+    let playing: Bool
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 15, paused: !playing)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(alignment: .center, spacing: 2) {
+                ForEach(0..<4, id: \.self) { index in
+                    let phase = t * (4 + Double(index)) + Double(index) * 1.3
+                    let level = playing ? 0.35 + 0.65 * abs(sin(phase)) : 0.2
+                    Capsule()
+                        .fill(Theme.accent)
+                        .frame(width: 2.5)
+                        .scaleEffect(y: level, anchor: .center)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Open notch
+
+private struct NotchExpandedView: View {
+    @EnvironmentObject private var notch: NotchService
+    let barHeight: CGFloat
+    let cameraWidth: CGFloat
+    @Namespace private var tabs
+
+    var body: some View {
+        VStack(spacing: 8) {
+            header
+                .frame(height: barHeight)
+            ZStack {
+                content
+                    .id(notch.activeModule)
+                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.98)),
+                                            removal: .opacity))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal, 26)
+        .padding(.bottom, 14)
+        .foregroundStyle(.white)
+    }
+
+    /// Module tabs to the left of the camera, actions to the right, so
+    /// nothing sits under the housing.
+    private var header: some View {
+        let modules = notch.modules
+        return HStack(spacing: 0) {
+            HStack(spacing: 2) {
+                ForEach(modules) { module in
+                    Button {
+                        notch.select(module)
+                    } label: {
+                        Image(systemName: module.symbol)
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 26, height: 20)
+                            .foregroundStyle(notch.activeModule == module ? .white : .white.opacity(0.5))
+                            .background {
+                                if notch.activeModule == module {
+                                    Capsule().fill(.white.opacity(0.16))
+                                        .matchedGeometryEffect(id: "tab", in: tabs)
+                                }
+                            }
+                    }
+                    .buttonStyle(.nexPress)
+                    .help(module.title)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Color.clear.frame(width: cameraWidth)
+            HStack(spacing: 10) {
+                NotchBatteryBadge()
+                Button {
+                    notch.collapse()
+                    SettingsRouter.shared.page = .notch
+                    appDelegate()?.openSettingsWindow()
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.6))
+                }
+                .buttonStyle(.nexPress)
+                .help("Notch settings")
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch notch.activeModule {
+        case .home: NotchHomeModule()
+        case .media: NotchMediaModule(large: true)
+        case .calendar: NotchCalendarModule()
+        case .shelf: NotchShelfModule()
+        case .clipboard: NotchClipboardModule()
+        case .system: NotchSystemModule()
+        case .timer: NotchFocusModule()
+        case .claude: NotchClaudeModule()
+        }
+    }
+}
+
+/// A card the modules sit on: a faint lift off the notch background.
+private struct NotchCard<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+    }
+}
+
+private struct NotchBatteryBadge: View {
+    @ObservedObject private var monitor = SystemMonitor.shared
+
+    var body: some View {
+        if let power = monitor.snapshot.power, power.hasBattery, let percent = power.chargePercent {
+            HStack(spacing: 4) {
+                Text("\(percent)%")
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .contentTransition(.numericText())
+                Image(systemName: power.isCharging ? "battery.100percent.bolt" : batterySymbol(percent))
+                    .font(.system(size: 13))
+                    .foregroundStyle(percent <= 20 && !power.isCharging ? .red : .white)
+            }
+            .foregroundStyle(.white.opacity(0.85))
+        }
+    }
+
+    private func batterySymbol(_ percent: Int) -> String {
+        switch percent {
+        case ..<13: "battery.0percent"
+        case ..<38: "battery.25percent"
+        case ..<63: "battery.50percent"
+        case ..<88: "battery.75percent"
+        default: "battery.100percent"
+        }
+    }
+}
+
+// MARK: - Modules
+
+private struct NotchHomeModule: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            NotchMediaModule(large: false)
+                .frame(width: 250)
+            NotchWeekCard()
+            NotchFocusMini()
+                .frame(width: 130)
+        }
+    }
+}
+
+private struct NotchMediaModule: View {
+    @EnvironmentObject private var notch: NotchService
+    let large: Bool
+
+    var body: some View {
+        NotchCard {
+            if let playing = notch.nowPlaying {
+                HStack(spacing: 12) {
+                    artwork
+                        .onTapGesture { notch.openPlayer() }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(playing.title ?? "Unknown title")
+                            .font(.system(size: large ? 15 : 13, weight: .semibold))
+                            .lineLimit(1)
+                        Text(playing.artist ?? RadialNowPlayingApplication.name(for: playing) ?? "")
+                            .font(.system(size: large ? 13 : 11))
+                            .foregroundStyle(.white.opacity(0.6))
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        controls
+                    }
+                    if large {
+                        Spacer()
+                        NotchWaveform(playing: notch.isPlaying)
+                            .frame(width: 26, height: 20)
+                    }
+                }
+            } else {
+                VStack(spacing: 6) {
+                    Image(systemName: "music.note")
+                        .font(.system(size: 20))
+                        .foregroundStyle(.white.opacity(0.4))
+                    Text("Nothing playing")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.5))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    private var artwork: some View {
+        let side: CGFloat = large ? 104 : 76
+        return Group {
+            if let image = notch.artwork {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                ZStack {
+                    LinearGradient(colors: [Theme.accent.opacity(0.7), Theme.accent.opacity(0.25)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Image(systemName: "music.note").font(.system(size: side / 3)).foregroundStyle(.white)
+                }
+            }
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: large ? 14 : 11, style: .continuous))
+        .scaleEffect(notch.isPlaying ? 1 : 0.94)
+        .animation(AppAppearanceController.shared.motion.spring, value: notch.isPlaying)
+    }
+
+    private var controls: some View {
+        HStack(spacing: large ? 22 : 16) {
+            mediaButton("backward.fill", .previousTrack)
+            mediaButton(notch.isPlaying ? "pause.fill" : "play.fill", .playPause, size: large ? 22 : 18)
+            mediaButton("forward.fill", .nextTrack)
+        }
+    }
+
+    private func mediaButton(_ symbol: String, _ key: RadialMenuMediaKey, size: CGFloat = 15) -> some View {
+        Button {
+            notch.media(key)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: size, weight: .semibold))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: size + 8, height: size + 6)
+        }
+        .buttonStyle(.nexPress)
+    }
+}
+
+/// Month, the week around today, and what comes next.
+private struct NotchWeekCard: View {
+    @EnvironmentObject private var notch: NotchService
+
+    var body: some View {
+        NotchCard {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Date(), format: .dateTime.month(.abbreviated))
+                        .font(.system(size: 20, weight: .bold))
+                    Spacer()
+                }
+                weekStrip
+                nextEvent
+            }
+        }
+    }
+
+    private var weekStrip: some View {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let days = (-2...3).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+        return HStack(spacing: 0) {
+            ForEach(days, id: \.self) { day in
+                let isToday = day == today
+                VStack(spacing: 2) {
+                    Text(day, format: .dateTime.weekday(.narrow))
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.45))
+                    Text(day, format: .dateTime.day())
+                        .font(.system(size: 14, weight: isToday ? .bold : .medium).monospacedDigit())
+                        .foregroundStyle(isToday ? Theme.accent : .white.opacity(0.8))
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var nextEvent: some View {
+        if notch.calendarAccess != .fullAccess {
+            Button("Show events") { notch.requestCalendarAccess() }
+                .buttonStyle(.nexPress)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Theme.accent)
+        } else if let event = notch.events.first {
+            HStack(spacing: 6) {
+                Capsule().fill(Color(nsColor: event.calendar.color)).frame(width: 3, height: 22)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(event.title ?? "Event").font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                    Text(event.startDate, format: .relative(presentation: .named))
+                        .font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+                }
+            }
+        } else {
+            Label("No more events today", systemImage: "calendar.badge.checkmark")
+                .font(.system(size: 11))
+                .foregroundStyle(.white.opacity(0.55))
+        }
+    }
+}
+
+private struct NotchCalendarModule: View {
+    @EnvironmentObject private var notch: NotchService
+
+    var body: some View {
+        HStack(spacing: 10) {
+            NotchWeekCard().frame(width: 230)
+            NotchCard {
+                if notch.calendarAccess != .fullAccess {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("See your next events here.")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.white.opacity(0.6))
+                        Button("Allow Calendar access") { notch.requestCalendarAccess() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                } else if notch.events.isEmpty {
+                    Label("Nothing else today or tomorrow", systemImage: "sparkles")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.6))
+                } else {
+                    VStack(alignment: .leading, spacing: 7) {
+                        ForEach(notch.events, id: \.eventIdentifier) { event in
+                            HStack(spacing: 8) {
+                                Capsule().fill(Color(nsColor: event.calendar.color)).frame(width: 3, height: 20)
+                                Text(event.title ?? "Event").font(.system(size: 12, weight: .medium)).lineLimit(1)
+                                Spacer()
+                                Text(event.startDate, format: .dateTime.hour().minute())
+                                    .font(.system(size: 11).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.55))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private struct NotchShelfModule: View {
+    @EnvironmentObject private var notch: NotchService
+    @ObservedObject private var shelf = ShelfService.shared
+
+    var body: some View {
+        NotchCard {
+            if shelf.items.isEmpty {
+                VStack(spacing: 6) {
+                    Image(systemName: notch.isDropTargeted ? "tray.and.arrow.down.fill" : "tray")
+                        .font(.system(size: 24))
+                        .symbolEffect(.bounce, value: notch.isDropTargeted)
+                        .foregroundStyle(notch.isDropTargeted ? Theme.accent : .white.opacity(0.4))
+                    Text("Drop files here to keep them for later")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(shelf.items) { item in
+                            VStack(spacing: 4) {
+                                Image(nsImage: item.icon)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fit)
+                                    .frame(width: 56, height: 56)
+                                Text(item.title)
+                                    .font(.system(size: 10))
+                                    .lineLimit(1)
+                                    .frame(width: 72)
+                            }
+                            .onDrag { Self.provider(for: item) }
+                        }
+                    }
+                }
+            }
+        }
+        .overlay {
+            if notch.isDropTargeted {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            }
+        }
+    }
+
+    private static func provider(for item: ShelfService.Item) -> NSItemProvider {
+        switch item.payload {
+        case let .file(url): return NSItemProvider(object: url as NSURL)
+        case let .link(url): return NSItemProvider(object: url as NSURL)
+        case let .text(text): return NSItemProvider(object: text as NSString)
+        case .batch: return NSItemProvider()
+        }
+    }
+}
+
+private struct NotchClipboardModule: View {
+    @EnvironmentObject private var notch: NotchService
+    @ObservedObject private var history = ClipboardHistoryService.shared
+
+    var body: some View {
+        let entries = Array(history.entries.prefix(12))
+        if entries.isEmpty {
+            NotchCard {
+                Text("Copied items show up here")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(entries) { entry in
+                        Button { notch.paste(entry) } label: { card(entry) }
+                            .buttonStyle(.nexPress)
+                            .help("Paste")
+                    }
+                }
+            }
+        }
+    }
+
+    private func card(_ entry: ClipboardHistoryEntry) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: symbol(entry))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                Spacer()
+                Text(entry.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
+                    .font(.system(size: 9))
+                    .foregroundStyle(.white.opacity(0.4))
+            }
+            if entry.kind == .image, let name = entry.imageFile, let image = ClipboardImageStore.thumbnail(named: name) {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            } else {
+                Text(entry.preview)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .lineLimit(5)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+        }
+        .padding(10)
+        .frame(width: 128, height: 128)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+    }
+
+    private func symbol(_ entry: ClipboardHistoryEntry) -> String {
+        switch entry.kind {
+        case .image: return "photo"
+        case .files: return "doc"
+        case .text:
+            let trimmed = entry.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://") { return "link" }
+            if trimmed.hasPrefix("#"), trimmed.count == 7 || trimmed.count == 4 { return "paintpalette" }
+            return "text.alignleft"
+        }
+    }
+}
+
+private struct NotchSystemModule: View {
+    @ObservedObject private var monitor = SystemMonitor.shared
+
+    var body: some View {
+        let snapshot = monitor.snapshot
+        HStack(spacing: 10) {
+            ring("CPU", snapshot.cpuUsage ?? 0, detail: snapshot.cpuTemperature.map { "\(Int($0))°" })
+            ring("Memory", memoryFraction(snapshot), detail: nil)
+            if let power = snapshot.power, power.hasBattery, let percent = power.chargePercent {
+                ring("Battery", Double(percent) / 100,
+                     detail: power.isCharging ? "Charging" : power.systemWatts.map { String(format: "%.0f W", $0) })
+            }
+            NotchCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Devices").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                    if snapshot.peripheralBatteries.isEmpty {
+                        Text("No devices").font(.system(size: 11)).foregroundStyle(.white.opacity(0.4))
+                    }
+                    ForEach(snapshot.peripheralBatteries.prefix(4)) { device in
+                        HStack {
+                            Text(device.name).font(.system(size: 11)).lineLimit(1)
+                            Spacer()
+                            Text("\(device.percent)%").font(.system(size: 11, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(device.percent <= 20 ? .red : .white)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func memoryFraction(_ snapshot: SystemSnapshot) -> Double {
+        guard let used = snapshot.memoryUsed, let total = snapshot.memoryTotal, total > 0 else { return 0 }
+        return Double(used) / Double(total)
+    }
+
+    private func ring(_ title: String, _ value: Double, detail: String?) -> some View {
+        NotchCard {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle().stroke(.white.opacity(0.1), lineWidth: 6)
+                    Circle().trim(from: 0, to: min(1, max(0, value)))
+                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text("\(Int(value * 100))%")
+                        .font(.system(size: 12, weight: .bold).monospacedDigit())
+                        .contentTransition(.numericText())
+                }
+                .frame(width: 58, height: 58)
+                Text(detail.map { "\(title) · \($0)" } ?? title)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(width: 112)
+        .animation(AppAppearanceController.shared.motion.spring, value: value)
+    }
+}
+
+private struct NotchFocusMini: View {
+    @EnvironmentObject private var notch: NotchService
+
+    var body: some View {
+        NotchCard {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Focus", systemImage: "moon.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                if let endsAt = notch.focus.endsAt {
+                    Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
+                        .font(.system(size: 22, weight: .bold).monospacedDigit())
+                    Button("Stop") { notch.stopFocus() }
+                        .buttonStyle(.nexPress)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.6))
+                } else {
+                    Text("\(notch.focus.minutes) min")
+                        .font(.system(size: 22, weight: .bold).monospacedDigit())
+                    Button("Start") { notch.startFocus() }
+                        .buttonStyle(.nexPress)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                Spacer(minLength: 0)
+                Text("\(notch.focus.streak) day streak")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.white.opacity(0.45))
+            }
+        }
+    }
+}
+
+private struct NotchFocusModule: View {
+    @EnvironmentObject private var notch: NotchService
+
+    var body: some View {
+        HStack(spacing: 10) {
+            NotchCard {
+                HStack(spacing: 18) {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let total = Double(notch.focus.minutes * 60)
+                        let left = notch.focus.endsAt.map { max(0, $0.timeIntervalSince(context.date)) } ?? total
+                        ZStack {
+                            Circle().stroke(.white.opacity(0.1), lineWidth: 8)
+                            Circle().trim(from: 0, to: total > 0 ? left / total : 0)
+                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                                .animation(.linear(duration: 1), value: left)
+                            Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
+                                .font(.system(size: 20, weight: .bold).monospacedDigit())
+                        }
+                        .frame(width: 104, height: 104)
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 6) {
+                            ForEach([15, 25, 50], id: \.self) { minutes in
+                                Button("\(minutes)m") { notch.startFocus(minutes: minutes) }
+                                    .buttonStyle(.bordered)
+                                    .tint(notch.focus.minutes == minutes ? Theme.accent : .gray)
+                            }
+                        }
+                        if notch.focus.endsAt != nil {
+                            Button("Stop session") { notch.stopFocus() }.buttonStyle(.bordered)
+                        } else {
+                            Button("Start focus") { notch.startFocus() }.buttonStyle(.borderedProminent)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            NotchCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    stat("flame.fill", "\(notch.focus.streak) day streak")
+                    stat("checkmark.circle.fill", "\(notch.focus.sessionsToday) sessions today")
+                    stat("clock.fill", "\(notch.focus.sessionsToday * notch.focus.minutes) min focused")
+                }
+            }
+            .frame(width: 180)
+        }
+    }
+
+    private func stat(_ symbol: String, _ text: String) -> some View {
+        Label(text, systemImage: symbol)
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.white.opacity(0.8))
+    }
+}
+
+private struct NotchClaudeModule: View {
+    @ObservedObject private var store = ClaudeUsageStore.shared
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if store.accounts.isEmpty {
+                NotchCard {
+                    Text("Add a Claude account in Settings")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            ForEach(store.accounts.prefix(2)) { account in
+                NotchCard {
+                    let snapshot = store.states[account.id]?.snapshot
+                    HStack(spacing: 14) {
+                        let session = (snapshot?.session.percent(at: Date()) ?? 0) / 100
+                        ZStack {
+                            Circle().stroke(.white.opacity(0.1), lineWidth: 7)
+                            Circle().trim(from: 0, to: min(1, session))
+                                .stroke(session > 0.85 ? Color.red : Theme.accent,
+                                        style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                            Text("\(Int(session * 100))%").font(.system(size: 14, weight: .bold).monospacedDigit())
+                        }
+                        .frame(width: 76, height: 76)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(account.label).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                            if let resets = snapshot?.session.resetsAt {
+                                Text("Resets \(resets, format: .relative(presentation: .named))")
+                                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                            }
+                            let weekly = (snapshot?.weekly.percent(at: Date()) ?? 0) / 100
+                            Text("Week \(Int(weekly * 100))%").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                            ProgressView(value: min(1, weekly)).tint(Theme.accent)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
