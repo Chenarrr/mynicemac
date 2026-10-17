@@ -69,6 +69,17 @@ struct ClaudeAccountState: Equatable {
     var isStale: Bool = false
 }
 
+/// Where an account's five hour window stands, for the panel to say plainly.
+enum ClaudeSessionPhase: Equatable {
+    /// Counting down to its reset.
+    case counting(resetsAt: Date)
+    /// Five minutes or less left; the next one starts on its own at reset.
+    case startingSoon(resetsAt: Date)
+    case starting
+    case started(at: Date)
+    case failed(String)
+}
+
 /// Polls every account and, when asked, reopens a finished session window.
 @MainActor
 final class ClaudeUsageStore: ObservableObject {
@@ -76,6 +87,11 @@ final class ClaudeUsageStore: ObservableObject {
 
     @Published private(set) var accounts: [ClaudeAccount] = []
     @Published private(set) var states: [String: ClaudeAccountState] = [:]
+    @Published private(set) var phases: [String: ClaudeSessionPhase] = [:]
+    /// One timer for the five minute warning and one for the reset itself,
+    /// per account, so the next window starts on the minute rather than on
+    /// whichever poll happens to come after it.
+    private var resetTimers: [String: [DispatchWorkItem]] = [:]
 
     private var timer: Timer?
     private let client = ClaudeUsageClient()
@@ -84,8 +100,27 @@ final class ClaudeUsageStore: ObservableObject {
     /// window twice before the first message lands.
     private var lastAutoStart: [String: Date] = [:]
     private var observingSession = false
+    /// Per account: no request before this moment. Set by a 429 and grown
+    /// on each one in a row, so a rate-limited account is left alone instead
+    /// of being asked again every poll, which only extends the limit.
+    private var notBefore: [String: Date] = [:]
+    private var backoff: [String: TimeInterval] = [:]
+    private var lastSuccess: [String: Date] = [:]
 
-    private init() { accounts = Self.loadAccounts(from: defaults) }
+    private init() {
+        accounts = Self.loadAccounts(from: defaults)
+        // Auto-start is the point of the Claude Code account; switch it on
+        // once for accounts made before it was the default.
+        if !defaults.bool(forKey: DefaultsKey.claudeAutoStartDefaulted) {
+            accounts = accounts.map { account in
+                var account = account
+                if account.supportsAutoStart { account.autoStart = true }
+                return account
+            }
+            defaults.set(true, forKey: DefaultsKey.claudeAutoStartDefaulted)
+            persist()
+        }
+    }
 
     // MARK: Accounts
 
@@ -101,6 +136,8 @@ final class ClaudeUsageStore: ObservableObject {
     }
 
     func add(_ account: ClaudeAccount, sessionKey: String? = nil) {
+        var account = account
+        if account.supportsAutoStart { account.autoStart = true }
         accounts.append(account)
         if let sessionKey { ClaudeAccountSecrets.setKey(sessionKey, for: account.id) }
         persist()
@@ -138,8 +175,10 @@ final class ClaudeUsageStore: ObservableObject {
     /// Seconds between polls. The usage numbers move slowly, so the default is
     /// gentle; the panel refreshes on open regardless.
     var interval: TimeInterval {
+        // The endpoint rate-limits hard below a minute, and other apps reading
+        // the same account share the budget.
         let stored = defaults.double(forKey: DefaultsKey.claudeRefreshInterval)
-        return stored >= 15 ? stored : 60
+        return max(stored, 60)
     }
 
     func start() {
@@ -181,7 +220,17 @@ final class ClaudeUsageStore: ObservableObject {
         for account in accounts { await refresh(account) }
     }
 
+    /// For the panel opening: only accounts whose reading is older than a
+    /// minute, so opening it repeatedly does not burn the rate limit.
+    func refreshIfStale() async {
+        let now = Date()
+        for account in accounts where (lastSuccess[account.id].map { now.timeIntervalSince($0) > 60 } ?? true) {
+            await refresh(account)
+        }
+    }
+
     func refresh(_ account: ClaudeAccount) async {
+        if let wait = notBefore[account.id], Date() < wait { return }
         guard let credential = await Task.detached(operation: { Self.credential(for: account) }).value else {
             let message = account.kind == .claudeCode ? "Claude Code is not signed in" : "No session key"
             states[account.id] = ClaudeAccountState(
@@ -198,7 +247,22 @@ final class ClaudeUsageStore: ObservableObject {
         do {
             let snapshot = try await client.usage(for: credential)
             states[account.id] = ClaudeAccountState(snapshot: snapshot, error: nil, isLoading: false, isStale: false)
+            lastSuccess[account.id] = Date()
+            backoff[account.id] = nil
+            notBefore[account.id] = nil
+            scheduleReset(account, snapshot: snapshot)
             await autoStartIfNeeded(account, snapshot: snapshot, credential: credential)
+        } catch ClaudeUsageError.rateLimited(let retryAfter) {
+            // Two minutes, doubling to a quarter hour, unless the server says.
+            let next = retryAfter ?? min((backoff[account.id] ?? 60) * 2, 900)
+            backoff[account.id] = next
+            notBefore[account.id] = Date().addingTimeInterval(next)
+            // The last reading stays up, marked as not fresh; no red error for
+            // a limit that clears on its own.
+            states[account.id] = ClaudeAccountState(snapshot: state.snapshot,
+                                                    error: state.snapshot == nil ? ClaudeUsageError.rateLimited(retryAfter: nil).message : nil,
+                                                    isLoading: false,
+                                                    isStale: state.snapshot != nil)
         } catch {
             let message = (error as? ClaudeUsageError)?.message ?? "Offline"
             states[account.id] = ClaudeAccountState(snapshot: state.snapshot,
@@ -218,20 +282,98 @@ final class ClaudeUsageStore: ObservableObject {
                                    snapshot: ClaudeUsageSnapshot,
                                    credential: ClaudeCredential,
                                    now: Date = Date()) async {
-        guard account.autoStart, case .claudeCode(let token) = credential else { return }
+        guard account.autoStart, case .claudeCode = credential else { return }
         guard ClaudeAutoStartPolicy.shouldStart(snapshot: snapshot, lastStart: lastAutoStart[account.id], now: now) else { return }
-        lastAutoStart[account.id] = now
+        await startWindow(account)
+    }
+
+    /// Opens the next five hour window: one minimal request with the Claude
+    /// Code login, then a fresh reading so the new reset time shows at once.
+    func startWindow(_ account: ClaudeAccount) async {
+        guard account.supportsAutoStart else { return }
+        if let last = lastAutoStart[account.id], Date().timeIntervalSince(last) < 60 { return }
+        lastAutoStart[account.id] = Date()
+        phases[account.id] = .starting
+        guard let credential = await Task.detached(operation: { Self.credential(for: account) }).value,
+              case .claudeCode(let token) = credential else {
+            phases[account.id] = .failed("Claude Code is not signed in")
+            return
+        }
         do {
             try await client.startSession(token: token)
+            phases[account.id] = .started(at: Date())
+            notBefore[account.id] = nil
             if let snapshot = try? await client.usage(for: credential) {
                 states[account.id] = ClaudeAccountState(snapshot: snapshot, error: nil, isLoading: false, isStale: false)
+                lastSuccess[account.id] = Date()
+                scheduleReset(account, snapshot: snapshot)
             }
+            let until = states[account.id]?.snapshot?.session.resetsAt
+            Notifier.post(title: "New Claude session started",
+                          body: until.map { "\(account.label) · runs until \(Self.timeFormatter.string(from: $0))" }
+                            ?? account.label)
         } catch {
-            let message = (error as? ClaudeUsageError)?.message ?? "Could not start session"
-            var state = states[account.id] ?? ClaudeAccountState()
-            state.error = message
-            states[account.id] = state
+            let message = (error as? ClaudeUsageError)?.message ?? "Could not start the session"
+            phases[account.id] = .failed(message)
+            Notifier.post(title: "Claude session did not start", body: "\(account.label) · \(message)")
         }
     }
+
+    /// Arms the five minute warning and the start at the reset moment.
+    private func scheduleReset(_ account: ClaudeAccount, snapshot: ClaudeUsageSnapshot) {
+        resetTimers[account.id]?.forEach { $0.cancel() }
+        resetTimers[account.id] = nil
+        guard let resetsAt = snapshot.session.resetsAt, resetsAt > Date(),
+              snapshot.session.percent(at: Date()) > 0 else {
+            if case .starting = phases[account.id] { return }
+            if case .started = phases[account.id] { return }
+            phases[account.id] = nil
+            return
+        }
+        let warnAt = resetsAt.addingTimeInterval(-5 * 60)
+        phases[account.id] = warnAt <= Date() ? .startingSoon(resetsAt: resetsAt) : .counting(resetsAt: resetsAt)
+        guard account.autoStart else { return }
+        var items: [DispatchWorkItem] = []
+        if warnAt > Date() {
+            let warn = DispatchWorkItem { [weak self] in
+                self?.phases[account.id] = .startingSoon(resetsAt: resetsAt)
+                Notifier.post(title: "Claude session ends in 5 minutes",
+                              body: "\(account.label) · Nex starts the next one at \(Self.timeFormatter.string(from: resetsAt))")
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + warnAt.timeIntervalSinceNow, execute: warn)
+            items.append(warn)
+        }
+        // A few seconds past the reset, so the server agrees the old window
+        // has closed.
+        let start = DispatchWorkItem { [weak self] in
+            guard let self, let current = self.accounts.first(where: { $0.id == account.id }),
+                  current.autoStart else { return }
+            Task { await self.startWindow(current) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + resetsAt.timeIntervalSinceNow + 5, execute: start)
+        items.append(start)
+        resetTimers[account.id] = items
+    }
+
+    /// Sample account and reading for `--snapshot`, so the design can be
+    /// reviewed without a network call. Never used by the running app.
+    func loadSnapshotPreview() {
+        let account = ClaudeAccount(label: "Claude Code", kind: .claudeCode, autoStart: true)
+        accounts = [account]
+        let now = Date()
+        states[account.id] = ClaudeAccountState(snapshot: ClaudeUsageSnapshot(
+            session: ClaudeUsageWindow(percent: 49, resetsAt: now.addingTimeInterval(2 * 3600 + 14 * 60), isActive: true),
+            weekly: ClaudeUsageWindow(percent: 31, resetsAt: now.addingTimeInterval(3 * 86_400), isActive: true),
+            models: [ClaudeModelUsage(name: "Opus", percent: 62, resetsAt: now.addingTimeInterval(3 * 86_400))],
+            fetchedAt: now))
+        phases[account.id] = .counting(resetsAt: now.addingTimeInterval(2 * 3600 + 14 * 60))
+    }
+
+    static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter
+    }()
 
 }
