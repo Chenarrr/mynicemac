@@ -14369,7 +14369,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 66, "feature catalog has 66 features")
+        expect(AppFeature.allCases.count == 67, "feature catalog has 67 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14386,7 +14386,7 @@ struct MetricsTests {
             "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess", "passwords",
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
-            "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds",
+            "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -26352,6 +26352,38 @@ struct MetricsTests {
         let tagged = ClipboardSearchTags.split("@images @safari invoice")
         expect(tagged.types == [.image] && tagged.apps == ["safari"] && tagged.rest == "invoice",
                "search tags split into types, apps and words")
+
+        // Battery care
+        let carePolicy = BatteryCarePolicy(enabled: true, limit: 80, sailing: 5, discharge: false,
+                                           topUp: false, heatProtection: true, heatLimit: 35)
+        let plugged = BatteryCareReading(percent: 80, pluggedIn: true, isCharging: true, temperature: 30)
+        expect(!BatteryCareDecision.command(for: plugged, policy: carePolicy, currentlyInhibited: false).allowCharging,
+               "charging stops at the limit")
+        var sailingReading = plugged
+        sailingReading.percent = 77
+        expect(!BatteryCareDecision.command(for: sailingReading, policy: carePolicy, currentlyInhibited: true).allowCharging,
+               "inside the sailing range a held charge stays held")
+        sailingReading.percent = 75
+        expect(BatteryCareDecision.command(for: sailingReading, policy: carePolicy, currentlyInhibited: true).allowCharging,
+               "below the sailing range charging starts again")
+        var warm = sailingReading
+        warm.temperature = 40
+        expect(!BatteryCareDecision.command(for: warm, policy: carePolicy, currentlyInhibited: false).allowCharging,
+               "a warm battery pauses charging")
+        var dischargePolicy = carePolicy
+        dischargePolicy.discharge = true
+        var high = plugged
+        high.percent = 95
+        expect(!BatteryCareDecision.command(for: high, policy: dischargePolicy, currentlyInhibited: false).adapterEnabled,
+               "discharge runs from the battery above the limit")
+        var off = carePolicy
+        off.enabled = false
+        expect(BatteryCareDecision.command(for: high, policy: off, currentlyInhibited: true) == .normal,
+               "turned off hands charging back")
+        var topUp = carePolicy
+        topUp.topUp = true
+        expect(BatteryCareDecision.command(for: high, policy: topUp, currentlyInhibited: true) == .normal,
+               "top up charges past the limit")
 
         // Typing sounds
         group {
