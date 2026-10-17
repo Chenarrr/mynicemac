@@ -23,13 +23,13 @@ struct PasswordsSettings: View {
     private var sourceStrings: PasswordsSourceStrings { FeatureStrings.passwordsSource(l10n.language) }
 
     var body: some View {
-        Form {
-            Section {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.passwords), subtitle: SettingsPageSubtitles.pageSubtitle(.passwords)) {
+            NexSettingsGroup {
                 HStack(spacing: 10) {
                     BrandMark(width: 22, tint: .primary)
                     Text(strings.pageTitle).font(.system(size: 15, weight: .semibold))
                     Spacer()
-                    Toggle("", isOn: $enabled)
+                    NexToggleRow(title: "", icon: "slider.horizontal.3", isOn: $enabled)
                         .labelsHidden()
                         .toggleStyle(.nexSwitch)
                         .onChange(of: enabled) { _, _ in service.syncWithPreferences() }
@@ -44,28 +44,27 @@ struct PasswordsSettings: View {
                 default: accountSection
                 }
                 if store.state != .signedOut, store.source.usesBitwarden { lockSection }
-                Section(strings.shortcutSection) {
+                NexSettingsGroup(strings.shortcutSection) {
                     ShortcutPreferenceRow(role: .passwords, isEnabled: enabled) {
                         service.syncWithPreferences()
                     }
                     if service.shortcutRegistrationFailed {
                         Text(l10n.s.shortcutUnavailable).font(.caption).foregroundStyle(.orange)
                     }
-                    Toggle(strings.pressReturnAfterFill, isOn: $pressReturn)
+                    NexToggleRow(title: strings.pressReturnAfterFill, icon: "slider.horizontal.3", isOn: $pressReturn)
                     caption(strings.commandBarNote)
                 }
                 if !permissions.accessibility {
-                    Section(l10n.s.permissionRequired) { PermissionRow(kind: .accessibility) }
+                    NexSettingsGroup(l10n.s.permissionRequired) { PermissionRow(kind: .accessibility) }
                 }
             }
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $showingLogin) { PasswordsLoginSheet() }
         .sheet(isPresented: $showingNewItem) { PasswordsNewItemSheet() }
     }
 
     private var sourceSection: some View {
-        Section {
+        NexSettingsGroup {
             Picker(sourceStrings.sourceLabel, selection: Binding(
                 get: { store.source },
                 set: { store.setSource($0) }
@@ -88,7 +87,7 @@ struct PasswordsSettings: View {
     }
 
     private var onePasswordSection: some View {
-        Section(sourceStrings.sourceOnePassword) {
+        NexSettingsGroup(sourceStrings.sourceOnePassword) {
             caption(sourceStrings.onePasswordCaption)
             if store.state == .unlocked {
                 HStack {
@@ -105,7 +104,7 @@ struct PasswordsSettings: View {
     }
 
     private var appleSection: some View {
-        Section(sourceStrings.sourceApple) {
+        NexSettingsGroup(sourceStrings.sourceApple) {
             caption(sourceStrings.appleCaption)
             Button(sourceStrings.openApplePasswords) {
                 NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Passwords.app"))
@@ -114,7 +113,7 @@ struct PasswordsSettings: View {
     }
 
     private var accountSection: some View {
-        Section(strings.serverSection) {
+        NexSettingsGroup(strings.serverSection) {
             if store.state == .signedOut {
                 LabeledContent(strings.serverLabel) {
                     Text(store.serverText.isEmpty ? strings.serverPlaceholder : store.serverText)
@@ -157,15 +156,19 @@ struct PasswordsSettings: View {
     }
 
     private var lockSection: some View {
-        Section(strings.lockSection) {
-            Picker(strings.lockTimeout, selection: $lockTimeout) {
-                ForEach([1, 5, 15, 30, 60], id: \.self) { minutes in
-                    Text(String(format: strings.minutesFormat, minutes)).tag(minutes)
+        NexSettingsGroup(strings.lockSection) {
+            NexSettingsRow(strings.lockTimeout, icon: "lock") {
+                Picker("", selection: $lockTimeout) {
+                    ForEach([1, 5, 15, 30, 60], id: \.self) { minutes in
+                        Text(String(format: strings.minutesFormat, minutes)).tag(minutes)
+                    }
+                    Text(strings.lockNever).tag(0)
                 }
-                Text(strings.lockNever).tag(0)
+                    .labelsHidden()
+                    .frame(width: 200)
             }
-            Toggle(strings.lockOnSleep, isOn: $lockOnSleep)
-            Toggle(strings.lockOnScreenLock, isOn: $lockOnScreenLock)
+            NexToggleRow(title: strings.lockOnSleep, icon: "moon", isOn: $lockOnSleep)
+            NexToggleRow(title: strings.lockOnScreenLock, icon: "lock", isOn: $lockOnScreenLock)
             Toggle(strings.touchIDToggle, isOn: Binding(
                 get: { touchID },
                 set: { wanted in
