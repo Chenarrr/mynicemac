@@ -2485,17 +2485,17 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
 
             HStack(spacing: 12) {
                 glassButton(title: appStore.localized(.aboutProjectLink), systemImage: "arrow.up.right.square") {
-                    if let url = URL(string: "https://github.com/NexDevKRD/mynicemac") {
+                    if let url = URL(string: "https://github.com/Chenarrr/mynicemac") {
                         NSWorkspace.shared.open(url)
                     }
                 }
                 glassButton(title: appStore.localized(.aboutReportBug), systemImage: "exclamationmark.bubble") {
-                    if let url = URL(string: "https://github.com/NexDevKRD/mynicemac/issues") {
+                    if let url = URL(string: "https://github.com/Chenarrr/mynicemac/issues") {
                         NSWorkspace.shared.open(url)
                     }
                 }
                 glassButton(title: appStore.localized(.aboutContribute), systemImage: "hands.sparkles") {
-                    if let url = URL(string: "https://github.com/NexDevKRD/mynicemac") {
+                    if let url = URL(string: "https://github.com/Chenarrr/mynicemac") {
                         NSWorkspace.shared.open(url)
                     }
                 }

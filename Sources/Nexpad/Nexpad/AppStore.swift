@@ -6592,7 +6592,7 @@ final class AppStore: ObservableObject {
         enqueueUpdateNotification(
             title: localized(.updateAvailable),
             body: "\(localized(.newVersion)) 9.9.9-test",
-            releaseURL: URL(string: "https://github.com/NexDevKRD/mynicemac")
+            releaseURL: URL(string: "https://github.com/Chenarrr/mynicemac")
         )
     }
 
