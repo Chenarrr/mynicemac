@@ -38,17 +38,15 @@ struct FeatureHubSettings: View {
     }
 
     private var content: some View {
-        Form {
-            Section {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.features), subtitle: SettingsPageSubtitles.pageSubtitle(.features)) {
+            NexSettingsGroup {
                 Picker("", selection: $tab) {
                     Text(hub.tabFeatures).tag(Tab.features)
                     Text(hub.tabPermissions).tag(Tab.permissions)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                Text(tab == .features ? hub.intro : hub.permissionsIntro)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(tab == .features ? hub.intro : hub.permissionsIntro)
                 if tab == .features {
                     HStack(spacing: 8) {
                         Text(String(format: hub.activeCountFormat,
@@ -71,7 +69,7 @@ struct FeatureHubSettings: View {
             // The restart notice lives at the very top, never behind a
             // scroll: uninstalling anything makes it impossible to miss.
             if features.needsRestartToUnload {
-                Section {
+                NexSettingsGroup {
                     HStack(spacing: 10) {
                         Image(systemName: "arrow.clockwise.circle.fill")
                             .font(.system(size: 22))
@@ -93,12 +91,11 @@ struct FeatureHubSettings: View {
                 presetsSection
                 featureSections
             } else {
-                Section {
+                NexSettingsGroup {
                     PermissionsPortalSections(hub: hub)
                 }
             }
         }
-        .formStyle(.grouped)
         .alert(confirmingPreset.map { presetName($0) } ?? "",
                isPresented: Binding(get: { confirmingPreset != nil },
                                     set: { if !$0 { confirmingPreset = nil } }),
@@ -164,7 +161,7 @@ struct FeatureHubSettings: View {
     /// a preset shapes the app in one move and everything else stays one
     /// click away in the list below.
     private var presetsSection: some View {
-        Section {
+        NexSettingsGroup {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .top)],
                       alignment: .leading, spacing: 8) {
                 ForEach(FeaturePreset.allCases) { preset in
@@ -180,9 +177,7 @@ struct FeatureHubSettings: View {
         } header: {
             Text(hub.presetsTitle)
         } footer: {
-            Text(hub.presetsCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(hub.presetsCaption)
         }
     }
 
@@ -210,7 +205,7 @@ struct FeatureHubSettings: View {
     @ViewBuilder
     private var featureSections: some View {
         ForEach(FeatureGroup.allCases, id: \.self) { group in
-            Section {
+            NexSettingsGroup {
                 ForEach(AppFeature.features(in: group), id: \.self) { feature in
                     FeatureHubRow(
                         feature: feature,
@@ -224,18 +219,14 @@ struct FeatureHubSettings: View {
                 }
                 if group == .monitor,
                    !FeatureVisibilitySupport.monitorFeatures.contains(where: \.isAvailable) {
-                    Text(hub.monitorAllOffNote)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(hub.monitorAllOffNote)
                 }
             } header: {
                 Text(groupTitle(group))
             }
         }
-        Section {
-            Text(hub.footerNote)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        NexSettingsGroup {
+            NexSettingsNote(hub.footerNote)
         }
     }
 
@@ -577,9 +568,7 @@ private struct PermissionPortalRow: View {
                         .fontWeight(.medium)
                     statusChip
                 }
-                Text(permission.explainer(hub))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(permission.explainer(hub))
                 Text(usedByLine)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
@@ -617,9 +606,7 @@ private struct PermissionPortalRow: View {
             Circle()
                 .fill(chipColor)
                 .frame(width: 6, height: 6)
-            Text(chipText)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            NexSettingsNote(chipText)
         }
     }
 
@@ -640,9 +627,7 @@ private struct PermissionPortalRow: View {
     }
 
     private var unusedCard: some View {
-        Text(hub.unusedBanner)
-            .font(.caption)
-            .foregroundStyle(.secondary)
+        NexSettingsNote(hub.unusedBanner)
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(

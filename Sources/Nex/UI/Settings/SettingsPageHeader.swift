@@ -41,7 +41,7 @@ enum SettingsPageSubtitles {
     /// header from the shell.
     static func drawsOwnHeader(_ page: SettingsPage) -> Bool {
         switch page {
-        case .features, .cleaner, .uninstaller, .homebrew, .media, .killProcess, .support: false
+        case .cleaner, .uninstaller, .homebrew, .media, .killProcess, .support: false
         default: true
         }
     }
