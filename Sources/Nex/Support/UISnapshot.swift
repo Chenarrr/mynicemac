@@ -39,8 +39,26 @@ enum UISnapshot {
                        to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
                 render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
                        to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
-                render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
-                       to: folder.appendingPathComponent("settings-\(name).png"))
+                let pages: [(String, SettingsPage)] = [
+                    ("general", .general), ("features", .features), ("energy", .energy), ("monitor", .monitor),
+                    ("displays", .displays), ("mouse", .mouse), ("switcher", .switcher), ("keyDebounce", .keyDebounce),
+                    ("keyRemap", .keyRemap), ("superKey", .superKey), ("passwords", .passwords), ("cutPaste", .cutPaste),
+                    ("autoQuit", .autoQuit), ("quitProtection", .quitProtection), ("cleaner", .cleaner),
+                    ("uninstaller", .uninstaller), ("urlCleaner", .urlCleaner), ("homebrew", .homebrew),
+                    ("appUpdates", .appUpdates), ("media", .media), ("clipboard", .clipboard),
+                    ("windowLayout", .windowLayout), ("shelf", .shelf), ("quickTools", .quickTools),
+                    ("textSnippets", .textSnippets), ("screenshot", .screenshot), ("radialMenu", .radialMenu),
+                    ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
+                    ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop),
+                    ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
+                    ("batteryCare", .batteryCare),
+                ]
+                let only = ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
+                for (pageName, page) in pages where only?.contains(pageName) ?? (pageName == "general") {
+                    SettingsRouter.shared.page = page
+                    render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
+                           to: folder.appendingPathComponent("page-\(pageName)-\(name).png"))
+                }
             }
         }
         exit(0)
