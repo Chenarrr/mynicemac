@@ -123,25 +123,23 @@ extension View {
 
 private struct PanelCardModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var appearance = AppAppearanceController.shared
 
+    /// Cards sit on the panel's glass, so they stay plain fills: glass on
+    /// glass is what the system's own guidelines rule out.
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
         content
-            .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(PanelSurface.cardFill(for: colorScheme))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7)
-            )
+            .padding(10 * appearance.density.scale)
+            .background(shape.fill(PanelSurface.cardFill(for: colorScheme)))
+            .overlay(shape.strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
     }
 }
 
 private struct PanelGlassSurface: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @AppStorage(DefaultsKey.liquidGlassEnabled) private var liquidGlassEnabled = false
+    @ObservedObject private var appearance = AppAppearanceController.shared
 
     var body: some View {
         // AppKit hands the hosted panel a safe area for the popover's border and
@@ -157,10 +155,10 @@ private struct PanelGlassSurface: View {
     @ViewBuilder
     private var surface: some View {
 #if compiler(>=6.2)
-        if #available(macOS 26.0, *), liquidGlassEnabled, !reduceTransparency {
+        if #available(macOS 26.0, *), let style = NexGlass.wanted(reduceTransparency: reduceTransparency) {
             Rectangle()
                 .fill(Color.clear)
-                .glassEffect(.regular, in: Rectangle())
+                .glassEffect(NexGlass.glass(style), in: Rectangle())
                 .overlay(
                     Rectangle()
                         .fill(PanelSurface.baseFill(for: colorScheme).opacity(colorScheme == .light ? 0.35 : 0.45))
@@ -304,7 +302,7 @@ struct AccentTinted<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        content().tint(appearance.accent)
+        content().nexDesign()
     }
 }
 
@@ -339,7 +337,7 @@ struct AccentPickerRow: View {
                             .frame(width: 24, height: 24)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .help(swatch.name)
                     .accessibilityLabel(swatch.name)
                 }
