@@ -145,7 +145,7 @@ private struct PermissionGuideCard: View {
             HStack(spacing: 7) {
                 Image(systemName: "hand.raised.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
                 Text(guide.title)
                     .font(.system(size: 13, weight: .semibold))
                 Text(permissionName)
@@ -158,7 +158,7 @@ private struct PermissionGuideCard: View {
                         .font(.system(size: 14))
                         .foregroundStyle(.tertiary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(guide.closeHelp)
             }
 
@@ -206,10 +206,10 @@ private struct PermissionGuideCard: View {
         .padding(14)
         .frame(width: 320, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .fill(.regularMaterial)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                         .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
                 )
         )
@@ -223,7 +223,7 @@ private struct PermissionGuideCard: View {
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .frame(width: 16, height: 16)
-                .background(Circle().fill(Color.accentColor))
+                .background(Circle().fill(Theme.accent))
             Text(text)
                 .font(.system(size: 12))
                 .fixedSize(horizontal: false, vertical: true)
