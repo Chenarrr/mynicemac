@@ -357,6 +357,7 @@ struct SettingsView: View {
         case .notch: NotchSettings()
         case .quickSwitch: QuickSwitchSettings()
         case .keySounds: KeySoundSettings()
+        case .batteryCare: BatteryCareSettings()
         case .energy: EnergySettings()
         case .monitor: MonitorSettings()
         case .displays: DisplaySettings()

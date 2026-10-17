@@ -217,6 +217,8 @@ enum SettingsDirectory {
                                         (.cleaningMode, [s.cleaningMenuItem, s.cleaningKeepScreenVisibleToggle]),
                                        ]),
                 // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .batteryCare, title: "Battery Care", icon: "battery.75percent",
+                                      keywords: ["charge limit", "battery", "80%", "discharge", "top up", "sailing", "heat"]),
                 SettingsDirectoryItem(page: .keySounds, title: "Typing Sounds", icon: "keyboard.fill",
                                       keywords: ["keyboard sound", "mechanical", "click", "typing", "switch"]),
                 SettingsDirectoryItem(page: .quickSwitch, title: "Quick Switch", icon: "bolt.horizontal.fill",

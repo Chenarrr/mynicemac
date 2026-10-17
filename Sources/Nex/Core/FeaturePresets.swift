@@ -131,6 +131,9 @@ extension AppFeature {
         // A listen-only key tap; the audio engine sleeps between bursts.
         case .keySounds:
             return .keyboard
+        // The power source notification plus a one-minute temperature look.
+        case .batteryCare:
+            return .periodic
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(

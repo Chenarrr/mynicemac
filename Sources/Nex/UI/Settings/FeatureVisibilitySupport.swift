@@ -12,6 +12,7 @@ enum SettingsPage: Hashable {
     case notch
     case quickSwitch
     case keySounds
+    case batteryCare
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -209,6 +210,7 @@ extension AppFeature {
         case .notch: return FeatureSettingsDestination(.notch)
         case .quickSwitch: return FeatureSettingsDestination(.quickSwitch)
         case .keySounds: return FeatureSettingsDestination(.keySounds)
+        case .batteryCare: return FeatureSettingsDestination(.batteryCare)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -308,6 +310,7 @@ enum FeatureVisibilitySupport {
         case .notch: return [.notch]
         case .quickSwitch: return [.quickSwitch]
         case .keySounds: return [.keySounds]
+        case .batteryCare: return [.batteryCare]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
             return []

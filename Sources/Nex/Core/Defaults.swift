@@ -356,6 +356,13 @@ enum DefaultsKey {
     static let keySoundsVariation = "keySoundsVariation"
     static let keySoundsRelease = "keySoundsRelease"
     static let keySoundsModifiers = "keySoundsModifiers"
+    static let batteryCareEnabled = "batteryCareEnabled"
+    static let batteryCareLimit = "batteryCareLimit"
+    static let batteryCareSailing = "batteryCareSailing"
+    static let batteryCareDischarge = "batteryCareDischarge"
+    static let batteryCareTopUp = "batteryCareTopUp"
+    static let batteryCareHeatProtection = "batteryCareHeatProtection"
+    static let batteryCareHeatLimit = "batteryCareHeatLimit"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
@@ -1429,6 +1436,13 @@ enum Defaults {
         DefaultsKey.keySoundsVariation: 0.5,
         DefaultsKey.keySoundsRelease: false,
         DefaultsKey.keySoundsModifiers: false,
+        DefaultsKey.batteryCareEnabled: false,
+        DefaultsKey.batteryCareLimit: 80,
+        DefaultsKey.batteryCareSailing: 5,
+        DefaultsKey.batteryCareDischarge: false,
+        DefaultsKey.batteryCareTopUp: false,
+        DefaultsKey.batteryCareHeatProtection: true,
+        DefaultsKey.batteryCareHeatLimit: 35.0,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,
