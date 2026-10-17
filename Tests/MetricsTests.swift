@@ -1,5 +1,6 @@
 
 import AppKit
+import AVFoundation
 import Carbon.HIToolbox
 import Combine
 import CoreAudio
@@ -14368,7 +14369,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 65, "feature catalog has 65 features")
+        expect(AppFeature.allCases.count == 66, "feature catalog has 66 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14385,7 +14386,7 @@ struct MetricsTests {
             "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess", "passwords",
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
-            "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch",
+            "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -26351,6 +26352,24 @@ struct MetricsTests {
         let tagged = ClipboardSearchTags.split("@images @safari invoice")
         expect(tagged.types == [.image] && tagged.apps == ["safari"] && tagged.rest == "invoice",
                "search tags split into types, apps and words")
+
+        // Typing sounds
+        group {
+            let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+            for pack in KeySoundPack.allCases {
+                for keyGroup in KeySoundGroup.allCases {
+                    guard let buffer = pack.buffer(keyGroup, pitch: 1.06, format: format),
+                          let samples = buffer.floatChannelData?[0] else {
+                        expect(false, "\(pack) \(keyGroup) renders")
+                        continue
+                    }
+                    let peak = (0..<Int(buffer.frameLength)).map { abs(samples[$0]) }.max() ?? 0
+                    expect(peak > 0.05 && peak < 1, "\(pack) \(keyGroup) is audible and never clips (peak \(peak))")
+                }
+            }
+        }
+        expect(KeySoundGroup.of(keyCode: 49) == .space && KeySoundGroup.of(keyCode: 36) == .enter
+               && KeySoundGroup.of(keyCode: 0) == .key, "keys fall into their sound groups")
 
         // Notch
         let order = NotchModuleOrder.decode("media,bogus,home,media")

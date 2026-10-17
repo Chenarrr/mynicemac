@@ -441,6 +441,7 @@ if (( TEST )); then
         Sources/Nex/Services/Switcher/WindowUseOrder.swift \
         Sources/Nex/Services/Switcher/QuickSwitchSupport.swift \
         Sources/Nex/Services/Notch/NotchSupport.swift \
+        Sources/Nex/Services/KeySounds/KeySoundSynth.swift \
         Sources/Nex/Services/Metrics/MetricFormat.swift \
         Sources/Nex/Services/Metrics/VMStatisticsDecoder.swift \
         Sources/Nex/Services/KeepAwakeAutomationSupport.swift \
