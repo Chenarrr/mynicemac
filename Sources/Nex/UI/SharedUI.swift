@@ -64,7 +64,7 @@ struct FullDiskAccessNote: View {
                 Button(l10n.s.uninstallerFDARelaunch) { appDelegate()?.relaunchApp() }
             }
             .controlSize(.small)
-            .font(compact ? .system(size: 10.5) : nil)
+            .font(compact ? .system(size: 11) : nil)
         }
         .padding(compact ? 9 : 11)
         .background(
@@ -97,7 +97,7 @@ struct UninstallFailureNote: View {
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(items.prefix(Self.namesShown)) { item in
                 Text(item.name)
-                    .font(compact ? .system(size: 9.5) : .caption2)
+                    .font(compact ? .system(size: 10) : .caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -105,7 +105,7 @@ struct UninstallFailureNote: View {
             if items.count > Self.namesShown {
                 Text(String(format: l10n.s.uninstallerFailedMoreFormat,
                             items.count - Self.namesShown))
-                    .font(compact ? .system(size: 9.5) : .caption2)
+                    .font(compact ? .system(size: 10) : .caption2)
                     .foregroundStyle(.tertiary)
             }
             if !permissions.fullDiskAccess,
@@ -144,7 +144,7 @@ struct HUDBackdrop: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @AppStorage(DefaultsKey.liquidGlassEnabled) private var liquidGlassEnabled = false
+    @ObservedObject private var appearance = AppAppearanceController.shared
 
     private var materialOpacity: Double {
         reduceTransparency ? 1 : min(max(opacity, 0), 1)
@@ -165,10 +165,10 @@ struct HUDBackdrop: View {
 
     var body: some View {
 #if compiler(>=6.2)
-        if #available(macOS 26.0, *), liquidGlassEnabled, !reduceTransparency {
+        if #available(macOS 26.0, *), let style = NexGlass.wanted(reduceTransparency: reduceTransparency) {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .fill(Color.clear)
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .glassEffect(NexGlass.glass(style), in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                         .fill(colorScheme == .dark ? Color.black : Color.white)
@@ -262,7 +262,7 @@ struct DisclosureHeaderRow<Label: View>: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityValue(isExpanded.wrappedValue
             ? l10n.s.disclosureExpanded : l10n.s.disclosureCollapsed)
     }
