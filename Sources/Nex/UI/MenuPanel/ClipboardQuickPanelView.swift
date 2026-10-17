@@ -113,7 +113,7 @@ struct ClipboardQuickPanelView: View {
             } label: {
                 Label(text.previewLabel,
                       systemImage: history.quickPreviewPresented ? "sidebar.right" : "eye")
-                    .foregroundStyle(history.quickPreviewPresented ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(history.quickPreviewPresented ? Theme.accent : Color.secondary)
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -124,22 +124,22 @@ struct ClipboardQuickPanelView: View {
                 withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
             } label: {
                 Image(systemName: isAddingNote ? "minus" : "plus")
-                    .font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(isAddingNote ? Color.accentColor : Color.secondary)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(isAddingNote ? Theme.accent : Color.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help("Add a note")
             .accessibilityLabel("Add a note")
             Button {
                 history.hideHistoryWindow()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.menuClose)
             .accessibilityLabel(l10n.s.menuClose)
         }
@@ -210,7 +210,7 @@ struct ClipboardQuickPanelView: View {
                     .padding(.vertical, 5)
             }
             Text(title.uppercased())
-                .font(.system(size: 9.5, weight: .semibold))
+                .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .tracking(0.6)
                 .padding(.horizontal, 8)
@@ -280,7 +280,7 @@ struct ClipboardQuickPanelView: View {
                 Image(systemName: "doc.on.clipboard")
                 Text("\(history.entries.count)")
             }
-            .font(.system(size: 10.5, weight: .medium))
+            .font(.system(size: 11, weight: .medium))
             .foregroundStyle(.secondary)
         }
         .controlSize(.small)
@@ -350,7 +350,7 @@ private struct QuickEntryRow: View, Equatable {
                               isBatchSelected: isBatchSelected,
                               isHovered: isHovered)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(isBatchSelected ? text.unselectMultiple : text.selectMultiple)
 
             entryContent(entry)
@@ -368,8 +368,8 @@ private struct QuickEntryRow: View, Equatable {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(isBatchSelected ? Color.accentColor.opacity(0.38)
-                              : isSelected ? Color.accentColor.opacity(0.24) : Color.clear,
+                .strokeBorder(isBatchSelected ? Theme.accent.opacity(0.38)
+                              : isSelected ? Theme.accent.opacity(0.24) : Color.clear,
                               lineWidth: 1)
         )
         .overlay(alignment: .topTrailing) {
@@ -378,12 +378,12 @@ private struct QuickEntryRow: View, Equatable {
                     history.togglePin(entry)
                 } label: {
                     Image(systemName: entry.isPinned ? "pin.fill" : "pin")
-                        .font(.system(size: 9.5, weight: .semibold))
-                        .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .padding(4)
                 .help(entry.isPinned ? text.unpin : text.pin)
                 .accessibilityLabel(entry.isPinned ? text.unpin : text.pin)
@@ -430,7 +430,7 @@ private struct QuickEntryRow: View, Equatable {
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }
                 Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -453,7 +453,7 @@ private struct QuickEntryRow: View, Equatable {
                             .truncationMode(.middle)
                         if let dim = ClipboardImageStore.imageDimensionsLabel(atPath: path) {
                             Text("\(text.imageEntryLabel) · \(dim)")
-                                .font(.system(size: 11.5))
+                                .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -490,11 +490,11 @@ private struct QuickEntryRow: View, Equatable {
                     history.copyOnlyQuickEntry(entry)
                 } label: {
                     Image(systemName: "doc.on.doc")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .frame(width: 24, height: 24)
                         .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(text.copy)
                 Menu {
                     entryActions(entry)
@@ -511,11 +511,11 @@ private struct QuickEntryRow: View, Equatable {
         } else {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(entry.copiedAt, style: .time)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
                 if let shortcutIndex {
                     Text("⌘\(shortcutIndex + 1)")
-                        .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -576,11 +576,11 @@ private struct QuickEntryRow: View, Equatable {
                                isHovered: Bool) -> some View {
         if isBatchSelected {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 25, height: 25)
         } else if isHovered {
             Image(systemName: "circle")
-                .foregroundStyle(Color.accentColor.opacity(0.7))
+                .foregroundStyle(Theme.accent.opacity(0.7))
                 .frame(width: 25, height: 25)
         } else if entry.kind == .files,
                   entry.filePaths.count == 1,
@@ -588,7 +588,7 @@ private struct QuickEntryRow: View, Equatable {
                   ClipboardImageStore.isImageFile(atPath: path) {
             Image(systemName: entry.isPinned ? "pin.fill" : "photo")
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                 .frame(width: 25, height: 25)
         } else if let icon = fileIcon(for: entry) {
             Image(nsImage: icon)
@@ -598,7 +598,7 @@ private struct QuickEntryRow: View, Equatable {
         } else {
             Image(systemName: entry.isPinned ? "pin.fill" : kindSymbol(entry.kind))
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                 .frame(width: 25, height: 25)
         }
     }
@@ -621,8 +621,8 @@ private struct QuickEntryRow: View, Equatable {
     private func rowBackground(isSelected: Bool,
                                isBatchSelected: Bool,
                                isHovered: Bool) -> Color {
-        if isBatchSelected { return Color.accentColor.opacity(isHovered ? 0.17 : 0.13) }
-        if isSelected { return Color.accentColor.opacity(isHovered ? 0.13 : 0.09) }
+        if isBatchSelected { return Theme.accent.opacity(isHovered ? 0.17 : 0.13) }
+        if isSelected { return Theme.accent.opacity(isHovered ? 0.13 : 0.09) }
         if isHovered { return Color.primary.opacity(0.055) }
         return .clear
     }
