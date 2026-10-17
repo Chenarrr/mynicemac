@@ -5,7 +5,7 @@ private enum SwitcherIconStyle {
     static let surface = Color(nsColor: .controlBackgroundColor)
     static let surfaceRaised = Color(nsColor: .windowBackgroundColor)
     static let tile = Color.primary.opacity(0.045)
-    static let tileSelected = Color.accentColor.opacity(0.15)
+    static let tileSelected = Theme.accent.opacity(0.15)
     static let stroke = Color.primary.opacity(0.12)
     static let text = Color.primary
     static let secondaryText = Color.secondary
@@ -70,13 +70,13 @@ struct SwitcherView: View {
             }
         }
         .padding(SwitcherGrid.padding)
-        .background(HUDBackdrop(cornerRadius: 24))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(24)))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(24), style: .continuous))
         .overlay(alignment: .topTrailing) {
             searchChip
         }
         .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(24), style: .continuous)
                 .strokeBorder(minimalPreviews ? Color.clear : SwitcherIconStyle.stroke, lineWidth: 1)
         )
     }
@@ -341,11 +341,11 @@ struct SwitcherView: View {
                 .frame(width: switcher.iconRowLayout.previewSurfaceWidth,
                        height: SwitcherIconRowLayout.previewHeight)
                 .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
                         .fill(SwitcherIconStyle.surfaceRaised)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
                         .strokeBorder(minimalPreviews ? Color.clear : SwitcherIconStyle.stroke, lineWidth: 1)
                 )
                 .shadow(color: Color.black.opacity(0.24), radius: 10, x: 0, y: 5)
@@ -428,11 +428,11 @@ struct SwitcherView: View {
                    height: SwitcherIconRowLayout.simpleTitleHeight,
                    alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous)
                     .fill(SwitcherIconStyle.surfaceRaised)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous)
                     .strokeBorder(SwitcherIconStyle.stroke, lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.18), radius: 8, x: 0, y: 4)
@@ -443,11 +443,11 @@ struct SwitcherView: View {
         iconRow
             .padding(.horizontal, SwitcherIconRowLayout.rowHorizontalPadding)
             .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(22), style: .continuous)
                     .fill(SwitcherIconStyle.surface)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(22), style: .continuous)
                     .strokeBorder(SwitcherIconStyle.stroke, lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.22), radius: 10, x: 0, y: 5)
@@ -601,7 +601,7 @@ private struct SwitcherWindowTitleChip: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
-        .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
+        .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
         .foregroundStyle(isSelected ? SwitcherIconStyle.text : SwitcherIconStyle.secondaryText)
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
@@ -612,7 +612,7 @@ private struct SwitcherWindowTitleChip: View {
         )
         .overlay(
             Capsule(style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor.opacity(0.9) : SwitcherIconStyle.stroke,
+                .strokeBorder(isSelected ? Theme.accent.opacity(0.9) : SwitcherIconStyle.stroke,
                               lineWidth: isSelected ? 1.15 : 1)
         )
         .contentShape(Capsule(style: .continuous))
@@ -673,18 +673,18 @@ private struct SwitcherIconTile: View {
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(Capsule(style: .continuous).fill(Color.accentColor))
+                        .background(Capsule(style: .continuous).fill(Theme.accent))
                         .offset(x: -2, y: 2)
                 } else if window.isOnHiddenSpace {
                     Image(systemName: "rectangle.stack")
                         .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(Color.white)
                         .frame(width: 18, height: 16)
-                        .background(RoundedRectangle(cornerRadius: 5).fill(Color.accentColor))
+                        .background(RoundedRectangle(cornerRadius: 5).fill(Theme.accent))
                         .offset(x: 1, y: -1)
                 } else if window.isMinimized || window.isFullscreen {
                     Circle()
-                        .fill(Color.accentColor)
+                        .fill(Theme.accent)
                         .frame(width: 12, height: 12)
                         .offset(x: 1, y: -1)
                 }
@@ -703,14 +703,14 @@ private struct SwitcherIconTile: View {
         .padding(.horizontal, 6)
         .padding(.vertical, SwitcherIconRowLayout.iconTileVerticalPadding)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                 .fill(isSelected ? SwitcherIconStyle.tileSelected : Color.clear)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor.opacity(0.92) : Color.clear, lineWidth: 1.5)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
+                .strokeBorder(isSelected ? Theme.accent.opacity(0.92) : Color.clear, lineWidth: 1.5)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous))
         .onTapGesture(perform: onCommit)
         .scaleEffect(isSelected ? 1 : 0.96)
         .animation(.spring(response: 0.24, dampingFraction: 0.82), value: isSelected)
@@ -742,7 +742,7 @@ private struct SwitcherWindowPreviewTile: View {
     var body: some View {
         VStack(spacing: 6) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .fill(minimalPreviews ? Color.clear : SwitcherIconStyle.thumbnailBackground)
 
                 if let preview {
@@ -805,15 +805,15 @@ private struct SwitcherWindowPreviewTile: View {
         .frame(width: SwitcherIconRowLayout.previewCardWidth,
                height: SwitcherIconRowLayout.previewCardHeight)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .fill(isSelected ? SwitcherIconStyle.tileSelected : (minimalPreviews ? Color.clear : SwitcherIconStyle.tile))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor.opacity(0.9) : (minimalPreviews ? Color.clear : SwitcherIconStyle.stroke),
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
+                .strokeBorder(isSelected ? Theme.accent.opacity(0.9) : (minimalPreviews ? Color.clear : SwitcherIconStyle.stroke),
                               lineWidth: isSelected ? 1.25 : 1)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .onTapGesture {
             guard !suppressNextCommit else { return }
             onCommit()
@@ -840,7 +840,7 @@ private struct SwitcherWindowPreviewTile: View {
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .foregroundStyle(isCloseHovering ? SwitcherIconStyle.text : SwitcherIconStyle.secondaryText)
             .help(l10n.s.dockPreviewCloseWindow)
             .accessibilityLabel(l10n.s.dockPreviewCloseWindow)
@@ -913,7 +913,7 @@ private struct WindowCard: View {
     var body: some View {
         VStack(spacing: SwitcherGridCard.titleSpacing) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .fill(minimalPreviews ? Color.clear : Color.white.opacity(0.06))
 
                 if let preview {
@@ -982,7 +982,7 @@ private struct WindowCard: View {
                         .foregroundStyle(isSelected ? .primary : .secondary)
                     if let subtitle = window.displaySubtitle {
                         Text(subtitle)
-                            .font(.system(size: 10.5, weight: .medium))
+                            .font(.system(size: 11, weight: .medium))
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .foregroundStyle(.tertiary)
@@ -995,14 +995,14 @@ private struct WindowCard: View {
         .padding(SwitcherGridCard.padding)
         .frame(width: SwitcherGridCard.width, height: SwitcherGridCard.height)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .fill(isSelected ? Color.white.opacity(0.14) : Color.clear)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
+                .strokeBorder(isSelected ? Theme.accent : Color.clear, lineWidth: 2)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .onTapGesture {
             guard !suppressNextCommit else { return }
             onCommit()
@@ -1076,7 +1076,7 @@ private struct WindowCard: View {
                 .frame(width: 26, height: 26)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .opacity(showsCloseButton ? 1 : 0)
         .allowsHitTesting(showsCloseButton)
         .onHover { isCloseHovering = $0 }
