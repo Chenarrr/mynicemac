@@ -30,7 +30,7 @@ struct PowerSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 if blocks(editing: editing).isEmpty {
                     Text(l10n.s.powerUnavailable)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(.tertiary)
                 }
                 ForEach(Array(blocks(editing: editing).enumerated()), id: \.element) { index, block in
@@ -154,7 +154,7 @@ struct PowerSection: View {
             }
         case .adapter:
             if pwrAdapter, let power, power.externalConnected, let adapter = power.adapterWatts {
-                row(icon: "powerplug.fill", color: .accentColor,
+                row(icon: "powerplug.fill", color: Theme.accent,
                     label: l10n.s.powerAdapter, value: MetricFormat.watts(adapter),
                     caption: adapterCaption(power),
                     visible: $pwrAdapter, editing: editing)
@@ -207,7 +207,7 @@ struct PowerSection: View {
     }
 
     private func subsectionLabel(_ text: String) -> some View {
-        Text(text).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.secondary)
+        Text(text).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
     }
 
     @ViewBuilder
@@ -229,6 +229,7 @@ struct PowerSection: View {
                     Text("\(charge)%")
                         .font(.system(size: 11, weight: .medium))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                         .frame(width: 38, alignment: .trailing)
                     if editing {
                         PanelInlineHideButton(isVisible: $showCharge)
@@ -256,14 +257,15 @@ struct PowerSection: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 10)
                     Text(device.name)
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 8)
                     Text("\(device.percent)%")
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .monospacedDigit()
+                        .contentTransition(.numericText())
                 }
             }
             let extra = max(0, monitor.snapshot.peripheralBatteries.count - 5)
@@ -323,7 +325,7 @@ struct PowerSection: View {
                     .foregroundStyle(Color.primary.opacity(0.74))
                 if let caption {
                     Text(caption)
-                        .font(.system(size: 9.5))
+                        .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -371,7 +373,7 @@ private struct EnergyAppsBreakdown: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             if expanded {
                 if rows.isEmpty {
                     Text(loading ? l10n.s.breakdownMeasuring : l10n.s.energyAppsIdle)
@@ -385,7 +387,7 @@ private struct EnergyAppsBreakdown: View {
                 }
             }
         }
-        .font(.system(size: 10.5))
+        .font(.system(size: 11))
         .foregroundStyle(.secondary)
         .onReceive(monitor.$snapshot) { _ in
             guard expanded, !loading,
