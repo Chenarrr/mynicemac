@@ -647,7 +647,7 @@ private struct NotchSystemModule: View {
             ring("Memory", memoryFraction(snapshot), detail: nil)
             if let power = snapshot.power, power.hasBattery, let percent = power.chargePercent {
                 ring("Battery", Double(percent) / 100,
-                     detail: power.isCharging ? "Charging" : power.systemWatts.map { String(format: "%.0f W", $0) })
+                     detail: power.isCharging ? "Charging" : power.systemWatts.map { "\(Int($0.rounded())) W" })
             }
             NotchCard {
                 VStack(alignment: .leading, spacing: 6) {
