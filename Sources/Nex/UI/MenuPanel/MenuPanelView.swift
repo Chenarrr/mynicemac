@@ -2052,14 +2052,11 @@ struct UtilityActionButton: View {
             if isEditing && showsDragHandle {
                 PanelDragHandle()
             }
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(iconColor)
-                .frame(width: 22)
+            PanelIconBadge(systemImage: systemImage, color: iconColor, filled: false)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(isHiddenInEditor ? Color.secondary : Color.primary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2068,7 +2065,7 @@ struct UtilityActionButton: View {
                     }
                 }
                 Text(caption)
-                    .font(.system(size: 10))
+                    .font(.system(size: 11))
                     .foregroundStyle(captionColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -2126,6 +2123,27 @@ struct UtilityActionButton: View {
 }
 
 
+/// The icon at the head of a panel row: a rounded tile tinted in the accent,
+/// filled solid while the thing it stands for is on, Control Center style.
+struct PanelIconBadge: View {
+    let systemImage: String
+    let color: Color
+    var filled = false
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(filled ? Color.white : color)
+            .symbolEffect(.bounce, value: filled)
+            .frame(width: 30, height: 30)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(filled ? AnyShapeStyle(color.gradient) : AnyShapeStyle(color.opacity(0.14)))
+            )
+            .animation(AppAppearanceController.shared.motion.spring, value: filled)
+    }
+}
+
 /// Shared switch row used by Quick Controls and Quick toggles.
 struct PanelToggleRow: View {
     let title: String
@@ -2156,14 +2174,11 @@ struct PanelToggleRow: View {
             if isEditing && showsDragHandle {
                 PanelDragHandle()
             }
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(iconColor)
-                .frame(width: 22)
+            PanelIconBadge(systemImage: systemImage, color: iconColor, filled: isOn && !isHiddenInEditor)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     Text(title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(isHiddenInEditor ? Color.secondary : Color.primary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2172,7 +2187,7 @@ struct PanelToggleRow: View {
                     }
                 }
                 Text(caption)
-                    .font(.system(size: 10))
+                    .font(.system(size: 11))
                     .foregroundStyle(captionColor)
                     .fixedSize(horizontal: false, vertical: true)
                 if isActive, let activeText {
