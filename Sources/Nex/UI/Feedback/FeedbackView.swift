@@ -117,7 +117,7 @@ struct FeedbackView: View {
                             .foregroundStyle(.secondary)
                     }
                     .padding(16)
-                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: NexRadius.scaled(12)))
                 }
                 .padding(24)
             }
