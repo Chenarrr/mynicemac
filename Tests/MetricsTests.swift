@@ -26341,6 +26341,17 @@ struct MetricsTests {
         let stale = QuickSwitchUsage(count: 3, lastUsed: Date().addingTimeInterval(-7 * 86_400))
         expect(fresh.score(at: Date()) > stale.score(at: Date()), "recent use ranks higher")
 
+        // Clipboard library
+        expect(ClipboardContentType.detect(text: "https://example.com/a") == .link, "a URL is a link")
+        expect(ClipboardContentType.detect(text: "#ff8800") == .color, "a hex value is a color")
+        expect(ClipboardContentType.detect(text: "me@example.com") == .email, "an address is an email")
+        expect(ClipboardContentType.detect(text: "func a() { return 1; }") == .code, "braces and keywords read as code")
+        expect(ClipboardContentType.detect(text: "See you at noon") == .text, "a sentence is text")
+        expect(ClipboardContentType.color(from: "#fff").map { $0.red == 1 && $0.alpha == 1 } == true, "short hex expands")
+        let tagged = ClipboardSearchTags.split("@images @safari invoice")
+        expect(tagged.types == [.image] && tagged.apps == ["safari"] && tagged.rest == "invoice",
+               "search tags split into types, apps and words")
+
         // Notch
         let order = NotchModuleOrder.decode("media,bogus,home,media")
         expect(order.first == .media && order[1] == .home && order.count == NotchModule.allCases.count,
