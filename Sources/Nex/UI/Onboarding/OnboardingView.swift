@@ -99,7 +99,7 @@ struct OnboardingView: View {
             HStack(spacing: 6) {
                 ForEach(steps.indices, id: \.self) { i in
                     Capsule()
-                        .fill(i == index ? Color.accentColor : Color.primary.opacity(0.15))
+                        .fill(i == index ? Theme.accent : Color.primary.opacity(0.15))
                         .frame(width: i == index ? 18 : 7, height: 7)
                         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: index)
                 }
@@ -195,7 +195,7 @@ private struct WelcomeStep: View {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))
                 Text(text)
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -296,7 +296,7 @@ private struct PurposeStep: View {
             HStack(spacing: 12) {
                 Image(systemName: preset.symbolName)
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
                     .frame(width: 26)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
@@ -311,24 +311,24 @@ private struct PurposeStep: View {
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
                 }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.05))
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                    .fill(selected ? Theme.accent.opacity(0.12) : Color.primary.opacity(0.05))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(selected ? Color.accentColor.opacity(0.45) : .clear,
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                    .strokeBorder(selected ? Theme.accent.opacity(0.45) : .clear,
                                   lineWidth: 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityLabel("\(name(preset)). \(caption(preset))")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .animation(.easeOut(duration: 0.15), value: selectedPreset)
@@ -363,7 +363,7 @@ private struct PurposeStep: View {
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(feature.hubTitle(l10n.s, hub: hub))
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(feature.hubDescription(hub))
                         .font(.caption)
@@ -374,18 +374,18 @@ private struct PurposeStep: View {
                 Spacer(minLength: 8)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.45))
+                    .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.45))
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 11)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.09) : Color.primary.opacity(0.035))
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                    .fill(selected ? Theme.accent.opacity(0.09) : Color.primary.opacity(0.035))
             )
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .disabled(blocked != nil)
         .opacity(blocked == nil ? 1 : 0.4)
         .saturation(blocked == nil ? 1 : 0)
@@ -456,7 +456,7 @@ private struct SelectedPermissionsStep: View {
             }
             .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                     .fill(Color.primary.opacity(0.05))
             )
             .padding(.horizontal, 28)
@@ -478,7 +478,7 @@ private struct SelectedPermissionsStep: View {
             }
             .padding(16)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                     .fill(Color.primary.opacity(0.05))
             )
             .padding(.horizontal, 28)
@@ -520,7 +520,7 @@ private struct DoneStep: View {
                         .font(.system(size: 26, weight: .bold))
                         .foregroundStyle(.white)
                     Text(l10n.s.obStepDoneBody)
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.85))
                 }
             }
@@ -553,7 +553,7 @@ private struct StepHeader: View {
     var body: some View {
         VStack(spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .fill(Theme.spaceGradient)
                     .frame(width: 56, height: 56)
                 Image(systemName: icon)
