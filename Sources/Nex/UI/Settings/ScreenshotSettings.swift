@@ -202,7 +202,7 @@ struct ScreenshotCaptureSettings: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                 }
             } header: {
                 Text(strings.shareSectionTitle)
