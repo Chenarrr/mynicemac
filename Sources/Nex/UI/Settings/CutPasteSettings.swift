@@ -27,24 +27,18 @@ struct CutPasteSettings: View {
     }
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.cutPaste), subtitle: SettingsPageSubtitles.pageSubtitle(.cutPaste)) {
             if AppFeature.finderCutPaste.isAvailable {
-                Section {
-                    Toggle(l10n.s.cutPasteEnable, isOn: $enabled)
+                NexSettingsGroup {
+                    NexToggleRow(title: l10n.s.cutPasteEnable, icon: "doc.on.clipboard", subtitle: l10n.s.cutPasteEnableCaption, isOn: $enabled)
                         .onChange(of: enabled) { _, _ in
                             FinderCutPaste.shared.syncWithPreferences()
                         }
-                    Text(l10n.s.cutPasteEnableCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     if enabled {
-                        Toggle(l10n.s.cutPasteShowHUD, isOn: $showHUD)
+                        NexToggleRow(title: l10n.s.cutPasteShowHUD, icon: "doc.on.clipboard", subtitle: l10n.s.cutPasteShowHUDCaption, isOn: $showHUD)
                             .onChange(of: showHUD) { _, _ in
                                 FinderCutPaste.shared.syncWithPreferences()
                             }
-                        Text(l10n.s.cutPasteShowHUDCaption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
                     }
                     if enabled, service.isRunning {
                         Label(l10n.s.cutPasteActiveNow, systemImage: "checkmark.circle.fill")
@@ -54,24 +48,19 @@ struct CutPasteSettings: View {
                 }
                 .settingsSectionAnchor(.finderCutPaste)
 
-                Section(l10n.s.cutPasteHowTitle) {
+                NexSettingsGroup(l10n.s.cutPasteHowTitle) {
                     howRow(keys: ["⌘", "X"], text: l10n.s.cutPasteStep1)
                     howRow(keys: ["⌘", "V"], text: l10n.s.cutPasteStep2)
-                    Text(l10n.s.cutPasteTextNote)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.cutPasteTextNote)
                 }
             }
 
             if AppFeature.finderRename.isAvailable {
-                Section {
-                    Toggle(renameText.enableLabel, isOn: $renameEnabled)
+                NexSettingsGroup {
+                    NexToggleRow(title: renameText.enableLabel, icon: "text.alignleft", subtitle: renameText.caption, isOn: $renameEnabled)
                         .onChange(of: renameEnabled) { _, _ in
                             FinderRenameService.shared.syncWithPreferences()
                         }
-                    Text(renameText.caption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                     HStack(spacing: 8) {
                         Text(renameText.shortcutLabel)
                         Spacer()
@@ -97,13 +86,9 @@ struct CutPasteSettings: View {
                         .disabled(!renameEnabled || renameShortcut == .finderRenameDefault)
                     }
                     if let renameError {
-                        Text(renameError)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(renameError, color: .orange)
                     } else if recordingRename {
-                        Text(ShortcutRecordingCaption.text(l10n.s, canClear: false))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(ShortcutRecordingCaption.text(l10n.s, canClear: false))
                     }
                 } header: {
                     Text(renameText.hubTitle)
@@ -112,17 +97,14 @@ struct CutPasteSettings: View {
             }
 
             if needsAccessibility, !permissions.accessibility {
-                Section(l10n.s.permissionRequired) {
+                NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                     if AppFeature.finderCutPaste.isAvailable, enabled {
-                        Text(l10n.s.cutPasteAutomationNote)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(l10n.s.cutPasteAutomationNote)
                     }
                 }
             }
         }
-        .formStyle(.grouped)
         .onChange(of: l10n.language) { _, _ in renameError = nil }
     }
 
