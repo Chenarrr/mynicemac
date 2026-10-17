@@ -20,9 +20,9 @@ struct CameraPreviewView: View {
             content
         }
         .frame(width: 320, height: 240)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
         )
         // The surface is always black, so the controls (spinner, menu,
