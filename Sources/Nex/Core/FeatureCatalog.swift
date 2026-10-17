@@ -42,6 +42,8 @@ enum AppFeature: String, CaseIterable {
     case notch
     // Letter switching: middle button or right Command, then a letter
     case quickSwitch
+    // Mechanical keyboard sounds while typing
+    case keySounds
 }
 
 /// Hub sections, in display order.
@@ -116,7 +118,7 @@ extension AppFeature {
         case .clipboardHistory, .pastePlain, .finderCutPaste, .finderRename, .shelf, .urlCleaner,
              .diskImageInstaller:
             return .clipboardFiles
-        case .mixer, .soundOutputSwitcher, .micMute, .musicBlock:
+        case .mixer, .soundOutputSwitcher, .micMute, .musicBlock, .keySounds:
             return .sound
         case .keepAwake, .brightness, .extraBrightness, .bluetoothSleep:
             return .energyDisplay
@@ -142,6 +144,7 @@ extension AppFeature {
         case .nexfold: return "laptopcomputer"
         case .notch: return "rectangle.topthird.inset.filled"
         case .quickSwitch: return "bolt.horizontal.fill"
+        case .keySounds: return "keyboard.fill"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -231,6 +234,7 @@ extension AppFeature {
         case .nexfold: return [DefaultsKey.nexfoldEnabled]
         case .notch: return [DefaultsKey.notchEnabled]
         case .quickSwitch: return [DefaultsKey.quickSwitchEnabled]
+        case .keySounds: return [DefaultsKey.keySoundsEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -301,7 +305,9 @@ extension AppFeature {
              // address to pick the right one.
              .passwords,
              // The middle button and the right Command key, through a tap.
-             .quickSwitch:
+             .quickSwitch,
+             // Hears key presses, never their characters.
+             .keySounds:
             return [.accessibility]
         case .finderCutPaste: return [.accessibility, .automationFinder]
         case .finderRename: return [.accessibility]

@@ -11,6 +11,7 @@ enum SettingsPage: Hashable {
     case desktop
     case notch
     case quickSwitch
+    case keySounds
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -207,6 +208,7 @@ extension AppFeature {
         case .nexpad, .nexwall, .nexfold: return FeatureSettingsDestination(.desktop)
         case .notch: return FeatureSettingsDestination(.notch)
         case .quickSwitch: return FeatureSettingsDestination(.quickSwitch)
+        case .keySounds: return FeatureSettingsDestination(.keySounds)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -305,6 +307,7 @@ enum FeatureVisibilitySupport {
         case .desktop: return [.nexpad, .nexwall, .nexfold]
         case .notch: return [.notch]
         case .quickSwitch: return [.quickSwitch]
+        case .keySounds: return [.keySounds]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
             return []

@@ -711,6 +711,7 @@ extension AppFeature {
         case .nexfold: return "Nexfold"
         case .notch: return "Notch"
         case .quickSwitch: return "Quick Switch"
+        case .keySounds: return "Typing Sounds"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -785,6 +786,8 @@ extension AppFeature {
             return "Video and still wallpapers that play on the desktop, chosen per display."
         case .nexfold:
             return "The screen folds over the desktop as you close the lid, tracking the real hinge angle."
+        case .keySounds:
+            return "Mechanical keyboard sounds on every key, with six switch types and a sound for each key group."
         case .quickSwitch:
             return "Press the middle mouse button or tap right ⌘, type a letter, and the app is in front. It learns your habits."
         case .notch:

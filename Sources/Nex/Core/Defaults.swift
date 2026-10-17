@@ -350,6 +350,12 @@ enum DefaultsKey {
     static let quickSwitchUsage = "quickSwitchUsage"
     static let clipboardHistoryOCR = "clipboardHistoryOCR"
     static let clipboardQuickPasteKeys = "clipboardQuickPasteKeys"
+    static let keySoundsEnabled = "keySoundsEnabled"
+    static let keySoundsPack = "keySoundsPack"
+    static let keySoundsVolume = "keySoundsVolume"
+    static let keySoundsVariation = "keySoundsVariation"
+    static let keySoundsRelease = "keySoundsRelease"
+    static let keySoundsModifiers = "keySoundsModifiers"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
@@ -1417,6 +1423,12 @@ enum Defaults {
         DefaultsKey.quickSwitchReopen: true,
         DefaultsKey.clipboardHistoryOCR: true,
         DefaultsKey.clipboardQuickPasteKeys: true,
+        DefaultsKey.keySoundsEnabled: false,
+        DefaultsKey.keySoundsPack: "cream",
+        DefaultsKey.keySoundsVolume: 0.6,
+        DefaultsKey.keySoundsVariation: 0.5,
+        DefaultsKey.keySoundsRelease: false,
+        DefaultsKey.keySoundsModifiers: false,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,
