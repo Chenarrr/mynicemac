@@ -7,8 +7,9 @@ extension View {
     /// Full-width content inside a `NexSettingsGroup`, inset like a row.
     func nexGroupInset() -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 18)
             .padding(.vertical, 12)
+            .nexRowMarked()
     }
 }
 

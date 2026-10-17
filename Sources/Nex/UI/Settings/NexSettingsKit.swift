@@ -51,11 +51,21 @@ struct NexSettingsGroup<Content: View>: View {
                 if #available(macOS 15.0, *) {
                     Group(subviews: content) { rows in
                         ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                            let isRow = row.containerValues.nexIsRow
                             if index > 0 {
                                 Rectangle().fill(SettingsShellStyle.hairline).frame(height: 1)
                                     .padding(.leading, 54).padding(.trailing, 18)
                             }
-                            row
+                            // Anything that is not already a row (a list, an
+                            // editor, a status line) is inset to line up.
+                            if isRow {
+                                row
+                            } else {
+                                row
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 18)
+                                    .padding(.vertical, 12)
+                            }
                         }
                     }
                 } else {
@@ -125,6 +135,32 @@ struct NexSettingsRow<Control: View>: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 13)
         .contentShape(Rectangle())
+        .nexRowMarked()
+    }
+}
+
+/// Tells a `NexSettingsGroup` that a child already lays itself out as a
+/// row, so the group does not inset it a second time.
+struct NexRowMarker: ContainerValueKey {
+    static let defaultValue = false
+}
+
+@available(macOS 15.0, *)
+extension ContainerValues {
+    var nexIsRow: Bool {
+        get { self[NexRowMarker.self] }
+        set { self[NexRowMarker.self] = newValue }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func nexRowMarked() -> some View {
+        if #available(macOS 15.0, *) {
+            containerValue(\.nexIsRow, true)
+        } else {
+            self
+        }
     }
 }
 
