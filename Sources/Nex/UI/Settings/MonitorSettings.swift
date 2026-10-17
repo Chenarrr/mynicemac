@@ -144,7 +144,7 @@ struct MonitorSettings: View {
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Color.accentColor))
+                            .background(Capsule().fill(Theme.accent))
                     }
                 }
                 .settingsSectionAnchor(.fanControl)
@@ -369,7 +369,7 @@ private struct MetricRowOptionToggle: View {
             } label: {
                 ZStack(alignment: isOn ? .trailing : .leading) {
                     Capsule()
-                        .fill(isOn ? Color.accentColor : Color.secondary.opacity(0.28))
+                        .fill(isOn ? Theme.accent : Color.secondary.opacity(0.28))
                         .frame(width: 28, height: 16)
                     Circle()
                         .fill(Color.white)
@@ -379,7 +379,7 @@ private struct MetricRowOptionToggle: View {
                 .frame(width: 30, height: 20)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(label)
             .accessibilityLabel(label)
             .accessibilityValue(isOn ? "1" : "0")
@@ -436,11 +436,11 @@ private struct MenuBarMetricVisibilityToggle: View {
         } label: {
             Image(systemName: shown ? "eye.fill" : "eye.slash.fill")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(shown ? Color.accentColor : Color.secondary)
+                .foregroundStyle(shown ? Theme.accent : Color.secondary)
                 .frame(width: 30, height: 24)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(shown ? l10n.s.panelHideItem : l10n.s.panelShowItem)
         .accessibilityLabel(shown ? l10n.s.panelHideItem : l10n.s.panelShowItem)
         .accessibilityValue(metric.title(l10n.s))
@@ -577,11 +577,11 @@ private struct SectionVisibilityEye: View {
         } label: {
             Image(systemName: shown ? "eye.fill" : "eye.slash.fill")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(shown ? Color.accentColor : Color.secondary)
+                .foregroundStyle(shown ? Theme.accent : Color.secondary)
                 .frame(width: 30, height: 24)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         // Keep at least one section visible.
         .disabled(shown && !canHide)
         .help(shown ? l10n.s.panelHideItem : l10n.s.panelShowItem)
