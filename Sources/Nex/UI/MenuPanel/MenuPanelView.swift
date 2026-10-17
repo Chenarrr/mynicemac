@@ -85,6 +85,10 @@ struct MenuPanelView: View {
     @State private var selectedSection: PanelSectionID = PanelLayout.order.first ?? .keepAwake
     @State private var selectedMetric: MetricDetailKind?
     @FocusState private var focusedSection: PanelSectionID?
+    @Namespace private var tabIndicator
+    /// Which way the content slides when the section changes: toward the
+    /// side of the tab that was picked.
+    @State private var slideForward = true
 
     /// Cap the panel to the usable screen height so it never overflows the menu
     /// bar; taller content scrolls inside. Measured against the display the
@@ -177,16 +181,21 @@ struct MenuPanelView: View {
             OverlayScrollView(measuredHeight: $navigableContentHeight) {
                 VStack(alignment: .leading, spacing: 12) {
                     section(for: activeSection, collapsible: false)
+                        .id(activeSection)
+                        .transition(.asymmetric(
+                            insertion: .offset(x: slideForward ? 24 : -24).combined(with: .opacity),
+                            removal: .opacity))
                 }
+                .animation(appearance.motion.spring, value: activeSection)
                 .frame(width: 308)
             }
             .frame(width: 308, height: navigableScrollHeight)
 
-            footer
         }
         .padding(12)
         .frame(width: 332, height: navigablePanelHeight)
         .panelGlassSurface()
+        .nexDesign()
     }
 
     private var metricPanel: some View {
@@ -204,11 +213,11 @@ struct MenuPanelView: View {
                 .frame(width: 308, height: metricScrollHeight)
             }
 
-            footer
         }
         .padding(12)
         .frame(width: 332, height: metricPanelHeight)
         .panelGlassSurface()
+        .nexDesign()
     }
 
     /// The major sections in the user's saved order. Reading `sectionOrderRaw`
@@ -250,7 +259,8 @@ struct MenuPanelView: View {
         let bannerHeight = updates.state.showsMenuPanelBanner
             ? (max(updateBannerHeight, 48) + 12)
             : 0
-        return 180 + bannerHeight
+        // Toolbar, tabs, the gaps between them and the panel's padding.
+        return 120 + bannerHeight
     }
 
     private var estimatedNavigableContentHeight: CGFloat {
@@ -330,38 +340,50 @@ struct MenuPanelView: View {
             ForEach(visibleSections) { id in
                 let isActive = activeSection == id
                 Button {
-                    selectedSection = id
+                    let sections = visibleSections
+                    slideForward = (sections.firstIndex(of: id) ?? 0) >= (sections.firstIndex(of: activeSection) ?? 0)
+                    withAnimation(appearance.motion.spring) {
+                        selectedSection = id
+                    }
                     focusedSection = id
                 } label: {
                     Image(systemName: id.symbolName)
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
+                        .symbolEffect(.bounce, value: isActive)
                         .frame(maxWidth: .infinity)
                         .frame(height: 30)
-                        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .focused($focusedSection, equals: id)
-                .foregroundStyle(isActive ? Color.accentColor : Color.secondary.opacity(0.86))
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(isActive ? navigationActiveFill : Color.clear)
-                )
+                .foregroundStyle(isActive ? Theme.accent : Color.secondary.opacity(0.86))
+                .background {
+                    // One highlight that travels between tabs instead of each
+                    // tab fading its own in and out.
+                    if isActive {
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
+                            .fill(navigationActiveFill)
+                            .matchedGeometryEffect(id: "tab", in: tabIndicator)
+                    }
+                }
                 .help(id.title(l10n.s))
+                .accessibilityLabel(id.title(l10n.s))
+                .accessibilityAddTraits(isActive ? .isSelected : [])
             }
         }
         .padding(4)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .fill(PanelSurface.cardFill(for: colorScheme))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7)
         )
     }
 
     private var navigationActiveFill: Color {
-        colorScheme == .light ? Color.accentColor.opacity(0.13) : Color.accentColor.opacity(0.20)
+        colorScheme == .light ? Theme.accent.opacity(0.13) : Theme.accent.opacity(0.20)
     }
 
     private func metricNavigationHeader(_ kind: MetricDetailKind) -> some View {
@@ -376,7 +398,7 @@ struct MenuPanelView: View {
                     .frame(width: 24, height: 24)
                     .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .foregroundStyle(.secondary)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -388,7 +410,7 @@ struct MenuPanelView: View {
             )
 
             Label(kind.title(l10n.s), systemImage: kind.symbolName)
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -403,8 +425,41 @@ struct MenuPanelView: View {
         CleaningModeManager.shared.activate()
     }
 
+    /// The toolbar: the mark, where you are, and the two ways out. Small
+    /// and quiet, so the section below gets the room.
     private var header: some View {
-        MenuPanelHeader()
+        HStack(spacing: 8) {
+            BrandMark(width: 18, tint: colorScheme == .light ? Color(white: 0.03) : .white)
+                .frame(width: 20, height: 18)
+                .accessibilityHidden(true)
+            Text(selectedMetric.map { $0.title(l10n.s) } ?? activeSection.title(l10n.s))
+                .font(.system(size: 15, weight: .semibold))
+                .tracking(-0.2)
+                .lineLimit(1)
+                .contentTransition(.opacity)
+                .animation(appearance.motion.spring, value: activeSection)
+            Spacer(minLength: 0)
+            toolbarButton("gearshape", help: l10n.s.panelSettings) {
+                SettingsRouter.shared.page = PanelInteractionState.shared.hostedSettingsPage ?? .general
+                appDelegate()?.openSettingsWindow()
+            }
+            toolbarButton("power", help: l10n.s.panelQuit) { NSApp.terminate(nil) }
+        }
+        .frame(height: 28)
+    }
+
+    private func toolbarButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(PanelSurface.controlFill(for: colorScheme)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.nexPress)
+        .foregroundStyle(.secondary)
+        .help(help)
+        .accessibilityLabel(help)
     }
 
     private var footer: some View {
@@ -451,7 +506,7 @@ struct MenuPanelView: View {
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
     }
 }
@@ -487,7 +542,7 @@ private struct MenuPanelHeader: View {
                             .padding(4)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .help(FeatureStrings.feedback(l10n.language).openButton)
                 }
             }
@@ -1231,7 +1286,7 @@ struct QuickControlsSection: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 8.5, weight: .bold))
+                    .font(.system(size: 9, weight: .bold))
                     .foregroundStyle(.secondary)
                     .rotationEffect(.degrees(editing || isExpanded(category) ? 90 : 0))
                 Text(title(for: category).uppercased())
@@ -1240,13 +1295,14 @@ struct QuickControlsSection: View {
                     .tracking(0.5)
                 Spacer(minLength: 0)
                 Text("\(enabledCount)/\(categoryItems.count)")
-                    .font(.system(size: 9.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(enabledCount > 0 ? Color.accentColor : Color.secondary)
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundStyle(enabledCount > 0 ? Theme.accent : Color.secondary)
                     .monospacedDigit()
+                    .contentTransition(.numericText())
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .disabled(editing)
     }
 
@@ -1818,13 +1874,14 @@ struct QuickControlsSection: View {
         Stepper(value: keyDebounceWindowBinding, in: Defaults.allowedKeyboardDebounceWindowRange, step: 5) {
             HStack(spacing: 6) {
                 Text(l10n.s.keyDebounceGlobalWindow)
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text("\(Defaults.sanitizedKeyboardDebounceWindow(keyDebounceWindow)) ms")
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                    .contentTransition(.numericText())
             }
         }
         .controlSize(.small)
@@ -1866,13 +1923,13 @@ struct QuickControlsSection: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Text(String(format: l10n.s.switcherIconRowMode, switcherShortcutDisplayString))
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Toggle("", isOn: $switcherIconRowMode)
                     .labelsHidden()
-                    .toggleStyle(.switch)
+                    .toggleStyle(.nexSwitch)
                     .controlSize(.mini)
                     .disabled(switcherSimpleMode)
                     .onChange(of: switcherIconRowMode) { _, _ in
@@ -1880,7 +1937,7 @@ struct QuickControlsSection: View {
                     }
             }
             Text(l10n.s.switcherIconRowModeCaption)
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1964,7 +2021,7 @@ struct UtilityActionButton: View {
                     rowContent(showChevron: true)
                         .panelCard()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
             }
         }
     }
@@ -1974,7 +2031,7 @@ struct UtilityActionButton: View {
             rowContent(showChevron: true)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
     }
 
     @ViewBuilder
@@ -1982,7 +2039,7 @@ struct UtilityActionButton: View {
         if let accessoryTitle, let accessoryAction {
             Button(action: accessoryAction) {
                 Label(accessoryTitle, systemImage: accessorySystemImage ?? "clock")
-                    .font(.system(size: 9.5, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold))
             }
             .buttonStyle(.bordered)
             .controlSize(.mini)
@@ -2055,7 +2112,7 @@ struct UtilityActionButton: View {
 
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
-        return needsAttention ? .orange : .accentColor
+        return needsAttention ? .orange : Theme.accent
     }
 
     private var captionColor: Color {
@@ -2120,7 +2177,7 @@ struct PanelToggleRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if isActive, let activeText {
                     Label(activeText, systemImage: "checkmark.circle.fill")
-                        .font(.system(size: 9.5, weight: .medium))
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.green)
                         .lineLimit(1)
                 }
@@ -2129,7 +2186,7 @@ struct PanelToggleRow: View {
                         permissionAction()
                     } label: {
                         Label(permissionButtonTitle ?? "", systemImage: "hand.raised.fill")
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.mini)
@@ -2139,7 +2196,7 @@ struct PanelToggleRow: View {
                         accessoryAction()
                     } label: {
                         Label(accessoryTitle, systemImage: "arrow.up.forward.square")
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .font(.system(size: 10, weight: .semibold))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.mini)
@@ -2161,14 +2218,14 @@ struct PanelToggleRow: View {
             Toggle("", isOn: $isOn)
                 .labelsHidden()
                 .controlSize(.small)
-                .toggleStyle(.switch)
+                .toggleStyle(.nexSwitch)
         }
     }
 
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
         if needsAttention { return .orange }
-        return isOn ? .accentColor : .secondary
+        return isOn ? Theme.accent : .secondary
     }
 
     private var captionColor: Color {
@@ -2343,7 +2400,7 @@ struct UpdateBanner: View {
         switch updates.state {
         case let .available(version):
             let isBeta = UpdateServiceSupport.SemanticVersion(raw: version)?.isPrerelease ?? false
-            let tintColor: Color = isBeta ? .orange : .accentColor
+            let tintColor: Color = isBeta ? .orange : Theme.accent
 
             Button {
                 appDelegate()?.showUpdatePreview()
@@ -2360,7 +2417,7 @@ struct UpdateBanner: View {
                         // so this line carries the version instead of saying
                         // the same words a second time.
                         Text("\(l10n.s.versionPrefix) \(version)")
-                            .font(.system(size: 10.5))
+                            .font(.system(size: 11))
                             .foregroundStyle(.white.opacity(0.85))
                     }
                     Spacer()
@@ -2374,11 +2431,11 @@ struct UpdateBanner: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                         .fill(tintColor)
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
         case let .downloading(progress):
             progressRow(l10n.s.updateDownloading, fraction: progress)
         case .installing:
@@ -2395,13 +2452,13 @@ struct UpdateBanner: View {
             if fraction == nil {
                 ProgressView().controlSize(.small)
             }
-            Text(text).font(.system(size: 11.5, weight: .medium))
+            Text(text).font(.system(size: 12, weight: .medium))
             if let fraction {
                 ProgressView(value: fraction)
                     .controlSize(.small)
                     .frame(maxWidth: .infinity)
                 Text("\(Int(fraction * 100))%")
-                    .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+                    .font(.system(size: 11, weight: .medium).monospacedDigit())
                     .foregroundStyle(.secondary)
             } else {
                 Spacer()
@@ -2410,7 +2467,7 @@ struct UpdateBanner: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                 .fill(Color.primary.opacity(0.06))
         )
     }
@@ -2442,13 +2499,38 @@ struct KeepAwakeCard: View {
         // first row is just the live status and the on/off switch.
         PanelSection(.keepAwake, title: l10n.s.keepAwakeTitle, collapsible: collapsible) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    statusLine
-                    Spacer()
-                    Toggle("", isOn: activeBinding)
-                        .toggleStyle(.switch)
-                        .labelsHidden()
+                // One big round control, the way Control Center shows a
+                // module that is either on or off: the state reads at a
+                // glance and the whole circle is the target.
+                HStack(spacing: 12) {
+                    Button {
+                        activeBinding.wrappedValue.toggle()
+                        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                    } label: {
+                        Image(systemName: awake.isActive ? "cup.and.saucer.fill" : "moon.zzz.fill")
+                            .font(.system(size: 19, weight: .semibold))
+                            .contentTransition(.symbolEffect(.replace))
+                            .symbolEffect(.bounce, value: awake.isActive)
+                            .foregroundStyle(awake.isActive ? Color.white : Color.secondary)
+                            .frame(width: 46, height: 46)
+                            .background(
+                                Circle().fill(awake.isActive
+                                              ? AnyShapeStyle(Theme.accent.gradient)
+                                              : AnyShapeStyle(Color.primary.opacity(0.08)))
+                            )
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.nexPress)
+                    .accessibilityLabel(l10n.s.keepAwakeTitle)
+                    .accessibilityValue(awake.isActive ? "On" : "Off")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(l10n.s.keepAwakeTitle)
+                            .font(.system(size: 13, weight: .semibold))
+                        statusLine
+                    }
+                    Spacer(minLength: 0)
                 }
+                .animation(AppAppearanceController.shared.motion.spring, value: awake.isActive)
 
                 // One press for the terminal-job case: lid rule on plus an
                 // indefinite session. The main switch above stops it.
@@ -2460,13 +2542,13 @@ struct KeepAwakeCard: View {
                             .font(.system(size: 11, weight: .semibold))
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.bordered)
                     .controlSize(.small)
                     .disabled(awake.clamshellSetupInProgress)
                 } else if awake.clamshellActive {
                     Label(clamshellStrings.activeStatus, systemImage: "laptopcomputer")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Theme.accent)
                 }
 
                 if awake.isActive, awake.endDate != nil {
@@ -2519,13 +2601,13 @@ struct KeepAwakeCard: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 12)
                     Text(l10n.s.keepAwakeOptions)
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
 
             if optionsExpanded {
                 VStack(alignment: .leading, spacing: 8) {
@@ -2582,12 +2664,12 @@ struct KeepAwakeCard: View {
                     Spacer(minLength: 6)
                     automationSummaryBadges
                     Image(systemName: automationExpanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 8.5, weight: .bold))
+                        .font(.system(size: 9, weight: .bold))
                         .foregroundStyle(.tertiary)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
 
             if automationExpanded {
                 VStack(alignment: .leading, spacing: 8) {
@@ -2610,7 +2692,7 @@ struct KeepAwakeCard: View {
            !keepAwakeRunningApps,
            !keepAwakePauseWhenLocked {
             Text(automationStrings.automationOff)
-                .font(.system(size: 9.5, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.tertiary)
         } else {
             HStack(spacing: 4) {
@@ -2633,9 +2715,9 @@ struct KeepAwakeCard: View {
     private func automationSystemBadge(_ icon: String) -> some View {
         Image(systemName: icon)
             .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.accent)
             .frame(width: 17, height: 17)
-            .background(Circle().fill(Color.accentColor.opacity(0.12)))
+            .background(Circle().fill(Theme.accent.opacity(0.12)))
     }
 
     private func compactOptionToggle(icon: String,
@@ -2654,13 +2736,13 @@ struct KeepAwakeCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Toggle("", isOn: isOn)
-                    .toggleStyle(.switch)
+                    .toggleStyle(.nexSwitch)
                     .controlSize(.mini)
                     .labelsHidden()
             }
             if let errorText {
                 Text(errorText)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.red)
                     .padding(.leading, 22)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2773,7 +2855,7 @@ struct KeepAwakeCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 8)
             Toggle("", isOn: isOn)
-                .toggleStyle(.switch)
+                .toggleStyle(.nexSwitch)
                 .controlSize(.mini)
                 .labelsHidden()
                 .disabled(disabled)
