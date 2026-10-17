@@ -45,8 +45,8 @@ struct QuickLauncherView: View {
         }
         .padding(16)
         .frame(width: 420)
-        .background(HUDBackdrop(cornerRadius: 22, contrast: .high))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(22), contrast: .high))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(22), style: .continuous))
         .onChange(of: launcher.presentationID) { _, _ in
             hoveredItem = nil
             draggingItem = nil
@@ -127,10 +127,10 @@ struct QuickLauncherView: View {
                         } label: {
                             Image(systemName: launcher.isEditing ? "checkmark.circle.fill" : "slider.horizontal.3")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(launcher.isEditing ? Color.accentColor : Color.secondary)
+                                .foregroundStyle(launcher.isEditing ? Theme.accent : Color.secondary)
                                 .frame(width: 26, height: 26)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .help(l10n.s.launcherEditHint)
                         .accessibilityLabel(l10n.s.menuSettings)
                     }
@@ -138,7 +138,7 @@ struct QuickLauncherView: View {
             }
             if launcher.isEditing, launcher.activeUtility == nil {
                 Text(l10n.s.launcherEditHint)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
@@ -156,7 +156,7 @@ struct QuickLauncherView: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 26, height: 26)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(l10n.s.menuClose)
         .accessibilityLabel(l10n.s.menuClose)
     }
@@ -170,7 +170,7 @@ struct QuickLauncherView: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 26, height: 26)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(l10n.s.obBack)
         .accessibilityLabel(l10n.s.obBack)
     }
@@ -210,7 +210,7 @@ struct QuickLauncherView: View {
         } label: {
             VStack(spacing: 7) {
                 ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                         .fill(iconBackground(item, isSelected: isSelected, isHovered: isHovered))
                         .frame(width: 46, height: 46)
                         .overlay(
@@ -228,14 +228,14 @@ struct QuickLauncherView: View {
                                 .font(.system(size: 14))
                                 .foregroundStyle(.white, Color.red)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.nexPress)
                         .offset(x: 7, y: -7)
                         .help(l10n.s.panelHideItem)
                         .accessibilityLabel(l10n.s.panelHideItem)
                         if hasQuickOptions(item) {
                             Image(systemName: "gearshape.circle.fill")
                                 .font(.system(size: 14))
-                                .foregroundStyle(.white, optionsItem == item ? Color.accentColor : Color.secondary)
+                                .foregroundStyle(.white, optionsItem == item ? Theme.accent : Color.secondary)
                                 .frame(width: 46, height: 46, alignment: .topLeading)
                                 .offset(x: -7, y: -7)
                                 .help(l10n.s.menuSettings)
@@ -254,7 +254,7 @@ struct QuickLauncherView: View {
                         if let index, index < 9 {
                             Image(systemName: "\(index + 1).circle.fill")
                                 .font(.system(size: 13))
-                                .foregroundStyle(.white, isSelected ? Color.accentColor : Color.secondary.opacity(0.8))
+                                .foregroundStyle(.white, isSelected ? Theme.accent : Color.secondary.opacity(0.8))
                                 .frame(width: 46, height: 46, alignment: .topLeading)
                                 .offset(x: -6, y: -6)
                                 .allowsHitTesting(false)
@@ -263,7 +263,7 @@ struct QuickLauncherView: View {
                     }
                 }
                 Text(title(for: item))
-                    .font(.system(size: 10.5, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2, reservesSpace: true)
@@ -272,19 +272,19 @@ struct QuickLauncherView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(isSelected ? Color.accentColor.opacity(0.14)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous)
+                    .fill(isSelected ? Theme.accent.opacity(0.14)
                           : isHovered ? Color.primary.opacity(0.07)
                           : Color.primary.opacity(0.035))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentColor.opacity(0.55) : Color.clear,
+                RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous)
+                    .strokeBorder(isSelected ? Theme.accent.opacity(0.55) : Color.clear,
                                   lineWidth: 1.2)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityLabel(title(for: item))
         .onHover { hovering in
             hoveredItem = hovering ? item : (hoveredItem == item ? nil : hoveredItem)
@@ -312,10 +312,10 @@ struct QuickLauncherView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(
-                                Capsule(style: .continuous).fill(Color.accentColor.opacity(0.13))
+                                Capsule(style: .continuous).fill(Theme.accent.opacity(0.13))
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                 }
             }
         }
@@ -333,7 +333,7 @@ struct QuickLauncherView: View {
     private var footer: some View {
         HStack(spacing: 5) {
             Image(systemName: "keyboard")
-                .font(.system(size: 8.5))
+                .font(.system(size: 9))
                 .foregroundStyle(.tertiary)
             Text(GlobalShortcutRole.quickLauncher.savedShortcut.displayString)
                 .font(.system(size: 9, weight: .semibold, design: .rounded))
@@ -374,7 +374,7 @@ struct QuickLauncherView: View {
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .accessibilityLabel(l10n.s.menuClose)
             }
             switch item {
@@ -436,11 +436,11 @@ struct QuickLauncherView: View {
             }
         }
         .font(.system(size: 11))
-        .toggleStyle(.switch)
+        .toggleStyle(.nexSwitch)
         .controlSize(.small)
         .padding(10)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .fill(Color.primary.opacity(0.05))
         )
     }
@@ -504,12 +504,12 @@ struct QuickLauncherView: View {
 
     private func iconColor(_ item: QuickLauncherItem) -> Color {
         if item == .micMute, micMute.isMuted { return .red }
-        if isActive(item) { return .accentColor }
+        if isActive(item) { return Theme.accent }
         return .primary.opacity(0.85)
     }
 
     private func iconBackground(_ item: QuickLauncherItem, isSelected: Bool, isHovered: Bool) -> Color {
-        if isActive(item) { return Color.accentColor.opacity(0.18) }
+        if isActive(item) { return Theme.accent.opacity(0.18) }
         if isSelected || isHovered { return Color.primary.opacity(0.1) }
         return Color.primary.opacity(0.07)
     }
