@@ -145,6 +145,7 @@ struct NotchGeometry: Equatable {
 enum NotchMetrics {
     static let expandedSize = CGSize(width: 640, height: 196)
     static let activityWing: CGFloat = 34
+    static let hudWing: CGFloat = 64
     static let closedCornerRadius: CGFloat = 8
     static let expandedCornerRadius: CGFloat = 26
 }
