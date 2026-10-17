@@ -12,7 +12,7 @@ struct NotchRootView: View {
     var body: some View {
         let geometry = notch.geometry
         let notchSize = geometry?.notchRect.size ?? CGSize(width: 190, height: 32)
-        let wing = notch.hasLiveActivity ? NotchMetrics.activityWing : 0
+        let wing = notch.wingWidth
         let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height)
         let open = NotchMetrics.expandedSize
         let size = notch.isExpanded ? open : closed
@@ -23,17 +23,23 @@ struct NotchRootView: View {
                 NotchBackgroundView(expanded: notch.isExpanded, revision: notch.preferencesRevision)
                     .clipShape(NotchShape(bottomRadius: radius, shoulder: notch.isExpanded ? 14 : 6))
                 if notch.isExpanded {
+                    // The shape opens first; the content follows a beat later
+                    // and leaves first, so nothing is squeezed mid-morph.
                     NotchExpandedView(barHeight: notchSize.height, cameraWidth: notchSize.width)
-                        .transition(.blurReplace.combined(with: .opacity))
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
+                                .animation(appearance.motion.spring?.delay(0.06)),
+                            removal: .opacity.animation(.easeOut(duration: 0.1))))
                 } else if notch.hasLiveActivity {
-                    NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height)
-                        .transition(.opacity)
+                    NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height, wing: wing)
+                        .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
             .frame(width: size.width, height: size.height)
             .shadow(color: .black.opacity(notch.isExpanded ? 0.35 : 0), radius: 18, y: 8)
             .animation(appearance.motion.spring, value: notch.isExpanded)
             .animation(appearance.motion.spring, value: notch.hasLiveActivity)
+            .animation(appearance.motion.spring, value: wing)
             .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
                 notch.acceptDrop(providers)
             }
@@ -128,21 +134,29 @@ private struct NotchActivityView: View {
     @EnvironmentObject private var notch: NotchService
     let cameraWidth: CGFloat
     let height: CGFloat
+    let wing: CGFloat
 
     var body: some View {
         HStack(spacing: 0) {
             leading
-                .frame(width: NotchMetrics.activityWing, height: height)
+                .frame(width: wing, height: height)
             Spacer(minLength: cameraWidth)
             trailing
-                .frame(width: NotchMetrics.activityWing, height: height)
+                .frame(width: wing, height: height)
         }
         .padding(.horizontal, 2)
     }
 
     @ViewBuilder
     private var leading: some View {
-        if notch.focus.endsAt != nil {
+        if let hud = notch.hud {
+            Image(systemName: hud.symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, 10)
+        } else if notch.focus.endsAt != nil {
             Image(systemName: "timer")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
@@ -161,7 +175,18 @@ private struct NotchActivityView: View {
 
     @ViewBuilder
     private var trailing: some View {
-        if let endsAt = notch.focus.endsAt {
+        if let hud = notch.hud {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.18))
+                    Capsule().fill(hud.muted ? Color.white.opacity(0.35) : Theme.accent)
+                        .frame(width: max(4, geometry.size.width * min(1, max(0, hud.level))))
+                }
+            }
+            .frame(height: 5)
+            .padding(.horizontal, 8)
+            .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
+        } else if let endsAt = notch.focus.endsAt {
             Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.accent)
