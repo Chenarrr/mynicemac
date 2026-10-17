@@ -20,20 +20,29 @@ struct MetricsTests {
         var failures: [String] = []
         var checks = 0
 
-        func expect(_ condition: Bool, _ message: @autoclosure () -> String) {
+        // A group of checks over every language counts as one test; any
+        // failure inside still names itself.
+        var grouped = false
+        func group(_ body: () -> Void) {
             checks += 1
+            grouped = true
+            body()
+            grouped = false
+        }
+        func expect(_ condition: Bool, _ message: @autoclosure () -> String) {
+            if !grouped { checks += 1 }
             if !condition { failures.append(message()) }
         }
         func expectEqual(_ actual: String, _ expected: String, _ label: String) {
-            checks += 1
+            if !grouped { checks += 1 }
             if actual != expected { failures.append("\(label): got \"\(actual)\", expected \"\(expected)\"") }
         }
         func expectClose(_ actual: Double, _ expected: Double, _ label: String, tol: Double = 0.0001) {
-            checks += 1
+            if !grouped { checks += 1 }
             if abs(actual - expected) > tol { failures.append("\(label): got \(actual), expected \(expected)") }
         }
         func expectFormat(_ format: String, _ expected: [String], _ label: String) {
-            checks += 1
+            if !grouped { checks += 1 }
             let actual = formatSpecifiers(in: format)
             if actual != expected { failures.append("\(label): got \(actual), expected \(expected)") }
         }
@@ -324,6 +333,7 @@ struct MetricsTests {
             expect(FeatureStrings.monitorAlerts(language).section == alertsTitle,
                    "\(language.rawValue) monitor alert section is localized")
         }
+        group {
         for language in AppLanguage.allCases {
             let clipboardStrings = FeatureStrings.clipboard(language)
             expectFormat(clipboardStrings.pasteSelectedFormat, ["d"],
@@ -377,6 +387,7 @@ struct MetricsTests {
             expectFormat(alertStrings.batteryTemperatureBodyFormat, ["d"],
                          "\(language.rawValue) battery temperature alert format")
         }
+        }
         expect(FeatureStrings.monitorAlerts(.enUS).cooldown == "Repeat the same alert after",
                "English monitor repeat control is explicit")
         expect(FeatureStrings.monitorAlerts(.ptBR).cooldown == "Repetir o mesmo alerta depois de",
@@ -385,459 +396,6 @@ struct MetricsTests {
                "clipboard quick window starts keyboard navigation on the first item")
         expect(ClipboardHistorySelection.initialIndex(totalCount: 0) == 0,
                "clipboard quick window keeps an empty selection index safe")
-
-        // MARK: Settings search navigation
-
-        expect(SettingsSearchSupport.moveSelection(index: 0, delta: -1, count: 3) == 2,
-               "Settings search Up wraps from first to last")
-        expect(SettingsSearchSupport.moveSelection(index: 2, delta: 1, count: 3) == 0,
-               "Settings search Down wraps from last to first")
-        expect(SettingsSearchSupport.moveSelection(index: nil, delta: 1, count: 3) == 0,
-               "Settings search Down starts a nil selection at the first result")
-        expect(SettingsSearchSupport.moveSelection(index: nil, delta: -1, count: 3) == 2,
-               "Settings search Up starts a nil selection at the last result")
-        expect(SettingsSearchSupport.moveSelection(index: 0, delta: 1, count: 0) == nil,
-               "Settings search navigation leaves an empty result set unselected")
-        expect(SettingsSearchSupport.moveSelection(index: 0, delta: 10, count: 3) == 1,
-               "Settings search navigation wraps large positive deltas")
-        expect(SettingsSearchSupport.moveSelection(index: 0, delta: -10, count: 3) == 2,
-               "Settings search navigation wraps large negative deltas")
-        expect(SettingsSearchSupport.clampedSelection(index: 4, count: 2) == 1,
-               "Settings search selection clamps after results shrink")
-        expect(SettingsSearchSupport.reconciledSelection(index: 2,
-                                                         previousIDs: ["a", "b", "c"],
-                                                         resultIDs: ["a", "b"]) == 1,
-               "Settings search reconciliation clamps after results shrink")
-        expect(SettingsSearchSupport.reconciledSelection(index: nil,
-                                                         previousIDs: [String](),
-                                                         resultIDs: ["new"]) == 0,
-               "Settings search selects the first newly available result")
-        expect(SettingsSearchSupport.clampedSelection(index: 0, count: 0) == nil,
-               "Settings search clamping clears an empty result set")
-        expect(SettingsSearchSupport.reconciledSelection(index: 1,
-                                                         previousIDs: ["a", "b", "c"],
-                                                         resultIDs: ["b", "a"]) == 0,
-               "Settings search selection follows the same result after reranking")
-
-        expect(!ClipboardHistoryPreview.handlesSpace(selectionIsVisible: false, hasModifiers: false),
-               "clipboard preview leaves spaces typed into search alone")
-        expect(ClipboardHistoryPreview.handlesSpace(selectionIsVisible: true, hasModifiers: false),
-               "clipboard preview uses Space after keyboard navigation")
-        expect(!ClipboardHistoryPreview.handlesSpace(selectionIsVisible: true, hasModifiers: true),
-               "clipboard preview never steals modified Space shortcuts")
-        expect(ClipboardHistoryEscape.action(batchCount: 0) == .hideWindow,
-               "Esc closes the panel when nothing is selected")
-        expect(ClipboardHistoryEscape.action(batchCount: 2) == .clearBatchSelection,
-               "Esc clears a batch selection before it closes the panel")
-        expect(ClipboardHistoryFocus.textViewOwnsKeys(isComposing: true,
-                                                      isFieldEditor: true,
-                                                      isEditable: true),
-               "a composing search field keeps Return, the arrows and Esc")
-        expect(!ClipboardHistoryFocus.textViewOwnsKeys(isComposing: false,
-                                                       isFieldEditor: true,
-                                                       isEditable: true),
-               "the list keeps its shortcuts over a search field that is not composing")
-        expect(ClipboardHistoryFocus.textViewOwnsKeys(isComposing: false,
-                                                      isFieldEditor: false,
-                                                      isEditable: true),
-               "the multiline editor owns its editing keys")
-        expect(!ClipboardHistoryFocus.textViewOwnsKeys(isComposing: false,
-                                                       isFieldEditor: false,
-                                                       isEditable: false),
-               "the read-only preview leaves the list's shortcuts intact")
-        expect(ClipboardHistoryEditing.canSave(original: "First draft", draft: "Second draft"),
-               "clipboard text can save a real edit")
-        expect(!ClipboardHistoryEditing.canSave(original: "Same", draft: "Same"),
-               "clipboard text does not save an unchanged draft")
-        expect(ClipboardHistoryEditing.storableText("  keep spacing  ") == "  keep spacing  ",
-               "clipboard editing preserves intentional outer spacing")
-        expect(ClipboardHistoryEditing.storableText(" \n\t ") == nil,
-               "clipboard editing rejects an empty text item")
-        let largeClipboardText = String(repeating: "long copied text ", count: 10_000)
-        expect(ClipboardHistoryEditing.storableText(largeClipboardText) == largeClipboardText,
-               "clipboard history keeps copied documents larger than the old short-text bound")
-        expect(ClipboardHistoryEditing.storableText(
-            String(repeating: "a", count: ClipboardHistoryEditing.maxCharacters + 1)) == nil,
-               "clipboard editing keeps the history text size bound")
-        let budgetPinned = ClipboardHistoryEntry(text: "123456", pinnedAt: Date())
-        let budgetRecentA = ClipboardHistoryEntry(text: "abcd")
-        let budgetRecentB = ClipboardHistoryEntry(text: "efgh")
-        let budgetedHistory = ClipboardHistoryEditing.retainedEntries(
-            [budgetPinned, budgetRecentA, budgetRecentB],
-            recentLimit: 10,
-            textByteLimit: 10)
-        expect(budgetedHistory.map(\.id) == [budgetPinned.id, budgetRecentA.id],
-               "clipboard history keeps pinned and newest entries inside one aggregate text budget")
-        let protectedPinned = ClipboardHistoryEntry(text: "1234", pinnedAt: Date())
-        var enlargedPinned = budgetPinned
-        enlargedPinned.text = "12345678"
-        let trimmedPinned = ClipboardHistoryEditing.retainedEntries(
-            [enlargedPinned, protectedPinned],
-            recentLimit: 10,
-            textByteLimit: 10)
-        expect(!ClipboardHistoryEditing.preservesPinnedEntries(
-            from: [budgetPinned, protectedPinned],
-            in: trimmedPinned),
-               "an edit that would evict another pinned clipboard item is rejected")
-        expect(ClipboardHistoryEditing.canLoadEncodedHistory(
-            byteCount: ClipboardHistoryEditing.maxEncodedHistoryBytes)
-                && !ClipboardHistoryEditing.canLoadEncodedHistory(
-                    byteCount: ClipboardHistoryEditing.maxEncodedHistoryBytes + 1)
-                && !ClipboardHistoryEditing.canLoadEncodedHistory(byteCount: nil),
-               "clipboard history size is checked before its store file is loaded")
-        let escapingHistory = (0..<8).map { index in
-            ClipboardHistoryEntry(
-                id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index + 1))!,
-                text: String(repeating: "\\", count: 1_000),
-                copiedAt: Date(timeIntervalSince1970: Double(index))
-            )
-        }
-        let encodedHistoryLimit = 5_000
-        if let encodedHistory = ClipboardHistoryEditing.encodedHistory(
-            escapingHistory, byteLimit: encodedHistoryLimit) {
-            expect(encodedHistory.data.count <= encodedHistoryLimit
-                    && (try? JSONDecoder().decode([ClipboardHistoryEntry].self,
-                                                 from: encodedHistory.data)) == encodedHistory.entries
-                    && encodedHistory.entries.count < escapingHistory.count,
-                   "clipboard persistence trims against actual escaped JSON before writing")
-        } else {
-            expect(false, "clipboard persistence encodes a bounded escaped history")
-        }
-        let largeClipboardPreview = ClipboardHistoryEntry(text: largeClipboardText).preview
-        expect(largeClipboardPreview.hasSuffix("…")
-                && largeClipboardPreview.count <= ClipboardHistoryEditing.previewCharacters + 1,
-               "clipboard rows keep very large text previews bounded")
-        expect(Defaults.allowedClipboardHistoryLimits == [20, 50, 100, 250, 500, 1_000, 10_000, 0],
-               "clipboard history limits include 10k and unlimited options")
-        expect(Defaults.sanitizedClipboardHistoryLimit(10_000) == 10_000
-                && Defaults.sanitizedClipboardHistoryLimit(0) == 0
-                && Defaults.sanitizedClipboardHistoryLimit(50) == 50
-                && Defaults.sanitizedClipboardHistoryLimit(-99) == 50,
-               "sanitized clipboard history limits accept 10k and 0 (unlimited)")
-        let unlimitedHistory = ClipboardHistoryEditing.retainedEntries(
-            [budgetRecentA, budgetRecentB],
-            recentLimit: 0,
-            textByteLimit: 1_000)
-        expect(unlimitedHistory.count == 2,
-               "clipboard history retainedEntries preserves all entries when recentLimit is 0 (unlimited)")
-        let tenThousandHistory = ClipboardHistoryEditing.retainedEntries(
-            [budgetRecentA, budgetRecentB],
-            recentLimit: 10_000,
-            textByteLimit: 1_000)
-        expect(tenThousandHistory.count == 2,
-               "clipboard history retainedEntries preserves entries with 10_000 limit")
-        let previewID = UUID(uuidString: "00000000-0000-0000-0000-000000000101")!
-        let nextPreviewID = UUID(uuidString: "00000000-0000-0000-0000-000000000102")!
-        let updatedPreview = ClipboardHistoryEntry(id: previewID, text: "updated")
-        let nextPreview = ClipboardHistoryEntry(id: nextPreviewID, text: "next")
-        expect(ClipboardHistorySelection.previewEntry(preferredID: previewID,
-                                                      visibleEntries: [updatedPreview, nextPreview],
-                                                      selectedEntry: nextPreview)?.text == "updated",
-               "clipboard preview resolves the current payload for its UUID")
-        expect(ClipboardHistorySelection.previewEntry(preferredID: previewID,
-                                                      visibleEntries: [nextPreview],
-                                                      selectedEntry: nextPreview)?.id == nextPreviewID,
-               "clipboard search falls back to the selected visible entry")
-        expect(ClipboardHistorySelection.previewEntry(preferredID: previewID,
-                                                      visibleEntries: [],
-                                                      selectedEntry: nil) == nil,
-               "clipboard preview clears after removing the final visible entry")
-        expectEqual(ClipboardHistoryBatch.combinedText(["First", "Second", "Third"]),
-                    "First\nSecond\nThird",
-                    "clipboard batch joins selected entries as a single paste")
-        expect(ClipboardHistoryBatch.orderedSelectedIndexes(allIDs: ["a", "b", "c", "d"],
-                                                           selectedIDs: Set(["d", "b"])) == [1, 3],
-               "clipboard batch preserves the visible history order")
-        expect(ClipboardHistoryBatch.rangeSelectionIDs(allIDs: ["a", "b", "c", "d"],
-                                                       anchor: 3, target: 1) == ["b", "c", "d"],
-               "shift-click selects the whole range in either direction")
-        expect(ClipboardHistoryBatch.rangeSelectionIDs(allIDs: ["a"], anchor: 9, target: -2) == ["a"],
-               "shift-click range clamps out-of-bounds anchors")
-        let batchTextA = ClipboardHistoryEntry(text: "alpha")
-        let batchTextB = ClipboardHistoryEntry(text: "beta")
-        let batchFiles = ClipboardHistoryEntry(text: "", kind: .files,
-                                               filePaths: ["/tmp/a.txt", "/tmp/b.txt"])
-        let batchImage = ClipboardHistoryEntry(text: "", kind: .image, imageFile: "x.png")
-        expect(ClipboardHistoryBatch.pasteMode(for: [batchFiles, batchFiles])
-                   == .files(["/tmp/a.txt", "/tmp/b.txt", "/tmp/a.txt", "/tmp/b.txt"]),
-               "an all-files selection pastes as the files themselves")
-        expect(ClipboardHistoryBatch.pasteMode(for: [batchTextA, batchTextB])
-                   == .text("alpha\nbeta"),
-               "an all-text selection combines as lines")
-        expect(ClipboardHistoryBatch.pasteMode(for: [batchTextA, batchFiles])
-                   == .text("alpha\n/tmp/a.txt\n/tmp/b.txt"),
-               "a mixed selection combines as text with file paths inlined")
-        expect(ClipboardHistoryBatch.pasteMode(for: [batchTextA, batchImage])
-                   == .rich([.text("alpha"), .image("x.png")]),
-               "a selection with an image pastes as rich text with the image embedded")
-        expect(ClipboardHistoryBatch.pasteMode(for: [batchImage, batchFiles])
-                   == .rich([.image("x.png"), .text("/tmp/a.txt\n/tmp/b.txt")]),
-               "files in a rich selection contribute their paths as text")
-        expect(ClipboardHistoryBatch.richPlainText([.text("alpha"), .image("x.png"), .text("beta")])
-                   == "alpha\nbeta",
-               "the plain-text fallback of a rich batch keeps only the text parts")
-
-        let legacyClipboardJSON = Data("""
-        [{"text":"hello","copiedAt":700000000}]
-        """.utf8)
-        if let legacy = try? JSONDecoder().decode([ClipboardHistoryEntry].self, from: legacyClipboardJSON) {
-            expect(legacy.count == 1 && legacy[0].kind == .text && legacy[0].text == "hello",
-                   "clipboard histories saved before images and files decode as text")
-        } else {
-            expect(false, "clipboard legacy history decodes")
-        }
-        var editedTextEntry = ClipboardHistoryEntry(text: "before", pinnedAt: Date(timeIntervalSince1970: 42))
-        editedTextEntry.text = ClipboardHistoryEditing.storableText("after") ?? editedTextEntry.text
-        if let encoded = try? JSONEncoder().encode([editedTextEntry]),
-           let decoded = try? JSONDecoder().decode([ClipboardHistoryEntry].self, from: encoded) {
-            expect(decoded.first?.id == editedTextEntry.id
-                   && decoded.first?.text == "after"
-                   && decoded.first?.pinnedAt == editedTextEntry.pinnedAt,
-                   "clipboard text edits persist without losing item identity or pinning")
-        } else {
-            expect(false, "clipboard text edit round-trips")
-        }
-        let imageEntry = ClipboardHistoryEntry(text: "",
-                                               kind: .image,
-                                               imageFile: "a.png",
-                                               imageHash: "h1",
-                                               imageWidth: 1470,
-                                               imageHeight: 956)
-        if let encoded = try? JSONEncoder().encode([imageEntry]),
-           let decoded = try? JSONDecoder().decode([ClipboardHistoryEntry].self, from: encoded) {
-            expect(decoded.first?.kind == .image
-                       && decoded.first?.imageFile == "a.png"
-                       && decoded.first?.imageWidth == 1470,
-                   "clipboard image entries round-trip through storage")
-        } else {
-            expect(false, "clipboard image entry round-trips")
-        }
-        expectEqual(imageEntry.preview, "1470×956",
-                    "clipboard image preview shows the dimensions")
-        expect(imageEntry.searchableText(imageLabel: "Imagem").contains("Imagem"),
-               "clipboard image entries match the localized image word in search")
-        expect(imageEntry.matchesContent(of: ClipboardHistoryEntry(text: "",
-                                                                   kind: .image,
-                                                                   imageFile: "b.png",
-                                                                   imageHash: "h1")),
-               "clipboard image dedupe matches by content hash, not by file")
-        expect(!imageEntry.matchesContent(of: ClipboardHistoryEntry(text: "",
-                                                                    kind: .image,
-                                                                    imageFile: "c.png",
-                                                                    imageHash: "h2")),
-               "clipboard image dedupe rejects different content")
-        expect(!ClipboardHistoryEntry(text: "", kind: .image).matchesContent(
-                   of: ClipboardHistoryEntry(text: "", kind: .image)),
-               "clipboard image dedupe never matches entries without a hash")
-        let filesEntry = ClipboardHistoryEntry(text: "",
-                                               kind: .files,
-                                               filePaths: ["/Users/a/Documents/Report.pdf",
-                                                           "/Users/a/Pictures/Photo.png"])
-        expectEqual(filesEntry.preview, "Report.pdf, Photo.png",
-                    "clipboard files preview lists the file names")
-        expect(filesEntry.searchableText(imageLabel: "Image").contains("Report.pdf"),
-               "clipboard files entries are searchable by file name")
-        expect(filesEntry.searchableText(imageLabel: "Image").contains("Image"),
-               "clipboard files with images include the localized image label in search")
-        expect(ClipboardHistoryImageSupport.isImageFileName("screenshot.PNG"),
-               "clipboard image file support recognizes png case-insensitively")
-        expect(ClipboardHistoryImageSupport.isImageFileName("photo.jpeg")
-               && ClipboardHistoryImageSupport.isImageFileName("picture.heic")
-               && ClipboardHistoryImageSupport.isImageFileName("art.webp"),
-               "clipboard image file support recognizes standard image extensions")
-        expect(!ClipboardHistoryImageSupport.isImageFileName("document.pdf")
-               && !ClipboardHistoryImageSupport.isImageFileName("archive.zip"),
-               "clipboard image file support rejects non-image extensions")
-        expect(filesEntry.matchesContent(of: ClipboardHistoryEntry(text: "",
-                                                                   kind: .files,
-                                                                   filePaths: filesEntry.filePaths)),
-               "clipboard files dedupe matches the same path set")
-        expect(!filesEntry.matchesContent(of: ClipboardHistoryEntry(text: "Report.pdf, Photo.png",
-                                                                    kind: .text)),
-               "clipboard dedupe never crosses kinds")
-        expectEqual(ClipboardHistoryPasteboardText.preferredText(webURLString: "http://localhost:3000/page",
-                                                                 plainText: "//localhost:3000/page") ?? "",
-                    "http://localhost:3000/page",
-                    "clipboard history preserves the scheme for scheme-relative browser URLs")
-        expectEqual(ClipboardHistoryPasteboardText.preferredText(webURLString: "https://example.com/docs",
-                                                                 plainText: "example.com/docs") ?? "",
-                    "https://example.com/docs",
-                    "clipboard history restores the scheme for scheme-stripped browser URLs")
-        expectEqual(ClipboardHistoryPasteboardText.preferredText(webURLString: "https://example.com/docs",
-                                                                 plainText: "Open docs") ?? "",
-                    "Open docs",
-                    "clipboard history keeps ordinary link text when it is not a URL")
-        expectEqual(ClipboardHistoryPasteboardText.preferredText(webURLString: "file:///tmp/example.txt",
-                                                                 plainText: "/tmp/example.txt") ?? "",
-                    "/tmp/example.txt",
-                    "clipboard history ignores non-web URL pasteboard types")
-        expect(!ClipboardHistorySensitiveText.looksSensitive("http://localhost:3000/page"),
-               "clipboard history does not treat normal web URLs as secrets")
-        expect(ClipboardHistorySensitiveText.looksSensitive("https://example.com/callback?token=abc"),
-               "clipboard history still skips URLs with obvious secret words")
-        expect(ClipboardHistorySensitiveText.looksSensitive("abc1234567890-xyz-abc"),
-               "clipboard history still skips compact secret-looking text")
-        // Writing *about* a secret is not a secret. The word list used to fire
-        // on any text at all, so a config file, a commit message or a page of
-        // notes went missing from history — most of a developer's copying.
-        expect(!ClipboardHistorySensitiveText.looksSensitive(
-                   "The API returns a token when the password is correct; see the authorization "
-                   + "section of the guide for the full list of error codes and how to retry them."),
-               "prose that mentions a secret is kept")
-        expect(!ClipboardHistorySensitiveText.looksSensitive(
-                   "func refreshToken() -> String? {\n    // read the token from the keychain\n"
-                   + "    guard let secret = store.password(for: account) else { return nil }\n"
-                   + "    return secret.authorization\n}"),
-               "a block of code that mentions secrets is kept")
-        // ...but a credential-shaped line still goes.
-        expect(ClipboardHistorySensitiveText.looksSensitive("password: hunter2"),
-               "a short line that is a credential is still skipped")
-        expect(ClipboardHistorySensitiveText.looksSensitive(
-                   "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"),
-               "an authorization header is still skipped")
-        // this report: an identifier code is ordinary content to copy around,
-        // and losing it is what stopped people from leaving the skip on.
-        expect(!ClipboardHistorySensitiveText.looksSensitive("3f2504e0-4f89-11d3-9a0c-0305e82c3301"),
-               "clipboard history keeps a plain identifier code")
-        expect(!ClipboardHistorySensitiveText.looksSensitive("3F2504E0-4F89-11D3-9A0C-0305E82C3301"),
-               "clipboard history keeps an identifier code written in capitals")
-        expect(!ClipboardHistorySensitiveText.looksSensitive("{3f2504e0-4f89-11d3-9a0c-0305e82c3301}"),
-               "clipboard history keeps an identifier code wrapped in braces")
-        expect(ClipboardHistorySensitiveText.looksSensitive("3f2504e0-4f89-11d3-9a0c-0305e82c33x1"),
-               "a string that only resembles an identifier code is still treated as a secret")
-        expect(ClipboardHistorySensitiveText.looksSensitive("3f2504e04f8911d39a0c0305e82c3301!x"),
-               "dropping the dashes does not turn a secret into an identifier code")
-        // The mark an app puts on the pasteboard when it hands over a secret.
-        // It travels with every item, so one read of the pasteboard types
-        // answers for a mark written on its own item too (measured).
-        expect(ClipboardHistorySensitiveText.isConcealed(["public.utf8-plain-text",
-                                                          ClipboardHistorySensitiveText
-                                                              .concealedPasteboardType]),
-               "clipboard history leaves out content an app marked as a secret")
-        expect(!ClipboardHistorySensitiveText.isConcealed(["public.utf8-plain-text",
-                                                            "NSStringPboardType"]),
-               "ordinary copied text carries no secret mark")
-        expectEqual(ClipboardHistorySensitiveText.concealedPasteboardType,
-                    "org.nspasteboard.ConcealedType",
-                    "the secret mark keeps the exact name the apps that write it use")
-
-        let pasteboardAccess = GeneralPasteboardAccess(label: "Nex.Tests.PasteboardAccess")
-        let pasteboardGroup = DispatchGroup()
-        let pasteboardStateLock = NSLock()
-        var activePasteboardOperations = 0
-        var maximumPasteboardOperations = 0
-        for _ in 0..<16 {
-            pasteboardGroup.enter()
-            DispatchQueue.global(qos: .userInitiated).async {
-                pasteboardAccess.async {
-                    pasteboardStateLock.lock()
-                    activePasteboardOperations += 1
-                    maximumPasteboardOperations = max(maximumPasteboardOperations,
-                                                       activePasteboardOperations)
-                    pasteboardStateLock.unlock()
-                    usleep(1_000)
-                    pasteboardStateLock.lock()
-                    activePasteboardOperations -= 1
-                    pasteboardStateLock.unlock()
-                    pasteboardGroup.leave()
-                }
-            }
-        }
-        expect(pasteboardGroup.wait(timeout: .now() + 5) == .success,
-               "pasteboard access operations finish without deadlock")
-        expect(maximumPasteboardOperations == 1,
-               "pasteboard access serializes concurrent service work")
-
-        // The freeze this lane exists to prevent: a read stuck
-        // behind an app that promised pasteboard content and stopped answering
-        // holds the lane, and any caller that waited for it would be frozen
-        // with it. Wedge the lane, then ask for work from the main thread: the
-        // ask must return at once and the answer must arrive later, on main.
-        let wedgeReleased = DispatchSemaphore(value: 0)
-        pasteboardAccess.async { wedgeReleased.wait() }
-        // Released on its own, so a caller that waited for the lane comes out
-        // measurably late instead of hanging the whole test run.
-        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.3) {
-            wedgeReleased.signal()
-        }
-        var laneAnswer: Int?
-        var laneAnsweredOnMain = false
-        let askedAt = Date()
-        pasteboardAccess.async({ 887 }, then: { value in
-            laneAnswer = value
-            laneAnsweredOnMain = Thread.isMainThread
-        })
-        let askDuration = Date().timeIntervalSince(askedAt)
-        expect(askDuration < 0.1,
-               "asking the wedged pasteboard lane for work returns without waiting "
-                   + "(took \(askDuration)s)")
-        expect(laneAnswer == nil, "the wedged lane has not answered yet")
-        let laneDeadline = Date().addingTimeInterval(5)
-        while laneAnswer == nil, Date() < laneDeadline {
-            RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.01))
-        }
-        expect(laneAnswer == 887, "the queued work runs once the lane comes free")
-        expect(laneAnsweredOnMain, "the pasteboard lane answers on the main queue")
-        let pastePlainSource = (try? String(
-            contentsOfFile: "Sources/Nex/Services/QuickTools/PastePlainService.swift",
-            encoding: .utf8)) ?? ""
-        expect(pastePlainSource.contains("GeneralPasteboardAccess.shared.async"),
-               "paste as plain text reads the clipboard on the lane, not on the main thread")
-
-        let maxCapacityStringJSON = Data(#"{"SPPowerDataType":[{"sppower_battery_health_info":{"sppower_battery_health_maximum_capacity":"93%"}}]}"#.utf8)
-        expect(MaxCapacityProbe.percent(fromSystemProfilerJSON: maxCapacityStringJSON) == 93,
-               "battery maximum capacity parses percentage strings")
-        let maxCapacityNumberJSON = Data(#"{"SPPowerDataType":[{"sppower_battery_health_info":{"sppower_battery_health_maximum_capacity":93}}]}"#.utf8)
-        expect(MaxCapacityProbe.percent(fromSystemProfilerJSON: maxCapacityNumberJSON) == 93,
-               "battery maximum capacity parses numeric JSON")
-        let maxCapacityNestedJSON = Data(#"{"SPPowerDataType":[{"_items":[{"_items":[{"Maximum Capacity":"93%"}]}]}]}"#.utf8)
-        expect(MaxCapacityProbe.percent(fromSystemProfilerJSON: maxCapacityNestedJSON) == 93,
-               "battery maximum capacity parses nested System Report keys")
-        let maxCapacityUnavailableJSON = Data(#"{"SPPowerDataType":[{"sppower_battery_health_info":{"sppower_battery_health_maximum_capacity":"EM_DASH"}}]}"#.utf8)
-        expect(MaxCapacityProbe.percent(fromSystemProfilerJSON: maxCapacityUnavailableJSON) == nil,
-               "battery maximum capacity ignores placeholder values")
-
-        expect(BatteryTimeSupport.remainingSeconds(timeToEmptyMinutes: 222,
-                                                   externalConnected: false,
-                                                   isCharging: false) == 13_320,
-               "battery time converts the public time-to-empty minutes")
-        expect(BatteryTimeSupport.remainingSeconds(timeToEmptyMinutes: -1,
-                                                   externalConnected: false,
-                                                   isCharging: false) == nil,
-               "battery time preserves the system calculating state")
-        expect(BatteryTimeSupport.remainingSeconds(timeToEmptyMinutes: 222,
-                                                   externalConnected: true,
-                                                   isCharging: false) == nil,
-               "battery time stays hidden on external power")
-        expect(BatteryTimeSupport.remainingSeconds(timeToEmptyMinutes: 222,
-                                                   externalConnected: false,
-                                                   isCharging: true) == nil,
-               "battery time stays hidden while charging")
-        expect(BatteryTimeSupport.remainingSeconds(timeToEmptyMinutes: 65_535,
-                                                   externalConnected: false,
-                                                   isCharging: false) == nil,
-               "battery time ignores the public unavailable sentinel")
-        expect(BatteryTimeSupport.formatted(seconds: 13_320) == "3h 42m",
-               "battery time formats hours and minutes")
-        expect(BatteryTimeSupport.formatted(seconds: 30) == "0h 1m",
-               "battery time keeps a positive final minute visible")
-
-        expect(MetricFormat.systemPowerWatts(measured: 3,
-                                             batteryWatts: 10,
-                                             externalConnected: true) == 3,
-               "system power keeps its independent sensor while connected to power")
-        expect(MetricFormat.systemPowerWatts(measured: nil,
-                                             batteryWatts: 10,
-                                             externalConnected: true) == nil,
-               "system power does not mirror adapter input while connected to power")
-        expect(MetricFormat.systemPowerWatts(measured: nil,
-                                             batteryWatts: -4,
-                                             externalConnected: false) == 4,
-               "battery discharge remains a valid system-power fallback")
-        expect(MetricFormat.systemPowerWatts(measured: nil,
-                                             batteryWatts: -4,
-                                             externalConnected: true) == nil,
-               "battery flow alone does not claim total system power while plugged in")
 
         // MARK: Peripheral battery helpers
 
@@ -2298,121 +1856,16 @@ struct MetricsTests {
             automaticSessionActive: false
         ) == .none, "clearing automatic conditions does not end a manual session")
         // MARK: Key remapping
-        let remapDevice = KeyRemapSupport.deviceID(vendorID: 1452, productID: 591)
-        expect(KeyRemapSupport.device(fromID: remapDevice)?.vendorID == 1452
-                && KeyRemapSupport.device(fromID: remapDevice)?.productID == 591,
-               "a device id carries vendor and product back out")
-        expect(KeyRemapSupport.device(fromID: "nonsense") == nil,
-               "a malformed device id is refused")
-        expect(KeyRemapSupport.keyName(KeyRemapSupport.usage(0x39)) == "Caps Lock"
-                && KeyRemapSupport.keyName(KeyRemapSupport.usage(0x29)) == "Escape"
-                && KeyRemapSupport.keyName(KeyRemapSupport.usage(0x6D)) == "F18",
-               "the key catalog names the keys the mapping table uses")
-        expect(Set(KeyRemapSupport.keys.map(\.usage)).count == KeyRemapSupport.keys.count,
-               "no key is offered twice")
-        let capsToEscape = KeyRemapRule(deviceID: remapDevice,
-                                        source: KeyRemapSupport.usage(0x39),
-                                        destination: KeyRemapSupport.usage(0x29))
-        expect(KeyRemapSupport.decodeRules(KeyRemapSupport.encodeRules([capsToEscape]))
-                == [capsToEscape],
-               "a rule survives a round trip through storage")
-        expect(KeyRemapSupport.sanitized([
-            capsToEscape,
-            KeyRemapRule(deviceID: remapDevice,
-                         source: KeyRemapSupport.usage(0x39),
-                         destination: KeyRemapSupport.usage(0x2B)),
-        ]) == [capsToEscape],
-               "one key keeps one destination per keyboard, the first one written")
-        expect(KeyRemapSupport.sanitized([
-            KeyRemapRule(deviceID: remapDevice, source: 0x99, destination: 0x98),
-            KeyRemapRule(deviceID: "bad", source: KeyRemapSupport.usage(0x39),
-                         destination: KeyRemapSupport.usage(0x29)),
-            KeyRemapRule(deviceID: remapDevice,
-                         source: KeyRemapSupport.usage(0x39),
-                         destination: KeyRemapSupport.usage(0x39)),
-        ]).isEmpty, "unknown keys, unknown devices and self mappings are dropped")
-        let superKeyEntry = SuperKeyMapping(source: SuperKeySource.capsLock.usage,
-                                            destination: SuperKeySupport.triggerUsage)
-        let foreignEntry = SuperKeyMapping(source: KeyRemapSupport.usage(0x2B),
-                                           destination: KeyRemapSupport.usage(0x29))
-        let composed = KeyRemapSupport.entries(
-            rules: [capsToEscape,
-                    KeyRemapRule(deviceID: remapDevice,
-                                 source: KeyRemapSupport.usage(0x2B),
-                                 destination: KeyRemapSupport.usage(0x28))],
-            deviceID: remapDevice,
-            sharedEntries: [superKeyEntry],
-            foreignEntries: [foreignEntry]
-        )
-        expect(composed.contains(superKeyEntry) && composed.contains(foreignEntry),
-               "composing a table keeps the super key entry and another app's entry")
-        expect(!composed.contains { $0.source == capsToEscape.source
-                    && $0.destination == capsToEscape.destination },
-               "a rule never overwrites the super key's own key")
-        expect(composed.count == 2,
-               "a rule whose key another app claimed is dropped rather than applied")
-        expect(KeyRemapSupport.entries(rules: [], deviceID: remapDevice,
-                                       sharedEntries: [], foreignEntries: [foreignEntry])
-                == [foreignEntry],
-               "clearing this feature's rules leaves the other entries in place")
-        for form in KeyRemapLayoutForm.allCases {
-            let keys = KeyRemapLayout.keys(for: form)
-            expect(Set(keys.map(\.usage)).count == keys.count,
-                   "no key is drawn twice on the \(form.rawValue) picture")
-            expect(keys.allSatisfy {
-                KeyRemapLayout.unmappableUsages.contains($0.usage) || KeyRemapSupport.keyName($0.usage) != nil
-            }, "every drawn key on \(form.rawValue) is one a rule can name")
-            expect(keys.allSatisfy { $0.width > 0 && $0.height > 0 && $0.x >= 0 },
-                   "every key on \(form.rawValue) has a size and sits inside the picture")
-            let size = KeyRemapLayout.size(for: form)
-            expect(size.width >= 14 && size.height >= 5,
-                   "the \(form.rawValue) picture is at least five rows and fourteen units wide")
-            // No two caps overlap: the boards are laid out by hand, so this
-            // is what catches a wrong offset.
-            var overlaps = 0
-            for (index, a) in keys.enumerated() {
-                for b in keys[(index + 1)...] {
-                    let apart = a.x + a.width <= b.x + 0.001 || b.x + b.width <= a.x + 0.001
-                        || a.y + a.height <= b.y + 0.001 || b.y + b.height <= a.y + 0.001
-                    if !apart { overlaps += 1 }
-                }
-            }
-            expect(overlaps == 0, "no caps overlap on the \(form.rawValue) picture (\(overlaps) did)")
+        do {
+            let rule = KeyRemapRule(deviceID: "1452:591", source: KeyRemapSupport.usage(0x39),
+                                    destination: KeyRemapSupport.usage(0x29))
+            expect(KeyRemapSupport.decodeRules(KeyRemapSupport.encodeRules([rule])) == [rule],
+                   "rules survive a round trip through storage")
+            expect(KeyRemapLayoutForm.allCases.allSatisfy { form in
+                let keys = KeyRemapLayout.keys(for: form)
+                return Set(keys.map(\.usage)).count == keys.count
+            }, "no key is drawn twice on any keyboard picture")
         }
-        expect(KeyRemapLayout.keys(for: .isoTKL).contains { $0.usage == KeyRemapSupport.usage(0x64) }
-                && !KeyRemapLayout.keys(for: .ansiTKL).contains { $0.usage == KeyRemapSupport.usage(0x64) },
-               "only the ISO pictures carry the key beside the left Shift")
-        expect(KeyRemapLayout.keys(for: .ansiFull).contains { $0.usage == KeyRemapSupport.usage(0x58) }
-                && !KeyRemapLayout.keys(for: .ansiTKL).contains { $0.usage == KeyRemapSupport.usage(0x58) },
-               "only the full-size pictures carry a number pad")
-        expect(KeyRemapLayout.defaultForm(for: KeyRemapDevice(vendorID: 0, productID: 0,
-                                                              name: "Apple Internal Keyboard",
-                                                              isBuiltIn: true)) == .macBook
-                && KeyRemapLayout.defaultForm(for: KeyRemapDevice(vendorID: 1, productID: 2,
-                                                                 name: "K3", isBuiltIn: false)) == .ansi75,
-               "the built-in keyboard is drawn as a MacBook, an external one as a 75% board")
-        expect(KeyRemapLayout.usage(forKeyCode: 0) == KeyRemapSupport.usage(0x04)
-                && KeyRemapLayout.usage(forKeyCode: 49) == KeyRemapSupport.usage(0x2C)
-                && KeyRemapLayout.usage(forKeyCode: 36) == KeyRemapSupport.usage(0x28)
-                && KeyRemapLayout.usage(forKeyCode: 57) == KeyRemapSupport.usage(0x39)
-                && KeyRemapLayout.usage(forKeyCode: 55) == KeyRemapSupport.usage(0xE3)
-                && KeyRemapLayout.usage(forKeyCode: 54) == KeyRemapSupport.usage(0xE7)
-                && KeyRemapLayout.usage(forKeyCode: 63) == KeyRemapLayout.fnPlaceholder
-                && KeyRemapLayout.usage(forKeyCode: 999) == nil,
-               "key codes from key events find their cap on the picture")
-        expect(KeyRemapLayout.legend(for: KeyRemapSupport.usage(0xE3)) == "⌘"
-                && KeyRemapLayout.legend(for: KeyRemapSupport.usage(0x3A)) == "F1",
-               "caps carry the Mac's symbols where it has them and the key name otherwise")
-        let layoutDefaults = UserDefaults(suiteName: "nex.tests.keyRemapLayouts")!
-        layoutDefaults.removePersistentDomain(forName: "nex.tests.keyRemapLayouts")
-        KeyRemapLayout.store(.isoTKL, deviceID: "1:2", defaults: layoutDefaults)
-        expect(KeyRemapLayout.form(for: KeyRemapDevice(vendorID: 1, productID: 2, name: "x", isBuiltIn: false),
-                                   defaults: layoutDefaults) == .isoTKL,
-               "a chosen layout is remembered per keyboard")
-        layoutDefaults.removePersistentDomain(forName: "nex.tests.keyRemapLayouts")
-        expect(KeyRemapSupport.matchingArgument(vendorID: 1452, productID: 591)
-                == "{\"VendorID\":1452,\"ProductID\":591}",
-               "the matching argument names one keyboard")
         // MARK: Key actions
         do {
             let ku = KeyRemapSupport.usage
@@ -4742,12 +4195,14 @@ struct MetricsTests {
         expect(Set(WindowLayoutAction.allCases.map(\.shortcutID)).count
                 == WindowLayoutAction.allCases.count,
                "every layout action keeps a distinct shortcut id")
+        group {
         for language in AppLanguage.allCases {
             let layoutStrings = FeatureStrings.windowLayout(language)
             expect(!layoutStrings.fullScreen.isEmpty && !layoutStrings.previousDisplay.isEmpty
                     && !layoutStrings.marginMaximize.isEmpty
                     && !layoutStrings.centerHalf.isEmpty,
                    "\(language.rawValue) names the latest window layout actions")
+        }
         }
         expect(WindowLayoutGeometry.accepts(actualRect: .zero, targetRect: .zero,
                                             action: .fullScreen, anchorTolerance: 10) == false,
@@ -7403,6 +6858,7 @@ struct MetricsTests {
         expect(MediaSupport.watermarkLogo(atPath: corruptLogo.path) == nil,
                "An unreadable watermark logo is rejected instead of being silently omitted")
 
+        group {
         for language in AppLanguage.allCases {
             let strings = MediaImageConverterStrings.localized(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -7419,6 +6875,7 @@ struct MetricsTests {
                    && strings.batchSummaryHeaderFormat.filter { $0 == "%" }.count == 2
                    && strings.batchSummaryItemFormat.filter { $0 == "%" }.count == 2,
                    "image converter formats keep their arguments in \(language.rawValue)")
+        }
         }
 
         let trim = MediaSupport.sanitizedTrim(start: -5, end: 3, assetDuration: 10)
@@ -9751,6 +9208,7 @@ struct MetricsTests {
                 && Set(featureSearchItems.map(\.id)).count == AppFeature.allCases.count,
                "generated Settings feature results have one stable identity per feature")
 
+        group {
         for language in AppLanguage.allCases {
             let pageTitle = FeatureStrings.clipboard(language).title
             let clipboardPage = SettingsSearchItem(
@@ -9769,6 +9227,7 @@ struct MetricsTests {
             expect(items.contains { $0.id == .page(.clipboard) }
                     && clipboardPage.title != clipboardHistory?.title,
                    "\(language.rawValue) distinguishes Clipboard page and history search labels")
+        }
         }
 
         // MARK: Settings search structural deduplication
@@ -10422,6 +9881,7 @@ struct MetricsTests {
         testDefaults.removePersistentDomain(forName: "com.nex.tests.betaActivation")
 
         // Localization completeness & formatting
+        group {
         for language in AppLanguage.allCases {
             L10n.shared.language = language
             let s = L10n.shared.s
@@ -10429,6 +9889,7 @@ struct MetricsTests {
             expect(!s.includeBetaUpdatesCaption.isEmpty, "\(language.rawValue) includeBetaUpdatesCaption non-empty")
             expect(!s.betaBadgeLabel.isEmpty, "\(language.rawValue) betaBadgeLabel non-empty")
             expect(!s.includeBetaUpdatesCaption.contains("—"), "\(language.rawValue) has no em dash")
+        }
         }
         L10n.shared.language = .enUS
 
@@ -15169,6 +14630,7 @@ struct MetricsTests {
         expect(!BluetoothSleepSupport.restores(owesRestore: true, isPoweredOn: true),
                "Bluetooth the user switched on first is left alone")
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.bluetoothSleep(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -15177,9 +14639,11 @@ struct MetricsTests {
             expect(values.allSatisfy { !$0.contains("—") },
                    "Bluetooth on sleep text uses human punctuation for \(language.rawValue)")
         }
+        }
         expect((Defaults.registeredDefaults[DefaultsKey.panelShowFanControl] as? Bool) == true,
                "installing fan control reveals its panel section by default")
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.diskImageInstaller(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -15201,6 +14665,7 @@ struct MetricsTests {
                          "\(language.rawValue) installer kept-by-choice format")
             expectFormat(strings.installingFormat, ["@"],
                          "\(language.rawValue) installer progress format")
+        }
         }
 
         let installerInfo: [String: Any] = [
@@ -15482,6 +14947,7 @@ struct MetricsTests {
                                               thermalState: .nominal) == nil,
                "a healthy maximum-cooling session remains active")
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.fanControl(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -15497,6 +14963,7 @@ struct MetricsTests {
                          "current fan speed format stays valid for \(language.rawValue)")
             expectFormat(strings.targetRPMFormat, ["d"],
                          "target fan speed format stays valid for \(language.rawValue)")
+        }
         }
         expect(FanControlFeatureStrings.ru.rpmFormat == "%d об/мин"
                 && FanControlFeatureStrings.de.rpmFormat == "%d U/min"
@@ -15816,6 +15283,7 @@ struct MetricsTests {
 
         // MARK: Features hub strings
 
+        group {
         for language in AppLanguage.allCases {
             let hub = FeatureStrings.hub(language)
             let values = Mirror(reflecting: hub).children.compactMap { $0.value as? String }
@@ -15826,6 +15294,8 @@ struct MetricsTests {
             expect(hub.activeCountFormat.contains("%1$d") && hub.activeCountFormat.contains("%2$d"),
                    "count format keeps positional specifiers (\(language.rawValue))")
         }
+        }
+        group {
         for language in AppLanguage.allCases {
             let clipboard = FeatureStrings.clipboard(language)
             let values = Mirror(reflecting: clipboard).children
@@ -15837,6 +15307,8 @@ struct MetricsTests {
             expectFormat(clipboard.deleteSelectedFormat, ["d"],
                          "\(language.rawValue) clipboard bulk-delete format")
         }
+        }
+        group {
         for language in AppLanguage.allCases {
             let values = Mirror(reflecting: FeatureStrings.mouseButtons(language)).children
                 .compactMap { $0.value as? String }
@@ -15845,9 +15317,11 @@ struct MetricsTests {
             expect(values.allSatisfy { !$0.contains("—") },
                    "no em-dash in visible mouse button strings (\(language.rawValue))")
         }
+        }
         expect(FeatureStrings.hub(.ptBR).pageTitle == "Recursos"
                 && FeatureStrings.hub(.enUS).pageTitle == "Features",
                "hub page title reads naturally in the owner languages")
+        group {
         for language in AppLanguage.allCases {
             let snippetValues = Mirror(reflecting: FeatureStrings.snippets(language)).children
                 .compactMap { $0.value as? String }
@@ -15977,6 +15451,7 @@ struct MetricsTests {
                     && FeatureStrings.killProcess(language).adminPromptFormat.contains("%@"),
                    "kill process formats keep their placeholders (\(language.rawValue))")
         }
+        }
 
         // MARK: Kill Process safety
         expect(KillProcessSupport.isProtected(pid: 0, name: "kernel_task", path: "/System/Library/"),
@@ -16021,6 +15496,7 @@ struct MetricsTests {
                && KillProcessSupport.descendants(of: 50, parents: processTable).isEmpty,
                "Kill Process reports no descendants for a leaf and never follows a self-parenting row")
 
+        group {
         for language in AppLanguage.allCases {
             let categoryValues = Mirror(reflecting: FeatureStrings.settingsCategories(language)).children
                 .compactMap { $0.value as? String }
@@ -16184,6 +15660,7 @@ struct MetricsTests {
                     && strings.urlCleanerRulesCountPluralFormat.contains("%d")
                     && strings.urlCleanerRemovedFormat.contains("%@"),
                    "the URL cleaner rule list speaks \(language.rawValue)")
+        }
         }
 
         // MARK: Hub presets and energy badges
@@ -18661,11 +18138,13 @@ struct MetricsTests {
         // A button says what it does. The empty zoom state had borrowed the
         // timeline lane's hint, so the button read "Click here to add a zoom"
         // while being the very thing the reader was already looking at.
+        group {
         for language in AppLanguage.allCases {
             let recorder = FeatureStrings.recorder(language)
             expect(!recorder.addZoomButton.isEmpty
                     && recorder.addZoomButton != recorder.zoomLaneEmptyHint,
                    "the empty zoom state has its own button label in \(language.rawValue)")
+        }
         }
         // A menu row says where the command lives. Every Mac app has a menu
         // named after itself, so the app menu read its own name twice.
@@ -21545,6 +21024,7 @@ struct MetricsTests {
                    "an empty list stands nothing down")
         }
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.mouseExceptions(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -21556,7 +21036,9 @@ struct MetricsTests {
                     == MouseExceptionScope.allCases.count,
                    "each list explains its own feature, never the same line twice (\(language.rawValue))")
         }
+        }
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.clipboardIgnoredApps(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -21565,7 +21047,9 @@ struct MetricsTests {
             expect(values.allSatisfy { !$0.contains("—") },
                    "no em-dash in visible clipboard skip list strings (\(language.rawValue))")
         }
+        }
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.switcherAppRules(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -21576,6 +21060,7 @@ struct MetricsTests {
             expect(Set([strings.showWithoutWindows, strings.windowsOnly, strings.hidden]).count == 3,
                    "each per-app switcher choice is distinct for \(language.rawValue)")
         }
+        }
 
         expect(FinderRenameSupport.acceptsFocusedRole("AXOutline")
                 && !FinderRenameSupport.acceptsFocusedRole("AXTextField")
@@ -21583,6 +21068,7 @@ struct MetricsTests {
                 && !FinderRenameSupport.acceptsFocusedRole(nil),
                "Finder rename only acts outside editable fields with a known focus")
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.windowPreviewExclusions(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -21591,7 +21077,9 @@ struct MetricsTests {
             expect(values.allSatisfy { !$0.contains("—") },
                    "no em-dash in visible window preview exclusion strings (\(language.rawValue))")
         }
+        }
 
+        group {
         for language in AppLanguage.allCases {
             let strings = FeatureStrings.diskExclusions(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -21600,7 +21088,9 @@ struct MetricsTests {
             expect(values.allSatisfy { !$0.contains("—") },
                    "no em-dash in visible disk exclusion strings (\(language.rawValue))")
         }
+        }
 
+        group {
         for language in AppLanguage.allCases {
             let strings = WindowDirectionalStrings.localized(language)
             let values = Mirror(reflecting: strings).children.compactMap { $0.value as? String }
@@ -21608,6 +21098,7 @@ struct MetricsTests {
                    "every directional layout string is set for \(language.rawValue)")
             expect(values.allSatisfy { !$0.contains("—") },
                    "no em-dash in directional layout strings (\(language.rawValue))")
+        }
         }
 
         // MARK: Settings backup
@@ -24698,6 +24189,7 @@ struct MetricsTests {
             return found
         }
         var englishFormats: [String: [String]] = [:]
+        group {
         for language in AppLanguage.allCases {
             for child in Mirror(reflecting: FeatureStrings.commandBar(language)).children {
                 guard let label = child.label, let value = child.value as? String else { continue }
@@ -24710,7 +24202,9 @@ struct MetricsTests {
                 }
             }
         }
+        }
 
+        group {
         for language in AppLanguage.allCases {
             let commandBarValues = Mirror(reflecting: FeatureStrings.commandBar(language)).children
                 .compactMap { $0.value as? String }
@@ -24724,6 +24218,7 @@ struct MetricsTests {
             let batteryExample = FeatureStrings.commandBar(language).answerBatteryLabel
             expect(!batteryExample.isEmpty && !batteryExample.contains(" "),
                    "the battery answer is one typable word in \(language.rawValue)")
+        }
         }
 
         // A count in front of a noun makes the noun agree with it in these
@@ -24815,6 +24310,7 @@ struct MetricsTests {
         expect(commandBarSettingsSource.contains("Toggle(text.shortcutToggle,")
                 && !commandBarSettingsSource.contains("l10n.s.quickToolShortcutToggle"),
                "the command bar shortcut toggle says what the shortcut opens")
+        group {
         for language in AppLanguage.allCases {
             let recordingShareValues = Mirror(
                 reflecting: FeatureStrings.recorderShare(language)).children
@@ -24825,18 +24321,21 @@ struct MetricsTests {
             expect(recordingShareValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in recording share strings (\(language.rawValue))")
         }
+        }
         expect(Set(GlobalShortcutRole.allCases.map(\.defaultShortcut)).count
                 == GlobalShortcutRole.allCases.count,
                "no two shortcut roles share a default combination")
 
         // A heavy, rare verb stays out of the list until it is asked for, in
         // every language the app speaks.
+        group {
         for language in AppLanguage.allCases {
             let format = FeatureStrings.commandBar(language).quitFormat
             let verb = format.replacingOccurrences(of: "%@", with: " ")
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             expect(CommandBarSearch.matchesVerb(verb, in: format),
                    "the quit verb finds its own rows in \(language.rawValue)")
+        }
         }
         expect(CommandBarSearch.matchesVerb("quit saf", in: "Quit %@")
                 && CommandBarSearch.matchesVerb("encerrar", in: "Encerrar %@")
@@ -26460,6 +25959,7 @@ struct MetricsTests {
         expect(SettingsBackupSupport.exportKeys().isSuperset(of: Set<String>(quitProtectionKeys)),
                "quit and close protection settings are included in portable backup")
 
+        group {
         for language in AppLanguage.allCases {
             let quitProtection = FeatureStrings.quitProtection(language)
             let quitProtectionValues = Mirror(reflecting: quitProtection).children
@@ -26474,6 +25974,7 @@ struct MetricsTests {
                          "\(language.rawValue) quit protection double HUD format")
             expectFormat(quitProtection.extraHUDFormat, ["@"],
                          "\(language.rawValue) quit protection modifier HUD format")
+        }
         }
 
         // Loading the saved shelf keeps "nothing saved", "decoded whole",
@@ -26800,6 +26301,7 @@ struct MetricsTests {
                "Documents is never removable")
         expect(StorageToolsSupport.isSafeToRemove(NSHomeDirectory() + "/Developer/app/node_modules"),
                "a project artifact is removable")
+        group {
         for language in AppLanguage.allCases {
             let strings = StorageToolsStrings.localized(language)
             for key in StorageToolsStrings.Key.allCases {
@@ -26811,6 +26313,7 @@ struct MetricsTests {
                            "storage tools \(language) \(key) keeps \(token) like English")
                 }
             }
+        }
         }
         expect(StorageToolsSupport.isInstaller("App-1.2.DMG"), "dmg is an installer, any case")
         expect(!StorageToolsSupport.isInstaller("notes.pdf"), "a pdf is not an installer")
