@@ -1,5 +1,7 @@
 import AppKit
 import Combine
+import AudioToolbox
+import CoreAudio
 import EventKit
 import SwiftUI
 
@@ -28,6 +30,8 @@ final class NotchService: ObservableObject {
     @Published private(set) var preferencesRevision = 0
     /// True while a drag is over the notch.
     @Published private(set) var isDropTargeted = false
+    /// A volume or brightness change, shown beside the camera for a moment.
+    @Published private(set) var hud: NotchHUD?
 
     private var panel: NotchPanel?
     private var hitWindow: NotchHitWindow?
@@ -40,6 +44,10 @@ final class NotchService: ObservableObject {
     private var distributedObservers: [NSObjectProtocol] = []
     private let eventStore = EKEventStore()
     private var lastArtworkData: Data?
+    private var keyMonitor: Any?
+    private var hudWork: DispatchWorkItem?
+    private let volumeWatcher = NotchVolumeWatcher()
+    private let eventQueue = DispatchQueue(label: "com.nex.notch-events", qos: .userInitiated)
 
     private init() {
         let defaults = UserDefaults.standard
@@ -74,7 +82,13 @@ final class NotchService: ObservableObject {
 
     /// The closed notch only grows for an activity when there is one.
     var hasLiveActivity: Bool {
-        (showsMusicActivity && isPlaying && nowPlaying != nil) || focus.endsAt != nil
+        hud != nil || (showsMusicActivity && isPlaying && nowPlaying != nil) || focus.endsAt != nil
+    }
+
+    /// How far each side of the closed notch reaches out.
+    var wingWidth: CGFloat {
+        guard hasLiveActivity else { return 0 }
+        return hud != nil ? NotchMetrics.hudWing : NotchMetrics.activityWing
     }
 
     func syncWithPreferences() {
@@ -86,6 +100,7 @@ final class NotchService: ObservableObject {
         if panel == nil { build() }
         reposition()
         panel?.sharingType = UserDefaults.standard.bool(forKey: DefaultsKey.notchHideInCaptures) ? .none : .readOnly
+        syncHUDWatchers()
         hitWindow?.sharingType = panel?.sharingType ?? .readOnly
         scheduleMediaPolling()
         scheduleFocusTick()
@@ -95,7 +110,7 @@ final class NotchService: ObservableObject {
 
     private func build() {
         let panel = NotchPanel()
-        let host = NSHostingView(rootView: NotchRootView().environmentObject(self))
+        let host = NotchHostingView(rootView: AnyView(NotchRootView().environmentObject(self)))
         host.sizingOptions = []
         let container = NotchTrackingView(frame: .zero)
         container.onExit = { [weak self] in self?.scheduleCollapse() }
@@ -145,7 +160,45 @@ final class NotchService: ObservableObject {
                 MainActor.assumeIsolated { self?.refreshNowPlaying() }
             })
         }
+        observers.append(center.addObserver(forName: .nexBrightnessDidChange, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated {
+                guard let level = note.userInfo?["level"] as? Double else { return }
+                self?.showHUD(NotchHUD(kind: .brightness, level: level, muted: false))
+            }
+        })
+        volumeWatcher.onChange = { [weak self] level, muted in
+            MainActor.assumeIsolated { self?.showHUD(NotchHUD(kind: .volume, level: level, muted: muted)) }
+        }
+        syncHUDWatchers()
         refreshNowPlaying()
+    }
+
+    private var showsSystemHUD: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.notchSystemHUD)
+    }
+
+    private func syncHUDWatchers() {
+        showsSystemHUD ? volumeWatcher.start() : volumeWatcher.stop()
+    }
+
+    /// Widens the closed notch with the new level for a moment. Ignored
+    /// while the notch is open, where the change is visible anyway.
+    private func showHUD(_ next: NotchHUD) {
+        guard showsSystemHUD, !isExpanded else { return }
+        hudWork?.cancel()
+        let hadActivity = hasLiveActivity
+        withAnimation(AppAppearanceController.shared.motion.spring) { hud = next }
+        _ = hadActivity
+        updateHitFrame()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                withAnimation(AppAppearanceController.shared.motion.spring) { self.hud = nil }
+                self.updateHitFrame()
+            }
+        }
+        hudWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: work)
     }
 
     private func tearDown() {
@@ -158,6 +211,9 @@ final class NotchService: ObservableObject {
         distributedObservers.forEach { DistributedNotificationCenter.default().removeObserver($0) }
         observers = []
         distributedObservers = []
+        volumeWatcher.stop()
+        hudWork?.cancel()
+        hud = nil
         panel?.orderOut(nil)
         hitWindow?.orderOut(nil)
         panel = nil
@@ -181,8 +237,7 @@ final class NotchService: ObservableObject {
     /// activity shows, plus a little slack below so a flick upward lands.
     private func updateHitFrame() {
         guard let geometry else { return }
-        let wing = hasLiveActivity ? NotchMetrics.activityWing : 0
-        let rect = geometry.notchRect.insetBy(dx: -wing - 6, dy: 0)
+        let rect = geometry.notchRect.insetBy(dx: -wingWidth - 6, dy: 0)
         hitWindow?.setFrame(CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: rect.height + 4),
                             display: false)
     }
@@ -216,7 +271,20 @@ final class NotchService: ObservableObject {
         refreshEvents()
         updateMonitorNeeds()
         scheduleMediaPolling()
+        // A flick across the notch opens it without the pointer ever landing
+        // inside; close again if it is not there a moment later.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.isExpanded, let frame = self.panel?.frame else { return }
+                if !frame.contains(NSEvent.mouseLocation) { self.scheduleCollapse() }
+            }
+        }
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.collapse() }
+        }
+        // Esc closes it, wherever the keyboard focus is.
+        keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard event.keyCode == 53 else { return }
             MainActor.assumeIsolated { self?.collapse() }
         }
     }
@@ -233,6 +301,8 @@ final class NotchService: ObservableObject {
         }
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         outsideClickMonitor = nil
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        keyMonitor = nil
         SystemMonitor.shared.setMenuPanelNeeds(.none)
         scheduleMediaPolling()
     }
@@ -243,7 +313,7 @@ final class NotchService: ObservableObject {
             MainActor.assumeIsolated { self?.collapse() }
         }
         collapseWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
     }
 
     func select(_ module: NotchModule) {
@@ -343,13 +413,25 @@ final class NotchService: ObservableObject {
             events = []
             return
         }
-        let now = Date()
-        guard let end = Calendar.current.date(byAdding: .day, value: 2, to: Calendar.current.startOfDay(for: now)) else { return }
-        let predicate = eventStore.predicateForEvents(withStart: now, end: end, calendars: nil)
-        events = Array(eventStore.events(matching: predicate)
-            .filter { !$0.isAllDay && $0.endDate > now }
-            .sorted { $0.startDate < $1.startDate }
-            .prefix(4))
+        // Reading the store can take a while on a big calendar; the notch
+        // opens first and the events slide in.
+        let store = eventStore
+        eventQueue.async { [weak self] in
+            let now = Date()
+            guard let end = Calendar.current.date(byAdding: .day, value: 2,
+                                                  to: Calendar.current.startOfDay(for: now)) else { return }
+            let predicate = store.predicateForEvents(withStart: now, end: end, calendars: nil)
+            let upcoming = Array(store.events(matching: predicate)
+                .filter { !$0.isAllDay && $0.endDate > now }
+                .sorted { $0.startDate < $1.startDate }
+                .prefix(4))
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self, self.events.map(\.eventIdentifier) != upcoming.map(\.eventIdentifier) else { return }
+                    withAnimation(AppAppearanceController.shared.motion.spring) { self.events = upcoming }
+                }
+            }
+        }
     }
 
     // MARK: - Focus timer
@@ -507,7 +589,108 @@ final class NotchHitView: NSView {
     }
 }
 
-/// Hosts the open notch and reports the pointer leaving it.
+/// Takes the first click straight away: the panel never becomes key, and
+/// without this every button would need a click to wake it first.
+final class NotchHostingView: NSHostingView<AnyView> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+/// What the closed notch shows for a moment after a volume or brightness
+/// change.
+struct NotchHUD: Equatable {
+    enum Kind { case volume, brightness }
+    let kind: Kind
+    let level: Double
+    let muted: Bool
+
+    var symbol: String {
+        switch kind {
+        case .brightness: return level < 0.5 ? "sun.min.fill" : "sun.max.fill"
+        case .volume:
+            if muted || level <= 0.001 { return "speaker.slash.fill" }
+            return level < 0.34 ? "speaker.wave.1.fill" : level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill"
+        }
+    }
+}
+
+/// Listens to the default output device's volume and mute, and follows the
+/// default device when it changes. CoreAudio calls back only on a change,
+/// so it costs nothing while the volume sits still.
+final class NotchVolumeWatcher {
+    var onChange: ((Double, Bool) -> Void)?
+    private var device = AudioObjectID(kAudioObjectUnknown)
+    private var running = false
+    private let queue = DispatchQueue.main
+
+    private lazy var deviceListener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+        self?.rebind()
+    }
+    private lazy var volumeListener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+        self?.report()
+    }
+
+    private static var defaultDeviceAddress = AudioObjectPropertyAddress(
+        mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+        mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+    private static var volumeAddress = AudioObjectPropertyAddress(
+        mSelector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume,
+        mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
+    private static var muteAddress = AudioObjectPropertyAddress(
+        mSelector: kAudioDevicePropertyMute,
+        mScope: kAudioDevicePropertyScopeOutput, mElement: kAudioObjectPropertyElementMain)
+
+    func start() {
+        guard !running else { return }
+        running = true
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &Self.defaultDeviceAddress,
+                                            queue, deviceListener)
+        bind()
+    }
+
+    func stop() {
+        guard running else { return }
+        running = false
+        AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &Self.defaultDeviceAddress,
+                                               queue, deviceListener)
+        unbind()
+    }
+
+    private func rebind() {
+        unbind()
+        bind()
+    }
+
+    private func bind() {
+        var id = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &Self.defaultDeviceAddress,
+                                         0, nil, &size, &id) == noErr, id != kAudioObjectUnknown else { return }
+        device = id
+        AudioObjectAddPropertyListenerBlock(id, &Self.volumeAddress, queue, volumeListener)
+        AudioObjectAddPropertyListenerBlock(id, &Self.muteAddress, queue, volumeListener)
+    }
+
+    private func unbind() {
+        guard device != kAudioObjectUnknown else { return }
+        AudioObjectRemovePropertyListenerBlock(device, &Self.volumeAddress, queue, volumeListener)
+        AudioObjectRemovePropertyListenerBlock(device, &Self.muteAddress, queue, volumeListener)
+        device = AudioObjectID(kAudioObjectUnknown)
+    }
+
+    private func report() {
+        guard device != kAudioObjectUnknown else { return }
+        var volume = Float32(0)
+        var size = UInt32(MemoryLayout<Float32>.size)
+        AudioObjectGetPropertyData(device, &Self.volumeAddress, 0, nil, &size, &volume)
+        var mute = UInt32(0)
+        size = UInt32(MemoryLayout<UInt32>.size)
+        AudioObjectGetPropertyData(device, &Self.muteAddress, 0, nil, &size, &mute)
+        onChange?(Double(volume), mute != 0)
+    }
+}
+
+/// Hosts the open notch and reports the pointer leaving it. The pointer is
+/// usually already inside when the notch opens, so the area assumes it is.
 final class NotchTrackingView: NSView {
     var onEnter: (() -> Void)?
     var onExit: (() -> Void)?
@@ -515,7 +698,8 @@ final class NotchTrackingView: NSView {
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+        addTrackingArea(NSTrackingArea(rect: bounds,
+                                       options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .assumeInside],
                                        owner: self, userInfo: nil))
     }
 
