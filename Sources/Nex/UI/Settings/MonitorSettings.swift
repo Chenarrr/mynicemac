@@ -44,98 +44,98 @@ struct MonitorSettings: View {
     @AppStorage(DefaultsKey.monitorGraphBattery) private var graphBattery = true
 
     var body: some View {
-        Form {
-            Section(l10n.s.monitorMenuBarSection) {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.monitor), subtitle: SettingsPageSubtitles.pageSubtitle(.monitor)) {
+            NexSettingsGroup(l10n.s.monitorMenuBarSection) {
                 let appearanceStrings = FeatureStrings.menuBarAppearance(l10n.language)
                 let appearance = MenuBarMetricAppearance(
                     rawValue: Defaults.sanitizedMenuBarMetricAppearance(metricAppearance)
                 ) ?? .values
                 MenuBarMetricsPreview()
                     .padding(.vertical, 4)
-                Picker(appearanceStrings.label, selection: $metricAppearance) {
-                    Text(appearanceStrings.values).tag("values")
-                    Text(appearanceStrings.bars).tag("bars")
+                NexSettingsRow(appearanceStrings.label, icon: "app", subtitle: appearanceStrings.caption) {
+                    Picker("", selection: $metricAppearance) {
+                        Text(appearanceStrings.values).tag("values")
+                        Text(appearanceStrings.bars).tag("bars")
+                    }
+                        .labelsHidden()
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
-                Text(appearanceStrings.caption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if appearance == .bars {
                     MenuBarUsageBarSettings(strings: appearanceStrings)
                 } else {
-                    Toggle(l10n.s.monitorCombineTemperatures, isOn: $combineTemperatures)
-                    Text(l10n.s.monitorCombineTemperaturesCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexToggleRow(title: l10n.s.monitorCombineTemperatures, icon: "thermometer.medium", subtitle: l10n.s.monitorCombineTemperaturesCaption, isOn: $combineTemperatures)
                 }
-                Picker(l10n.s.menuBarSpacingLabel, selection: $metricSpacing) {
-                    Text(l10n.s.menuBarSpacingStandard).tag("standard")
-                    Text(l10n.s.menuBarSpacingCompact).tag("compact")
-                }
-                .pickerStyle(.segmented)
-                Picker(brandIconStrings.menuBarIconLabel, selection: $menuBarIconStyle) {
-                    ForEach(BlackHoleGlyph.idleStyles, id: \.self) { style in
-                        HStack(spacing: 6) {
-                            if let preview = BlackHoleGlyph.preview(style: style) {
-                                Image(nsImage: preview)
-                            }
-                            Text(menuBarIconName(style))
-                        }
-                        .tag(style)
+                NexSettingsRow(l10n.s.menuBarSpacingLabel, icon: "filemenu.and.selection") {
+                    Picker("", selection: $metricSpacing) {
+                        Text(l10n.s.menuBarSpacingStandard).tag("standard")
+                        Text(l10n.s.menuBarSpacingCompact).tag("compact")
                     }
+                        .labelsHidden()
+                    .pickerStyle(.segmented)
                 }
-                Toggle(brandIconStrings.tintToggle, isOn: $menuBarIconTinted)
-                Toggle(l10n.s.menuBarHideIconToggle, isOn: $hideIconWithMetrics)
-                Text(l10n.s.menuBarHideIconCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Toggle(l10n.s.monitorSeparateMenuBarMetrics, isOn: $separateMetrics)
+                NexSettingsRow(brandIconStrings.menuBarIconLabel, icon: "filemenu.and.selection") {
+                    Picker("", selection: $menuBarIconStyle) {
+                        ForEach(BlackHoleGlyph.idleStyles, id: \.self) { style in
+                            HStack(spacing: 6) {
+                                if let preview = BlackHoleGlyph.preview(style: style) {
+                                    Image(nsImage: preview)
+                                }
+                                Text(menuBarIconName(style))
+                            }
+                            .tag(style)
+                        }
+                    }
+                        .labelsHidden()
+                        .frame(width: 200)
+                }
+                NexToggleRow(title: brandIconStrings.tintToggle, icon: "app.badge", isOn: $menuBarIconTinted)
+                NexToggleRow(title: l10n.s.menuBarHideIconToggle, icon: "filemenu.and.selection", subtitle: l10n.s.menuBarHideIconCaption, isOn: $hideIconWithMetrics)
+                NexToggleRow(title: l10n.s.monitorSeparateMenuBarMetrics, icon: "filemenu.and.selection", isOn: $separateMetrics)
                 if appearance.allowsCombinedTemperatures {
-                    Text(l10n.s.monitorSeparateMenuBarMetricsCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(l10n.s.monitorSeparateMenuBarMetricsCaption)
                 }
                 MenuBarMetricOrderEditor()
-                Text(l10n.s.monitorMenuBarCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.monitorMenuBarCaption)
             }
-            Section {
-                Picker(l10n.s.monitorIntervalLabel, selection: $interval) {
-                    Text(l10n.s.monitorInterval1).tag(1)
-                    Text(l10n.s.monitorInterval2).tag(2)
-                    Text(l10n.s.monitorInterval5).tag(5)
-                }
-                Picker(l10n.s.temperatures, selection: $temperatureUnit) {
-                    Text("°C").tag(TemperatureUnit.celsius.rawValue)
-                    Text("°F").tag(TemperatureUnit.fahrenheit.rawValue)
-                }
-                .pickerStyle(.segmented)
-                if AppFeature.monitorMemory.isAvailable {
-                    Picker(l10n.s.monitorMemoryMetricLabel, selection: $memoryMetric) {
-                        Text(l10n.s.memoryMetricUsed).tag("used")
-                        Text(l10n.s.memoryMetricApp).tag("app")
+            NexSettingsGroup {
+                NexSettingsRow(l10n.s.monitorIntervalLabel, icon: "slider.horizontal.3") {
+                    Picker("", selection: $interval) {
+                        Text(l10n.s.monitorInterval1).tag(1)
+                        Text(l10n.s.monitorInterval2).tag(2)
+                        Text(l10n.s.monitorInterval5).tag(5)
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
+                }
+                NexSettingsRow(l10n.s.temperatures, icon: "thermometer.medium") {
+                    Picker("", selection: $temperatureUnit) {
+                        Text("°C").tag(TemperatureUnit.celsius.rawValue)
+                        Text("°F").tag(TemperatureUnit.fahrenheit.rawValue)
+                    }
+                        .labelsHidden()
                     .pickerStyle(.segmented)
+                }
+                if AppFeature.monitorMemory.isAvailable {
+                    NexSettingsRow(l10n.s.monitorMemoryMetricLabel, icon: "memorychip") {
+                        Picker("", selection: $memoryMetric) {
+                            Text(l10n.s.memoryMetricUsed).tag("used")
+                            Text(l10n.s.memoryMetricApp).tag("app")
+                        }
+                            .labelsHidden()
+                        .pickerStyle(.segmented)
+                    }
                 }
             }
             monitorAlertsSection
-            Section(l10n.s.monitorPanelSection) {
+            NexSettingsGroup(l10n.s.monitorPanelSection) {
                 MonitorPanelConfig()
-                Text(l10n.s.monitorPanelConfigHint)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.monitorPanelConfigHint)
             }
             if AppFeature.fanControl.isAvailable {
                 let fanStrings = FeatureStrings.fanControl(l10n.language)
-                Section {
-                    Toggle(fanStrings.showInPanel, isOn: $showFanControl)
-                    Text(fanStrings.settingsCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(l10n.s.betaFeatureWarning)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                NexSettingsGroup {
+                    NexToggleRow(title: fanStrings.showInPanel, icon: "rectangle.on.rectangle", subtitle: fanStrings.settingsCaption, isOn: $showFanControl)
+                    NexSettingsNote(l10n.s.betaFeatureWarning)
                 } header: {
                     HStack(spacing: 6) {
                         Text(fanStrings.title)
@@ -149,34 +149,31 @@ struct MonitorSettings: View {
                 }
                 .settingsSectionAnchor(.fanControl)
             }
-            Section(l10n.s.monitorGraphsSection) {
+            NexSettingsGroup(l10n.s.monitorGraphsSection) {
                 if AppFeature.monitorCPU.isAvailable {
-                    Toggle(l10n.s.monitorShowCPU, isOn: $graphCPU)
+                    NexToggleRow(title: l10n.s.monitorShowCPU, icon: "cpu", isOn: $graphCPU)
                 }
                 if AppFeature.monitorGPU.isAvailable {
-                    Toggle(l10n.s.monitorShowGPU, isOn: $graphGPU)
+                    NexToggleRow(title: l10n.s.monitorShowGPU, icon: "rectangle.connected.to.line.below", isOn: $graphGPU)
                 }
                 if AppFeature.monitorMemory.isAvailable {
-                    Toggle(l10n.s.monitorShowMemory, isOn: $graphMemory)
+                    NexToggleRow(title: l10n.s.monitorShowMemory, icon: "memorychip", isOn: $graphMemory)
                 }
                 if AppFeature.monitorNetwork.isAvailable {
-                    Toggle(l10n.s.monitorShowNetwork, isOn: $graphNetwork)
+                    NexToggleRow(title: l10n.s.monitorShowNetwork, icon: "network", isOn: $graphNetwork)
                 }
                 if AppFeature.monitorDisk.isAvailable {
-                    Toggle(l10n.s.diskSection, isOn: $graphDisk)
+                    NexToggleRow(title: l10n.s.diskSection, icon: "internaldrive", isOn: $graphDisk)
                 }
                 if AppFeature.monitorPower.isAvailable {
-                    Toggle(l10n.s.monitorShowPowerLabel, isOn: $graphPower)
+                    NexToggleRow(title: l10n.s.monitorShowPowerLabel, icon: "bolt", isOn: $graphPower)
                     if PowerSampler.hasInternalBattery {
-                        Toggle(l10n.s.batteryLabel, isOn: $graphBattery)
+                        NexToggleRow(title: l10n.s.batteryLabel, icon: "battery.75percent", isOn: $graphBattery)
                     }
                 }
-                Text(l10n.s.monitorGraphsCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(l10n.s.monitorGraphsCaption)
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             interval = Defaults.sanitizedMonitorInterval(interval)
             metricAppearance = Defaults.sanitizedMenuBarMetricAppearance(metricAppearance)
