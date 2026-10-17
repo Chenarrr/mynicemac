@@ -37,14 +37,12 @@ enum SettingsPageSubtitles {
             .lazy.flatMap(\.items).first { $0.page == page }?.title ?? ""
     }
 
-    /// Pages that draw their own header.
     /// Pages built on `NexSettingsPage`; every other page gets the shared
     /// header from the shell.
     static func drawsOwnHeader(_ page: SettingsPage) -> Bool {
         switch page {
-        case .notch, .quickSwitch, .keySounds, .batteryCare, .about, .releaseNotes, .desktop, .shelf,
-             .general, .energy, .mouse: true
-        default: false
+        case .features, .cleaner, .uninstaller, .homebrew, .media, .killProcess, .support: false
+        default: true
         }
     }
 
