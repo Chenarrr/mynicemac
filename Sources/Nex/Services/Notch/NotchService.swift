@@ -1,0 +1,524 @@
+import AppKit
+import Combine
+import EventKit
+import SwiftUI
+
+/// The notch as a control centre: a black island drawn over the camera
+/// housing that opens on hover into a row of modules (media, calendar,
+/// shelf, clipboard, system, focus timer, Claude), and carries live
+/// activities while closed.
+///
+/// At rest it costs nothing but a tracking area: the big panel ignores the
+/// mouse until the small hit window under the notch is entered, and the
+/// Now Playing poll only runs while something is shown that needs it.
+@MainActor
+final class NotchService: ObservableObject {
+    static let shared = NotchService()
+
+    @Published private(set) var isExpanded = false
+    @Published var activeModule: NotchModule = .home
+    @Published private(set) var geometry: NotchGeometry?
+    @Published private(set) var nowPlaying: RadialNowPlayingSnapshot?
+    @Published private(set) var isPlaying = false
+    @Published private(set) var artwork: NSImage?
+    @Published private(set) var events: [EKEvent] = []
+    @Published private(set) var calendarAccess: EKAuthorizationStatus = EKEventStore.authorizationStatus(for: .event)
+    @Published private(set) var focus: NotchFocusState
+    /// Bumped on every preference change, so the views re-read defaults.
+    @Published private(set) var preferencesRevision = 0
+    /// True while a drag is over the notch.
+    @Published private(set) var isDropTargeted = false
+
+    private var panel: NotchPanel?
+    private var hitWindow: NotchHitWindow?
+    private var collapseWork: DispatchWorkItem?
+    private var expandWork: DispatchWorkItem?
+    private var mediaTimer: Timer?
+    private var focusTimer: Timer?
+    private var outsideClickMonitor: Any?
+    private var observers: [NSObjectProtocol] = []
+    private var distributedObservers: [NSObjectProtocol] = []
+    private let eventStore = EKEventStore()
+    private var lastArtworkData: Data?
+
+    private init() {
+        let defaults = UserDefaults.standard
+        focus = NotchFocusState(
+            endsAt: defaults.object(forKey: DefaultsKey.notchFocusEndsAt) as? Date,
+            minutes: max(1, defaults.integer(forKey: DefaultsKey.notchFocusMinutes)),
+            sessionsToday: defaults.integer(forKey: DefaultsKey.notchFocusSessionsToday),
+            lastSessionDay: defaults.string(forKey: DefaultsKey.notchFocusLastDay) ?? "",
+            streak: defaults.integer(forKey: DefaultsKey.notchFocusStreak))
+    }
+
+    // MARK: - Preferences
+
+    var isEnabled: Bool {
+        AppFeature.notch.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.notchEnabled)
+    }
+
+    var background: NotchBackground {
+        NotchBackground(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchBackground) ?? "") ?? .glass
+    }
+
+    var modules: [NotchModule] {
+        let defaults = UserDefaults.standard
+        let hidden = NotchModuleOrder.hidden(defaults.string(forKey: DefaultsKey.notchHiddenModules))
+        return NotchModuleOrder.decode(defaults.string(forKey: DefaultsKey.notchModuleOrder))
+            .filter { !hidden.contains($0) && $0.isAvailable }
+    }
+
+    var showsMusicActivity: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.notchMusicActivity)
+    }
+
+    /// The closed notch only grows for an activity when there is one.
+    var hasLiveActivity: Bool {
+        (showsMusicActivity && isPlaying && nowPlaying != nil) || focus.endsAt != nil
+    }
+
+    func syncWithPreferences() {
+        preferencesRevision &+= 1
+        guard isEnabled else {
+            tearDown()
+            return
+        }
+        if panel == nil { build() }
+        reposition()
+        panel?.sharingType = UserDefaults.standard.bool(forKey: DefaultsKey.notchHideInCaptures) ? .none : .readOnly
+        hitWindow?.sharingType = panel?.sharingType ?? .readOnly
+        scheduleMediaPolling()
+        scheduleFocusTick()
+    }
+
+    // MARK: - Windows
+
+    private func build() {
+        let panel = NotchPanel()
+        let host = NSHostingView(rootView: NotchRootView().environmentObject(self))
+        host.sizingOptions = []
+        let container = NotchTrackingView(frame: .zero)
+        container.onExit = { [weak self] in self?.scheduleCollapse() }
+        container.onEnter = { [weak self] in self?.collapseWork?.cancel() }
+        container.addSubview(host)
+        host.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            host.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            host.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            host.topAnchor.constraint(equalTo: container.topAnchor),
+            host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        ])
+        panel.contentView = container
+        panel.ignoresMouseEvents = true
+        panel.orderFrontRegardless()
+        self.panel = panel
+
+        let hit = NotchHitWindow()
+        hit.hitView.onEnter = { [weak self] in self?.hoverBegan() }
+        hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
+        hit.hitView.onClick = { [weak self] in self?.expand() }
+        hit.hitView.onDragEnter = { [weak self] in
+            guard let self else { return }
+            self.isDropTargeted = true
+            if self.modules.contains(.shelf) { self.activeModule = .shelf }
+            self.expand()
+        }
+        hit.orderFrontRegardless()
+        hitWindow = hit
+
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                            object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reposition() }
+        })
+        observers.append(NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.panel?.orderFrontRegardless(); self?.hitWindow?.orderFrontRegardless() }
+        })
+        // Players announce track changes; refresh at once instead of
+        // waiting for the next poll.
+        let distributed = DistributedNotificationCenter.default()
+        for name in ["com.apple.Music.playerInfo", "com.spotify.client.PlaybackStateChanged",
+                     "com.apple.iTunes.playerInfo"] {
+            distributedObservers.append(distributed.addObserver(forName: Notification.Name(name),
+                                                                object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshNowPlaying() }
+            })
+        }
+        refreshNowPlaying()
+    }
+
+    private func tearDown() {
+        collapse(animated: false)
+        mediaTimer?.invalidate()
+        mediaTimer = nil
+        focusTimer?.invalidate()
+        focusTimer = nil
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        distributedObservers.forEach { DistributedNotificationCenter.default().removeObserver($0) }
+        observers = []
+        distributedObservers = []
+        panel?.orderOut(nil)
+        hitWindow?.orderOut(nil)
+        panel = nil
+        hitWindow = nil
+    }
+
+    private func reposition() {
+        let choice = NotchScreenChoice(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchScreen) ?? "") ?? .builtIn
+        guard let screen = NotchGeometry.screen(for: choice) else { return }
+        let geometry = NotchGeometry.resolve(for: screen)
+        self.geometry = geometry
+        let size = NotchMetrics.expandedSize
+        let frame = CGRect(x: geometry.screenFrame.midX - size.width / 2,
+                           y: geometry.screenFrame.maxY - size.height,
+                           width: size.width, height: size.height)
+        panel?.setFrame(frame, display: true)
+        updateHitFrame()
+    }
+
+    /// The hit window covers the closed notch, wings included while an
+    /// activity shows, plus a little slack below so a flick upward lands.
+    private func updateHitFrame() {
+        guard let geometry else { return }
+        let wing = hasLiveActivity ? NotchMetrics.activityWing : 0
+        let rect = geometry.notchRect.insetBy(dx: -wing - 6, dy: 0)
+        hitWindow?.setFrame(CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: rect.height + 4),
+                            display: false)
+    }
+
+    // MARK: - Open and close
+
+    private func hoverBegan() {
+        expandWork?.cancel()
+        let delay = UserDefaults.standard.double(forKey: DefaultsKey.notchHoverDelay)
+        guard delay > 0 else {
+            expand()
+            return
+        }
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.expand() }
+        }
+        expandWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    func expand() {
+        collapseWork?.cancel()
+        guard !isExpanded, let panel else { return }
+        if !modules.contains(activeModule) { activeModule = modules.first ?? .home }
+        panel.ignoresMouseEvents = false
+        if UserDefaults.standard.bool(forKey: DefaultsKey.notchHaptics) {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+        withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = true }
+        refreshNowPlaying()
+        refreshEvents()
+        updateMonitorNeeds()
+        scheduleMediaPolling()
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.collapse() }
+        }
+    }
+
+    func collapse(animated: Bool = true) {
+        collapseWork?.cancel()
+        isDropTargeted = false
+        guard isExpanded else { return }
+        panel?.ignoresMouseEvents = true
+        if animated {
+            withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = false }
+        } else {
+            isExpanded = false
+        }
+        if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
+        outsideClickMonitor = nil
+        SystemMonitor.shared.setMenuPanelNeeds(.none)
+        scheduleMediaPolling()
+    }
+
+    private func scheduleCollapse() {
+        collapseWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.collapse() }
+        }
+        collapseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+    }
+
+    func select(_ module: NotchModule) {
+        withAnimation(AppAppearanceController.shared.motion.spring) { activeModule = module }
+        updateMonitorNeeds()
+        if module == .calendar || module == .home { refreshEvents() }
+    }
+
+    func dropEnded() {
+        isDropTargeted = false
+    }
+
+    // MARK: - System readings
+
+    private func updateMonitorNeeds() {
+        guard isExpanded, activeModule == .home || activeModule == .system else {
+            SystemMonitor.shared.setMenuPanelNeeds(.none)
+            return
+        }
+        var needs = SystemMonitorPanelNeeds()
+        needs.cpu = true
+        needs.memory = true
+        needs.battery = true
+        needs.power = true
+        needs.peripheralBattery = true
+        needs.cpuTemperature = activeModule == .system
+        SystemMonitor.shared.setMenuPanelNeeds(needs)
+    }
+
+    // MARK: - Now Playing
+
+    /// Fast while open, slow while only the closed activity needs it, and
+    /// not at all otherwise.
+    /// ponytail: polls the out-of-process reader; a MediaRemote stream would
+    /// cost less if the 5 s idle poll ever shows up in energy readings.
+    private func scheduleMediaPolling() {
+        mediaTimer?.invalidate()
+        mediaTimer = nil
+        guard panel != nil else { return }
+        let interval: TimeInterval? = isExpanded ? 1.5 : (showsMusicActivity ? 5 : nil)
+        guard let interval else { return }
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshNowPlaying() }
+        }
+        timer.tolerance = interval / 4
+        RunLoop.main.add(timer, forMode: .common)
+        mediaTimer = timer
+    }
+
+    func refreshNowPlaying() {
+        RadialNowPlayingService.shared.fetchSession { [weak self] snapshot, playing in
+            MainActor.assumeIsolated { self?.apply(snapshot, playing: playing) }
+        }
+    }
+
+    private func apply(_ snapshot: RadialNowPlayingSnapshot?, playing: Bool) {
+        let hadActivity = hasLiveActivity
+        if nowPlaying != snapshot { nowPlaying = snapshot }
+        if isPlaying != playing { isPlaying = playing }
+        if snapshot?.artworkData != lastArtworkData {
+            lastArtworkData = snapshot?.artworkData
+            artwork = snapshot?.artworkData.flatMap(NSImage.init(data:))
+        }
+        if hadActivity != hasLiveActivity { updateHitFrame() }
+    }
+
+    func media(_ key: RadialMenuMediaKey) {
+        RadialMenuService.postMediaKey(key)
+        if key == .playPause {
+            withAnimation(AppAppearanceController.shared.motion.spring) { isPlaying.toggle() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            self?.refreshNowPlaying()
+        }
+    }
+
+    func openPlayer() {
+        guard let nowPlaying else { return }
+        RadialNowPlayingApplication.open(nowPlaying)
+        collapse()
+    }
+
+    // MARK: - Calendar
+
+    func requestCalendarAccess() {
+        eventStore.requestFullAccessToEvents { [weak self] _, _ in
+            Task { @MainActor in
+                self?.calendarAccess = EKEventStore.authorizationStatus(for: .event)
+                self?.refreshEvents()
+            }
+        }
+    }
+
+    private func refreshEvents() {
+        calendarAccess = EKEventStore.authorizationStatus(for: .event)
+        guard calendarAccess == .fullAccess else {
+            events = []
+            return
+        }
+        let now = Date()
+        guard let end = Calendar.current.date(byAdding: .day, value: 2, to: Calendar.current.startOfDay(for: now)) else { return }
+        let predicate = eventStore.predicateForEvents(withStart: now, end: end, calendars: nil)
+        events = Array(eventStore.events(matching: predicate)
+            .filter { !$0.isAllDay && $0.endDate > now }
+            .sorted { $0.startDate < $1.startDate }
+            .prefix(4))
+    }
+
+    // MARK: - Focus timer
+
+    func startFocus(minutes: Int? = nil) {
+        if let minutes { focus.minutes = minutes }
+        focus.endsAt = Date().addingTimeInterval(TimeInterval(focus.minutes * 60))
+        persistFocus()
+        scheduleFocusTick()
+        updateHitFrame()
+    }
+
+    func stopFocus() {
+        focus.endsAt = nil
+        persistFocus()
+        scheduleFocusTick()
+        updateHitFrame()
+    }
+
+    private func scheduleFocusTick() {
+        focusTimer?.invalidate()
+        focusTimer = nil
+        guard let endsAt = focus.endsAt else { return }
+        let remaining = endsAt.timeIntervalSinceNow
+        guard remaining > 0 else {
+            finishFocus()
+            return
+        }
+        let timer = Timer(fire: endsAt, interval: 0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.finishFocus() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        focusTimer = timer
+    }
+
+    private func finishFocus() {
+        focus.completeSession(at: Date())
+        persistFocus()
+        updateHitFrame()
+        Notifier.post(title: "Focus session done", body: "\(focus.sessionsToday) today · \(focus.streak) day streak")
+        NSSound(named: "Glass")?.play()
+    }
+
+    private func persistFocus() {
+        let defaults = UserDefaults.standard
+        defaults.set(focus.endsAt, forKey: DefaultsKey.notchFocusEndsAt)
+        defaults.set(focus.minutes, forKey: DefaultsKey.notchFocusMinutes)
+        defaults.set(focus.sessionsToday, forKey: DefaultsKey.notchFocusSessionsToday)
+        defaults.set(focus.lastSessionDay, forKey: DefaultsKey.notchFocusLastDay)
+        defaults.set(focus.streak, forKey: DefaultsKey.notchFocusStreak)
+    }
+
+    /// Puts the notch open on one module with a stand-in camera, for
+    /// `--snapshot` renders only.
+    func loadSnapshotPreview(module: NotchModule, expanded: Bool) {
+        geometry = NotchGeometry.resolve(screenFrame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+                                         visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 944),
+                                         safeAreaTop: 32,
+                                         leftArea: CGRect(x: 0, y: 950, width: 660, height: 32),
+                                         rightArea: CGRect(x: 852, y: 950, width: 660, height: 32))
+        nowPlaying = RadialNowPlayingSnapshot(title: "How to Get Cracked at Programming", artist: "The Coding Gopher",
+                                              album: nil, artworkData: nil, appBundleIdentifier: nil, appPID: nil)
+        isPlaying = true
+        activeModule = module
+        isExpanded = expanded
+    }
+
+    // MARK: - Clipboard and shelf
+
+    func paste(_ entry: ClipboardHistoryEntry) {
+        collapse()
+        ClipboardHistoryService.shared.copy(entry) { copied in
+            guard copied else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                ClipboardHistoryService.postPasteShortcut()
+            }
+        }
+    }
+
+    func acceptDrop(_ providers: [NSItemProvider]) -> Bool {
+        defer { isDropTargeted = false }
+        return ShelfService.shared.accept(providers: providers)
+    }
+}
+
+// MARK: - Windows
+
+/// The big transparent panel the open notch draws in. It never takes key
+/// status, so the app in front keeps typing focus.
+private final class NotchPanel: NSPanel {
+    init() {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                   backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        isMovable = false
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        acceptsMouseMovedEvents = true
+    }
+
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}
+
+/// A tiny window under the closed notch that only notices the pointer and
+/// drags; it is what wakes the notch up.
+private final class NotchHitWindow: NSPanel {
+    let hitView = NotchHitView(frame: .zero)
+
+    init() {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                   backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 4)
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        isReleasedWhenClosed = false
+        contentView = hitView
+    }
+
+    override var canBecomeKey: Bool { false }
+}
+
+final class NotchHitView: NSView {
+    var onEnter: (() -> Void)?
+    var onExit: (() -> Void)?
+    var onClick: (() -> Void)?
+    var onDragEnter: (() -> Void)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        registerForDraggedTypes([.fileURL, .URL, .string, .png, .tiff])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    override func mouseEntered(with event: NSEvent) { onEnter?() }
+    override func mouseExited(with event: NSEvent) { onExit?() }
+    override func mouseDown(with event: NSEvent) { onClick?() }
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        onDragEnter?()
+        return .copy
+    }
+}
+
+/// Hosts the open notch and reports the pointer leaving it.
+final class NotchTrackingView: NSView {
+    var onEnter: (() -> Void)?
+    var onExit: (() -> Void)?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    override func mouseEntered(with event: NSEvent) { onEnter?() }
+    override func mouseExited(with event: NSEvent) { onExit?() }
+}
