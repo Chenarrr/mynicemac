@@ -2,6 +2,47 @@
 
 ## [Unreleased]
 
+### 1.0.0
+
+- Nex starts its own versioning at 1.0.0; updates, links and the Homebrew
+  formula point at github.com/Chenarrr/mynicemac.
+
+### Design
+
+- Liquid Glass is on by default on macOS 26. Settings › General adds
+  Corners, Density, Surfaces (clear, glass, solid) and Animations (off, fast,
+  standard); every card, panel and hand-picked radius follows them, and
+  Reduce Motion and Reduce Transparency always win.
+- Panel numbers roll to their new value; switches give a light tap on a
+  Force Touch trackpad.
+
+### Menu bar
+
+- Every Nex icon behaves the same: click for its panel, right-click for its
+  own actions, Settings, Hide from Menu Bar and Quit. The Claude icon opens
+  the full usage panel instead of only refreshing.
+
+### Claude
+
+- The usage endpoint rate-limits hard; Nex now asks at most once a minute,
+  backs off on a 429 (Retry-After, else 2 doubling to 15 minutes) and keeps
+  the last reading on screen instead of an error.
+- A notification when Claude Code finishes a turn or waits for you, with the
+  project and the start of the reply; clicking it brings the terminal back.
+  Nex adds two hooks to ~/.claude/settings.json (the original is kept as
+  settings.json.before-nex) and removes them when switched off.
+
+### Passwords
+
+- Choose the source: Bitwarden, Bitwarden EU, your own Vaultwarden, 1Password
+  (through its CLI, each use approved in 1Password) or Apple Passwords, which
+  the shortcut opens since other apps cannot read it.
+
+### Nexpad
+
+- Nexpad lives in Sources/Nexpad; its own updater and update page are gone,
+  Nex updates it.
+
 ### Key remapping: layers and actions
 
 - A key can do something else when pressed on its own, with Shift, or with
