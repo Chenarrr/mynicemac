@@ -1,15 +1,15 @@
 # Homebrew cask for Nex. Copy to Casks/nex.rb in a tap repo named
-# NexDevKRD/homebrew-nex, then:  brew install --cask NexDevKRD/nex/nex
+# Chenarrr/homebrew-nex, then:  brew install --cask Chenarrr/nex/nex
 # Tools/release.sh prints the version and sha256 to paste below.
 # Needs the release assets to be publicly downloadable.
 cask "nex" do
-  version "0.23.5"
+  version "1.0.0"
   sha256 "REPLACE_WITH_SHA256_FROM_RELEASE"
 
-  url "https://github.com/NexDevKRD/mynicemac/releases/download/v#{version}/Nex-#{version}.dmg"
+  url "https://github.com/Chenarrr/mynicemac/releases/download/v#{version}/Nex-#{version}.dmg"
   name "Nex"
   desc "Menu bar utility replacing a dozen paid Mac apps"
-  homepage "https://github.com/NexDevKRD/mynicemac"
+  homepage "https://github.com/Chenarrr/mynicemac"
 
   livecheck do
     url :url

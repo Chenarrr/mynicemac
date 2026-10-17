@@ -1,7 +1,7 @@
 #!/bin/bash
 # Packages build/stage/Nex.app as a notarized, stapled DMG plus a SHA-256 file.
 #
-#   ./build.sh && Tools/release.sh 0.23.5
+#   ./build.sh && Tools/release.sh 1.0.0
 #
 # Notarization needs a Developer ID build and a notarytool keychain profile:
 #   xcrun notarytool store-credentials nex-notary --apple-id … --team-id … --password <app-specific>
