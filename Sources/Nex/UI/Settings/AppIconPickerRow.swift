@@ -9,19 +9,12 @@ struct AppIconPickerRow: View {
     private var variant: AppIconVariant { AppIconVariant(rawValue: variantRaw) ?? .standard }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(strings.appIconLabel)
-                Spacer()
-                HStack(spacing: 10) {
-                    ForEach(AppIconVariant.allCases) { option in
-                        iconButton(option)
-                    }
+        NexSettingsRow(strings.appIconLabel, icon: "app.badge", subtitle: strings.appIconCaption) {
+            HStack(spacing: 10) {
+                ForEach(AppIconVariant.allCases) { option in
+                    iconButton(option)
                 }
             }
-            Text(strings.appIconCaption)
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
         .onChange(of: variantRaw) { _, _ in
             AppIconVariant.apply(variant)
