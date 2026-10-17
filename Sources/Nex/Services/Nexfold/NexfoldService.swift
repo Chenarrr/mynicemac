@@ -162,7 +162,8 @@ final class NexfoldService: ObservableObject {
             startDisplayLink()
         }
 
-        monitor.setRate(isPreviewing || isActive || phase == .armed ? .active : .idle)
+        let farFromStart = angle > Self.effect.startAngle + 40
+        monitor.setRate(isPreviewing || isActive || phase == .armed ? .active : (farFromStart ? .resting : .idle))
     }
 
     // MARK: Warm-up
