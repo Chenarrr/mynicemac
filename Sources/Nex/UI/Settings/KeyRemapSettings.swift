@@ -40,7 +40,7 @@ struct KeyRemapSettings: View {
                     Spacer()
                     Toggle("", isOn: $enabled)
                         .labelsHidden()
-                        .toggleStyle(.switch)
+                        .toggleStyle(.nexSwitch)
                         .onChange(of: enabled) { _, _ in
                             KeyRemapService.shared.syncWithPreferences()
                         }
