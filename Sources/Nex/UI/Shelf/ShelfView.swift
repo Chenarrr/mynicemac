@@ -47,14 +47,14 @@ struct ShelfView: View {
         .frame(width: Self.panelWidth)
         .background(
             ZStack {
-                HUDBackdrop(cornerRadius: 18)
+                HUDBackdrop(cornerRadius: NexRadius.scaled(18))
                 if brandWatermark { brandWatermarkLayer }
             }
         )
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(isDropTargeted ? Color.accentColor : Color.white.opacity(0.12),
+            RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
+                .strokeBorder(isDropTargeted ? Theme.accent : Color.white.opacity(0.12),
                               lineWidth: isDropTargeted ? 2 : 1)
         )
         .overlay(alignment: .topLeading) {
@@ -133,19 +133,19 @@ struct ShelfView: View {
                 .frame(width: 30, height: 30)
                 .background(
                     Circle().fill(shelf.isPinned
-                                  ? Color.accentColor.opacity(pinButtonHovered ? 0.30 : 0.20)
+                                  ? Theme.accent.opacity(pinButtonHovered ? 0.30 : 0.20)
                                   : Color.white.opacity(pinButtonHovered ? 0.18 : 0.11))
                 )
                 .overlay(
                     Circle().strokeBorder(shelf.isPinned
-                                          ? Color.accentColor.opacity(0.65)
+                                          ? Theme.accent.opacity(0.65)
                                           : Color.white.opacity(pinButtonHovered ? 0.75 : 0.32),
                                           lineWidth: 1)
                 )
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(shelf.isPinned ? Color.accentColor : Color.secondary)
+        .buttonStyle(.nexPress)
+        .foregroundStyle(shelf.isPinned ? Theme.accent : Color.secondary)
         .onHover { pinButtonHovered = $0 }
         .help(shelf.isPinned ? l10n.s.shelfUnpin : l10n.s.shelfPin)
         .accessibilityLabel(shelf.isPinned ? l10n.s.shelfUnpin : l10n.s.shelfPin)
@@ -166,7 +166,7 @@ struct ShelfView: View {
                 )
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
         .onHover { closeButtonHovered = $0 }
         .help(dismissHelp ?? l10n.s.menuClose)
@@ -191,11 +191,11 @@ struct ShelfView: View {
         let enabled = shelf.hasFilesForActions
         let hovered = shareButtonHovered && enabled
         return Button(action: shareAction) {
-            footerButtonFace(systemImage: "square.and.arrow.up", tint: .accentColor, hovered: hovered)
+            footerButtonFace(systemImage: "square.and.arrow.up", tint: Theme.accent, hovered: hovered)
                 .background(ShelfSharePickerAnchor(anchor: shareAnchor))
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(hovered ? Color.accentColor : Color.secondary)
+        .buttonStyle(.nexPress)
+        .foregroundStyle(hovered ? Theme.accent : Color.secondary)
         .opacity(enabled ? 1 : 0.4)
         .onHover { shareButtonHovered = $0 }
         .disabled(!enabled)
@@ -209,7 +209,7 @@ struct ShelfView: View {
                              tint: .red,
                              hovered: clearButtonHovered)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .foregroundStyle(clearButtonHovered ? Color.red.opacity(0.82) : Color.secondary)
         .onHover { clearButtonHovered = $0 }
         .help(shelf.selection.isEmpty ? l10n.s.shelfClearAll : l10n.s.shelfRemoveSelected)
@@ -253,7 +253,7 @@ struct ShelfView: View {
     }
 
     private var emptyState: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
             .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
             .foregroundStyle(.secondary.opacity(0.4))
             .frame(height: Self.tileAreaHeight)
