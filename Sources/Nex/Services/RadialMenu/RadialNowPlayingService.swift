@@ -40,6 +40,14 @@ final class RadialNowPlayingService {
         }
     }
 
+    /// The current session, paused or playing, without touching the
+    /// wheel's own state.
+    func fetchSession(completion: @escaping (RadialNowPlayingSnapshot?, Bool) -> Void) {
+        bridge.fetchSession { snapshot, isPlaying in
+            DispatchQueue.main.async { completion(snapshot, isPlaying) }
+        }
+    }
+
     func presentDetails(at anchor: CGPoint) {
         switch state {
         case let .playing(snapshot):
@@ -301,11 +309,17 @@ private final class MediaRemoteNowPlayingBridge {
     private static let replyTimeout: TimeInterval = 2.0
 
     func fetch(completion: @escaping (RadialNowPlayingSnapshot?) -> Void) {
+        fetchSession { snapshot, isPlaying in completion(isPlaying ? snapshot : nil) }
+    }
+
+    /// The session whether it is playing or paused, for surfaces that keep
+    /// showing a paused track (the notch).
+    func fetchSession(completion: @escaping (RadialNowPlayingSnapshot?, Bool) -> Void) {
         guard let script = Bundle.main.url(forResource: "now-playing", withExtension: "pl"),
               let library = Bundle.main.privateFrameworksURL?
                 .appendingPathComponent("libNexNowPlaying.dylib"),
               FileManager.default.fileExists(atPath: library.path) else {
-            completion(nil)
+            completion(nil, false)
             return
         }
         queue.async {
@@ -314,15 +328,15 @@ private final class MediaRemoteNowPlayingBridge {
                                                   maxOutputBytes: RadialNowPlayingSupport.maximumAdapterReplyBytes)
             guard result.status == 0, !result.timedOut,
                   let reply = RadialNowPlayingSupport.adapterReply(from: result.output) else {
-                completion(nil)
+                completion(nil, false)
                 return
             }
             let isPlaying = RadialNowPlayingSupport.playbackIsActive(
                 remoteIsPlaying: reply.isPlaying, info: reply.info)
             completion(RadialNowPlayingSupport.snapshot(info: reply.info,
-                                                        isPlaying: isPlaying,
+                                                        isPlaying: true,
                                                         appBundleIdentifier: reply.displayID,
-                                                        appPID: reply.pid))
+                                                        appPID: reply.pid), isPlaying)
         }
     }
 }
