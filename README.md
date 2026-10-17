@@ -7,7 +7,7 @@ One menu bar icon doing the job of a dozen paid Mac apps. Runs entirely on your 
 Download the notarized DMG from the Releases page and drag Nex to Applications, or:
 
 ```sh
-brew install --cask NexDevKRD/nex/nex     # once the tap is published (Tools/homebrew/nex.rb)
+brew install --cask Chenarrr/nex/nex     # once the tap is published (Tools/homebrew/nex.rb)
 ```
 
 ## Build
@@ -30,13 +30,17 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 
 | | |
 |---|---|
-| **Look** | Your accent colour everywhere, your choice of menu bar icon, light/dark |
+| **Look** | Liquid Glass on macOS 26, your accent colour everywhere, corners, density, glass strength and animation speed, light/dark |
 | **Desktop** | Nexwall living wallpapers, Nexfold lid fold (the screen hinges over the desktop as you close the lid, on Macs with a hinge sensor), Nexpad app grid, window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
 | **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments, mirroring, main display, rotation where the display offers it, colour profiles, automatic brightness, every reported mode, forced HiDPI, virtual displays, a live window of any display (PiP) |
 | **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, key remapping on a picture of each keyboard: per-keyboard Shift / Alt Gr symbols, text, shortcuts, app launch, UK ISO preset, keyd export for Linux |
 | **Clipboard** | History with previews, pinned entries, notes typed by hand, text snippets, file shelf |
 | **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
-| **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage, Bitwarden/Vaultwarden passwords with fill-in |
+| **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage with a notification when Claude Code finishes or needs you, passwords from Bitwarden, your own Vaultwarden or 1Password (Apple Passwords opens on the shortcut) |
+
+## Menu bar
+
+Click an icon for its panel, right-click for its Settings, Hide and Quit.
 
 ## Automation
 
