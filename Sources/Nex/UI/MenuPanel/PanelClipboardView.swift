@@ -46,7 +46,7 @@ struct PanelClipboardView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.uninstallerCancel)
         }
     }
@@ -55,7 +55,7 @@ struct PanelClipboardView: View {
         VStack(alignment: .leading, spacing: 7) {
             Toggle(text.enable, isOn: $enabled)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.system(size: 12, weight: .medium))
                 .onChange(of: enabled) { _, _ in
                     ClipboardHistoryService.shared.syncWithPreferences()
                 }
@@ -65,7 +65,7 @@ struct PanelClipboardView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if enabled, shortcutEnabled {
                 Text("\(text.shortcut): \(shortcut.displayString)")
-                    .font(.system(size: 9.5, weight: .medium, design: .rounded))
+                    .font(.system(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(.tertiary)
             }
             HStack(spacing: 6) {
@@ -147,7 +147,7 @@ struct PanelClipboardView: View {
 
     private func emptyState(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 10.5))
+            .font(.system(size: 11))
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .frame(height: 72)
@@ -168,7 +168,7 @@ struct PanelClipboardView: View {
             // ignores the line limit, so a long entry paints over the rows
             // below it. The history window shows the full, selectable text.
             Text(entry.preview)
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .lineLimit(3)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -198,7 +198,7 @@ struct PanelClipboardView: View {
                         .frame(maxWidth: 110, maxHeight: 40)
                         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                     Text(entry.fileNames.first ?? entry.preview)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .lineLimit(2)
                         .truncationMode(.middle)
                 }
@@ -211,7 +211,7 @@ struct PanelClipboardView: View {
                     Text(entry.filePaths.count == 1
                          ? (entry.fileNames.first ?? entry.preview)
                          : String(format: text.fileCountFormat, entry.filePaths.count))
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .lineLimit(2)
                         .truncationMode(.middle)
                 }
@@ -224,12 +224,12 @@ struct PanelClipboardView: View {
         VStack(alignment: .leading, spacing: 7) {
             if entry.isPinned {
                 Label(text.pinned, systemImage: "pin.fill")
-                    .font(.system(size: 9.5, weight: .bold))
-                    .foregroundStyle(Color.accentColor)
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(Theme.accent)
             }
             if entry.remote == true {
                 Label("Universal Clipboard", systemImage: "iphone.and.arrow.forward")
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(.secondary)
             }
             entryPreview(entry)
@@ -288,7 +288,7 @@ struct PanelClipboardView: View {
                 .help(text.delete)
                 Spacer()
                 Text(entry.copiedAt, style: .time)
-                    .font(.system(size: 9.5))
+                    .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
             }
         }
