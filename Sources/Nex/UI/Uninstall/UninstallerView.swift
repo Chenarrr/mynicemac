@@ -47,17 +47,17 @@ struct UninstallerView: View {
     private var emptyState: some View {
         VStack(spacing: 20) {
             Spacer()
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
                 .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [9, 7]))
-                .foregroundStyle(dropTargeted ? Color.accentColor : Color.secondary.opacity(0.35))
+                .foregroundStyle(dropTargeted ? Theme.accent : Color.secondary.opacity(0.35))
                 .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(dropTargeted ? Color.accentColor.opacity(0.06) : Color.clear)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
+                        .fill(dropTargeted ? Theme.accent.opacity(0.06) : Color.clear)
                 )
                 .frame(width: 360, height: 200)
                 .overlay(
                     VStack(spacing: 12) {
-                        BrandMark(width: 40, tint: dropTargeted ? Color.accentColor : .secondary)
+                        BrandMark(width: 40, tint: dropTargeted ? Theme.accent : .secondary)
                         Text(l10n.s.uninstallerDropTitle)
                             .font(.system(size: 16, weight: .semibold))
                         Text(l10n.s.uninstallerDropSubtitle)
@@ -155,7 +155,7 @@ struct UninstallerView: View {
             Button { uninstaller.reset() } label: {
                 Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .disabled(uninstaller.isRemovingWithHomebrew)
         }
         .padding(16)
@@ -167,7 +167,7 @@ struct UninstallerView: View {
             Image(nsImage: AppIconCache.icon(forPath: item.url.path))
                 .resizable().frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.name).font(.system(size: 12.5)).lineLimit(1).truncationMode(.middle)
+                Text(item.name).font(.system(size: 13)).lineLimit(1).truncationMode(.middle)
                 HStack(spacing: 5) {
                     if item.confidence == .related {
                         Label(l10n.s.cleanerOptionalSection, systemImage: "questionmark.circle")
@@ -178,7 +178,7 @@ struct UninstallerView: View {
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
             }
             Spacer()
             Button {
@@ -186,11 +186,11 @@ struct UninstallerView: View {
             } label: {
                 Image(systemName: "folder")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.cleanerRevealInFinder)
             .accessibilityLabel(l10n.s.cleanerRevealInFinder)
             Text(Self.byteString(item.size))
-                .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                .font(.system(size: 12)).foregroundStyle(.secondary)
                 .monospacedDigit()
         }
         .padding(.vertical, 2)
