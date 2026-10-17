@@ -42,7 +42,7 @@ struct WindowEdgeSnapZonePicker: View {
                             .fill(Color.primary.opacity(0.045))
                     )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .disabled(disabledZones.isEmpty)
             .opacity(disabledZones.isEmpty ? 0.35 : 1)
             .help(resetTitle)
@@ -95,15 +95,15 @@ struct WindowEdgeSnapZonePicker: View {
             ZStack {
                 RoundedRectangle(cornerRadius: compact ? 5 : 7, style: .continuous)
                     .fill(selected
-                        ? Color.accentColor.opacity(hovered ? 0.2 : 0.13)
+                        ? Theme.accent.opacity(hovered ? 0.2 : 0.13)
                         : Color.primary.opacity(hovered ? 0.065 : 0.025))
                 RoundedRectangle(cornerRadius: compact ? 5 : 7, style: .continuous)
                     .strokeBorder(selected
-                        ? Color.accentColor.opacity(hovered ? 0.65 : 0.42)
+                        ? Theme.accent.opacity(hovered ? 0.65 : 0.42)
                         : Color.primary.opacity(hovered ? 0.2 : 0.09))
                 Image(systemName: zone.action.symbolName)
                     .font(.system(size: compact ? 10 : 13, weight: .semibold))
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.45))
+                    .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.45))
             }
             .overlay(alignment: .topTrailing) {
                 if !selected {
@@ -115,7 +115,7 @@ struct WindowEdgeSnapZonePicker: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: compact ? 5 : 7, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .onHover { inside in
             withAnimation(.easeInOut(duration: 0.1)) {
                 hoveredZone = inside ? zone : (hoveredZone == zone ? nil : hoveredZone)
@@ -168,18 +168,18 @@ struct WindowGestureModifierPicker: View {
                     Text(choice.symbol)
                         .font(.system(size: compact ? 12 : 14, weight: .semibold, design: .rounded))
                         .frame(width: compact ? 25 : 30, height: compact ? 22 : 25)
-                        .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                        .foregroundStyle(selected ? Theme.accent : Color.secondary)
                         .background(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(selected ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.045))
+                                .fill(selected ? Theme.accent.opacity(0.14) : Color.primary.opacity(0.045))
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .stroke(selected ? Color.accentColor.opacity(0.45) : Color.primary.opacity(0.1),
+                                .stroke(selected ? Theme.accent.opacity(0.45) : Color.primary.opacity(0.1),
                                         lineWidth: 1)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .disabled(selected && !canRemove(choice.modifier))
                 .help(choice.name)
                 .accessibilityLabel(choice.name)
@@ -252,11 +252,11 @@ struct WindowGestureHints: View {
                     ? "arrow.up.and.down.and.arrow.left.and.right"
                     : "arrow.up.left.and.arrow.down.right")
                 .font(.system(size: compact ? 10 : 11, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
                 .frame(width: compact ? 15 : 17, height: compact ? 15 : 17)
                 .accessibilityHidden(true)
             Text(text)
-                .font(compact ? .system(size: 9.5, weight: .medium) : .caption)
+                .font(compact ? .system(size: 10, weight: .medium) : .caption)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
