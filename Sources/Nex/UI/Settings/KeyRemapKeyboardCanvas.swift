@@ -52,7 +52,7 @@ struct KeyRemapKeyboardCanvas: View {
         .aspectRatio(CGFloat(size.width) / CGFloat(size.height), contentMode: .fit)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .fill(Color.primary.opacity(0.035))
         )
         .padding(.horizontal, 4)
@@ -92,7 +92,7 @@ struct KeyRemapKeyboardCanvas: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 3)
                         .padding(.vertical, 1)
-                        .background(Capsule().fill(Color.accentColor))
+                        .background(Capsule().fill(Theme.accent))
                         .padding(2)
                 }
             }
@@ -108,7 +108,7 @@ struct KeyRemapKeyboardCanvas: View {
                                   lineWidth: isSelected || isPressed ? 1.5 : 1)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .disabled(!remappable)
         .help(remappable ? capHelp(key, destination: destination, binding: binding) : notRemappableLabel)
         .accessibilityLabel(capHelp(key, destination: destination, binding: binding))
@@ -131,7 +131,7 @@ struct KeyRemapKeyboardCanvas: View {
         .font(.system(size: max(7, unit * 0.24), weight: .semibold, design: .rounded))
         .lineLimit(1)
         .minimumScaleFactor(0.5)
-        .foregroundStyle(Color.accentColor)
+        .foregroundStyle(Theme.accent)
         .padding(.horizontal, 3)
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -158,22 +158,22 @@ struct KeyRemapKeyboardCanvas: View {
 
     private func legendColor(remappable: Bool, selected: Bool, remapped: Bool) -> Color {
         if !remappable { return Color.secondary.opacity(0.4) }
-        if selected || remapped { return Color.accentColor }
+        if selected || remapped { return Theme.accent }
         return Color.primary.opacity(0.8)
     }
 
     private func fill(remappable: Bool, selected: Bool, remapped: Bool, pressed: Bool) -> Color {
         if !remappable { return Color.primary.opacity(0.02) }
-        if selected { return Color.accentColor.opacity(0.22) }
-        if pressed { return Color.accentColor.opacity(0.3) }
-        if remapped { return Color.accentColor.opacity(0.1) }
+        if selected { return Theme.accent.opacity(0.22) }
+        if pressed { return Theme.accent.opacity(0.3) }
+        if remapped { return Theme.accent.opacity(0.1) }
         return Color.primary.opacity(0.06)
     }
 
     private func border(remappable: Bool, selected: Bool, remapped: Bool, pressed: Bool) -> Color {
         if !remappable { return Color.primary.opacity(0.05) }
-        if selected || pressed { return Color.accentColor.opacity(0.7) }
-        if remapped { return Color.accentColor.opacity(0.4) }
+        if selected || pressed { return Theme.accent.opacity(0.7) }
+        if remapped { return Theme.accent.opacity(0.4) }
         return Color.primary.opacity(0.12)
     }
 }
