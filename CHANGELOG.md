@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+### New features
+
+- **Notch.** The notch opens on hover into music, a calendar week with the
+  next events, a shelf for dropped files, recent clips, system rings, a
+  focus timer with a day streak and Claude usage. While closed it shows
+  the playing track's artwork and a waveform, or the timer, beside the
+  camera. Liquid Glass or solid, with tint, gradient, bottom edge and depth
+  sliders; every module can be hidden and reordered. Works on screens
+  without a notch too.
+- **Quick Switch.** Press the middle mouse button or tap right ⌘ and type:
+  a first letter, initials, or letters in order. Tapping the same letter
+  cycles. Ranking learns from every switch; apps that are not running open
+  too. List, row or fan layout, and your own letter per app.
+- **Battery Care.** Stop charging at a limit, sail a few percent below it,
+  run on battery while plugged in, top up once, pause when the battery is
+  warm. A small root tool with a four-command sudoers rule does the
+  switching; charging is handed back on quit.
+- **Typing Sounds.** Six synthesized mechanical switch types with their own
+  voice for keys, space, return, delete and modifiers.
+- **Clipboard.** Each clip knows its type and the app it came from;
+  screenshots are searchable by the text in them; chips and `@link`,
+  `@image`, `@color`, `@code` or `@safari` filter the list; ⌃⌘1 to ⌃⌘9 paste.
+- **Settings.** Every page opens with a large title and a one-line summary;
+  the new pages use rows of icon, title, description and control.
+
 ### 1.0.0
 
 - Nex starts its own versioning at 1.0.0; updates, links and the Homebrew
