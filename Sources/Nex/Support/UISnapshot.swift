@@ -1,0 +1,54 @@
+import AppKit
+import SwiftUI
+
+/// `Nex --snapshot <folder>` draws the main surfaces into PNGs, light and
+/// dark, without touching the screen: a way to review the design without a
+/// screen recording grant. Nothing is started, nothing is saved.
+enum UISnapshot {
+    static func runIfRequestedAndExit() {
+        let args = CommandLine.arguments
+        guard let index = args.firstIndex(of: "--snapshot"), args.indices.contains(index + 1) else { return }
+        let folder = URL(fileURLWithPath: args[index + 1], isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        MainActor.assumeIsolated {
+            ClaudeUsageStore.shared.loadSnapshotPreview()
+            for (name, appearance) in [("dark", NSAppearance.Name.darkAqua), ("light", .aqua)] {
+                NSApp.appearance = NSAppearance(named: appearance)
+                let dark = name == "dark"
+                for section in PanelSectionID.allCases {
+                    MenuPanelFocus.shared.focus(section)
+                    render(AccentTinted { MenuPanelView() }, size: nil, dark: dark,
+                           to: folder.appendingPathComponent("panel-\(section.rawValue)-\(name).png"))
+                }
+                render(ClaudePopoverView(), size: nil, dark: dark, to: folder.appendingPathComponent("claude-\(name).png"))
+                render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
+                       to: folder.appendingPathComponent("settings-\(name).png"))
+            }
+        }
+        exit(0)
+    }
+
+    /// Lays the view out in an off-screen window, lets one run loop turn pass
+    /// so lists and forms settle, then copies the window's backing store.
+    @MainActor
+    private static func render<V: View>(_ view: V, size: NSSize?, dark: Bool, to url: URL) {
+        let host = NSHostingView(rootView: view)
+        let fitting = size ?? host.fittingSize
+        host.frame = NSRect(origin: .zero, size: NSSize(width: max(fitting.width, 1), height: max(fitting.height, 1)))
+        let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isOpaque = true
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.backgroundColor = dark ? NSColor(white: 0.14, alpha: 1) : NSColor(white: 0.94, alpha: 1)
+        window.contentView = host
+        window.setFrameOrigin(NSPoint(x: -10_000, y: -10_000))
+        window.orderFrontRegardless()
+        for _ in 0..<6 { RunLoop.current.run(until: Date().addingTimeInterval(0.15)) }
+        host.layoutSubtreeIfNeeded()
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        window.orderOut(nil)
+    }
+}
