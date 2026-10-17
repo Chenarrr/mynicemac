@@ -121,6 +121,10 @@ extension AppFeature {
         // and the Metal pass only exist while the lid is actually moving.
         case .nexfold:
             return .periodic
+        // Two tracking areas at rest; the Now Playing read runs every few
+        // seconds only while a music activity can show.
+        case .notch:
+            return .periodic
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(

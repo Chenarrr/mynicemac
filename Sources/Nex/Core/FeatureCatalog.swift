@@ -38,6 +38,8 @@ enum AppFeature: String, CaseIterable {
     case nexwall
     // The display folds over the desktop as the lid closes, on the hinge sensor
     case nexfold
+    // The notch as a control centre: media, calendar, shelf, clipboard and live activities
+    case notch
 }
 
 /// Hub sections, in display order.
@@ -125,7 +127,7 @@ extension AppFeature {
             return .monitor
         case .claudeUsage, .nexpad:
             return .tools
-        case .nexwall, .nexfold:
+        case .nexwall, .nexfold, .notch:
             return .energyDisplay
         }
     }
@@ -136,6 +138,7 @@ extension AppFeature {
         case .nexpad: return "square.grid.3x3.fill"
         case .nexwall: return "play.rectangle.on.rectangle.fill"
         case .nexfold: return "laptopcomputer"
+        case .notch: return "rectangle.topthird.inset.filled"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -223,6 +226,7 @@ extension AppFeature {
         // UserDefaults, so installing it is what counts as engaging it.
         case .nexwall: return []
         case .nexfold: return [DefaultsKey.nexfoldEnabled]
+        case .notch: return [DefaultsKey.notchEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -277,7 +281,7 @@ extension AppFeature {
     /// monitor only notifies when an alert is on, and so on).
     var permissions: [AppPermission] {
         switch self {
-        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall,
+        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch,
              // Remapping goes through the system's own key mapping table, not
              // through an event tap, so it asks for nothing.
              .keyRemap:
