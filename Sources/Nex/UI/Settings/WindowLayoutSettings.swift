@@ -39,36 +39,34 @@ struct WindowLayoutSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(text.showInPanel, isOn: $showInPanel)
-                Text(text.caption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.windowLayout), subtitle: SettingsPageSubtitles.pageSubtitle(.windowLayout)) {
+            NexSettingsGroup {
+                NexToggleRow(title: text.showInPanel, icon: "rectangle.on.rectangle", subtitle: text.caption, isOn: $showInPanel)
                 Label(text.permissionCaption, systemImage: "hand.raised")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             if !permissions.accessibility {
-                Section(l10n.s.permissionRequired) {
+                NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
                 }
             }
 
-            Section(text.gestureSection) {
-                Toggle(text.edgeSnapEnable, isOn: $edgeSnapEnabled)
+            NexSettingsGroup(text.gestureSection) {
+                NexToggleRow(title: text.edgeSnapEnable, icon: "text.alignleft", subtitle: text.edgeSnapCaption, isOn: $edgeSnapEnabled)
                     .onChange(of: edgeSnapEnabled) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()
                     }
-                Text(text.edgeSnapCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Picker("How close to an edge counts", selection: $edgeSnapDistance) {
-                    ForEach(WindowEdgeSnapSupport.distanceChoices, id: \.self) { distance in
-                        Text("\(WindowEdgeSnapSupport.distanceTitle(distance)) · \(Int(distance)) pt")
-                            .tag(Double(distance))
+                NexSettingsRow("How close to an edge counts", icon: "xmark.circle") {
+                    Picker("", selection: $edgeSnapDistance) {
+                        ForEach(WindowEdgeSnapSupport.distanceChoices, id: \.self) { distance in
+                            Text("\(WindowEdgeSnapSupport.distanceTitle(distance)) · \(Int(distance)) pt")
+                                .tag(Double(distance))
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
                 }
                 WindowEdgeSnapZonePicker(disabledZonesStorage: $edgeSnapDisabledZones,
                                          text: text,
@@ -83,9 +81,7 @@ struct WindowLayoutSettings: View {
                         .font(.caption)
                         .foregroundStyle(.orange)
                     if edgeSnapEnabled {
-                        Text(text.edgeSnapWaitingForSystem)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(text.edgeSnapWaitingForSystem)
                     }
                     Button(text.edgeSnapOpenSystemSettings) {
                         NSWorkspace.shared.open(WindowEdgeSnapSupport.desktopAndDockSettingsURL)
@@ -93,13 +89,10 @@ struct WindowLayoutSettings: View {
                     .controlSize(.small)
                 }
                 Divider()
-                Toggle(text.gestureEnable, isOn: $gestureEnabled)
+                NexToggleRow(title: text.gestureEnable, icon: "text.alignleft", subtitle: text.gestureCaption, isOn: $gestureEnabled)
                     .onChange(of: gestureEnabled) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()
                     }
-                Text(text.gestureCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if gestureEnabled {
                     WindowGestureModifierPicker(storageValue: $gestureModifiers,
                                                 title: text.gestureModifiers)
@@ -109,26 +102,25 @@ struct WindowLayoutSettings: View {
                     WindowGestureHints(modifierStorage: gestureModifiers,
                                        moveText: text.gestureMove,
                                        resizeText: text.gestureResize)
-                    Text(text.gestureResizeHint)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Toggle(text.gestureRaiseWindow, isOn: $gestureRaiseWindow)
+                    NexSettingsNote(text.gestureResizeHint)
+                    NexToggleRow(title: text.gestureRaiseWindow, icon: "macwindow", isOn: $gestureRaiseWindow)
                 }
             }
 
-            Section("Window zoom") {
-                Picker("Zoom animation", selection: $zoomDuration) {
-                    ForEach(WindowMaximizer.zoomDurationChoices, id: \.self) { duration in
-                        Text(WindowMaximizer.zoomDurationTitle(duration)).tag(duration)
+            NexSettingsGroup("Window zoom") {
+                NexSettingsRow("Zoom animation", icon: "wand.and.stars", subtitle: "How long a window takes to grow when its title bar is double-clicked.") {
+                    Picker("", selection: $zoomDuration) {
+                        ForEach(WindowMaximizer.zoomDurationChoices, id: \.self) { duration in
+                            Text(WindowMaximizer.zoomDurationTitle(duration)).tag(duration)
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
                 }
-                Text("How long a window takes to grow when its title bar is double-clicked.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
-            Section("Todo mode") {
-                Toggle("Keep one app beside everything else", isOn: $todoEnabled)
+            NexSettingsGroup("Todo mode") {
+                NexToggleRow(title: "Keep one app beside everything else", icon: "app", isOn: $todoEnabled)
                     .onChange(of: todoEnabled) { _, _ in service.applyTodoPlacement() }
                 AppBundleList(title: "The todo app",
                               caption: "It keeps the strip; every other window is placed in what is left.",
@@ -137,32 +129,41 @@ struct WindowLayoutSettings: View {
                               bundleIDs: todoApp.isEmpty ? [] : [todoApp],
                               onAdd: { todoApp = $0; service.applyTodoPlacement() },
                               onRemove: { _ in todoApp = "" })
-                Picker("The strip sits on the", selection: $todoSide) {
-                    ForEach(WindowLayoutTodoSide.allCases) { side in
-                        Text(side.title).tag(side.rawValue)
+                NexSettingsRow("The strip sits on the", icon: "slider.horizontal.3") {
+                    Picker("", selection: $todoSide) {
+                        ForEach(WindowLayoutTodoSide.allCases) { side in
+                            Text(side.title).tag(side.rawValue)
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
+                    .onChange(of: todoSide) { _, _ in service.applyTodoPlacement() }
                 }
-                .onChange(of: todoSide) { _, _ in service.applyTodoPlacement() }
-                Picker("And takes", selection: $todoWidth) {
-                    ForEach([0.15, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5], id: \.self) { fraction in
-                        Text("\(Int((fraction * 100).rounded()))% of the screen").tag(fraction)
+                NexSettingsRow("And takes", icon: "slider.horizontal.3", subtitle: "Rectangle's todo mode: a list or a notes window down one side, all day, with every layout placed in the rest of the screen.") {
+                    Picker("", selection: $todoWidth) {
+                        ForEach([0.15, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5], id: \.self) { fraction in
+                            Text("\(Int((fraction * 100).rounded()))% of the screen").tag(fraction)
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
+                    .onChange(of: todoWidth) { _, _ in service.applyTodoPlacement() }
                 }
-                .onChange(of: todoWidth) { _, _ in service.applyTodoPlacement() }
-                Text("Rectangle's todo mode: a list or a notes window down one side, all day, with every layout placed in the rest of the screen.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
-            Section("Ignored apps") {
+            NexSettingsGroup("Ignored apps") {
                 WindowLayoutIgnoredAppsList()
             }
 
-            Section("Pressing a shortcut again") {
-                Picker("The same shortcut twice", selection: $repeatBehavior) {
-                    ForEach(WindowLayoutRepeatBehavior.allCases) { behavior in
-                        Text(behavior.title).tag(behavior.rawValue)
+            NexSettingsGroup("Pressing a shortcut again") {
+                NexSettingsRow("The same shortcut twice", icon: "keyboard") {
+                    Picker("", selection: $repeatBehavior) {
+                        ForEach(WindowLayoutRepeatBehavior.allCases) { behavior in
+                            Text(behavior.title).tag(behavior.rawValue)
+                        }
                     }
+                        .labelsHidden()
+                        .frame(width: 200)
                 }
                 Text(WindowLayoutRepeatBehavior(rawValue: repeatBehavior)?.detail
                      ?? WindowLayoutRepeatBehavior.fallback.detail)
@@ -170,34 +171,25 @@ struct WindowLayoutSettings: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section(text.gapsSection) {
+            NexSettingsGroup(text.gapsSection) {
                 gapPicker(text.windowGap, selection: $windowGap)
                 gapPicker(text.screenGap, selection: $screenGap)
-                Text(text.gapsCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(text.gapsCaption)
             }
 
-            Section(text.shortcuts) {
-                Toggle(text.shortcuts, isOn: $shortcutsEnabled)
+            NexSettingsGroup(text.shortcuts) {
+                NexToggleRow(title: text.shortcuts, icon: "keyboard", subtitle: text.shortcutsCaption, isOn: $shortcutsEnabled)
                     .onChange(of: shortcutsEnabled) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()
                     }
-                Text(text.shortcutsCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if !service.failedShortcutActions.isEmpty {
-                    Text(l10n.s.shortcutUnavailable)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                 }
                 Divider()
                 Toggle(WindowDirectionalStrings.localized(l10n.language).title,
                        isOn: $directionalEnabled)
                     .onChange(of: directionalEnabled) { _, _ in service.syncWithPreferences() }
-                Text(WindowDirectionalStrings.localized(l10n.language).caption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(WindowDirectionalStrings.localized(l10n.language).caption)
                 if directionalEnabled {
                     ShortcutRecorderButton(shortcut: directionalShortcut,
                                            // Editable without Accessibility,
@@ -208,24 +200,19 @@ struct WindowLayoutSettings: View {
                                            captureAction: saveDirectionalShortcut)
                         .frame(width: 108)
                     if service.directionalShortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                 }
             }
 
-            Section {
-                Toggle(l10n.s.dockClickCycleWindows, isOn: $dockClickCycleWindows)
+            NexSettingsGroup {
+                NexToggleRow(title: l10n.s.dockClickCycleWindows, icon: "cursorarrow.click", subtitle: l10n.s.dockClickCycleWindowsCaption, isOn: $dockClickCycleWindows)
                     .onChange(of: dockClickCycleWindows) { _, _ in
                         DockClickService.shared.syncWithPreferences()
                     }
-                Text(l10n.s.dockClickCycleWindowsCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
-            Section(text.halves) {
+            NexSettingsGroup(text.halves) {
                 actionRow(.leftHalf)
                 actionRow(.rightHalf)
                 actionRow(.topHalf)
@@ -233,7 +220,7 @@ struct WindowLayoutSettings: View {
                 actionRow(.centerHalf)
             }
 
-            Section(text.thirds) {
+            NexSettingsGroup(text.thirds) {
                 actionRow(.leftThird)
                 actionRow(.centerThird)
                 actionRow(.rightThird)
@@ -243,7 +230,7 @@ struct WindowLayoutSettings: View {
             }
 
             // ponytail: English only, like the rest of what this fork adds.
-            Section("Fourths") {
+            NexSettingsGroup("Fourths") {
                 actionRow(.firstFourth)
                 actionRow(.secondFourth)
                 actionRow(.thirdFourth)
@@ -252,7 +239,7 @@ struct WindowLayoutSettings: View {
                 actionRow(.lastThreeFourths)
             }
 
-            Section("Size and move") {
+            NexSettingsGroup("Size and move") {
                 actionRow(.maximizeHeight)
                 actionRow(.larger)
                 actionRow(.smaller)
@@ -262,7 +249,7 @@ struct WindowLayoutSettings: View {
                 actionRow(.moveRight)
             }
 
-            Section(text.sixths) {
+            NexSettingsGroup(text.sixths) {
                 actionRow(.topLeftSixth)
                 actionRow(.topCenterSixth)
                 actionRow(.topRightSixth)
@@ -271,15 +258,15 @@ struct WindowLayoutSettings: View {
                 actionRow(.bottomRightSixth)
             }
 
-            Section(text.corners) {
+            NexSettingsGroup(text.corners) {
                 actionRow(.topLeft)
                 actionRow(.topRight)
                 actionRow(.bottomLeft)
                 actionRow(.bottomRight)
             }
 
-            Section("Menu bar") {
-                Toggle("Show a layout menu in the menu bar", isOn: $menuBarItem)
+            NexSettingsGroup("Menu bar") {
+                NexToggleRow(title: "Show a layout menu in the menu bar", icon: "menubar.rectangle", isOn: $menuBarItem)
                     .onChange(of: menuBarItem) { _, _ in service.syncWithPreferences() }
                 Text("Every layout with its shortcut, your saved layouts, and a way to save the front window as one.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -287,7 +274,7 @@ struct WindowLayoutSettings: View {
 
             WindowLayoutCustomSection()
 
-            Section(text.other) {
+            NexSettingsGroup(text.other) {
                 actionRow(.maximize)
                 actionRow(.marginMaximize)
                 actionRow(.fullScreen)
@@ -302,7 +289,6 @@ struct WindowLayoutSettings: View {
                 }
             }
         }
-        .formStyle(.grouped)
         .onAppear { refreshSystemTilingState() }
         .onReceive(NotificationCenter.default.publisher(
             for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -323,12 +309,16 @@ struct WindowLayoutSettings: View {
     /// The gaps take effect on the next placement — the engine reads them
     /// per apply — so the pickers need no service sync.
     private func gapPicker(_ title: String, selection: Binding<Int>) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(WindowLayoutGaps.presets, id: \.self) { value in
-                Text(gapPresetTitle(value)).tag(value)
+        NexSettingsRow(title, icon: "slider.horizontal.3") {
+            Picker("", selection: selection) {
+                ForEach(WindowLayoutGaps.presets, id: \.self) { value in
+                    Text(gapPresetTitle(value)).tag(value)
+                }
             }
+                .labelsHidden()
+                .frame(width: 200)
+            .pickerStyle(.menu)
         }
-        .pickerStyle(.menu)
     }
 
     private func gapPresetTitle(_ value: Int) -> String {
@@ -503,13 +493,9 @@ private struct WindowLayoutActionRow: View {
                 .disabled(!shortcutEnabled || shortcut == action.defaultShortcut)
             }
             if let errorText {
-                Text(errorText)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+                NexSettingsNote(errorText, color: .orange)
             } else if isRecording {
-                Text(ShortcutRecordingCaption.text(l10n.s, canClear: true))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                NexSettingsNote(ShortcutRecordingCaption.text(l10n.s, canClear: true))
             }
         }
         .onChange(of: l10n.language) { _, _ in errorText = nil }
@@ -556,7 +542,7 @@ struct WindowLayoutCustomSection: View {
     @State private var message: String?
 
     var body: some View {
-        Section("Your layouts") {
+        NexSettingsGroup("Your layouts") {
             ForEach(service.customLayouts) { layout in
                 HStack(spacing: 8) {
                     Image(systemName: "star").foregroundStyle(.secondary).frame(width: 16)
