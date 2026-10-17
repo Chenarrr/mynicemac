@@ -80,7 +80,7 @@ struct KillProcessView: View {
                 } label: {
                     Image(systemName: "arrow.clockwise").foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(strings.refreshTooltip)
             }
 
@@ -134,8 +134,8 @@ struct KillProcessView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
-        .font(.system(size: 10.5, weight: .semibold))
+        .buttonStyle(.nexPress)
+        .font(.system(size: 11, weight: .semibold))
         .foregroundStyle(.secondary)
     }
 
@@ -183,14 +183,14 @@ struct KillProcessView: View {
                 .resizable().frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
-                    Text(entry.name).font(.system(size: 12.5)).lineLimit(1).truncationMode(.middle)
+                    Text(entry.name).font(.system(size: 13)).lineLimit(1).truncationMode(.middle)
                     if entry.groupedCount > 1 {
                         Text(String(format: strings.processCountFormat, entry.groupedCount))
                             .font(.system(size: 10)).foregroundStyle(.tertiary)
                     }
                 }
                 Text(entry.path)
-                    .font(.system(size: 10.5)).foregroundStyle(.tertiary)
+                    .font(.system(size: 11)).foregroundStyle(.tertiary)
                     .lineLimit(1).truncationMode(.head)
             }
             Spacer()
