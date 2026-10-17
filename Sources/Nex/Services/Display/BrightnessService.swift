@@ -1734,6 +1734,13 @@ final class BrightnessService: ObservableObject {
                 if pendingLevels[id] == nil { systemWritesInFlight.remove(id) }
                 stateLock.unlock()
             }
+            if writeSucceeded {
+                // The notch shows the level too, whether or not the OSD does.
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: .nexBrightnessDidChange, object: nil,
+                                                    userInfo: ["level": value])
+                }
+            }
             if writeSucceeded, let osdLevel {
                 DispatchQueue.main.async { [weak self] in
                     guard let self, self.running,
@@ -2167,4 +2174,10 @@ private enum DisplayConfigurationBridge {
               let pointer = dlsym(coreGraphicsHandle, "CGSConfigureDisplayEnabled") else { return nil }
         return unsafeBitCast(pointer, to: ConfigureEnabledFn.self)
     }()
+}
+
+extension Notification.Name {
+    /// Posted on the main thread after a display's brightness was written;
+    /// `userInfo["level"]` is the new level, 0...1.
+    static let nexBrightnessDidChange = Notification.Name("com.nex.brightnessDidChange")
 }
