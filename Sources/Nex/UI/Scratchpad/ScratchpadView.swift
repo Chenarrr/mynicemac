@@ -27,14 +27,14 @@ struct ScratchpadView: View {
         .frame(minWidth: 280, minHeight: 220)
         .background {
             ZStack {
-                HUDBackdrop(cornerRadius: 14)
+                HUDBackdrop(cornerRadius: NexRadius.scaled(14))
                 Color(nsColor: .windowBackgroundColor)
                     .opacity(ScratchpadSupport.sanitizedBackgroundOpacity(backgroundOpacity))
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
         )
         .overlay(ScratchpadResizeOverlay())
@@ -100,7 +100,7 @@ struct ScratchpadView: View {
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .disabled(!service.canCreatePad)
             .help(service.canCreatePad
                 ? text.newPad
@@ -158,7 +158,7 @@ struct ScratchpadView: View {
                             .frame(width: 14, height: 14)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.nexPress)
                     .help(text.closePad)
                     .accessibilityLabel(text.closePad)
                 }
@@ -170,11 +170,11 @@ struct ScratchpadView: View {
                 .foregroundStyle(selected ? Color.primary : Color.secondary)
                 .background {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(selected ? Color.accentColor.opacity(0.16) : Color.clear)
+                        .fill(selected ? Theme.accent.opacity(0.16) : Color.clear)
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .onHover { hovering in
             if hovering {
                 hoveredPadID = pad.id
@@ -248,8 +248,8 @@ struct ScratchpadView: View {
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(service.isPinned ? Color.accentColor : Color.secondary)
+            .buttonStyle(.nexPress)
+            .foregroundStyle(service.isPinned ? Theme.accent : Color.secondary)
             .help(service.isPinned ? text.closeOnClickOutside : text.keepOpen)
             .accessibilityLabel(service.isPinned ? text.closeOnClickOutside : text.keepOpen)
             Button {
@@ -261,7 +261,7 @@ struct ScratchpadView: View {
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.menuClose)
             .accessibilityLabel(l10n.s.menuClose)
         }
@@ -307,7 +307,7 @@ struct ScratchpadView: View {
         HStack(spacing: 12) {
             footerButton(service.isPreviewing ? "pencil" : "eye",
                          service.isPreviewing ? text.editText : text.previewFormatting,
-                         tint: service.isPreviewing ? .accentColor : nil) {
+                         tint: service.isPreviewing ? Theme.accent : nil) {
                 service.togglePreview()
             }
             footerButton(copied ? "checkmark" : "doc.on.doc",
@@ -345,7 +345,7 @@ struct ScratchpadView: View {
                 .frame(width: 26, height: 26)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .help(label)
         .accessibilityLabel(label)
     }
