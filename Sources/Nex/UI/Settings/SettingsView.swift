@@ -68,9 +68,19 @@ struct SettingsView: View {
             // real space it was actually given for normal layout, and ~zero
             // when asked for an unconstrained ideal size, breaking the chain.
             GeometryReader { geometry in
-                detail
-                    .settingsSectionFocus(for: router.page)
-                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                VStack(spacing: 0) {
+                    if !SettingsPageSubtitles.drawsOwnHeader(router.page), let title = pageTitle {
+                        SettingsPageHeader(title: title, subtitle: SettingsPageSubtitles.subtitle(for: router.page))
+                            .id(router.page)
+                            .transition(.opacity)
+                    }
+                    detail
+                        .settingsSectionFocus(for: router.page)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .animation(AppAppearanceController.shared.motion.spring, value: router.page)
             }
         }
         .navigationSplitViewStyle(.balanced)
@@ -120,6 +130,11 @@ struct SettingsView: View {
                         placement: .sidebar,
                         prompt: l10n.s.settingsSearchPlaceholder)
 #endif
+    }
+
+    /// The sidebar's own name for the page, so title and sidebar always agree.
+    private var pageTitle: String? {
+        sidebarSections.lazy.flatMap(\.items).first { $0.page == router.page }?.title
     }
 
     private var hasSearchQuery: Bool {
