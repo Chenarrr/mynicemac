@@ -666,96 +666,107 @@ struct EnergySettings: View {
     @AppStorage(DefaultsKey.keepAwakeMouseJiggleInterval) private var keepAwakeMouseJiggleInterval = 5
 
     var body: some View {
-        Form {
+        NexSettingsPage(title: SettingsPageSubtitles.title(.energy), subtitle: SettingsPageSubtitles.pageSubtitle(.energy)) {
             if AppFeature.keepAwake.isAvailable {
-                Section(l10n.s.sessionSection) {
-                    Picker(l10n.s.defaultDurationLabel, selection: $defaultDuration) {
-                        Text(l10n.s.minutes15).tag(15)
-                        Text(l10n.s.minutes30).tag(30)
-                        Text(l10n.s.hour1).tag(60)
-                        Text(l10n.s.hours2).tag(120)
-                        Text(l10n.s.hours4).tag(240)
-                        Text(l10n.s.hours8).tag(480)
-                        Text(l10n.s.indefinite).tag(0)
+                NexSettingsGroup(l10n.s.sessionSection) {
+                    NexSettingsRow(l10n.s.defaultDurationLabel, icon: "timer") {
+                        Picker("", selection: $defaultDuration) {
+                            Text(l10n.s.minutes15).tag(15)
+                            Text(l10n.s.minutes30).tag(30)
+                            Text(l10n.s.hour1).tag(60)
+                            Text(l10n.s.hours2).tag(120)
+                            Text(l10n.s.hours4).tag(240)
+                            Text(l10n.s.hours8).tag(480)
+                            Text(l10n.s.indefinite).tag(0)
+                        }
+                        .labelsHidden()
+                        .frame(width: 160)
                     }
                     SettingsToggleWithCaption(title: l10n.s.keepAwakeAutoStart,
                                               caption: l10n.s.keepAwakeAutoStartCaption,
+                                              icon: "power",
                                               isOn: $keepAwakeAutoStart)
                     SettingsToggleWithCaption(title: l10n.s.keepAwakeRightClickToggle,
                                               caption: l10n.s.keepAwakeRightClickToggleCaption,
+                                              icon: "cursorarrow.click.2",
                                               isOn: $keepAwakeRightClickToggle)
                     // The countdown is a Keep Awake session readout, so it sits
                     // with the session options. Under the General page's menu
                     // bar section the label gave no clue which time it meant.
-                    Toggle(l10n.s.showCountdown, isOn: $showCountdown)
+                    NexToggleRow(title: l10n.s.showCountdown, icon: "clock", isOn: $showCountdown)
                     SettingsToggleWithCaption(title: displaySleepStrings.allowDisplaySleep,
                                               caption: displaySleepStrings.allowDisplaySleepCaption,
+                                              icon: "display",
                                               isOn: $keepAwakeAllowDisplaySleep)
                 }
                 .settingsSectionAnchor(.keepAwake)
-                Section(automationStrings.automationSection) {
+                NexSettingsGroup(automationStrings.automationSection) {
                     SettingsCaptionText(automationStrings.automationCaption)
                     KeepAwakeAutomationEditor()
-                }
-                Section {
+                        .nexGroupInset()
                     SettingsToggleWithCaption(title: automationStrings.pauseWhenLockedToggle,
                                               caption: automationStrings.pauseWhenLockedCaption,
+                                              icon: "lock",
                                               isOn: $keepAwakePauseWhenLocked)
                 }
                 if PowerSampler.hasInternalBattery {
-                    Section(l10n.s.batteryProtectionSection) {
-                        Picker(l10n.s.batteryDisableBelow, selection: $batteryLimit) {
-                            Text(l10n.s.batteryNever).tag(0)
-                            Text("5%").tag(5)
-                            Text("10%").tag(10)
-                            Text("15%").tag(15)
-                            Text("20%").tag(20)
+                    NexSettingsGroup(l10n.s.batteryProtectionSection) {
+                        NexSettingsRow(l10n.s.batteryDisableBelow, icon: "battery.25percent",
+                                       subtitle: l10n.s.batteryProtectionCaption) {
+                            NexSegmented(options: [(0, l10n.s.batteryNever), (5, "5%"), (10, "10%"),
+                                                   (15, "15%"), (20, "20%")],
+                                         selection: $batteryLimit)
                         }
-                        SettingsCaptionText(l10n.s.batteryProtectionCaption)
                     }
                 }
-                Section(l10n.s.keepAwakeTitle) {
+                NexSettingsGroup(l10n.s.keepAwakeTitle) {
                     KeepAwakeIconPicker(iconValue: $keepAwakeActiveIcon,
                                         tintValue: $keepAwakeIconTint)
+                        .nexGroupInset()
                     SettingsToggleWithCaption(title: l10n.s.keepAwakeMouseJiggle,
                                               caption: l10n.s.keepAwakeMouseJiggleCaption,
+                                              icon: "computermouse",
                                               isOn: $keepAwakeMouseJiggle)
                     if keepAwakeMouseJiggle {
-                        Picker(l10n.s.keepAwakeMouseJiggleInterval, selection: $keepAwakeMouseJiggleInterval) {
-                            ForEach(Defaults.allowedKeepAwakeMouseJiggleIntervals, id: \.self) { minutes in
-                                Text(KeepAwakeMouseJiggleIntervalPicker.label(for: minutes)).tag(minutes)
+                        NexSettingsRow(l10n.s.keepAwakeMouseJiggleInterval, icon: "arrow.left.and.right") {
+                            Picker("", selection: $keepAwakeMouseJiggleInterval) {
+                                ForEach(Defaults.allowedKeepAwakeMouseJiggleIntervals, id: \.self) { minutes in
+                                    Text(KeepAwakeMouseJiggleIntervalPicker.label(for: minutes)).tag(minutes)
+                                }
                             }
+                            .labelsHidden()
+                            .frame(width: 160)
                         }
                         if !permissions.accessibility {
                             PermissionRow(kind: .accessibility)
+                                .nexGroupInset()
                         }
                     }
                 }
-                Section(l10n.s.clamshellSection) {
+                NexSettingsGroup(l10n.s.clamshellSection) {
                     SettingsToggleWithCaption(
                         title: l10n.s.clamshellTitle,
                         caption: FeatureStrings.keepAwakeClamshell(l10n.language).caption,
+                        icon: "laptopcomputer",
                         isOn: $awake.clamshellPreferred
                     )
                     .disabled(awake.clamshellSetupInProgress)
-                    Toggle(FeatureStrings.keepAwakeClamshell(l10n.language).hotkeyToggle, isOn: $closedLidHotkey)
+                    NexToggleRow(title: FeatureStrings.keepAwakeClamshell(l10n.language).hotkeyToggle,
+                                 icon: "keyboard", isOn: $closedLidHotkey)
                         .onChange(of: closedLidHotkey) { _, _ in awake.syncWithPreferences() }
                     if awake.clamshellSetupInProgress {
-                        Text(l10n.s.configuring)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        NexSettingsNote(l10n.s.configuring)
                     } else if awake.clamshellSetupFailed {
-                        Text(l10n.s.sudoersFailed)
-                            .font(.caption)
-                            .foregroundStyle(.red)
+                        NexSettingsNote(l10n.s.sudoersFailed, color: .red)
                     }
                 }
             }
             if AppFeature.brightness.isAvailable {
                 let strings = FeatureStrings.brightness(l10n.language)
-                Section(strings.pageTitle) {
+                NexSettingsGroup(strings.pageTitle) {
                     SettingsToggleWithCaption(title: strings.enable,
                                               caption: strings.enableCaption,
+                                              icon: "sun.max",
                                               isOn: $brightnessEnabled)
                         .onChange(of: brightnessEnabled) { _, _ in
                             BrightnessService.shared.syncWithPreferences()
@@ -766,6 +777,7 @@ struct EnergySettings: View {
                         } else {
                             ForEach(brightness.displays) { display in
                                 brightnessRow(display)
+                                    .nexGroupInset()
                             }
                         }
                         if let failure = brightness.displayControlFailure {
@@ -774,6 +786,7 @@ struct EnergySettings: View {
                         }
                         SettingsToggleWithCaption(title: strings.keysToggle,
                                                   caption: strings.keysCaption,
+                                                  icon: "keyboard",
                                                   isOn: $brightnessKeysEnabled)
                             .onChange(of: brightnessKeysEnabled) { _, isOn in
                                 if isOn { Permissions.shared.requestAccessibility() }
@@ -782,6 +795,7 @@ struct EnergySettings: View {
                         if brightness.brightnessOSDSupported {
                             SettingsToggleWithCaption(title: strings.osdToggle,
                                                       caption: strings.osdCaption,
+                                                      icon: "rectangle.inset.filled",
                                                       isOn: $brightnessOSDEnabled)
                                 .onChange(of: brightnessOSDEnabled) { _, isOn in
                                     if isOn { Permissions.shared.requestAccessibility() }
@@ -791,6 +805,7 @@ struct EnergySettings: View {
                         if (brightnessKeysEnabled || brightnessOSDEnabled),
                            !permissions.accessibility {
                             PermissionRow(kind: .accessibility)
+                                .nexGroupInset()
                         }
                         SettingsCaptionText(strings.externalCaption)
                     }
@@ -798,21 +813,25 @@ struct EnergySettings: View {
                 .settingsSectionAnchor(.brightness)
             }
             if AppFeature.extraBrightness.isAvailable {
-                Section(l10n.s.extraBrightnessName) {
+                NexSettingsGroup(l10n.s.extraBrightnessName) {
                     if extraBrightness.supported {
-                        Toggle(l10n.s.extraBrightnessName, isOn: $extraBrightnessEnabled)
+                        SettingsToggleWithCaption(title: l10n.s.extraBrightnessName,
+                                                  caption: l10n.s.extraBrightnessCaption,
+                                                  icon: "sun.max.fill",
+                                                  isOn: $extraBrightnessEnabled)
                             .onChange(of: extraBrightnessEnabled) { _, _ in
                                 ExtraBrightnessService.shared.syncWithPreferences()
                             }
-                        SettingsCaptionText(l10n.s.extraBrightnessCaption)
                         if extraBrightnessEnabled {
-                            HStack {
-                                Text(l10n.s.extraBrightnessLevelLabel)
-                                Slider(value: extraBrightnessLevelBinding, in: 10...100, step: 5)
-                                Text("\(extraBrightnessLevel)%")
-                                    .font(.system(.body, design: .monospaced))
-                                    .foregroundStyle(.secondary)
-                                    .frame(width: 52, alignment: .trailing)
+                            NexSettingsRow(l10n.s.extraBrightnessLevelLabel, icon: "slider.horizontal.3") {
+                                HStack(spacing: 12) {
+                                    Slider(value: extraBrightnessLevelBinding, in: 10...100, step: 5)
+                                        .frame(width: 200)
+                                    Text("\(extraBrightnessLevel)%")
+                                        .font(.system(size: 13, weight: .medium).monospacedDigit())
+                                        .frame(width: 44, alignment: .trailing)
+                                        .contentTransition(.numericText())
+                                }
                             }
                         }
                     } else {
@@ -823,10 +842,11 @@ struct EnergySettings: View {
             }
             if AppFeature.bluetoothSleep.isAvailable {
                 let strings = FeatureStrings.bluetoothSleep(l10n.language)
-                Section(strings.pageTitle) {
+                NexSettingsGroup(strings.pageTitle) {
                     if BluetoothSleepService.isSupported {
                         SettingsToggleWithCaption(title: strings.enable,
                                                   caption: strings.enableCaption,
+                                                  icon: "wave.3.right.circle",
                                                   isOn: $bluetoothSleepEnabled)
                             .onChange(of: bluetoothSleepEnabled) { _, _ in
                                 BluetoothSleepService.shared.syncWithPreferences()
@@ -834,6 +854,7 @@ struct EnergySettings: View {
                         if bluetoothSleepEnabled {
                             SettingsToggleWithCaption(title: strings.restoreToggle,
                                                       caption: strings.restoreCaption,
+                                                      icon: "sunrise",
                                                       isOn: $bluetoothSleepRestoreOnWake)
                         }
                     } else {
@@ -843,7 +864,6 @@ struct EnergySettings: View {
                 .settingsSectionAnchor(.bluetoothSleep)
             }
         }
-        .formStyle(.grouped)
         .onAppear {
             defaultDuration = Defaults.sanitizedDefaultDuration(defaultDuration)
             batteryLimit = Defaults.sanitizedBatteryLimit(batteryLimit)
@@ -1834,6 +1854,7 @@ struct SupportSettings: View {
 
 // MARK: - Shared settings rows
 
+/// A grey line of explanation, inset like a row inside a card.
 private struct SettingsCaptionText: View {
     let text: String
 
@@ -1842,27 +1863,19 @@ private struct SettingsCaptionText: View {
     }
 
     var body: some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
+        NexSettingsNote(text)
     }
 }
 
+/// A switch row with its explanation underneath.
 private struct SettingsToggleWithCaption: View {
     let title: String
     let caption: String
+    var icon = "switch.2"
     @Binding var isOn: Bool
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                SettingsCaptionText(caption)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        NexToggleRow(title: title, icon: icon, subtitle: caption, isOn: $isOn)
     }
 }
 
