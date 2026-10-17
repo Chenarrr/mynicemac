@@ -1730,8 +1730,8 @@ struct MetricsTests {
                "monitor memory metric is included in settings backups")
         expect(registeredDefaults[DefaultsKey.appearance] as? String == AppAppearance.system.rawValue,
                "the app follows the system appearance until the user picks a side")
-        expect(registeredDefaults[DefaultsKey.liquidGlassEnabled] as? Bool == false,
-               "liquid glass appearance is opt-in")
+        expect(registeredDefaults[DefaultsKey.liquidGlassEnabled] as? Bool == true,
+               "liquid glass is on until the user turns it off")
         expect(SettingsBackupSupport.exportKeys().contains(DefaultsKey.liquidGlassEnabled),
                "liquid glass appearance follows settings backups")
         expect(AppAppearance.sanitized(nil) == .system
@@ -3278,7 +3278,7 @@ struct MetricsTests {
                && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.1", lastSeenVersion: nil)
                && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: nil),
                "support prompt never leaks into another release")
-        expect(AppInfo.repositoryURL.absoluteString == "https://github.com/NexDevKRD/mynicemac",
+        expect(AppInfo.repositoryURL.absoluteString == "https://github.com/Chenarrr/mynicemac",
                "the repository link is ours")
         expect(AppInfo.newIssueURL.absoluteString.hasPrefix(AppInfo.repositoryURL.absoluteString + "/issues/new"),
                "feedback opens an issue on our repository, not a stranger's server")
@@ -3289,10 +3289,10 @@ struct MetricsTests {
         // decision above is made consciously, never by omission.
         let releasePlist = NSDictionary(contentsOfFile: "Resources/Info.plist")
         let plistVersion = (releasePlist?["CFBundleShortVersionString"] as? String) ?? ""
-        expect(plistVersion == "0.23.5",
+        expect(plistVersion == "1.0.0",
                "bumping the app version requires re-deciding the support prompt pin above")
         let plistBuild = (releasePlist?["CFBundleVersion"] as? String) ?? ""
-        expect(plistBuild == "86",
+        expect(plistBuild == "1",
                "every app version needs its own incremented bundle build")
         expect(SupportUpdateIntroInfo.releaseVersion == "0.23.2",
                "the support prompt remains deliberately pinned to 0.23.2")
@@ -3629,7 +3629,7 @@ struct MetricsTests {
                    && !panelGlassCode.contains("RoundedRectangle")
                    && !panelGlassCode.contains("cornerRadius"),
                "the panel surface leaves the rounding to the popover balloon that clips it")
-        expect(panelGlassCode.contains(".glassEffect(.regular, in: Rectangle())")
+        expect(panelGlassCode.contains(".glassEffect(NexGlass.glass(style), in: Rectangle())")
                    && panelGlassCode.contains("Rectangle()\n            .fill(.regularMaterial)"),
                "both the standard and the Liquid Glass surface fill the whole balloon, no shape of their own")
         let panelViewSource = (try? String(
@@ -13148,7 +13148,8 @@ struct MetricsTests {
         // the two that feed a command line say so out loud.
         var regionlessDecimals: [String] = []
         for path in (try? FileManager.default.subpathsOfDirectory(atPath: "Sources")) ?? [] {
-            guard path.hasSuffix(".swift") else { continue }
+            // Nexpad is its own app with its own formatting rules.
+            guard path.hasSuffix(".swift"), !path.hasPrefix("Nexpad/") else { continue }
             let full = "Sources/" + path
             let lines = ((try? String(contentsOfFile: full, encoding: .utf8)) ?? "")
                 .components(separatedBy: "\n")
@@ -14367,7 +14368,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 63, "feature catalog has 63 features")
+        expect(AppFeature.allCases.count == 65, "feature catalog has 65 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14384,7 +14385,7 @@ struct MetricsTests {
             "radialMenu", "scratchpad", "commandBar", "screenRecorder", "killProcess", "passwords",
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
-            "claudeUsage", "nexpad", "nexwall", "nexfold",
+            "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -19030,7 +19031,7 @@ struct MetricsTests {
         let scratchpadHitTargetContracts = [
             "Image(systemName: \"plus\")\n                    .font(.system(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
             "Image(systemName: \"ellipsis\")\n                    .font(.system(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
-            ".fill(selected ? Color.accentColor.opacity(0.16) : Color.clear)\n                }\n                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))",
+            ".fill(selected ? Theme.accent.opacity(0.16) : Color.clear)\n                }\n                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))",
             "Image(systemName: service.isPinned ? \"pin.fill\" : \"pin\")\n                    .font(.system(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
             "Image(systemName: \"xmark.circle.fill\")\n                    .font(.system(size: 14))\n                    .foregroundStyle(.secondary)\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
         ]
@@ -26326,6 +26327,32 @@ struct MetricsTests {
                "yesterday is recent")
         expect(!StorageToolsSupport.isRecent(nowDate.addingTimeInterval(-10 * 86_400), now: nowDate),
                "ten days ago is not recent")
+
+        // Quick Switch matching
+        expect(QuickSwitchMatcher.score(name: "Safari", query: "s") != nil, "first letter matches")
+        expect((QuickSwitchMatcher.score(name: "Visual Studio Code", query: "vsc") ?? 0) >= 850, "initials match")
+        expect((QuickSwitchMatcher.score(name: "Safari", query: "sa") ?? 0)
+               > (QuickSwitchMatcher.score(name: "Messages", query: "sa") ?? 0), "a name start beats a middle match")
+        expect(QuickSwitchMatcher.score(name: "Mail", query: "z") == nil, "no letters in common is no match")
+        expect(QuickSwitchMatcher.score(name: "Ghostty", query: "t", letter: "t") == 2000, "an own letter wins")
+        expect(QuickSwitchMatcher.cycle("sss").map { $0.letter == "s" && $0.step == 2 } == true, "repeated letter cycles")
+        expect(QuickSwitchMatcher.cycle("sa") == nil, "different letters do not cycle")
+        let fresh = QuickSwitchUsage(count: 3, lastUsed: Date())
+        let stale = QuickSwitchUsage(count: 3, lastUsed: Date().addingTimeInterval(-7 * 86_400))
+        expect(fresh.score(at: Date()) > stale.score(at: Date()), "recent use ranks higher")
+
+        // Notch
+        let order = NotchModuleOrder.decode("media,bogus,home,media")
+        expect(order.first == .media && order[1] == .home && order.count == NotchModule.allCases.count,
+               "module order drops unknowns and duplicates and appends new modules")
+        let notchless = NotchGeometry.resolve(screenFrame: CGRect(x: 0, y: 0, width: 1920, height: 1080),
+                                              visibleFrame: CGRect(x: 0, y: 0, width: 1920, height: 1055),
+                                              safeAreaTop: 0, leftArea: nil, rightArea: nil)
+        expect(!notchless.hasHardwareNotch && notchless.notchRect.height == 25 && notchless.notchRect.midX == 960,
+               "a notchless screen gets a centered stand-in under the menu bar")
+        var focusState = NotchFocusState(endsAt: nil, minutes: 25, sessionsToday: 2, lastSessionDay: "2000-01-01", streak: 5)
+        focusState.completeSession(at: Date())
+        expect(focusState.streak == 1 && focusState.sessionsToday == 1, "a gap resets the focus streak")
 
         scratchPaths.forEach { try? FileManager.default.removeItem(at: $0) }
 
