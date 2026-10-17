@@ -319,21 +319,18 @@ struct AccentPickerRow: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text("Accent")
-                Spacer()
+        NexSettingsRow("Accent", icon: "paintpalette", subtitle: "Highlights, switches, the mark's dot and Nexwall") {
+            HStack(spacing: 6) {
                 ForEach(Self.swatches, id: \.hex) { swatch in
+                    let selected = appearance.accentHex == swatch.hex
                     Button {
-                        appearance.accentHex = swatch.hex
+                        withAnimation(appearance.motion.spring) { appearance.accentHex = swatch.hex }
                     } label: {
                         Circle()
                             .fill(Color(hex: UInt32(swatch.hex, radix: 16) ?? 0))
                             .frame(width: 18, height: 18)
-                            .overlay(
-                                Circle().strokeBorder(Color.primary.opacity(appearance.accentHex == swatch.hex ? 0.9 : 0),
-                                                      lineWidth: 2)
-                            )
+                            .overlay(Circle().strokeBorder(.white.opacity(selected ? 0.95 : 0), lineWidth: 2))
+                            .scaleEffect(selected ? 1.15 : 1)
                             .frame(width: 24, height: 24)
                             .contentShape(Rectangle())
                     }
@@ -348,9 +345,6 @@ struct AccentPickerRow: View {
                 .labelsHidden()
                 .help("Any colour")
             }
-            Text("Used for the mark's dot, highlights, switches and Nexwall.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 }
