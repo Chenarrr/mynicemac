@@ -157,6 +157,7 @@ struct SettingsView: View {
             }
         }
         .listStyle(.sidebar)
+        .tint(Theme.accent)
     }
 
     @ViewBuilder
@@ -200,7 +201,7 @@ struct SettingsView: View {
                 .fontWeight(.semibold)
                 .searchResultRowStyle(isSelected: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .id(suggestion.id)
     }
@@ -216,7 +217,7 @@ struct SettingsView: View {
                 .searchResultRowStyle(isSelected: isSelected)
                 .padding(.leading, 18)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .id(suggestion.id)
     }
@@ -426,7 +427,11 @@ struct GeneralSettings: View {
                         Text(language.displayName).tag(language)
                     }
                 }
-                Picker(appearanceStrings.label, selection: $appearance.appearance) {
+            }
+            // How Nex looks, then how it feels: two short groups instead of
+            // one long list, the way System Settings splits Appearance.
+            Section(appearanceStrings.label) {
+                Picker("Theme", selection: $appearance.appearance) {
                     ForEach(AppAppearance.allCases) { option in
                         Text(option.title(appearanceStrings)).tag(option)
                     }
@@ -434,15 +439,21 @@ struct GeneralSettings: View {
                 .pickerStyle(.segmented)
                 AccentPickerRow()
                 AppIconPickerRow()
+            }
+            Section("Interface") {
 #if compiler(>=6.2)
                 if #available(macOS 26.0, *) {
                     Toggle(appearanceStrings.liquidGlass, isOn: $appearance.liquidGlassEnabled)
                 }
 #endif
+                NexDesignSettingsRows()
             }
             Section(l10n.s.menuBarSection) {
-                Button(l10n.s.showMenuBarIcon) {
-                    appDelegate()?.reshowStatusItem()
+                LabeledContent("Menu bar icon") {
+                    Button(l10n.s.showMenuBarIcon) {
+                        appDelegate()?.reshowStatusItem()
+                    }
+                    .buttonStyle(.bordered)
                 }
                 Text(l10n.s.showMenuBarIconCaption)
                     .font(.caption)
@@ -496,7 +507,7 @@ struct GeneralSettings: View {
                                 } label: {
                                     Image(systemName: "xmark.circle.fill")
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.nexPress)
                                 .foregroundStyle(.secondary)
                             }
                         }
@@ -596,7 +607,7 @@ struct UpdatesView: View {
         case .upToDate:
             label(l10n.s.updateUpToDate, system: "checkmark.circle.fill", tint: .green)
         case let .available(version):
-            label("\(l10n.s.updateAvailablePrefix) \(version)", system: "arrow.down.circle.fill", tint: .accentColor)
+            label("\(l10n.s.updateAvailablePrefix) \(version)", system: "arrow.down.circle.fill", tint: Theme.accent)
         case let .downloading(progress):
             if let progress {
                 label("\(l10n.s.updateDownloading) \(Int(progress * 100))%",
@@ -1700,10 +1711,10 @@ struct ReleaseNotesSettings: View {
         HStack(alignment: .top, spacing: 9) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 18, alignment: .center)
             Text(l10n.s.obWhatsNewFallback)
-                .font(.system(size: 12.5))
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1735,10 +1746,10 @@ struct ReleaseNotesSettings: View {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: iconName(for: sectionTitle))
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
                     .frame(width: 18, alignment: .center)
                 Text(text)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1804,7 +1815,7 @@ struct SupportSettings: View {
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
                     Text(l10n.s.supportIntroStarMessage)
-                        .font(.system(size: 13.5))
+                        .font(.system(size: 14))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1964,7 +1975,7 @@ private struct SettingsBrandHeader: View {
                     Text(AppInfo.name)
                         .font(.system(size: 13, weight: .semibold))
                     Text(AppInfo.version)
-                        .font(.system(size: 10.5))
+                        .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -1972,7 +1983,7 @@ private struct SettingsBrandHeader: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .accessibilityLabel("\(AppInfo.name) \(AppInfo.version)")
     }
 }
@@ -2001,7 +2012,7 @@ private struct SidebarSearchField: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .accessibilityLabel(l10n.s.urlCleanerClearButton)
             }
         }
@@ -2020,10 +2031,10 @@ private extension View {
             .contentShape(Rectangle())
             .padding(.vertical, 4)
             .padding(.horizontal, 6)
-            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+            .foregroundStyle(isSelected ? Theme.accent : Color.primary)
             .background {
                 RoundedRectangle(cornerRadius: 6)
-                    .fill(isSelected ? Color.accentColor.opacity(0.18) : .clear)
+                    .fill(isSelected ? Theme.accent.opacity(0.18) : .clear)
             }
     }
 }
