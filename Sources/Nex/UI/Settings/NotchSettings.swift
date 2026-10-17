@@ -16,6 +16,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchGlassDepth) private var depth = 0.5
     @AppStorage(DefaultsKey.notchMusicActivity) private var musicActivity = true
     @AppStorage(DefaultsKey.notchHideInCaptures) private var hideInCaptures = false
+    @AppStorage(DefaultsKey.notchSystemHUD) private var systemHUD = true
     @AppStorage(DefaultsKey.notchModuleOrder) private var orderRaw = ""
     @AppStorage(DefaultsKey.notchHiddenModules) private var hiddenRaw = ""
 
@@ -35,7 +36,7 @@ struct NotchSettings: View {
                 }
                 NexSettingsRow("Open delay", icon: "timer",
                                subtitle: "How long the pointer rests on the notch before it opens") {
-                    NexSegmented(options: [(0.0, "Instant"), (0.05, "Short"), (0.2, "Medium"), (0.45, "Long")],
+                    NexSegmented(options: [(0.0, "Instant"), (0.1, "Short"), (0.25, "Medium"), (0.45, "Long")],
                                  selection: $hoverDelay)
                 }
                 NexToggleRow(title: "Haptic feedback", icon: "hand.tap",
@@ -67,6 +68,9 @@ struct NotchSettings: View {
                 NexToggleRow(title: "Music", icon: "waveform",
                              subtitle: "Artwork and a moving waveform beside the camera while music plays",
                              isOn: $musicActivity)
+                NexToggleRow(title: "Volume and brightness", icon: "speaker.wave.2.fill",
+                             subtitle: "The new level shows beside the camera for a moment",
+                             isOn: $systemHUD)
                 NexSettingsRow("Focus timer", icon: "timer",
                                subtitle: "The time left shows beside the camera while a session runs") {
                     Text("Always").foregroundStyle(.secondary)
@@ -96,6 +100,7 @@ struct NotchSettings: View {
         .onChange(of: screenRaw) { _, _ in sync() }
         .onChange(of: hideInCaptures) { _, _ in sync() }
         .onChange(of: musicActivity) { _, _ in sync() }
+        .onChange(of: systemHUD) { _, _ in sync() }
         .onChange(of: orderRaw) { _, _ in sync() }
         .onChange(of: hiddenRaw) { _, _ in sync() }
         .onChange(of: backgroundRaw) { _, _ in sync() }
