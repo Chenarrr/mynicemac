@@ -371,7 +371,7 @@ struct HomebrewSettings: View {
                 .contentShape(Rectangle())
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             if activeStatus(for: package) != nil {
                 ProgressView()
                     .controlSize(.mini)
@@ -387,7 +387,7 @@ struct HomebrewSettings: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(homebrew.selectedPackage?.id == package.id ? Color.accentColor.opacity(0.12) : Color.clear)
+                .fill(homebrew.selectedPackage?.id == package.id ? Theme.accent.opacity(0.12) : Color.clear)
         )
         .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         .contextMenu {
@@ -405,7 +405,7 @@ struct HomebrewSettings: View {
                 .frame(width: 22, height: 20)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.nexPress)
         .disabled(homebrew.isBusy)
         .help("\(l10n.s.homebrewUpgrade): \(update.versionSummary)")
         .accessibilityLabel(l10n.s.homebrewUpgrade)
@@ -617,7 +617,7 @@ struct HomebrewSettings: View {
             ?? (package.update != nil
                 ? l10n.s.homebrewUpdateAvailableBadge
                 : (package.isInstalled ? l10n.s.homebrewInstalledBadge : l10n.s.homebrewNotInstalledBadge))
-        let color: Color = active != nil ? .accentColor : (package.update != nil ? .orange : (package.isInstalled ? .green : .secondary))
+        let color: Color = active != nil ? Theme.accent : (package.update != nil ? .orange : (package.isInstalled ? .green : .secondary))
         return Text(title)
             .font(.system(size: 10, weight: .semibold))
             .foregroundStyle(color)
@@ -642,10 +642,10 @@ struct HomebrewSettings: View {
     private func popularityBadge(_ popularity: HomebrewPopularity) -> some View {
         Text(popularity.compactCount)
             .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Theme.accent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Capsule().fill(Color.accentColor.opacity(0.12)))
+            .background(Capsule().fill(Theme.accent.opacity(0.12)))
             .help(popularityDescription(popularity))
     }
 
@@ -813,7 +813,7 @@ struct HomebrewTrustCard: View {
             Label(l10n.s.homebrewTrustTitle, systemImage: "checkmark.shield")
                 .font(compact ? .system(size: 11, weight: .semibold) : .headline)
             Text(String(format: l10n.s.homebrewTrustCaption, tap))
-                .font(compact ? .system(size: 9.5) : .caption)
+                .font(compact ? .system(size: 10) : .caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -833,7 +833,7 @@ struct HomebrewTrustCard: View {
         }
         .padding(compact ? 8 : 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.09)))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.orange.opacity(0.22), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10)).fill(Color.orange.opacity(0.09)))
+        .overlay(RoundedRectangle(cornerRadius: NexRadius.scaled(10)).stroke(Color.orange.opacity(0.22), lineWidth: 1))
     }
 }
