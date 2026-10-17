@@ -27,6 +27,11 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
     /// True when the copy arrived through Universal Clipboard. Optional so
     /// history saved before this field existed still decodes.
     var remote: Bool?
+    /// The app in front when the copy happened, by bundle identifier.
+    var sourceApp: String?
+    /// Text read out of an image entry, so a screenshot is searchable by
+    /// what it shows.
+    var ocrText: String?
 
     init(id: UUID = UUID(),
          text: String,
@@ -96,7 +101,7 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
     func searchableText(imageLabel: String) -> String {
         switch kind {
         case .text: return text
-        case .image: return "\(imageLabel) png \(imageDimensionsLabel)"
+        case .image: return "\(imageLabel) png \(imageDimensionsLabel) \(ocrText ?? "")"
         case .files:
             let names = fileNames.joined(separator: " ")
             let hasImage = filePaths.contains { ClipboardHistoryImageSupport.isImageFileName($0) }
@@ -106,7 +111,10 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, text, copiedAt, pinnedAt, kind, filePaths, imageFile, imageHash, imageWidth, imageHeight
+        case sourceApp, ocrText
     }
+
+    var contentType: ClipboardContentType { ClipboardContentType.detect(self) }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -121,6 +129,111 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
         imageHash = try container.decodeIfPresent(String.self, forKey: .imageHash)
         imageWidth = try container.decodeIfPresent(Int.self, forKey: .imageWidth)
         imageHeight = try container.decodeIfPresent(Int.self, forKey: .imageHeight)
+        sourceApp = try container.decodeIfPresent(String.self, forKey: .sourceApp)
+        ocrText = try container.decodeIfPresent(String.self, forKey: .ocrText)
+    }
+}
+
+/// What a clip is, read from its content so it never goes stale in storage.
+/// The raw value doubles as the search tag: `@link`, `@color` and so on.
+enum ClipboardContentType: String, CaseIterable, Identifiable {
+    case text, link, email, color, code, image, file
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .text: "Text"
+        case .link: "Links"
+        case .email: "Email"
+        case .color: "Colors"
+        case .code: "Code"
+        case .image: "Images"
+        case .file: "Files"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .text: "text.alignleft"
+        case .link: "link"
+        case .email: "envelope"
+        case .color: "paintpalette"
+        case .code: "chevron.left.forwardslash.chevron.right"
+        case .image: "photo"
+        case .file: "doc"
+        }
+    }
+
+    static func detect(_ entry: ClipboardHistoryEntry) -> ClipboardContentType {
+        switch entry.kind {
+        case .image: return .image
+        case .files: return .file
+        case .text: return detect(text: entry.text)
+        }
+    }
+
+    static func detect(text raw: String) -> ClipboardContentType {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if color(from: text) != nil { return .color }
+        if !text.contains(where: \.isWhitespace) {
+            let lower = text.lowercased()
+            if lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("www.") { return .link }
+            let parts = text.split(separator: "@", omittingEmptySubsequences: false)
+            if parts.count == 2, !parts[0].isEmpty, let domain = parts.last,
+               let dot = domain.lastIndex(of: "."), domain.startIndex < dot,
+               domain[domain.index(after: dot)...].count >= 2,
+               domain[domain.index(after: dot)...].allSatisfy(\.isLetter) {
+                return .email
+            }
+        }
+        let codeMarks = ["{", "}", ";", "=>", "->", "func ", "def ", "const ", "let ", "import ", "</", "#include"]
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        let marked = codeMarks.filter { text.contains($0) }.count
+        if marked >= 2 || (lines.count > 2 && lines.contains { $0.hasPrefix("    ") || $0.hasPrefix("\t") } && marked >= 1) {
+            return .code
+        }
+        return .text
+    }
+
+    /// A hex color (#RGB, #RRGGBB, #RRGGBBAA) as 0...1 components.
+    static func color(from text: String) -> (red: Double, green: Double, blue: Double, alpha: Double)? {
+        var hex = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard hex.hasPrefix("#") else { return nil }
+        hex.removeFirst()
+        guard [3, 6, 8].contains(hex.count), hex.allSatisfy(\.isHexDigit) else { return nil }
+        if hex.count == 3 { hex = hex.map { "\($0)\($0)" }.joined() }
+        guard let value = UInt64(hex, radix: 16) else { return nil }
+        let hasAlpha = hex.count == 8
+        let shift: UInt64 = hasAlpha ? 8 : 0
+        return (Double((value >> (16 + shift)) & 0xFF) / 255,
+                Double((value >> (8 + shift)) & 0xFF) / 255,
+                Double((value >> shift) & 0xFF) / 255,
+                hasAlpha ? Double(value & 0xFF) / 255 : 1)
+    }
+}
+
+/// `@image`, `@link`, `@safari`: the tags a search can carry, split from
+/// the words it searches for.
+enum ClipboardSearchTags {
+    static func split(_ query: String) -> (types: Set<ClipboardContentType>, apps: [String], rest: String) {
+        var types = Set<ClipboardContentType>()
+        var apps: [String] = []
+        var words: [String] = []
+        for word in query.split(separator: " ") {
+            guard word.hasPrefix("@"), word.count > 1 else {
+                words.append(String(word))
+                continue
+            }
+            let tag = word.dropFirst().lowercased()
+            let singular = tag.hasSuffix("s") ? String(tag.dropLast()) : tag
+            if let type = ClipboardContentType(rawValue: tag) ?? ClipboardContentType(rawValue: singular) {
+                types.insert(type)
+            } else {
+                apps.append(tag)
+            }
+        }
+        return (types, apps, words.joined(separator: " "))
     }
 }
 
