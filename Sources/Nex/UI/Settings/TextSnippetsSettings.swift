@@ -20,48 +20,38 @@ struct TextSnippetsSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle(text.enable, isOn: $enabled)
+        NexSettingsPage(title: SettingsPageSubtitles.title(.textSnippets), subtitle: SettingsPageSubtitles.pageSubtitle(.textSnippets)) {
+            NexSettingsGroup {
+                NexToggleRow(title: text.enable, icon: "text.alignleft", subtitle: text.enableCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, _ in
                         TextSnippetService.shared.syncWithPreferences()
                     }
-                Text(text.enableCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if enabled, !permissions.accessibility {
                     PermissionRow(kind: .accessibility)
                 }
             }
 
-            Section {
-                Toggle(text.libraryToggle, isOn: $libraryEnabled)
+            NexSettingsGroup {
+                NexToggleRow(title: text.libraryToggle, icon: "text.alignleft", subtitle: text.libraryCaption, isOn: $libraryEnabled)
                     .onChange(of: libraryEnabled) { _, _ in
                         SnippetLibraryService.shared.syncWithPreferences()
                     }
-                Text(text.libraryCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 if libraryEnabled {
                     ShortcutPreferenceRow(role: .snippetLibrary,
                                           isEnabled: libraryEnabled) {
                         SnippetLibraryService.shared.syncWithPreferences()
                     }
                     if library.shortcutRegistrationFailed {
-                        Text(l10n.s.shortcutUnavailable)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
+                        NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
                     }
                 }
             } header: {
                 Text(text.libraryTitle)
             }
 
-            Section {
+            NexSettingsGroup {
                 if snippets.isEmpty {
-                    Text(text.emptyList)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    NexSettingsNote(text.emptyList)
                 }
                 ForEach(snippets) { snippet in
                     SnippetRow(snippet: snippet,
@@ -86,7 +76,6 @@ struct TextSnippetsSettings: View {
                 .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $creating) {
             SnippetEditor(text: text,
                           snippet: TextSnippet(),
