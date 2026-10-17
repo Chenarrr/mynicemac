@@ -22,10 +22,10 @@ struct CutFeedbackView: View {
         }
         .padding(14)
         .frame(width: 286)
-        .background(HUDBackdrop(cornerRadius: 16))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(16)))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
         )
         .animation(.easeOut(duration: 0.18), value: service.marked)
@@ -58,7 +58,7 @@ struct CutFeedbackView: View {
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.nexPress)
                 .help(l10n.s.cutCancel)
                 .accessibilityLabel(l10n.s.cutCancel)
             }
@@ -136,7 +136,7 @@ struct CutFeedbackView: View {
                 Text(l10n.s.cutDoneTitle)
                     .font(.system(size: 13, weight: .semibold))
                 Text(movedText(result.moved))
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 if result.failed > 0 {
                     Text(l10n.s.cutSomeFailed)
