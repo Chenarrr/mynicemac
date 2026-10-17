@@ -43,16 +43,16 @@ struct ClipboardEntryPreviewSidebar: View {
     private var sidebarHeader: some View {
         HStack(spacing: 8) {
             Label(text.previewLabel, systemImage: "doc.text.magnifyingglass")
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
             Spacer()
             Button(action: onClose) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 9.5, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 20, height: 20)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(l10n.s.menuClose)
             .accessibilityLabel(l10n.s.menuClose)
         }
@@ -81,7 +81,7 @@ struct ClipboardEntryPreviewSidebar: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.45), lineWidth: 1)
+                    .strokeBorder(Theme.accent.opacity(0.45), lineWidth: 1)
             )
             .padding(12)
             .focused($editorFocused)
@@ -119,7 +119,7 @@ struct ClipboardEntryPreviewSidebar: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
-                .font(.system(size: 10.5))
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -152,7 +152,7 @@ struct ClipboardEntryPreviewSidebar: View {
                 let size = ClipboardImageStore.fileSizeString(atPath: path)
                 let parts = [text.imageEntryLabel, dim, size].compactMap { $0 }
                 Text(parts.joined(separator: " · "))
-                    .font(.system(size: 10.5))
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             } else {
                 HStack(spacing: 8) {
@@ -174,7 +174,7 @@ struct ClipboardEntryPreviewSidebar: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(path)
-                    .font(.system(size: 10.5, design: .monospaced))
+                    .font(.system(size: 11, design: .monospaced))
                     .textSelection(.enabled)
                     .lineSpacing(2)
                     .foregroundStyle(.secondary)
@@ -193,7 +193,7 @@ struct ClipboardEntryPreviewSidebar: View {
     private func multipleFilesPreview(_ entry: ClipboardHistoryEntry) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(format: text.fileCountFormat, entry.filePaths.count))
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 6) {
@@ -226,7 +226,7 @@ struct ClipboardEntryPreviewSidebar: View {
             )
 
             Text(entry.filePaths.joined(separator: "\n"))
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.system(size: 11, design: .monospaced))
                 .textSelection(.enabled)
                 .lineSpacing(2)
                 .foregroundStyle(.secondary)
@@ -253,15 +253,15 @@ struct ClipboardEntryPreviewSidebar: View {
                 ClipboardHistoryService.shared.togglePin(entry)
             } label: {
                 Image(systemName: entry.isPinned ? "pin.fill" : "pin")
-                    .font(.system(size: 9.5))
-                    .foregroundStyle(entry.isPinned ? Color.accentColor : Color.secondary)
+                    .font(.system(size: 10))
+                    .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                     .frame(width: 16, height: 16)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.nexPress)
             .help(entry.isPinned ? text.unpin : text.pin)
             Text(entry.copiedAt, style: .time)
-                .font(.system(size: 9.5))
+                .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
             Spacer()
             if editingEntryID == entry.id {
