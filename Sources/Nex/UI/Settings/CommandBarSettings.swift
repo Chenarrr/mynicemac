@@ -61,7 +61,7 @@ struct CommandBarSettings: View {
                             .foregroundStyle(.tertiary)
                         ForEach(examples, id: \.self) { example in
                             Text(example)
-                                .font(.system(size: 10.5, design: .rounded))
+                                .font(.system(size: 11, design: .rounded))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Color.primary.opacity(0.06)))
@@ -136,7 +136,7 @@ struct CommandBarSettings: View {
                     HStack(spacing: 8) {
                         Image(systemName: "folder")
                             .font(.system(size: 11))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Theme.accent)
                             .frame(width: 16)
                         Text(scope)
                             .font(.system(size: 12))
@@ -203,7 +203,7 @@ struct CommandBarSettings: View {
                     HStack(spacing: 8) {
                         Image(systemName: link.kind.symbolName)
                             .font(.system(size: 11))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Theme.accent)
                             .frame(width: 16)
                         Text(link.name)
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -240,7 +240,7 @@ struct CommandBarSettings: View {
                     HStack {
                         Text(entry.alias)
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Theme.accent)
                         Text(entry.title)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
@@ -272,7 +272,7 @@ struct CommandBarSettings: View {
                     HStack {
                         Text(entry.alias)
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Theme.accent)
                         Text(entry.title)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
@@ -578,7 +578,7 @@ private struct CommandBarLinkEditor: View {
                             } label: {
                                 VStack(spacing: 1) {
                                     Text(placeholder.token)
-                                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                                        .font(.system(size: 11, weight: .semibold, design: .rounded))
                                     Text(meaning(of: placeholder))
                                         .font(.system(size: 9))
                                         .foregroundStyle(.secondary)
@@ -587,7 +587,7 @@ private struct CommandBarLinkEditor: View {
                                 .padding(.vertical, 4)
                                 .background(Capsule().fill(Color.primary.opacity(0.06)))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.nexPress)
                             .help(meaning(of: placeholder))
                         }
                     }
