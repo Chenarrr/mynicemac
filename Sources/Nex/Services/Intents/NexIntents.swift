@@ -156,3 +156,45 @@ struct NexShortcuts: AppShortcutsProvider {
                     systemImageName: "forward.end.fill")
     }
 }
+
+// MARK: Battery Care
+
+struct SetChargeLimitIntent: AppIntent {
+    static let title: LocalizedStringResource = "Set Charge Limit"
+    static let description = IntentDescription("Stop charging the battery at this percentage.")
+
+    @Parameter(title: "Percent", default: 80, inclusiveRange: (20, 100))
+    var percent: Int
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard AppFeature.batteryCare.isAvailable else {
+            throw IntentFailure(message: "Battery Care is not installed in Nex.")
+        }
+        UserDefaults.standard.set(true, forKey: DefaultsKey.batteryCareEnabled)
+        UserDefaults.standard.set(min(100, max(20, percent)), forKey: DefaultsKey.batteryCareLimit)
+        BatteryCareService.shared.evaluate()
+        return .result()
+    }
+}
+
+struct TopUpBatteryIntent: AppIntent {
+    static let title: LocalizedStringResource = "Top Up Battery"
+    static let description = IntentDescription("Charge to 100% once, then go back to the limit.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        BatteryCareService.shared.topUpNow()
+        return .result()
+    }
+}
+
+struct BatteryChargeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Battery Charge"
+    static let description = IntentDescription("The battery's charge in percent.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<Int> {
+        .result(value: BatteryCareService.readBattery()?.percent ?? 0)
+    }
+}
