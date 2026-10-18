@@ -668,14 +668,26 @@ final class NotchBluetooth: ObservableObject {
     @Published private(set) var devices: [Device] = []
     @Published private(set) var busy: Set<String> = []
 
+    private let queue = DispatchQueue(label: "com.nex.notch-bluetooth", qos: .userInitiated)
+
+    /// The first call into IOBluetooth waits for the system's Bluetooth
+    /// permission check, so the list is read off the main thread.
     func refresh() {
-        let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
-        devices = paired.compactMap { device in
-            guard let address = device.addressString else { return nil }
-            return Device(id: address, name: device.name ?? address, connected: device.isConnected(),
-                          symbol: Self.symbol(for: device))
+        queue.async {
+            let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
+            let found = paired.compactMap { device -> Device? in
+                guard let address = device.addressString else { return nil }
+                return Device(id: address, name: device.name ?? address, connected: device.isConnected(),
+                              symbol: Self.symbol(for: device))
+            }
+            .sorted { ($0.connected ? 0 : 1, $0.name) < ($1.connected ? 0 : 1, $1.name) }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard found != self.devices else { return }
+                    withAnimation(AppAppearanceController.shared.motion.spring) { self.devices = found }
+                }
+            }
         }
-        .sorted { ($0.connected ? 0 : 1, $0.name) < ($1.connected ? 0 : 1, $1.name) }
     }
 
     func toggle(_ device: Device) {
@@ -690,14 +702,14 @@ final class NotchBluetooth: ObservableObject {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     self.busy.remove(address)
-                    withAnimation(AppAppearanceController.shared.motion.spring) { self.refresh() }
+                    self.refresh()
                 }
             }
         }
     }
 
     /// Major device class 4 is audio, 5 peripherals (keyboard, mouse).
-    private static func symbol(for device: IOBluetoothDevice) -> String {
+    nonisolated private static func symbol(for device: IOBluetoothDevice) -> String {
         let name = (device.name ?? "").lowercased()
         if name.contains("airpods") { return "airpodspro" }
         if name.contains("mouse") { return "computermouse.fill" }
