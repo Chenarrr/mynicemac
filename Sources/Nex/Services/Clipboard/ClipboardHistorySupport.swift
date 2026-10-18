@@ -32,6 +32,8 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
     /// Text read out of an image entry, so a screenshot is searchable by
     /// what it shows.
     var ocrText: String?
+    /// A category the person filed the clip under; `#name` finds it.
+    var category: String?
 
     init(id: UUID = UUID(),
          text: String,
@@ -111,7 +113,7 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, text, copiedAt, pinnedAt, kind, filePaths, imageFile, imageHash, imageWidth, imageHeight
-        case sourceApp, ocrText
+        case sourceApp, ocrText, category
     }
 
     var contentType: ClipboardContentType { ClipboardContentType.detect(self) }
@@ -131,6 +133,7 @@ struct ClipboardHistoryEntry: Codable, Equatable, Identifiable {
         imageHeight = try container.decodeIfPresent(Int.self, forKey: .imageHeight)
         sourceApp = try container.decodeIfPresent(String.self, forKey: .sourceApp)
         ocrText = try container.decodeIfPresent(String.self, forKey: .ocrText)
+        category = try container.decodeIfPresent(String.self, forKey: .category)
     }
 }
 
@@ -217,10 +220,22 @@ enum ClipboardContentType: String, CaseIterable, Identifiable {
 /// the words it searches for.
 enum ClipboardSearchTags {
     static func split(_ query: String) -> (types: Set<ClipboardContentType>, apps: [String], rest: String) {
+        let full = splitAll(query)
+        return (full.types, full.apps, full.rest)
+    }
+
+    /// Also pulls out `#category` tags.
+    static func splitAll(_ query: String)
+        -> (types: Set<ClipboardContentType>, apps: [String], categories: [String], rest: String) {
         var types = Set<ClipboardContentType>()
         var apps: [String] = []
+        var categories: [String] = []
         var words: [String] = []
         for word in query.split(separator: " ") {
+            if word.hasPrefix("#"), word.count > 1 {
+                categories.append(word.dropFirst().lowercased())
+                continue
+            }
             guard word.hasPrefix("@"), word.count > 1 else {
                 words.append(String(word))
                 continue
@@ -233,7 +248,7 @@ enum ClipboardSearchTags {
                 apps.append(tag)
             }
         }
-        return (types, apps, words.joined(separator: " "))
+        return (types, apps, categories, words.joined(separator: " "))
     }
 }
 
