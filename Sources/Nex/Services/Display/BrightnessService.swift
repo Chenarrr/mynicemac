@@ -1743,7 +1743,12 @@ final class BrightnessService: ObservableObject {
             }
             if writeSucceeded, let osdLevel {
                 DispatchQueue.main.async { [weak self] in
-                    guard let self, self.running,
+                    // The notch already shows the level; two overlays for one
+                    // key press is one too many.
+                    let notchShows = AppFeature.notch.isAvailable
+                        && UserDefaults.standard.bool(forKey: DefaultsKey.notchEnabled)
+                        && UserDefaults.standard.bool(forKey: DefaultsKey.notchSystemHUD)
+                    guard let self, self.running, !notchShows,
                           UserDefaults.standard.bool(
                               forKey: DefaultsKey.brightnessOSDEnabled
                           ) else { return }
