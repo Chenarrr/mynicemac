@@ -26449,6 +26449,11 @@ struct MetricsTests {
         expect(KeySoundGroup.of(keyCode: 49) == .space && KeySoundGroup.of(keyCode: 36) == .enter
                && KeySoundGroup.of(keyCode: 0) == .key, "keys fall into their sound groups")
 
+        let lyricLines = NotchLyricsParser.parse("[00:13.13] Yeah\nno stamp\n[01:02.50] Later")
+        expect(lyricLines.count == 2 && lyricLines[1].time == 62.5, "LRC lines parse with their times")
+        expect(NotchLyricsParser.current(lyricLines, at: 30)?.text == "Yeah", "the current line is the last one started")
+        expect(NotchLyricsParser.current(lyricLines, at: 5) == nil, "nothing shows before the first line")
+
         // Notch
         let order = NotchModuleOrder.decode("media,bogus,home,media")
         expect(order.first == .media && order[1] == .home && order.count == NotchModule.allCases.count,
