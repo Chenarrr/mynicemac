@@ -585,9 +585,15 @@ enum RadialNowPlayingSupport {
                                                 artworkData: artworkData,
                                                 appBundleIdentifier: bundleIdentifier,
                                                 appPID: pid)
-        snapshot.elapsed = (info[elapsedKey] as? NSNumber)?.doubleValue
-        snapshot.duration = (info[durationKey] as? NSNumber)?.doubleValue
-        snapshot.positionDate = (info[timestampKey] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+        // Players report anything; only finite times within a week are kept.
+        func sane(_ value: Any?, upTo limit: Double) -> Double? {
+            guard let number = (value as? NSNumber)?.doubleValue, number.isFinite,
+                  (0...limit).contains(number) else { return nil }
+            return number
+        }
+        snapshot.elapsed = sane(info[elapsedKey], upTo: 604_800)
+        snapshot.duration = sane(info[durationKey], upTo: 604_800)
+        snapshot.positionDate = sane(info[timestampKey], upTo: 4_102_444_800).map { Date(timeIntervalSince1970: $0) }
         return snapshot
     }
 
