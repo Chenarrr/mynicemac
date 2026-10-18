@@ -653,7 +653,8 @@ private struct NotchClipboardModule: View {
                     ForEach(entries) { entry in
                         Button { notch.paste(entry) } label: { card(entry) }
                             .buttonStyle(.nexPress)
-                            .help("Paste")
+                            .help("Click to paste, or drag it into any app")
+                            .onDrag { Self.provider(for: entry) }
                     }
                 }
             }
@@ -686,6 +687,20 @@ private struct NotchClipboardModule: View {
         .padding(10)
         .frame(width: 128, height: 128)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+    }
+
+    /// What a clip drags out as: its text, its image file or its files.
+    private static func provider(for entry: ClipboardHistoryEntry) -> NSItemProvider {
+        switch entry.kind {
+        case .text: return NSItemProvider(object: entry.text as NSString)
+        case .image:
+            if let name = entry.imageFile, let url = ClipboardImageStore.directory?.appendingPathComponent(name) {
+                return NSItemProvider(contentsOf: url) ?? NSItemProvider()
+            }
+            return NSItemProvider()
+        case .files:
+            return entry.filePaths.first.map { NSItemProvider(object: URL(fileURLWithPath: $0) as NSURL) } ?? NSItemProvider()
+        }
     }
 
     private func symbol(_ entry: ClipboardHistoryEntry) -> String {
