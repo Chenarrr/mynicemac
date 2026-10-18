@@ -4,6 +4,27 @@
 
 ### New features
 
+- **Notch, more modules.** To-dos from Reminders, weather (Open-Meteo, your
+  location or a city), notes, favourite apps, Screen Time, Bluetooth quick
+  connect, translation (on device, macOS 15), a developer view with Xcode
+  builds, Codex limits, Docker and pull requests, track progress with synced
+  lyrics, a day ring with the day's quote. Drop actions turn a dragged file
+  into a shelf item, an AirDrop, a zip, a PNG or a trashed file. The closed
+  notch shows an Xcode build's result and a 20-20-20 eye break, and the
+  notch can open on every display.
+- **Clipboard.** Categories with `#tag` search, a card grid, ⌃⌘↓ pastes one
+  clip after another, macOS screenshots join the history, clips drag out of
+  the notch, and Apple Intelligence rewrites a clip on macOS 26.
+- **Battery Care.** Calibration, the MagSafe light, stop charging while
+  asleep, a menu bar item and Shortcuts actions.
+- **Quick Switch.** Double tap ⌥, ⌃ or ⇧ to open it; web apps show up.
+- **Typing Sounds.** Six more switch types and your own sound folder.
+- **Quick toggles.** Night Shift and True Tone.
+- **Sound.** Play through several outputs at once.
+- **Circle to Search.** Select anything on screen from the notch and search
+  its text.
+- **Look.** Window style: Glow, Black or Glass.
+
 - **Notch.** The notch opens on hover into music, a calendar week with the
   next events, a shelf for dropped files, recent clips, system rings, a
   focus timer with a day streak and Claude usage. While closed it shows

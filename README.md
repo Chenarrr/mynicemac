@@ -30,15 +30,15 @@ Run `./Tools/setup-signing.sh` once before developing — it makes a local self-
 
 | | |
 |---|---|
-| **Notch** | Hover the notch: music with controls, calendar week and next events, shelf drop zone, clipboard cards, system rings, a focus timer with streaks, Claude usage. Live activities (artwork and waveform, timer) beside the camera. Glass or solid, tint sliders, module order |
-| **Quick Switch** | Middle mouse button or a tap of right ⌘, then a letter: first letter, initials, letters in order; tap again to cycle. Learns your habits, opens apps that are not running, list, row or fan layout, your own letters |
-| **Battery Care** | Charge limit with sailing range, discharge while plugged in, top up once, heat protection, health and cycles. One password prompt to set up |
-| **Typing Sounds** | Mechanical keyboard sounds, six synthesized switch types, a voice per key group, release and modifier sounds |
-| **Look** | Liquid Glass on macOS 26, your accent colour everywhere, corners, density, glass strength and animation speed, light/dark |
+| **Notch** | Hover the notch: music with progress and synced lyrics, calendar week, Reminders to-dos, weather, notes, favourite apps, Screen Time, Bluetooth quick connect, shelf with drop actions (AirDrop, zip, to PNG, trash), clipboard cards you can drag out, translation, a focus timer, Claude, and a developer view (Xcode builds, Codex limits, Docker, pull requests). Live activities beside the camera: music, timer, volume and brightness, Xcode build result, eye breaks. On every display, glass or solid, module order |
+| **Quick Switch** | Middle mouse button, a tap of right ⌘ or a double tap of a modifier, then a letter: first letter, initials, letters in order; tap again to cycle. Learns your habits, opens apps and web apps that are not running, list, row or fan layout, your own letters |
+| **Battery Care** | Charge limit with sailing range, discharge while plugged in, top up once, heat protection, calibration cycle, MagSafe light, stop charging while asleep, menu bar item, Shortcuts actions, health and cycles. One password prompt to set up |
+| **Typing Sounds** | Mechanical keyboard sounds, twelve synthesized switch types or a folder of your own recordings, a voice per key group, release and modifier sounds |
+| **Look** | Window style Glow, Black or Glass; Liquid Glass on macOS 26, your accent colour everywhere, corners, density, glass strength and animation speed, light/dark |
 | **Desktop** | Nexwall living wallpapers, Nexfold lid fold (the screen hinges over the desktop as you close the lid, on Macs with a hinge sensor), Nexpad app grid, window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
 | **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments, mirroring, main display, rotation where the display offers it, colour profiles, automatic brightness, every reported mode, forced HiDPI, virtual displays, a live window of any display (PiP) |
 | **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, key remapping on a picture of each keyboard: per-keyboard Shift / Alt Gr symbols, text, shortcuts, app launch, UK ISO preset, keyd export for Linux |
-| **Clipboard** | History with previews, pinned entries, notes typed by hand, type chips (text, links, email, colors, code, images, files), source app, text read out of screenshots, `@type` and `@app` search, ⌃⌘1–9 paste, text snippets, file shelf |
+| **Clipboard** | History with previews, pinned entries, notes typed by hand, type chips (text, links, email, colors, code, images, files), source app, text read out of screenshots, `@type`, `@app` and `#category` search, categories, card grid, ⌃⌘1–9 and ⌃⌘↓ sequential paste, system screenshots in the history, Apple Intelligence rewrite, text snippets, file shelf |
 | **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
 | **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage with a notification when Claude Code finishes or needs you, passwords from Bitwarden, your own Vaultwarden or 1Password (Apple Passwords opens on the shortcut) |
 
