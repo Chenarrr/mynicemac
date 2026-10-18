@@ -287,7 +287,7 @@ final class NotchService: ObservableObject {
         extraHits.forEach { $0.orderOut(nil) }
         extraHits = []
         guard UserDefaults.standard.bool(forKey: DefaultsKey.notchAllScreens) else { return }
-        for screen in NSScreen.screens where screen != primary {
+        for screen in NSScreen.screens where screen.displayID != primary.displayID {
             let geometry = NotchGeometry.resolve(for: screen)
             let hit = NotchHitWindow()
             hit.hitView.onEnter = { [weak self] in self?.hover(on: screen) }
