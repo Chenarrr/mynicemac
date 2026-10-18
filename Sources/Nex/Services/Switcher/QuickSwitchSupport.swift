@@ -15,6 +15,67 @@ enum QuickSwitchTrigger: String, CaseIterable, Identifiable {
     var usesRightCommand: Bool { self != .middleButton }
 }
 
+/// A modifier whose double tap also opens Quick Switch.
+enum QuickSwitchDoubleTap: String, CaseIterable, Identifiable {
+    case none, option, control, shift
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: "Off"
+        case .option: "⌥ Option"
+        case .control: "⌃ Control"
+        case .shift: "⇧ Shift"
+        }
+    }
+
+    /// Left and right key codes.
+    var keyCodes: Set<Int64> {
+        switch self {
+        case .none: []
+        case .option: [58, 61]
+        case .control: [59, 62]
+        case .shift: [56, 60]
+        }
+    }
+}
+
+/// Two quick taps of the same modifier, nothing pressed in between.
+struct DoubleTapDetector {
+    var lastTapEnd: TimeInterval = 0
+    var downAt: TimeInterval?
+    var spoiled = false
+
+    static let tapLength: TimeInterval = 0.3
+    static let gap: TimeInterval = 0.35
+
+    /// Feeds one modifier change; true when it completes a double tap.
+    mutating func modifier(down: Bool, at time: TimeInterval) -> Bool {
+        if down {
+            downAt = time
+            spoiled = false
+            return false
+        }
+        guard let start = downAt else { return false }
+        downAt = nil
+        guard !spoiled, time - start < Self.tapLength else {
+            lastTapEnd = 0
+            return false
+        }
+        if lastTapEnd > 0, start - lastTapEnd < Self.gap {
+            lastTapEnd = 0
+            return true
+        }
+        lastTapEnd = time
+        return false
+    }
+
+    /// Any other key cancels the tap in progress.
+    mutating func otherKey() {
+        spoiled = true
+        lastTapEnd = 0
+    }
+}
+
 enum QuickSwitchLayout: String, CaseIterable, Identifiable {
     case list, row, fan
     var id: String { rawValue }
