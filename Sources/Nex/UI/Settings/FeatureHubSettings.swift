@@ -781,7 +781,7 @@ extension AppFeature {
         case .keySounds:
             return "Mechanical keyboard sounds on every key, with six switch types and a sound for each key group."
         case .quickSwitch:
-            return "Press the middle mouse button or tap right ⌘, type a letter, and the app is in front. It learns your habits."
+            return "Press the middle mouse button or tap right ⌥, type a letter, and the app is in front. It learns your habits."
         case .notch:
             return "The notch opens on hover into music, calendar, shelf, clipboard, system and a focus timer, with live activities while closed."
         case .switcher: return hub.descSwitcher
