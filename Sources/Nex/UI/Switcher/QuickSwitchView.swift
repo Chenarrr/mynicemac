@@ -8,6 +8,21 @@ struct QuickSwitchView: View {
     @Namespace private var highlight
 
     var body: some View {
+        if service.layout == .wheel {
+            wheel
+                .scaleEffect(service.isShown ? 1 : 0.85)
+                .opacity(service.isShown ? 1 : 0)
+                .animation(appearance.motion.spring, value: service.isShown)
+                .animation(appearance.motion.spring, value: service.candidates.map(\.id))
+                .animation(appearance.motion.spring, value: service.selection)
+                .padding(20)
+                .nexDesign()
+        } else {
+            boxed
+        }
+    }
+
+    private var boxed: some View {
         content
             .padding(10)
             .background(background)
@@ -44,6 +59,7 @@ struct QuickSwitchView: View {
         case .list: list
         case .row: row
         case .fan: fan
+        case .wheel: wheel
         }
     }
 
@@ -164,5 +180,66 @@ struct QuickSwitchView: View {
                 .fill(Theme.accent.opacity(0.22))
                 .matchedGeometryEffect(id: "selection", in: highlight)
         }
+    }
+
+    // MARK: - Wheel
+
+    /// The wheel: the apps on a ring around the pointer, the chosen one
+    /// lifted, its name and the typed letters in the middle.
+    private var wheel: some View {
+        let items = Array(service.candidates.prefix(10).enumerated())
+        let count = max(items.count, 1)
+        let radius: CGFloat = 112
+        return ZStack {
+            Circle()
+                .fill(.ultraThinMaterial)
+                .overlay(Circle().fill(Color.black.opacity(0.25)))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.14)))
+                .frame(width: radius * 2 + 84, height: radius * 2 + 84)
+                .shadow(color: .black.opacity(0.35), radius: 30, y: 12)
+            Circle()
+                .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+                .frame(width: radius * 2, height: radius * 2)
+            ForEach(items, id: \.element.id) { index, candidate in
+                let angle = Angle.degrees(-90 + 360 * Double(index) / Double(count))
+                let selected = index == service.selection
+                Button { service.activate(at: index) } label: {
+                    Image(nsImage: candidate.icon)
+                        .resizable()
+                        .frame(width: 50, height: 50)
+                        .padding(6)
+                        .background {
+                            if selected {
+                                Circle()
+                                    .fill(Theme.accent.opacity(0.35))
+                                    .overlay(Circle().strokeBorder(Theme.accent, lineWidth: 2))
+                                    .matchedGeometryEffect(id: "wheelSelection", in: highlight)
+                            }
+                        }
+                        .scaleEffect(selected ? 1.18 : 1)
+                        .opacity(candidate.running == nil ? 0.6 : 1)
+                }
+                .buttonStyle(.nexPress)
+                .help(candidate.name)
+                .offset(x: cos(angle.radians) * radius, y: sin(angle.radians) * radius)
+                .onHover { if $0 { service.hovered = index; service.selection = index } }
+            }
+            VStack(spacing: 4) {
+                Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
+                    .font(.system(size: service.query.isEmpty ? 11 : 22, weight: .bold, design: .rounded))
+                    .foregroundStyle(service.query.isEmpty ? Color.secondary : Theme.accent)
+                    .contentTransition(.numericText())
+                Text(service.candidates.indices.contains(service.selection)
+                     ? service.candidates[service.selection].name : " ")
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+                    .frame(maxWidth: 120)
+                    .contentTransition(.opacity)
+            }
+            if service.candidates.isEmpty {
+                Text("No app matches").font(.system(size: 12)).foregroundStyle(.secondary).offset(y: 30)
+            }
+        }
+        .frame(width: radius * 2 + 100, height: radius * 2 + 100)
     }
 }

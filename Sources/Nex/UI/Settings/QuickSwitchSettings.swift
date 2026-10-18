@@ -7,7 +7,7 @@ struct QuickSwitchSettings: View {
     @ObservedObject private var permissions = Permissions.shared
     @AppStorage(DefaultsKey.quickSwitchEnabled) private var enabled = true
     @AppStorage(DefaultsKey.quickSwitchTrigger) private var triggerRaw = QuickSwitchTrigger.both.rawValue
-    @AppStorage(DefaultsKey.quickSwitchLayout) private var layoutRaw = QuickSwitchLayout.list.rawValue
+    @AppStorage(DefaultsKey.quickSwitchLayout) private var layoutRaw = QuickSwitchLayout.wheel.rawValue
     @AppStorage(DefaultsKey.quickSwitchPlacement) private var placementRaw = QuickSwitchPlacement.pointer.rawValue
     @AppStorage(DefaultsKey.quickSwitchInstant) private var instant = true
     @AppStorage(DefaultsKey.quickSwitchLaunchApps) private var launchApps = true

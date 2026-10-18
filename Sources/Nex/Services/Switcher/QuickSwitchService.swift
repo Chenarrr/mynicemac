@@ -65,7 +65,7 @@ final class QuickSwitchService: ObservableObject {
     }
 
     var layout: QuickSwitchLayout {
-        QuickSwitchLayout(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.quickSwitchLayout) ?? "") ?? .list
+        QuickSwitchLayout(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.quickSwitchLayout) ?? "") ?? .wheel
     }
 
     private var letters: [String: String] {
@@ -373,7 +373,7 @@ final class QuickSwitchService: ObservableObject {
         MatchCount.lastExact = effective.isEmpty ? 0 : ordered.filter {
             $0.running != nil && $0.name.lowercased().hasPrefix(effective)
         }.count
-        let limit = layout == .fan ? 9 : 12
+        let limit = layout == .fan ? 9 : layout == .wheel ? 10 : 12
         candidates = Array(ordered.prefix(limit))
         selection = candidates.isEmpty ? 0 : step % candidates.count
     }
@@ -439,6 +439,14 @@ final class QuickSwitchService: ObservableObject {
                 UserDefaults.standard.set(data, forKey: DefaultsKey.quickSwitchUsage)
             }
         }
+    }
+
+    /// Fills the picker with the running apps and a typed letter, for
+    /// `--snapshot` renders only.
+    func loadSnapshotPreview() {
+        query = "s"
+        rebuild()
+        isShown = true
     }
 
     func forgetUsage() {

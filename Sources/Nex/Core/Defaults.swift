@@ -1468,7 +1468,7 @@ enum Defaults {
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,
         DefaultsKey.quickSwitchTrigger: "both",
-        DefaultsKey.quickSwitchLayout: "list",
+        DefaultsKey.quickSwitchLayout: "wheel",
         DefaultsKey.quickSwitchPlacement: "pointer",
         DefaultsKey.quickSwitchInstant: true,
         DefaultsKey.quickSwitchLaunchApps: true,

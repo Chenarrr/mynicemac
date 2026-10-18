@@ -77,10 +77,11 @@ struct DoubleTapDetector {
 }
 
 enum QuickSwitchLayout: String, CaseIterable, Identifiable {
-    case list, row, fan
+    case wheel, list, row, fan
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .wheel: "Wheel"
         case .list: "List"
         case .row: "Row"
         case .fan: "Fan"
