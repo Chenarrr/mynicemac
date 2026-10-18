@@ -40,6 +40,8 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
     let content: Content
     let header: Header
     let footer: Footer
+    /// Read so a window style change redraws the card fill at once.
+    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
 
     init(_ title: String? = nil, @ViewBuilder content: () -> Content)
     where Header == EmptyView, Footer == EmptyView {

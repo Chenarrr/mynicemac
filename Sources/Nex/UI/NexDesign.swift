@@ -161,6 +161,7 @@ enum NexGlass {
 /// The design rows in Settings › General.
 struct NexDesignSettingsRows: View {
     @ObservedObject private var appearance = AppAppearanceController.shared
+    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
 
     var body: some View {
         NexSettingsRow("Corners", icon: "square.on.circle", subtitle: "How round every card and panel is") {
@@ -173,6 +174,9 @@ struct NexDesignSettingsRows: View {
             NexSettingsRow("Surfaces", icon: "drop.halffull", subtitle: "Clear glass, frosted glass or solid") {
                 NexSegmented(options: NexGlassStyle.allCases.map { ($0, $0.title) }, selection: $appearance.glassStyle)
             }
+        }
+        NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: accent glow, pure black or frosted glass") {
+            NexSegmented(options: NexWindowStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $windowStyle)
         }
         NexSettingsRow("Animations", icon: "wand.and.stars", subtitle: "Reduce Motion always wins") {
             NexSegmented(options: NexMotion.allCases.map { ($0, $0.title) }, selection: $appearance.motion)

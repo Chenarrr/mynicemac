@@ -1380,6 +1380,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             // The page draws its own title pill; the bar stays as a drag area.
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            // Clear, so the Glass style can show the desktop through it.
+            window.isOpaque = false
+            window.backgroundColor = .clear
             host.view.widthAnchor.constraint(greaterThanOrEqualToConstant: SettingsWindowSupport.minContentWidth).isActive = true
             host.view.heightAnchor.constraint(greaterThanOrEqualToConstant: SettingsWindowSupport.minContentHeight).isActive = true
             let minFrame = window.frameRect(forContentRect: NSRect(

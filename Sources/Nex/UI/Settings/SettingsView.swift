@@ -15,6 +15,8 @@ struct SettingsView: View {
     @State private var activeSearchIndex: Int?
     @FocusState private var sidebarSearchFocused: Bool
     @Namespace private var sidebarSelection
+    /// Read so a window style change redraws the sidebar card at once.
+    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
 
     private struct SearchResultsSnapshot: Equatable {
         let query: String
