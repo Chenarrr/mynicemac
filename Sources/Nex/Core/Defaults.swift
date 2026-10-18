@@ -322,6 +322,12 @@ enum DefaultsKey {
     static let nexfoldFrost = "nexfoldFrost"
     static let nexfoldDarkness = "nexfoldDarkness"
     static let notchEnabled = "notchEnabled"
+    static let edgeRailEnabled = "edgeRailEnabled"
+    static let edgeRailSide = "edgeRailSide"                 // EdgeRailSide raw value
+    static let edgeRailVisibility = "edgeRailVisibility"     // EdgeRailVisibility raw value
+    static let edgeRailPosition = "edgeRailPosition"         // 0 bottom ... 1 top
+    static let edgeRailScale = "edgeRailScale"
+    static let edgeRailItems = "edgeRailItems"               // comma list of EdgeRailItem
     static let notchScreen = "notchScreen"
     static let notchHoverDelay = "notchHoverDelay"
     static let notchHaptics = "notchHaptics"
@@ -1472,6 +1478,12 @@ enum Defaults {
         DefaultsKey.nexfoldFrost: 125.0,
         DefaultsKey.nexfoldDarkness: 1.0,
         DefaultsKey.notchEnabled: true,
+        DefaultsKey.edgeRailEnabled: false,
+        DefaultsKey.edgeRailSide: "right",
+        DefaultsKey.edgeRailVisibility: "peek",
+        DefaultsKey.edgeRailPosition: 0.5,
+        DefaultsKey.edgeRailScale: 1.0,
+        DefaultsKey.edgeRailItems: "claude,codex,cpu,memory,battery",
         DefaultsKey.notchScreen: "builtIn",
         DefaultsKey.notchHoverDelay: 0.0,
         DefaultsKey.notchHaptics: true,

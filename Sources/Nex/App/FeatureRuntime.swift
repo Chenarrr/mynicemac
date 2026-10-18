@@ -283,6 +283,7 @@ final class FeatureRuntime: ObservableObject {
         .quickSwitch: { QuickSwitchService.shared.syncWithPreferences() },
         .keySounds: { KeySoundService.shared.syncWithPreferences() },
         .batteryCare: { BatteryCareService.shared.syncWithPreferences() },
+        .edgeRail: { MainActor.assumeIsolated { EdgeRailService.shared.syncWithPreferences() } },
         // Picture adjustments ride the brightness feature's own install state.
 
         .monitorCPU: { FeatureRuntime.syncMonitor() },

@@ -13,6 +13,7 @@ enum SettingsPage: Hashable {
     case quickSwitch
     case keySounds
     case batteryCare
+    case edgeRail
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -211,6 +212,7 @@ extension AppFeature {
         case .quickSwitch: return FeatureSettingsDestination(.quickSwitch)
         case .keySounds: return FeatureSettingsDestination(.keySounds)
         case .batteryCare: return FeatureSettingsDestination(.batteryCare)
+        case .edgeRail: return FeatureSettingsDestination(.edgeRail)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -311,6 +313,7 @@ enum FeatureVisibilitySupport {
         case .quickSwitch: return [.quickSwitch]
         case .keySounds: return [.keySounds]
         case .batteryCare: return [.batteryCare]
+        case .edgeRail: return [.edgeRail]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
             return []

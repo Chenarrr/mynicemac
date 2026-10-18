@@ -28,6 +28,12 @@ enum UISnapshot {
                     render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
                            dark: true, to: folder.appendingPathComponent("notch-\(module.rawValue)-\(name).png"))
                 }
+                EdgeRailService.shared.loadSnapshotPreview()
+                render(HStack(alignment: .top, spacing: 0) {
+                    EdgeRailCallout().padding(.top, 10)
+                    EdgeRailView()
+                }.environmentObject(EdgeRailService.shared), size: nil, dark: true,
+                       to: folder.appendingPathComponent("edgerail-\(name).png"))
                 QuickSwitchService.shared.loadSnapshotPreview()
                 render(QuickSwitchView().environmentObject(QuickSwitchService.shared), size: NSSize(width: 380, height: 380),
                        dark: dark, to: folder.appendingPathComponent("quickswitch-\(name).png"))
@@ -54,7 +60,7 @@ enum UISnapshot {
                     ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
                     ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop),
                     ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
-                    ("batteryCare", .batteryCare),
+                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail),
                 ]
                 let only = ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
                 for (pageName, page) in pages where only?.contains(pageName) ?? (pageName == "general") {

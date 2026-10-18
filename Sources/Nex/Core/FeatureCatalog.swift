@@ -46,6 +46,8 @@ enum AppFeature: String, CaseIterable {
     case keySounds
     // Charge limit, discharge, top up and heat protection
     case batteryCare
+    // Rings on the side of the screen: AI limits and the Mac's own gauges
+    case edgeRail
 }
 
 /// Hub sections, in display order.
@@ -133,7 +135,7 @@ extension AppFeature {
             return .monitor
         case .claudeUsage, .nexpad:
             return .tools
-        case .nexwall, .nexfold, .notch, .batteryCare:
+        case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail:
             return .energyDisplay
         }
     }
@@ -148,6 +150,7 @@ extension AppFeature {
         case .quickSwitch: return "bolt.horizontal.fill"
         case .keySounds: return "keyboard.fill"
         case .batteryCare: return "battery.75percent"
+        case .edgeRail: return "sidebar.right"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -239,6 +242,7 @@ extension AppFeature {
         case .quickSwitch: return [DefaultsKey.quickSwitchEnabled]
         case .keySounds: return [DefaultsKey.keySoundsEnabled]
         case .batteryCare: return [DefaultsKey.batteryCareEnabled]
+        case .edgeRail: return [DefaultsKey.edgeRailEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -293,7 +297,7 @@ extension AppFeature {
     /// monitor only notifies when an alert is on, and so on).
     var permissions: [AppPermission] {
         switch self {
-        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare,
+        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail,
              // Remapping goes through the system's own key mapping table, not
              // through an event tap, so it asks for nothing.
              .keyRemap:

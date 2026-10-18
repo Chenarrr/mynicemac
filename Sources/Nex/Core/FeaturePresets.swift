@@ -134,6 +134,9 @@ extension AppFeature {
         // The power source notification plus a one-minute temperature look.
         case .batteryCare:
             return .periodic
+        // Two small windows; readings run only while the rings are out.
+        case .edgeRail:
+            return .periodic
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(

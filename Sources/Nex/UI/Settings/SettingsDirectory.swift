@@ -224,6 +224,8 @@ enum SettingsDirectory {
             // a handful of single-purpose apps.
             // ponytail: English only, like the rest of what this fork adds.
             ("Notch & Power", [
+                SettingsDirectoryItem(page: .edgeRail, title: "Edge Rail", icon: "sidebar.right",
+                                      keywords: ["side bar", "edge", "rings", "gauges", "claude", "codex", "cpu", "limits"]),
                 SettingsDirectoryItem(page: .batteryCare, title: "Battery Care", icon: "battery.75percent",
                                       keywords: ["charge limit", "battery", "80%", "discharge", "top up", "sailing", "heat"]),
                 SettingsDirectoryItem(page: .keySounds, title: "Typing Sounds", icon: "keyboard.fill",

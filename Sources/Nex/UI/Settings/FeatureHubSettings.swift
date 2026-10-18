@@ -699,6 +699,7 @@ extension AppFeature {
         case .quickSwitch: return "Quick Switch"
         case .keySounds: return "Typing Sounds"
         case .batteryCare: return "Battery Care"
+        case .edgeRail: return "Edge Rail"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -773,6 +774,8 @@ extension AppFeature {
             return "Video and still wallpapers that play on the desktop, chosen per display."
         case .nexfold:
             return "The screen folds over the desktop as you close the lid, tracking the real hinge angle."
+        case .edgeRail:
+            return "Rings on the side of the screen for Claude and Codex limits, CPU, memory, battery and disk, with details on hover."
         case .batteryCare:
             return "Stop charging at a limit, run on battery while plugged in, top up once, and pause when the battery is warm."
         case .keySounds:
