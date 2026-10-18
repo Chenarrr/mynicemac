@@ -4,6 +4,7 @@ import AppKit
 /// order, so cases can be added but never renamed.
 enum NotchModule: String, CaseIterable, Identifiable {
     case home, media, calendar, shelf, clipboard, system, timer, claude
+    case todos, weather, notes, apps, developer, translate
 
     var id: String { rawValue }
 
@@ -17,6 +18,12 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .system: "System"
         case .timer: "Focus"
         case .claude: "Claude"
+        case .todos: "To-dos"
+        case .weather: "Weather"
+        case .notes: "Notes"
+        case .apps: "Apps"
+        case .developer: "Developer"
+        case .translate: "Translate"
         }
     }
 
@@ -30,6 +37,12 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .system: "cpu.fill"
         case .timer: "timer"
         case .claude: "gauge.with.needle.fill"
+        case .todos: "checklist"
+        case .weather: "cloud.sun.fill"
+        case .notes: "note.text"
+        case .apps: "square.grid.2x2.fill"
+        case .developer: "hammer.fill"
+        case .translate: "character.bubble.fill"
         }
     }
 
