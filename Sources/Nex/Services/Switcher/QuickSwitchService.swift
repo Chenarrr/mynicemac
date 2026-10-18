@@ -38,6 +38,7 @@ final class QuickSwitchService: ObservableObject {
     private var rightCommandSpoiled = false
     private var rightCommandDownAt: TimeInterval = 0
     private var middleDownAt: TimeInterval = 0
+    private var doubleTap = DoubleTapDetector()
 
     private var panel: NSPanel?
     private var keyMonitor: Any?
@@ -151,6 +152,16 @@ final class QuickSwitchService: ObservableObject {
             return nil
         case .flagsChanged:
             let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+            let tapKey = QuickSwitchDoubleTap(
+                rawValue: UserDefaults.standard.string(forKey: DefaultsKey.quickSwitchDoubleTap) ?? "") ?? .none
+            if tapKey.keyCodes.contains(keyCode) {
+                let flag: CGEventFlags = tapKey == .option ? .maskAlternate : tapKey == .control ? .maskControl : .maskShift
+                if doubleTap.modifier(down: event.flags.contains(flag), at: ProcessInfo.processInfo.systemUptime) {
+                    DispatchQueue.main.async { [weak self] in self?.toggle(fromMouse: false) }
+                }
+            } else {
+                doubleTap.otherKey()
+            }
             guard trigger.usesRightCommand else { break }
             if keyCode == Int64(kVK_RightCommand) {
                 let down = event.flags.contains(.maskCommand)
@@ -170,6 +181,7 @@ final class QuickSwitchService: ObservableObject {
             }
         case .keyDown:
             if rightCommandDown { rightCommandSpoiled = true }
+            doubleTap.otherKey()
         default:
             break
         }
@@ -193,6 +205,7 @@ final class QuickSwitchService: ObservableObject {
         if installed.isEmpty {
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 let apps = InstalledApps.installedApplications(includeSystemApplications: true)
+                    + Self.webApps()
                 DispatchQueue.main.async { self?.installed = apps }
             }
         }
@@ -363,6 +376,24 @@ final class QuickSwitchService: ObservableObject {
         let limit = layout == .fan ? 9 : 12
         candidates = Array(ordered.prefix(limit))
         selection = candidates.isEmpty ? 0 : step % candidates.count
+    }
+
+    /// Web apps installed from Chrome, Brave, Edge or Arc live in folders
+    /// of their own under ~/Applications.
+    static func webApps() -> [InstalledApps.InstalledApp] {
+        let fm = FileManager.default
+        let root = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
+        let folders = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil))?
+            .filter { $0.lastPathComponent.contains("Apps") && $0.hasDirectoryPath } ?? []
+        return folders.flatMap { folder -> [InstalledApps.InstalledApp] in
+            ((try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+                .filter { $0.pathExtension == "app" }
+                .compactMap { url in
+                    guard let bundle = Bundle(url: url), let id = bundle.bundleIdentifier else { return nil }
+                    let name = fm.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+                    return InstalledApps.InstalledApp(id: id, name: name, bundleID: id, url: url, isSystem: false)
+                }
+        }
     }
 
     // MARK: - Switching

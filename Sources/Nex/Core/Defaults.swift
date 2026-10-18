@@ -361,6 +361,7 @@ enum DefaultsKey {
     static let quickSwitchReopen = "quickSwitchReopen"
     static let quickSwitchLetters = "quickSwitchLetters"
     static let quickSwitchUsage = "quickSwitchUsage"
+    static let quickSwitchDoubleTap = "quickSwitchDoubleTap"
     static let clipboardHistoryOCR = "clipboardHistoryOCR"
     static let clipboardQuickPasteKeys = "clipboardQuickPasteKeys"
     static let clipboardSaveScreenshots = "clipboardSaveScreenshots"
@@ -1460,6 +1461,7 @@ enum Defaults {
         DefaultsKey.quickSwitchInstant: true,
         DefaultsKey.quickSwitchLaunchApps: true,
         DefaultsKey.quickSwitchReopen: true,
+        DefaultsKey.quickSwitchDoubleTap: "none",
         DefaultsKey.clipboardHistoryOCR: true,
         DefaultsKey.clipboardQuickPasteKeys: true,
         DefaultsKey.clipboardSaveScreenshots: false,
