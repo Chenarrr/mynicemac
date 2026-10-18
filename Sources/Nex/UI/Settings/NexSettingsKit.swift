@@ -28,7 +28,7 @@ struct NexSettingsPage<Content: View>: View {
             // the left, the switch or value on the right.
             .toggleStyle(NexRowToggleStyle())
             .labeledContentStyle(NexRowLabeledContentStyle())
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
         }
         .scrollContentBackground(.hidden)
         .scrollIndicators(.automatic)

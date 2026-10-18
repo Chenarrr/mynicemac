@@ -20,7 +20,8 @@ struct SettingsPageHeader: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: 744, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
         // Lines up with the section titles of the grouped forms below.
         .padding(.horizontal, 38)
         .padding(.top, 18)
