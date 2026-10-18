@@ -191,3 +191,30 @@ struct NotchFocusState: Equatable {
         endsAt = nil
     }
 }
+
+/// Reads LRC lyrics: `[mm:ss.xx] text` per line.
+enum NotchLyricsParser {
+    struct Line: Equatable {
+        let time: Double
+        let text: String
+    }
+
+    /// `[mm:ss.xx] text` lines, in order; untimed lines are skipped.
+    static func parse(_ lrc: String) -> [Line] {
+        lrc.split(separator: "\n").compactMap { raw in
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            guard line.hasPrefix("["), let close = line.firstIndex(of: "]") else { return nil }
+            let stamp = line[line.index(after: line.startIndex)..<close]
+            let parts = stamp.split(separator: ":")
+            guard parts.count == 2, let minutes = Double(parts[0]), let seconds = Double(parts[1]) else { return nil }
+            let text = line[line.index(after: close)...].trimmingCharacters(in: .whitespaces)
+            return Line(time: minutes * 60 + seconds, text: text)
+        }
+        .sorted { $0.time < $1.time }
+    }
+
+    /// The line being sung at `position`, if any.
+    static func current(_ lines: [Line], at position: Double) -> Line? {
+        lines.last { $0.time <= position + 0.2 }
+    }
+}

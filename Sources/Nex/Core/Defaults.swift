@@ -347,6 +347,7 @@ enum DefaultsKey {
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
+    static let notchLyrics = "notchLyrics"
     static let notchFocusEndsAt = "notchFocusEndsAt"
     static let notchFocusMinutes = "notchFocusMinutes"
     static let notchFocusSessionsToday = "notchFocusSessionsToday"
@@ -1458,6 +1459,7 @@ enum Defaults {
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
         DefaultsKey.notchAllScreens: false,
+        DefaultsKey.notchLyrics: true,
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,
         DefaultsKey.quickSwitchTrigger: "both",

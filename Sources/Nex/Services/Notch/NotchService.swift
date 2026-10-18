@@ -414,6 +414,7 @@ final class NotchService: ObservableObject {
     private func apply(_ snapshot: RadialNowPlayingSnapshot?, playing: Bool) {
         let hadActivity = hasLiveActivity
         if nowPlaying != snapshot { nowPlaying = snapshot }
+        NotchLyrics.shared.load(title: snapshot?.title, artist: snapshot?.artist, duration: snapshot?.duration)
         if isPlaying != playing { isPlaying = playing }
         if snapshot?.artworkData != lastArtworkData {
             lastArtworkData = snapshot?.artworkData

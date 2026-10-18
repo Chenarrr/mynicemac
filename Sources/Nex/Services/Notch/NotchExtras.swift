@@ -587,3 +587,62 @@ extension ISO8601DateFormatter {
         return formatter
     }()
 }
+
+// MARK: - Lyrics
+
+/// Time-synced lyrics from LRCLIB, an open lyrics database (no key). One
+/// request per track, kept for the session.
+@MainActor
+final class NotchLyrics: ObservableObject {
+    static let shared = NotchLyrics()
+
+    typealias Line = NotchLyricsParser.Line
+
+    @Published private(set) var lines: [Line] = []
+    private var loadedFor: String?
+    private var cache: [String: [Line]] = [:]
+
+    func load(title: String?, artist: String?, duration: Double?) {
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.notchLyrics),
+              let title, !title.isEmpty else {
+            lines = []
+            return
+        }
+        let key = "\(title)\u{1}\(artist ?? "")"
+        guard key != loadedFor else { return }
+        loadedFor = key
+        if let cached = cache[key] {
+            lines = cached
+            return
+        }
+        lines = []
+        var components = URLComponents(string: "https://lrclib.net/api/get")!
+        components.queryItems = [URLQueryItem(name: "track_name", value: title),
+                                 URLQueryItem(name: "artist_name", value: artist ?? "")]
+        if let duration { components.queryItems?.append(URLQueryItem(name: "duration", value: String(Int(duration.rounded())))) }
+        guard let url = components.url else { return }
+        var request = URLRequest(url: url, timeoutInterval: 8)
+        request.setValue("Nex (https://github.com/Chenarrr/mynicemac)", forHTTPHeaderField: "User-Agent")
+        Task {
+            let parsed: [Line]
+            if let (data, response) = try? await URLSession.shared.data(for: request),
+               (response as? HTTPURLResponse)?.statusCode == 200,
+               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let synced = json["syncedLyrics"] as? String {
+                parsed = Self.parse(synced)
+            } else {
+                parsed = []
+            }
+            cache[key] = parsed
+            if loadedFor == key {
+                withAnimation(AppAppearanceController.shared.motion.spring) { lines = parsed }
+            }
+        }
+    }
+
+    nonisolated static func parse(_ lrc: String) -> [Line] { NotchLyricsParser.parse(lrc) }
+
+    nonisolated static func current(_ lines: [Line], at position: Double) -> Line? {
+        NotchLyricsParser.current(lines, at: position)
+    }
+}
