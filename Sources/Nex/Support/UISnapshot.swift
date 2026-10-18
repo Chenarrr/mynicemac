@@ -28,6 +28,9 @@ enum UISnapshot {
                     render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
                            dark: true, to: folder.appendingPathComponent("notch-\(module.rawValue)-\(name).png"))
                 }
+                QuickSwitchService.shared.loadSnapshotPreview()
+                render(QuickSwitchView().environmentObject(QuickSwitchService.shared), size: NSSize(width: 380, height: 380),
+                       dark: dark, to: folder.appendingPathComponent("quickswitch-\(name).png"))
                 NotchService.shared.loadSnapshotPreview(module: .home, expanded: false)
                 render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
                        dark: true, to: folder.appendingPathComponent("notch-closed-\(name).png"))
