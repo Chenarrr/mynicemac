@@ -26388,6 +26388,19 @@ struct MetricsTests {
         expect(BatteryCareDecision.command(for: high, policy: topUp, currentlyInhibited: true) == .normal,
                "top up charges past the limit")
 
+        // Battery calibration
+        expect(BatteryCalibrationPhase.chargeFull.next(percent: 100, holdDone: false) == .some(.discharge),
+               "calibration moves to discharge at 100%")
+        expect(BatteryCalibrationPhase.discharge.next(percent: 50, holdDone: false) == .none,
+               "calibration keeps discharging above 10%")
+        expect(BatteryCalibrationPhase.hold.next(percent: 100, holdDone: true) == .some(nil),
+               "calibration ends after the resting hour")
+        var calibrating = carePolicy
+        calibrating.calibration = .discharge
+        expect(BatteryCareDecision.command(for: warm, policy: calibrating, currentlyInhibited: false)
+               == BatteryCareCommand(allowCharging: false, adapterEnabled: false),
+               "calibration discharges even when warm")
+
         // Typing sounds
         group {
             let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
