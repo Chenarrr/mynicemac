@@ -377,6 +377,12 @@ enum DefaultsKey {
     static let batteryCareTopUp = "batteryCareTopUp"
     static let batteryCareHeatProtection = "batteryCareHeatProtection"
     static let batteryCareHeatLimit = "batteryCareHeatLimit"
+    static let batteryCareCalibration = "batteryCareCalibration"
+    static let batteryCareCalibrationHoldUntil = "batteryCareCalibrationHoldUntil"
+    static let batteryCareLED = "batteryCareLED"
+    static let batteryCareStopWhenSleeping = "batteryCareStopWhenSleeping"
+    static let batteryCareMenuBar = "batteryCareMenuBar"
+    static let batteryCareSetupVersion = "batteryCareSetupVersion"
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"
@@ -1470,6 +1476,9 @@ enum Defaults {
         DefaultsKey.batteryCareTopUp: false,
         DefaultsKey.batteryCareHeatProtection: true,
         DefaultsKey.batteryCareHeatLimit: 35.0,
+        DefaultsKey.batteryCareLED: "system",
+        DefaultsKey.batteryCareStopWhenSleeping: false,
+        DefaultsKey.batteryCareMenuBar: false,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,

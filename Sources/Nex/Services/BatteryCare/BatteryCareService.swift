@@ -22,6 +22,9 @@ final class BatteryCareService: ObservableObject {
     static let toolDirectory = "/Library/PrivilegedHelperTools"
     static let toolPath = "/Library/PrivilegedHelperTools/com.nex.battery"
     static let rulePath = "/etc/sudoers.d/nex-battery"
+    /// Bumped whenever the tool learns a command the sudoers rule must
+    /// allow; an older setup asks to be refreshed.
+    static let setupVersion = 2
 
     @Published private(set) var reading: BatteryCareReading?
     @Published private(set) var command = BatteryCareCommand.normal
@@ -34,6 +37,30 @@ final class BatteryCareService: ObservableObject {
     private var timer: Timer?
     /// What was last sent to the charger, so nothing is re-sent needlessly.
     private var applied: BatteryCareCommand?
+    private var appliedLED: String?
+    private var sleepObservers: [NSObjectProtocol] = []
+    private var asleep = false
+
+    var needsSetupUpdate: Bool {
+        isInstalled && UserDefaults.standard.integer(forKey: DefaultsKey.batteryCareSetupVersion) < Self.setupVersion
+    }
+
+    var calibration: BatteryCalibrationPhase? {
+        UserDefaults.standard.string(forKey: DefaultsKey.batteryCareCalibration).flatMap(BatteryCalibrationPhase.init)
+    }
+
+    func startCalibration() {
+        UserDefaults.standard.set(BatteryCalibrationPhase.chargeFull.rawValue, forKey: DefaultsKey.batteryCareCalibration)
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.batteryCareCalibrationHoldUntil)
+        objectWillChange.send()
+        evaluate()
+    }
+
+    func stopCalibration() {
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.batteryCareCalibration)
+        objectWillChange.send()
+        evaluate()
+    }
 
     private init() {}
 
@@ -46,7 +73,8 @@ final class BatteryCareService: ObservableObject {
             discharge: defaults.bool(forKey: DefaultsKey.batteryCareDischarge),
             topUp: defaults.bool(forKey: DefaultsKey.batteryCareTopUp),
             heatProtection: defaults.bool(forKey: DefaultsKey.batteryCareHeatProtection),
-            heatLimit: defaults.double(forKey: DefaultsKey.batteryCareHeatLimit))
+            heatLimit: defaults.double(forKey: DefaultsKey.batteryCareHeatLimit),
+            calibration: calibration)
     }
 
     var stateLine: String {
@@ -60,6 +88,7 @@ final class BatteryCareService: ObservableObject {
         if active, runLoopSource == nil { startWatching() }
         if !active { stopWatching() }
         evaluate()
+        BatteryCareStatusItem.shared.sync()
     }
 
     // MARK: - Watching
@@ -79,9 +108,32 @@ final class BatteryCareService: ObservableObject {
         timer.tolerance = 15
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
+        let workspace = NSWorkspace.shared.notificationCenter
+        sleepObservers.append(workspace.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.willSleep()
+        })
+        sleepObservers.append(workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.asleep = false
+            self?.evaluate()
+        })
+    }
+
+    /// "Stop charging when sleeping": a Mac left plugged in overnight
+    /// stays where it is instead of creeping up to the limit.
+    private func willSleep() {
+        asleep = true
+        guard policy.enabled, isInstalled, calibration == nil, !policy.topUp,
+              UserDefaults.standard.bool(forKey: DefaultsKey.batteryCareStopWhenSleeping) else { return }
+        let hold = BatteryCareCommand(allowCharging: false, adapterEnabled: true)
+        guard applied != hold else { return }
+        applied = hold
+        // Synchronous: the Mac may be asleep before an async write runs.
+        _ = Self.run(["charge", "off"])
     }
 
     private func stopWatching() {
+        sleepObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        sleepObservers = []
         if let runLoopSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .defaultMode) }
         runLoopSource = nil
         timer?.invalidate()
@@ -101,11 +153,33 @@ final class BatteryCareService: ObservableObject {
             UserDefaults.standard.set(false, forKey: DefaultsKey.batteryCareTopUp)
             policy.topUp = false
         }
+        if let phase = policy.calibration {
+            let defaults = UserDefaults.standard
+            if phase == .hold, defaults.object(forKey: DefaultsKey.batteryCareCalibrationHoldUntil) == nil {
+                defaults.set(Date().addingTimeInterval(3600), forKey: DefaultsKey.batteryCareCalibrationHoldUntil)
+            }
+            let holdUntil = defaults.object(forKey: DefaultsKey.batteryCareCalibrationHoldUntil) as? Date
+            if let next = phase.next(percent: reading.percent, holdDone: holdUntil.map { Date() >= $0 } ?? false) {
+                if let next {
+                    defaults.set(next.rawValue, forKey: DefaultsKey.batteryCareCalibration)
+                } else {
+                    defaults.removeObject(forKey: DefaultsKey.batteryCareCalibration)
+                    defaults.removeObject(forKey: DefaultsKey.batteryCareCalibrationHoldUntil)
+                    Notifier.post(title: "Battery calibrated", body: "Back to your \(policy.limit)% limit.")
+                }
+                policy.calibration = next
+                objectWillChange.send()
+            }
+        }
         let next = BatteryCareDecision.command(for: reading, policy: policy,
                                                currentlyInhibited: !(applied ?? .normal).allowCharging)
         if command != next {
             withAnimation(AppAppearanceController.shared.motion.spring) { command = next }
         }
+        updateLED(reading: reading, command: next, policy: policy)
+        BatteryCareStatusItem.shared.refresh()
+        // While asleep the sleep hold stands; wake re-evaluates.
+        if asleep { return }
         guard isInstalled, next != applied else { return }
         // Nothing to undo when the feature is off and nothing was changed.
         if !policy.enabled, applied == nil { return }
@@ -130,8 +204,28 @@ final class BatteryCareService: ObservableObject {
         }
     }
 
+    /// The MagSafe light: green once the limit holds, orange
+    /// while charging or discharging toward it; off or left to the system
+    /// when chosen.
+    private func updateLED(reading: BatteryCareReading, command: BatteryCareCommand, policy: BatteryCarePolicy) {
+        guard isInstalled, !needsSetupUpdate, reading.pluggedIn else { return }
+        let mode = UserDefaults.standard.string(forKey: DefaultsKey.batteryCareLED) ?? "system"
+        let wanted: String
+        switch mode {
+        case "off": wanted = "off"
+        case "limit" where policy.enabled:
+            let holding = !command.allowCharging && command.adapterEnabled
+            wanted = holding || reading.percent >= 100 ? "green" : "orange"
+        default: wanted = "auto"
+        }
+        guard wanted != appliedLED else { return }
+        appliedLED = wanted
+        queue.async { _ = Self.run(["led", wanted]) }
+    }
+
     /// Hands charging back to the system before the app goes away.
     func restoreBeforeTermination() {
+        if appliedLED != nil, appliedLED != "auto" { _ = Self.run(["led", "auto"]) }
         guard applied != nil, applied != .normal else { return }
         _ = Self.run(["charge", "on"])
         _ = Self.run(["adapter", "on"])
@@ -158,7 +252,9 @@ final class BatteryCareService: ObservableObject {
             return
         }
         let tool = Self.toolPath
-        let rule = "#\(getuid()) ALL=(root) NOPASSWD: \(tool) charge on, \(tool) charge off, \(tool) adapter on, \(tool) adapter off"
+        let commands = ["charge on", "charge off", "adapter on", "adapter off",
+                        "led auto", "led off", "led green", "led orange"]
+        let rule = "#\(getuid()) ALL=(root) NOPASSWD: " + commands.map { "\(tool) \($0)" }.joined(separator: ", ")
         let directory = Self.toolDirectory
         let command = "mkdir -p \(directory) && chown root:wheel \(directory) && chmod 1755 \(directory)"
             + " && rm -f \(tool) && cp '\(bundled)' \(tool) && chown root:wheel \(tool) && chmod 0755 \(tool)"
@@ -166,6 +262,7 @@ final class BatteryCareService: ObservableObject {
             + " && /usr/sbin/visudo -c -f \(Self.rulePath) || { rm -f \(Self.rulePath); exit 1; }"
         AdminShell.run(command, prompt: "Nex wants to set up Battery Care so it can stop charging at your limit.") { [weak self] ok in
             DispatchQueue.main.async {
+                if ok { UserDefaults.standard.set(Self.setupVersion, forKey: DefaultsKey.batteryCareSetupVersion) }
                 self?.isInstalled = Self.toolIsInstalled
                 self?.refreshSupport()
                 self?.evaluate()
