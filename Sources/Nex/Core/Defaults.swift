@@ -893,6 +893,7 @@ enum KeepAwakeIconTint: String, CaseIterable, Identifiable {
 
 enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     case nex, coffee, eye, moon, light
+    case bolt, flame, sun, star, sparkles, leaf, heart, infinity, pawprint, hourglass
 
     var id: String { rawValue }
 
@@ -909,6 +910,16 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
         case .eye: return "eye.fill"
         case .moon: return "moon.fill"
         case .light: return "lightbulb.fill"
+        case .bolt: return "bolt.fill"
+        case .flame: return "flame.fill"
+        case .sun: return "sun.max.fill"
+        case .star: return "star.fill"
+        case .sparkles: return "sparkles"
+        case .leaf: return "leaf.fill"
+        case .heart: return "heart.fill"
+        case .infinity: return "infinity"
+        case .pawprint: return "pawprint.fill"
+        case .hourglass: return "hourglass"
         }
     }
 
@@ -918,8 +929,8 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     var menuBarDrop: CGFloat {
         switch self {
         case .coffee: return 1
-        case .light: return 0.5
-        case .nex, .eye, .moon: return 0
+        case .light, .flame: return 0.5
+        default: return 0
         }
     }
 
@@ -930,6 +941,17 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
         case .eye: return strings.keepAwakeActiveIconEye
         case .moon: return strings.keepAwakeActiveIconMoon
         case .light: return strings.keepAwakeActiveIconLight
+        // ponytail: English only, like the rest of what this fork adds.
+        case .bolt: return "Bolt"
+        case .flame: return "Flame"
+        case .sun: return "Sun"
+        case .star: return "Star"
+        case .sparkles: return "Sparkles"
+        case .leaf: return "Leaf"
+        case .heart: return "Heart"
+        case .infinity: return "Infinity"
+        case .pawprint: return "Paw"
+        case .hourglass: return "Hourglass"
         }
     }
 }
