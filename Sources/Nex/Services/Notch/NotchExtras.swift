@@ -261,8 +261,7 @@ final class NotchDeveloper: ObservableObject {
     @Published private(set) var loaded = false
 
     private let queue = DispatchQueue(label: "com.nex.notch-developer", qos: .utility)
-    private var xcodeWatcher: DispatchSourceFileSystemObject?
-    private var watchedDescriptor: Int32 = -1
+    private var xcodeStream: FSEventStreamRef?
     private var lastReported: Date?
     /// Called with a finished build so the closed notch can say so.
     var onBuildFinished: ((XcodeBuild) -> Void)?
@@ -304,23 +303,36 @@ final class NotchDeveloper: ObservableObject {
             && UserDefaults.standard.bool(forKey: DefaultsKey.notchDevXcode)
             && UserDefaults.standard.bool(forKey: DefaultsKey.notchXcodeActivity)
         if !wanted {
-            xcodeWatcher?.cancel()
-            xcodeWatcher = nil
+            if let xcodeStream {
+                FSEventStreamStop(xcodeStream)
+                FSEventStreamInvalidate(xcodeStream)
+                FSEventStreamRelease(xcodeStream)
+            }
+            xcodeStream = nil
             return
         }
-        guard xcodeWatcher == nil else { return }
-        let descriptor = open(Self.derivedData.path, O_EVTONLY)
-        guard descriptor >= 0 else { return }
-        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: [.write, .attrib],
-                                                               queue: queue)
-        source.setEventHandler { [weak self] in self?.checkForNewBuild() }
-        source.setCancelHandler { close(descriptor) }
-        source.resume()
-        xcodeWatcher = source
+        guard xcodeStream == nil, FileManager.default.fileExists(atPath: Self.derivedData.path) else { return }
+        // Build logs land two folders down (Project-xxxx/Logs/Build), which
+        // a plain folder watch never sees; FSEvents follows the whole tree
+        // and batches bursts into one call every few seconds.
+        var context = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
+                                           retain: nil, release: nil, copyDescription: nil)
+        let callback: FSEventStreamCallback = { _, info, count, paths, _, _ in
+            guard let info else { return }
+            let names = unsafeBitCast(paths, to: NSArray.self) as? [String] ?? []
+            guard names.prefix(count).contains(where: { $0.contains("/Logs/Build") }) else { return }
+            Unmanaged<NotchDeveloper>.fromOpaque(info).takeUnretainedValue().checkForNewBuild()
+        }
+        guard let stream = FSEventStreamCreate(nil, callback, &context, [Self.derivedData.path] as CFArray,
+                                               FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 2.0,
+                                               FSEventStreamCreateFlags(kFSEventStreamCreateFlagUseCFTypes)) else { return }
+        FSEventStreamSetDispatchQueue(stream, queue)
+        FSEventStreamStart(stream)
+        xcodeStream = stream
         lastReported = Self.latestXcodeBuild()?.finishedAt
     }
 
-    nonisolated private func checkForNewBuild() {
+    nonisolated fileprivate func checkForNewBuild() {
         // Xcode touches the project folder as the build log lands.
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let build = Self.latestXcodeBuild() else { return }
