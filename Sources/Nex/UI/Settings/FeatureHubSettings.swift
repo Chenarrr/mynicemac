@@ -87,8 +87,9 @@ struct FeatureHubSettings: View {
                     .listRowBackground(Theme.accent.opacity(0.12))
                 }
             }
+            // Every feature stands on its own and is installed one by one;
+            // there are no bundles.
             if tab == .features {
-                presetsSection
                 featureSections
             } else {
                 NexSettingsGroup {
