@@ -295,6 +295,20 @@ private struct NotchExpandedView: View {
             Color.clear.frame(width: cameraWidth)
             HStack(spacing: 10) {
                 NotchBatteryBadge()
+                if AppFeature.screenOCR.isAvailable {
+                    Button {
+                        notch.collapse()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            ScreenTextService.shared.captureAndSearch()
+                        }
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                    .buttonStyle(.nexPress)
+                    .help("Circle to Search: select anything on screen and search its text")
+                }
                 Button {
                     notch.collapse()
                     SettingsRouter.shared.page = .notch

@@ -34,6 +34,16 @@ final class ScreenTextService: ObservableObject {
     }
 
     func capture() {
+        searchNext = false
+        ScreenCaptureService.shared.capture(initial: .text)
+    }
+
+    /// Circle to Search: the next region's text is searched on the web
+    /// instead of copied.
+    private var searchNext = false
+
+    func captureAndSearch() {
+        searchNext = true
         ScreenCaptureService.shared.capture(initial: .text)
     }
 
@@ -67,6 +77,11 @@ final class ScreenTextService: ObservableObject {
                     // Show what the code holds instead of copying it blindly;
                     // the panel offers copy and, for a link, open.
                     QRResultController.shared.show(reading: reading)
+                case .text(let text) where self?.searchNext == true:
+                    self?.searchNext = false
+                    var components = URLComponents(string: "https://www.google.com/search")!
+                    components.queryItems = [URLQueryItem(name: "q", value: String(text.prefix(500)))]
+                    if let url = components.url { NSWorkspace.shared.open(url) }
                 case .text(let text):
                     Self.copyToPasteboard(text)
                     QuickToolHUD.show(icon: "text.viewfinder", message: strings.ocrCopied)
