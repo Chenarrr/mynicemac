@@ -13,15 +13,20 @@ struct BatteryCareView: View {
     @AppStorage(DefaultsKey.batteryCareHeatProtection) private var heatProtection = true
     @AppStorage(DefaultsKey.batteryCareHeatLimit) private var heatLimit = 35.0
     @State private var installing = false
+    @AppStorage(DefaultsKey.batteryCareLED) private var led = "system"
+    @AppStorage(DefaultsKey.batteryCareStopWhenSleeping) private var stopWhenSleeping = false
+    @AppStorage(DefaultsKey.batteryCareMenuBar) private var menuBar = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             header
-            if !care.isInstalled {
+            if !care.isInstalled || care.needsSetupUpdate {
                 setup
             }
             limitCard
             modes
+            calibrationCard
+            moreOptions
             details
         }
         .animation(appearance.motion.spring, value: care.reading)
@@ -65,8 +70,10 @@ struct BatteryCareView: View {
                 .font(.system(size: 20))
                 .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("One-time setup").font(.system(size: 13, weight: .semibold))
-                Text("Battery Care needs your password once to control the charger.")
+                Text(care.needsSetupUpdate ? "Update setup" : "One-time setup").font(.system(size: 13, weight: .semibold))
+                Text(care.needsSetupUpdate
+                     ? "Allow the new MagSafe light control. One password prompt."
+                     : "Battery Care needs your password once to control the charger.")
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
@@ -134,6 +141,74 @@ struct BatteryCareView: View {
         }
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.5)
+    }
+
+    private var calibrationCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.triangle.2.circlepath")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Calibration").font(.system(size: 13, weight: .semibold))
+                Text(care.calibration?.title
+                     ?? "Full, down to 10%, full again, an hour at 100%. Keeps the percentage honest. Once a month.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.opacity)
+            }
+            Spacer()
+            if care.calibration != nil {
+                Button("Stop") { care.stopCalibration() }.buttonStyle(.bordered)
+            } else {
+                Button("Start") { care.startCalibration() }.buttonStyle(.bordered)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
+            .fill(Color.primary.opacity(0.045)))
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.5)
+    }
+
+    private var moreOptions: some View {
+        VStack(spacing: 0) {
+            optionRow("MagSafe light", "lightbulb", "Green at the limit, orange on the way") {
+                Picker("", selection: $led) {
+                    Text("System").tag("system")
+                    Text("Show the limit").tag("limit")
+                    Text("Off").tag("off")
+                }
+                .labelsHidden()
+                .frame(width: 150)
+                .onChange(of: led) { _, _ in care.evaluate() }
+            }
+            Divider().padding(.leading, 44)
+            optionRow("Stop charging while asleep", "moon.zzz", "Plugged in overnight, the charge stays put") {
+                Toggle("", isOn: $stopWhenSleeping).labelsHidden().toggleStyle(.nexSwitch)
+            }
+            Divider().padding(.leading, 44)
+            optionRow("Menu bar icon", "menubar.rectangle", "The charge and the charger's state at a glance") {
+                Toggle("", isOn: $menuBar).labelsHidden().toggleStyle(.nexSwitch)
+                    .onChange(of: menuBar) { _, _ in BatteryCareStatusItem.shared.sync() }
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
+            .fill(Color.primary.opacity(0.045)))
+    }
+
+    private func optionRow<Control: View>(_ title: String, _ symbol: String, _ detail: String,
+                                          @ViewBuilder control: () -> Control) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(.secondary).frame(width: 20)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 13, weight: .medium))
+                Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            Spacer()
+            control()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
     }
 
     private var details: some View {
