@@ -35,6 +35,9 @@ final class NotchService: ObservableObject {
 
     private var panel: NotchPanel?
     private var hitWindow: NotchHitWindow?
+    /// One more hover spot per extra display, when the notch is on all of
+    /// them; the panel moves to whichever is hovered.
+    private var extraHits: [NotchHitWindow] = []
     private var collapseWork: DispatchWorkItem?
     private var expandWork: DispatchWorkItem?
     private var mediaTimer: Timer?
@@ -260,6 +263,8 @@ final class NotchService: ObservableObject {
         hud = nil
         panel?.orderOut(nil)
         hitWindow?.orderOut(nil)
+        extraHits.forEach { $0.orderOut(nil) }
+        extraHits = []
         panel = nil
         hitWindow = nil
     }
@@ -275,6 +280,45 @@ final class NotchService: ObservableObject {
                            width: size.width, height: size.height)
         panel?.setFrame(frame, display: true)
         updateHitFrame()
+        syncExtraHits(primary: screen)
+    }
+
+    private func syncExtraHits(primary: NSScreen) {
+        extraHits.forEach { $0.orderOut(nil) }
+        extraHits = []
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.notchAllScreens) else { return }
+        for screen in NSScreen.screens where screen != primary {
+            let geometry = NotchGeometry.resolve(for: screen)
+            let hit = NotchHitWindow()
+            hit.hitView.onEnter = { [weak self] in self?.hover(on: screen) }
+            hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
+            hit.hitView.onClick = { [weak self] in
+                self?.moveFor(screen)
+                self?.expand()
+            }
+            hit.setFrame(CGRect(x: geometry.notchRect.minX - 6, y: geometry.notchRect.minY - 4,
+                                width: geometry.notchRect.width + 12, height: geometry.notchRect.height + 4),
+                         display: false)
+            hit.sharingType = panel?.sharingType ?? .readOnly
+            hit.orderFrontRegardless()
+            extraHits.append(hit)
+        }
+    }
+
+    private func hover(on screen: NSScreen) {
+        guard !isExpanded else { return }
+        moveFor(screen)
+        hoverBegan()
+    }
+
+    /// Puts the panel under another display's notch before it opens there.
+    private func moveFor(_ screen: NSScreen) {
+        let geometry = NotchGeometry.resolve(for: screen)
+        self.geometry = geometry
+        let size = NotchMetrics.expandedSize
+        panel?.setFrame(CGRect(x: geometry.screenFrame.midX - size.width / 2,
+                               y: geometry.screenFrame.maxY - size.height,
+                               width: size.width, height: size.height), display: true)
     }
 
     /// The hit window covers the closed notch, wings included while an
@@ -347,6 +391,15 @@ final class NotchService: ObservableObject {
         outsideClickMonitor = nil
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
+        // Back home to the main notch once the close animation is done.
+        if !extraHits.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, !self.isExpanded else { return }
+                    self.reposition()
+                }
+            }
+        }
         SystemMonitor.shared.setMenuPanelNeeds(.none)
         scheduleMediaPolling()
     }

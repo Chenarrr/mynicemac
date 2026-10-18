@@ -18,6 +18,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchHideInCaptures) private var hideInCaptures = false
     @AppStorage(DefaultsKey.notchSystemHUD) private var systemHUD = true
     @AppStorage(DefaultsKey.notchLyrics) private var lyrics = true
+    @AppStorage(DefaultsKey.notchAllScreens) private var allScreens = false
     @AppStorage(DefaultsKey.notchWeatherCity) private var weatherCity = ""
     @AppStorage(DefaultsKey.notchWeatherFahrenheit) private var fahrenheit = false
     @AppStorage(DefaultsKey.notchEyeBreak) private var eyeBreak = false
@@ -44,6 +45,9 @@ struct NotchSettings: View {
                     .labelsHidden()
                     .frame(width: 210)
                 }
+                NexToggleRow(title: "On every display", icon: "rectangle.on.rectangle",
+                             subtitle: "Hover the top middle of any screen to open the notch there",
+                             isOn: $allScreens)
                 NexSettingsRow("Open delay", icon: "timer",
                                subtitle: "How long the pointer rests on the notch before it opens") {
                     NexSegmented(options: [(0.0, "Instant"), (0.1, "Short"), (0.25, "Medium"), (0.45, "Long")],
@@ -152,6 +156,7 @@ struct NotchSettings: View {
         .onChange(of: hideInCaptures) { _, _ in sync() }
         .onChange(of: musicActivity) { _, _ in sync() }
         .onChange(of: systemHUD) { _, _ in sync() }
+        .onChange(of: allScreens) { _, _ in sync() }
         .onChange(of: eyeBreak) { _, _ in sync() }
         .onChange(of: eyeBreakMinutes) { _, _ in sync() }
         .onChange(of: xcodeActivity) { _, _ in sync() }
