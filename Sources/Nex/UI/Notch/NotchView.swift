@@ -328,6 +328,8 @@ private struct NotchExpandedView: View {
         case .apps: NotchAppsModule()
         case .developer: NotchDeveloperModule()
         case .translate: NotchTranslateModule()
+        case .screenTime: NotchScreenTimeModule()
+        case .bluetooth: NotchBluetoothModule()
         }
     }
 }

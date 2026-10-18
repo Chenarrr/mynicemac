@@ -348,6 +348,7 @@ enum DefaultsKey {
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
     static let notchLyrics = "notchLyrics"
+    static let notchScreenTime = "notchScreenTime"
     static let notchFocusEndsAt = "notchFocusEndsAt"
     static let notchFocusMinutes = "notchFocusMinutes"
     static let notchFocusSessionsToday = "notchFocusSessionsToday"

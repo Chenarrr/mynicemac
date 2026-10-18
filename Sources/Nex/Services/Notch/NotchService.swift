@@ -103,6 +103,7 @@ final class NotchService: ObservableObject {
         syncHUDWatchers()
         syncEyeBreak()
         NotchDeveloper.shared.syncXcodeWatch()
+        NotchScreenTime.shared.sync(enabled: modules.contains(.screenTime))
         hitWindow?.sharingType = panel?.sharingType ?? .readOnly
         scheduleMediaPolling()
         scheduleFocusTick()
@@ -251,6 +252,7 @@ final class NotchService: ObservableObject {
         observers = []
         distributedObservers = []
         volumeWatcher.stop()
+        NotchScreenTime.shared.sync(enabled: false)
         eyeBreakTimer?.invalidate()
         eyeBreakTimer = nil
         NotchDeveloper.shared.syncXcodeWatch()

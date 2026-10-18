@@ -5,6 +5,7 @@ import AppKit
 enum NotchModule: String, CaseIterable, Identifiable {
     case home, media, calendar, shelf, clipboard, system, timer, claude
     case todos, weather, notes, apps, developer, translate
+    case screenTime, bluetooth
 
     var id: String { rawValue }
 
@@ -24,6 +25,8 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .apps: "Apps"
         case .developer: "Developer"
         case .translate: "Translate"
+        case .screenTime: "Screen Time"
+        case .bluetooth: "Bluetooth"
         }
     }
 
@@ -43,6 +46,8 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .apps: "square.grid.2x2.fill"
         case .developer: "hammer.fill"
         case .translate: "character.bubble.fill"
+        case .screenTime: "hourglass"
+        case .bluetooth: "dot.radiowaves.left.and.right"
         }
     }
 
