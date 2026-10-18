@@ -34,22 +34,26 @@ final class ScreenTextService: ObservableObject {
     }
 
     func capture() {
-        searchNext = false
+        searchRequestedAt = nil
         ScreenCaptureService.shared.capture(initial: .text)
     }
 
-    /// Circle to Search: the next region's text is searched on the web
-    /// instead of copied.
-    private var searchNext = false
+    /// Circle to Search: the very next region is searched on the web
+    /// instead of copied. The request is used up by that one capture and
+    /// lapses after two minutes, so a cancelled search can never send a
+    /// later, ordinary capture to the web.
+    private var searchRequestedAt: Date?
 
     func captureAndSearch() {
-        searchNext = true
+        searchRequestedAt = Date()
         ScreenCaptureService.shared.capture(initial: .text)
     }
 
     func receiveUnifiedCapture(_ capture: ScreenshotSelectionController.Capture) {
         recognitionGeneration += 1
-        recognize(capture.image)
+        let search = searchRequestedAt.map { Date().timeIntervalSince($0) < 120 } ?? false
+        searchRequestedAt = nil
+        recognize(capture.image, search: search)
     }
 
     /// What a captured region turned out to hold.
@@ -59,7 +63,7 @@ final class ScreenTextService: ObservableObject {
         case empty
     }
 
-    private func recognize(_ image: CGImage) {
+    private func recognize(_ image: CGImage, search: Bool) {
         let generation = recognitionGeneration
         let detectQRCodes = UserDefaults.standard.bool(forKey: DefaultsKey.screenOCRDetectQRCodes)
         let removeLineBreaks = UserDefaults.standard.bool(forKey: DefaultsKey.screenOCRRemoveLineBreaks)
@@ -77,8 +81,7 @@ final class ScreenTextService: ObservableObject {
                     // Show what the code holds instead of copying it blindly;
                     // the panel offers copy and, for a link, open.
                     QRResultController.shared.show(reading: reading)
-                case .text(let text) where self?.searchNext == true:
-                    self?.searchNext = false
+                case .text(let text) where search:
                     var components = URLComponents(string: "https://www.google.com/search")!
                     components.queryItems = [URLQueryItem(name: "q", value: String(text.prefix(500)))]
                     if let url = components.url { NSWorkspace.shared.open(url) }
