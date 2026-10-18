@@ -6,7 +6,7 @@ import SwiftUI
 struct QuickSwitchSettings: View {
     @ObservedObject private var permissions = Permissions.shared
     @AppStorage(DefaultsKey.quickSwitchEnabled) private var enabled = true
-    @AppStorage(DefaultsKey.quickSwitchTrigger) private var triggerRaw = QuickSwitchTrigger.both.rawValue
+    @AppStorage(DefaultsKey.quickSwitchTrigger) private var triggerRaw = QuickSwitchTrigger.middleAndOption.rawValue
     @AppStorage(DefaultsKey.quickSwitchLayout) private var layoutRaw = QuickSwitchLayout.wheel.rawValue
     @AppStorage(DefaultsKey.quickSwitchPlacement) private var placementRaw = QuickSwitchPlacement.pointer.rawValue
     @AppStorage(DefaultsKey.quickSwitchInstant) private var instant = true
@@ -17,7 +17,7 @@ struct QuickSwitchSettings: View {
 
     var body: some View {
         NexSettingsPage(title: "Quick Switch",
-                        subtitle: "Press the middle mouse button or tap right ⌘, type a letter, and you are there") {
+                        subtitle: "Press the middle mouse button or tap right ⌥, type a letter, and you are there") {
             if !permissions.accessibility {
                 NexSettingsGroup {
                     NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",

@@ -1467,7 +1467,7 @@ enum Defaults {
         DefaultsKey.windowStyle: "glow",
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,
-        DefaultsKey.quickSwitchTrigger: "both",
+        DefaultsKey.quickSwitchTrigger: "middleAndOption",
         DefaultsKey.quickSwitchLayout: "wheel",
         DefaultsKey.quickSwitchPlacement: "pointer",
         DefaultsKey.quickSwitchInstant: true,

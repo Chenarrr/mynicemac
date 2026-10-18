@@ -61,7 +61,7 @@ final class QuickSwitchService: ObservableObject {
     }
 
     var trigger: QuickSwitchTrigger {
-        QuickSwitchTrigger(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.quickSwitchTrigger) ?? "") ?? .both
+        QuickSwitchTrigger(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.quickSwitchTrigger) ?? "") ?? .middleAndOption
     }
 
     var layout: QuickSwitchLayout {
@@ -74,6 +74,17 @@ final class QuickSwitchService: ObservableObject {
 
     func syncWithPreferences() {
         let wanted = isEnabled && AXIsProcessTrusted()
+        if wanted {
+            // Ready before the first press: the panel built and the apps
+            // scanned, so it opens instantly every time.
+            _ = ensurePanel()
+            if installed.isEmpty {
+                DispatchQueue.global(qos: .utility).async { [weak self] in
+                    let apps = InstalledApps.installedApplications(includeSystemApplications: true) + Self.webApps()
+                    DispatchQueue.main.async { self?.installed = apps }
+                }
+            }
+        }
         lock.lock()
         let running = tap != nil
         lock.unlock()
@@ -162,9 +173,12 @@ final class QuickSwitchService: ObservableObject {
             } else {
                 doubleTap.otherKey()
             }
-            guard trigger.usesRightCommand else { break }
-            if keyCode == Int64(kVK_RightCommand) {
-                let down = event.flags.contains(.maskCommand)
+            let trigger = self.trigger
+            let triggerKey: Int64? = trigger.usesRightCommand ? Int64(kVK_RightCommand)
+                : trigger.usesRightOption ? Int64(kVK_RightOption) : nil
+            guard let triggerKey else { break }
+            if keyCode == triggerKey {
+                let down = event.flags.contains(triggerKey == Int64(kVK_RightOption) ? .maskAlternate : .maskCommand)
                 if down {
                     rightCommandDown = true
                     rightCommandSpoiled = false

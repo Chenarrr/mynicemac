@@ -2,17 +2,21 @@ import Foundation
 
 /// What opens Quick Switch.
 enum QuickSwitchTrigger: String, CaseIterable, Identifiable {
-    case middleButton, rightCommand, both
+    // Raw values are stored; "both" stays the middle button with right ⌘.
+    case middleAndOption, rightOption, middleButton, rightCommand, both
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .middleAndOption: "Middle button or right ⌥ tap"
+        case .rightOption: "Right ⌥ tap"
         case .middleButton: "Middle mouse button"
         case .rightCommand: "Right ⌘ tap"
-        case .both: "Both"
+        case .both: "Middle button or right ⌘ tap"
         }
     }
-    var usesMouse: Bool { self != .rightCommand }
-    var usesRightCommand: Bool { self != .middleButton }
+    var usesMouse: Bool { self == .middleButton || self == .both || self == .middleAndOption }
+    var usesRightCommand: Bool { self == .rightCommand || self == .both }
+    var usesRightOption: Bool { self == .rightOption || self == .middleAndOption }
 }
 
 /// A modifier whose double tap also opens Quick Switch.
