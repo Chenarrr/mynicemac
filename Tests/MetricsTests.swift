@@ -26352,6 +26352,9 @@ struct MetricsTests {
         let tagged = ClipboardSearchTags.split("@images @safari invoice")
         expect(tagged.types == [.image] && tagged.apps == ["safari"] && tagged.rest == "invoice",
                "search tags split into types, apps and words")
+        let filed = ClipboardSearchTags.splitAll("#Work @link report")
+        expect(filed.categories == ["work"] && filed.types == [.link] && filed.rest == "report",
+               "a #tag picks a category")
 
         // Battery care
         let carePolicy = BatteryCarePolicy(enabled: true, limit: 80, sailing: 5, discharge: false,
