@@ -152,7 +152,7 @@ private struct NotchActivityView: View {
         if let hud = notch.hud {
             Image(systemName: hud.symbol)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(hudTint(hud))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 10)
@@ -175,7 +175,18 @@ private struct NotchActivityView: View {
 
     @ViewBuilder
     private var trailing: some View {
-        if let hud = notch.hud {
+        if let hud = notch.hud, let until = hud.until {
+            Text(timerInterval: Date()...max(Date(), until), countsDown: true)
+                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(Theme.accent)
+                .lineLimit(1)
+        } else if let hud = notch.hud, let text = hud.text {
+            Text(text)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(hudTint(hud))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        } else if let hud = notch.hud {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.white.opacity(0.18))
@@ -196,6 +207,14 @@ private struct NotchActivityView: View {
             NotchWaveform(playing: notch.isPlaying)
                 .frame(width: 18, height: 12)
         }
+    }
+}
+
+private func hudTint(_ hud: NotchHUD) -> Color {
+    switch hud.kind {
+    case let .build(succeeded): return succeeded ? .green : .red
+    case .eyeBreak: return Theme.accent
+    default: return .white
     }
 }
 
@@ -250,6 +269,7 @@ private struct NotchExpandedView: View {
     private var header: some View {
         let modules = notch.modules
         return HStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 2) {
                 ForEach(modules) { module in
                     Button {
@@ -269,6 +289,7 @@ private struct NotchExpandedView: View {
                     .buttonStyle(.nexPress)
                     .help(module.title)
                 }
+            }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: cameraWidth)
@@ -301,12 +322,18 @@ private struct NotchExpandedView: View {
         case .system: NotchSystemModule()
         case .timer: NotchFocusModule()
         case .claude: NotchClaudeModule()
+        case .todos: NotchTodosModule()
+        case .weather: NotchWeatherModule()
+        case .notes: NotchNotesModule()
+        case .apps: NotchAppsModule()
+        case .developer: NotchDeveloperModule()
+        case .translate: NotchTranslateModule()
         }
     }
 }
 
 /// A card the modules sit on: a faint lift off the notch background.
-private struct NotchCard<Content: View>: View {
+struct NotchCard<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -353,8 +380,8 @@ private struct NotchHomeModule: View {
             NotchMediaModule(large: false)
                 .frame(width: 250)
             NotchWeekCard()
-            NotchFocusMini()
-                .frame(width: 130)
+            NotchWeatherModule(compact: true)
+                .frame(width: 150)
         }
     }
 }
@@ -507,7 +534,10 @@ private struct NotchCalendarModule: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            NotchWeekCard().frame(width: 230)
+            VStack(spacing: 10) {
+                NotchWeekCard()
+            }
+            .frame(width: 230)
             NotchCard {
                 if notch.calendarAccess != .fullAccess {
                     VStack(alignment: .leading, spacing: 6) {
@@ -545,6 +575,15 @@ private struct NotchShelfModule: View {
     @ObservedObject private var shelf = ShelfService.shared
 
     var body: some View {
+        if notch.isDropTargeted {
+            NotchDropActionsBar()
+                .transition(.opacity.combined(with: .scale(scale: 0.97)))
+        } else {
+            shelfCard
+        }
+    }
+
+    private var shelfCard: some View {
         NotchCard {
             if shelf.items.isEmpty {
                 VStack(spacing: 6) {
