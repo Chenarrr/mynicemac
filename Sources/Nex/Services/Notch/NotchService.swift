@@ -101,6 +101,8 @@ final class NotchService: ObservableObject {
         reposition()
         panel?.sharingType = UserDefaults.standard.bool(forKey: DefaultsKey.notchHideInCaptures) ? .none : .readOnly
         syncHUDWatchers()
+        syncEyeBreak()
+        NotchDeveloper.shared.syncXcodeWatch()
         hitWindow?.sharingType = panel?.sharingType ?? .readOnly
         scheduleMediaPolling()
         scheduleFocusTick()
@@ -170,6 +172,9 @@ final class NotchService: ObservableObject {
             MainActor.assumeIsolated { self?.showHUD(NotchHUD(kind: .volume, level: level, muted: muted)) }
         }
         syncHUDWatchers()
+        syncEyeBreak()
+        NotchDeveloper.shared.onBuildFinished = { [weak self] build in self?.showBuild(build) }
+        NotchDeveloper.shared.syncXcodeWatch()
         refreshNowPlaying()
     }
 
@@ -183,8 +188,9 @@ final class NotchService: ObservableObject {
 
     /// Widens the closed notch with the new level for a moment. Ignored
     /// while the notch is open, where the change is visible anyway.
-    private func showHUD(_ next: NotchHUD) {
-        guard showsSystemHUD, !isExpanded else { return }
+    private func showHUD(_ next: NotchHUD, duration: TimeInterval = 1.6) {
+        let systemLevel = next.kind == .volume || next.kind == .brightness
+        guard !isExpanded, !systemLevel || showsSystemHUD else { return }
         hudWork?.cancel()
         let hadActivity = hasLiveActivity
         withAnimation(AppAppearanceController.shared.motion.spring) { hud = next }
@@ -198,7 +204,40 @@ final class NotchService: ObservableObject {
             }
         }
         hudWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
+    }
+
+    // MARK: - Eye break and builds
+
+    private var eyeBreakTimer: Timer?
+
+    /// Every few minutes the notch asks you to look 20 feet away for 20
+    /// seconds, the 20-20-20 rule.
+    private func syncEyeBreak() {
+        eyeBreakTimer?.invalidate()
+        eyeBreakTimer = nil
+        guard panel != nil, UserDefaults.standard.bool(forKey: DefaultsKey.notchEyeBreak) else { return }
+        let minutes = max(5, UserDefaults.standard.integer(forKey: DefaultsKey.notchEyeBreakMinutes))
+        let timer = Timer(timeInterval: TimeInterval(minutes * 60), repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                // Nobody to remind while the Mac sits idle or locked.
+                let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState,
+                                                                   eventType: CGEventType(rawValue: ~0)!)
+                guard let self, SessionActivity.shared.isActive, idle < 300 else { return }
+                NSSound(named: "Tink")?.play()
+                self.showHUD(NotchHUD(kind: .eyeBreak, text: "Look away", until: Date().addingTimeInterval(20)),
+                             duration: 20)
+            }
+        }
+        timer.tolerance = 30
+        RunLoop.main.add(timer, forMode: .common)
+        eyeBreakTimer = timer
+    }
+
+    private func showBuild(_ build: NotchDeveloper.XcodeBuild) {
+        showHUD(NotchHUD(kind: .build(succeeded: build.succeeded),
+                         text: build.succeeded ? "Built" : "\(build.errors) error\(build.errors == 1 ? "" : "s")"),
+                duration: 3.5)
     }
 
     private func tearDown() {
@@ -212,6 +251,9 @@ final class NotchService: ObservableObject {
         observers = []
         distributedObservers = []
         volumeWatcher.stop()
+        eyeBreakTimer?.invalidate()
+        eyeBreakTimer = nil
+        NotchDeveloper.shared.syncXcodeWatch()
         hudWork?.cancel()
         hud = nil
         panel?.orderOut(nil)
@@ -598,13 +640,19 @@ final class NotchHostingView: NSHostingView<AnyView> {
 /// What the closed notch shows for a moment after a volume or brightness
 /// change.
 struct NotchHUD: Equatable {
-    enum Kind { case volume, brightness }
+    enum Kind: Equatable { case volume, brightness, build(succeeded: Bool), eyeBreak }
     let kind: Kind
-    let level: Double
-    let muted: Bool
+    var level: Double = 0
+    var muted = false
+    /// Words for the right wing instead of a level bar.
+    var text: String?
+    /// Counts down to this moment in the right wing.
+    var until: Date?
 
     var symbol: String {
         switch kind {
+        case let .build(succeeded): return succeeded ? "hammer.fill" : "xmark.octagon.fill"
+        case .eyeBreak: return "eye.fill"
         case .brightness: return level < 0.5 ? "sun.min.fill" : "sun.max.fill"
         case .volume:
             if muted || level <= 0.001 { return "speaker.slash.fill" }
