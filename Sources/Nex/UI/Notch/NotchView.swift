@@ -356,7 +356,7 @@ struct NotchCard<Content: View>: View {
         content
             .padding(12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.07)))
+            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous).fill(.white.opacity(0.07)))
     }
 }
 

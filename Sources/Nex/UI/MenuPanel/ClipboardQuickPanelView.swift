@@ -854,11 +854,11 @@ private struct ClipboardGridCard: View {
         }
         .padding(10)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .fill(Color.primary.opacity(hovered || isSelected ? 0.09 : 0.05))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .strokeBorder(isSelected ? Theme.accent.opacity(0.5) : Color.primary.opacity(0.06))
         )
         .scaleEffect(hovered ? 1.02 : 1)
