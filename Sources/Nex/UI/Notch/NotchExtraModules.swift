@@ -1,0 +1,480 @@
+import AppKit
+import EventKit
+import SwiftUI
+#if canImport(Translation)
+import Translation
+#endif
+
+// MARK: - To-dos
+
+struct NotchTodosModule: View {
+    @ObservedObject private var reminders = NotchReminders.shared
+    @State private var draft = ""
+
+    var body: some View {
+        NotchCard {
+            if reminders.access != .fullAccess {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Your Reminders, ticked off from the notch")
+                        .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                    Button("Allow Reminders") { reminders.requestAccess() }.buttonStyle(.borderedProminent)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                HStack(alignment: .top, spacing: 14) {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if reminders.items.isEmpty {
+                                Label("All done", systemImage: "checkmark.seal.fill")
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundStyle(Theme.accent)
+                            }
+                            ForEach(reminders.items, id: \.calendarItemIdentifier) { item in
+                                HStack(spacing: 8) {
+                                    Button { reminders.complete(item) } label: {
+                                        Image(systemName: "circle")
+                                            .font(.system(size: 14))
+                                            .foregroundStyle(Color(nsColor: item.calendar.color))
+                                    }
+                                    .buttonStyle(.nexPress)
+                                    Text(item.title ?? "")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .lineLimit(1)
+                                    Spacer(minLength: 4)
+                                    if let due = item.dueDateComponents?.date {
+                                        Text(due, format: .relative(presentation: .named))
+                                            .font(.system(size: 10))
+                                            .foregroundStyle(due < Date() ? .red : .white.opacity(0.45))
+                                    }
+                                }
+                                .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .leading).combined(with: .opacity)))
+                            }
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("\(reminders.items.count)")
+                            .font(.system(size: 30, weight: .bold).monospacedDigit())
+                            .contentTransition(.numericText())
+                        Text("open").font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
+                        TextField("New to-do", text: $draft)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 12))
+                            .padding(6)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.08)))
+                            .onSubmit {
+                                reminders.add(draft)
+                                draft = ""
+                            }
+                    }
+                    .frame(width: 150)
+                }
+            }
+        }
+        .onAppear { reminders.refresh() }
+    }
+}
+
+// MARK: - Weather
+
+struct NotchWeatherModule: View {
+    @ObservedObject private var weather = NotchWeather.shared
+    var compact = false
+
+    var body: some View {
+        NotchCard {
+            if let reading = weather.reading {
+                let look = NotchWeather.describe(reading.code, isDay: reading.isDay)
+                HStack(spacing: 14) {
+                    Image(systemName: look.symbol)
+                        .symbolRenderingMode(.multicolor)
+                        .font(.system(size: compact ? 30 : 44))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(Int(reading.temperature.rounded()))°")
+                            .font(.system(size: compact ? 24 : 34, weight: .bold).monospacedDigit())
+                            .contentTransition(.numericText())
+                        Text(look.text).font(.system(size: 12, weight: .medium))
+                        if !compact {
+                            Text(reading.place).font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
+                        }
+                    }
+                    if !compact {
+                        Spacer()
+                        VStack(alignment: .leading, spacing: 6) {
+                            stat("arrow.up", "\(Int(reading.high.rounded()))°")
+                            stat("arrow.down", "\(Int(reading.low.rounded()))°")
+                            stat("wind", "\(Int(reading.wind.rounded())) km/h")
+                            stat("humidity", "\(Int(reading.humidity.rounded()))%")
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            } else {
+                VStack(spacing: 6) {
+                    Image(systemName: "cloud.sun").font(.system(size: 22)).foregroundStyle(.white.opacity(0.4))
+                    Text(weather.status ?? "Loading weather…")
+                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .onAppear { weather.refreshIfStale() }
+    }
+
+    private func stat(_ symbol: String, _ value: String) -> some View {
+        Label(value, systemImage: symbol)
+            .font(.system(size: 11, weight: .medium).monospacedDigit())
+            .foregroundStyle(.white.opacity(0.75))
+    }
+}
+
+// MARK: - Notes
+
+struct NotchNotesModule: View {
+    @AppStorage(DefaultsKey.notchNote) private var note = ""
+
+    var body: some View {
+        NotchCard {
+            ZStack(alignment: .topLeading) {
+                if note.isEmpty {
+                    Text("Jot something down…")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.35))
+                        .padding(.top, 1)
+                        .padding(.leading, 5)
+                }
+                TextEditor(text: $note)
+                    .font(.system(size: 13))
+                    .scrollContentBackground(.hidden)
+                    .foregroundStyle(.white)
+            }
+        }
+    }
+}
+
+// MARK: - Apps
+
+struct NotchAppsModule: View {
+    @EnvironmentObject private var notch: NotchService
+
+    var body: some View {
+        let apps = NotchApps.favorites(limit: 8)
+        NotchCard {
+            HStack(spacing: 6) {
+                ForEach(apps, id: \.url) { app in
+                    Button {
+                        notch.collapse()
+                        NSWorkspace.shared.openApplication(at: app.url, configuration: NSWorkspace.OpenConfiguration())
+                    } label: {
+                        VStack(spacing: 5) {
+                            Image(nsImage: app.icon).resizable().frame(width: 52, height: 52)
+                            Text(app.name).font(.system(size: 10, weight: .medium)).lineLimit(1)
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.nexPress)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+// MARK: - Developer
+
+struct NotchDeveloperModule: View {
+    @ObservedObject private var dev = NotchDeveloper.shared
+    @AppStorage(DefaultsKey.notchDevXcode) private var showXcode = true
+    @AppStorage(DefaultsKey.notchDevCodex) private var showCodex = true
+    @AppStorage(DefaultsKey.notchDevDocker) private var showDocker = true
+    @AppStorage(DefaultsKey.notchDevGitHub) private var showGitHub = true
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if showXcode {
+                NotchCard {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Xcode", systemImage: "hammer.fill").font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.6))
+                        if let build = dev.xcode {
+                            Image(systemName: build.succeeded ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                                .font(.system(size: 22))
+                                .foregroundStyle(build.succeeded ? .green : .red)
+                            Text(build.project).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                            Text("\(build.errors) errors · \(build.warnings) warnings")
+                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+                            Text(build.finishedAt, format: .relative(presentation: .named))
+                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.4))
+                        } else {
+                            Text("No builds yet").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                        }
+                    }
+                }
+            }
+            if showCodex {
+                NotchCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Codex", systemImage: "terminal.fill").font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.6))
+                        if let codex = dev.codex {
+                            bar("5 h", codex.sessionPercent / 100)
+                            bar("Week", codex.weeklyPercent / 100)
+                            if let resets = codex.sessionResets {
+                                Text("Resets \(resets, format: .relative(presentation: .named))")
+                                    .font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
+                            }
+                        } else {
+                            Text("Run Codex once to see limits").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                        }
+                    }
+                }
+            }
+            if showDocker || showGitHub {
+                NotchCard {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if showDocker {
+                                Label("Docker", systemImage: "shippingbox.fill").font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white.opacity(0.6))
+                                if let containers = dev.containers, containers.first?.status == "stopped" {
+                                    Text("Docker is not running").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                } else if let containers = dev.containers {
+                                    if containers.isEmpty {
+                                        Text("No containers running").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                    }
+                                    ForEach(containers.prefix(4)) { container in
+                                        HStack {
+                                            Circle().fill(.green).frame(width: 6, height: 6)
+                                            Text(container.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                                        }
+                                    }
+                                } else if !dev.loaded {
+                                    ProgressView().controlSize(.small)
+                                } else {
+                                    Text("Docker not found").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                }
+                            }
+                            if showGitHub {
+                                Label("Pull requests", systemImage: "arrow.triangle.pull").font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.white.opacity(0.6))
+                                    .padding(.top, showDocker ? 4 : 0)
+                                if let pulls = dev.pullRequests {
+                                    if pulls.isEmpty {
+                                        Text("None open").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                    }
+                                    ForEach(pulls) { pull in
+                                        Button {
+                                            if let url = URL(string: pull.url) { NSWorkspace.shared.open(url) }
+                                        } label: {
+                                            VStack(alignment: .leading, spacing: 0) {
+                                                Text(pull.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                                                Text(pull.repository).font(.system(size: 9)).foregroundStyle(.white.opacity(0.45))
+                                            }
+                                        }
+                                        .buttonStyle(.nexPress)
+                                    }
+                                } else if !dev.loaded {
+                                    ProgressView().controlSize(.small)
+                                } else {
+                                    Text("Install the gh CLI to see them").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear { dev.refresh() }
+    }
+
+    private func bar(_ title: String, _ value: Double) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(title).font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+                Spacer()
+                Text("\(Int((value * 100).rounded()))%").font(.system(size: 10, weight: .semibold).monospacedDigit())
+            }
+            ProgressView(value: min(1, max(0, value))).tint(value > 0.85 ? .red : Theme.accent)
+        }
+    }
+}
+
+// MARK: - Translate
+
+struct NotchTranslateModule: View {
+    @AppStorage(DefaultsKey.notchTranslateTarget) private var target = "en"
+    @State private var source = ""
+    @State private var result = ""
+    @State private var request = 0
+
+    private static let languages: [(String, String)] = [
+        ("en", "English"), ("ar", "Arabic"), ("de", "German"), ("es", "Spanish"), ("fr", "French"),
+        ("it", "Italian"), ("ja", "Japanese"), ("ko", "Korean"), ("pt", "Portuguese"), ("ru", "Russian"),
+        ("tr", "Turkish"), ("zh", "Chinese"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 10) {
+            NotchCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Type or paste to translate", text: $source, axis: .vertical)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 13))
+                        .lineLimit(4)
+                        .onSubmit { request += 1 }
+                    Spacer(minLength: 0)
+                    HStack {
+                        Button("Paste") {
+                            source = NSPasteboard.general.string(forType: .string) ?? source
+                            request += 1
+                        }
+                        .buttonStyle(.nexPress).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
+                        Spacer()
+                        Picker("", selection: $target) {
+                            ForEach(Self.languages, id: \.0) { Text($0.1).tag($0.0) }
+                        }
+                        .labelsHidden()
+                        .frame(width: 110)
+                        .onChange(of: target) { _, _ in request += 1 }
+                    }
+                }
+            }
+            NotchCard {
+                VStack(alignment: .leading, spacing: 6) {
+                    ScrollView { Text(result.isEmpty ? "Translation appears here" : result)
+                        .font(.system(size: 13))
+                        .foregroundStyle(result.isEmpty ? .white.opacity(0.35) : .white)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    if !result.isEmpty {
+                        Button("Copy") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(result, forType: .string)
+                        }
+                        .buttonStyle(.nexPress).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
+                    }
+                }
+            }
+            .modifier(NotchTranslationRunner(source: source, target: target, request: request, result: $result))
+        }
+    }
+}
+
+/// Runs Apple's on-device translation (macOS 15+); older systems say so.
+private struct NotchTranslationRunner: ViewModifier {
+    let source: String
+    let target: String
+    let request: Int
+    @Binding var result: String
+
+    func body(content: Content) -> some View {
+#if canImport(Translation)
+        if #available(macOS 15.0, *) {
+            content.modifier(Runner(source: source, target: target, request: request, result: $result))
+        } else {
+            content.onChange(of: request) { _, _ in result = "Translation needs macOS 15" }
+        }
+#else
+        content.onChange(of: request) { _, _ in result = "Translation needs macOS 15" }
+#endif
+    }
+
+#if canImport(Translation)
+    @available(macOS 15.0, *)
+    private struct Runner: ViewModifier {
+        let source: String
+        let target: String
+        let request: Int
+        @Binding var result: String
+        @State private var configuration: TranslationSession.Configuration?
+
+        func body(content: Content) -> some View {
+            content
+                .onChange(of: request) { _, _ in
+                    guard !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                    let next = TranslationSession.Configuration(source: nil, target: Locale.Language(identifier: target))
+                    if configuration == next { configuration?.invalidate() } else { configuration = next }
+                }
+                .translationTask(configuration) { session in
+                    do {
+                        let response = try await session.translate(source)
+                        await MainActor.run {
+                            withAnimation(AppAppearanceController.shared.motion.spring) { result = response.targetText }
+                        }
+                    } catch {
+                        await MainActor.run { result = "Could not translate: \(error.localizedDescription)" }
+                    }
+                }
+        }
+    }
+#endif
+}
+
+// MARK: - Drop actions
+
+/// Tiles that appear while something is dragged over the notch: drop on
+/// one to shelve, AirDrop, zip, convert or trash it.
+struct NotchDropActionsBar: View {
+    @EnvironmentObject private var notch: NotchService
+    @State private var hovered: NotchDropAction?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(NotchDropAction.allCases) { action in
+                VStack(spacing: 6) {
+                    Image(systemName: action.symbol)
+                        .font(.system(size: 20, weight: .semibold))
+                        .symbolEffect(.bounce, value: hovered == action)
+                    Text(action.title).font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(hovered == action ? .white : .white.opacity(0.7))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(hovered == action ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.white.opacity(0.07)))
+                )
+                .scaleEffect(hovered == action ? 1.04 : 1)
+                .animation(AppAppearanceController.shared.motion.spring, value: hovered)
+                .onDrop(of: [.fileURL], isTargeted: Binding(
+                    get: { hovered == action },
+                    set: { hovered = $0 ? action : (hovered == action ? nil : hovered) })) { providers in
+                    NotchDropAction.fileURLs(from: providers) { urls in
+                        action.perform(on: urls)
+                        notch.dropEnded()
+                        notch.collapse()
+                    }
+                    return true
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Day
+
+/// A ring for how much of the day is gone, with the day's quote.
+struct NotchDayCard: View {
+    var body: some View {
+        NotchCard {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                let fraction = NotchDayProgress.fraction(at: context.date)
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle().stroke(.white.opacity(0.1), lineWidth: 6)
+                        Circle().trim(from: 0, to: fraction)
+                            .stroke(Theme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text("\(Int(fraction * 100))%").font(.system(size: 11, weight: .bold).monospacedDigit())
+                    }
+                    .frame(width: 52, height: 52)
+                    Text(NotchQuotes.today)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .lineLimit(4)
+                }
+            }
+        }
+    }
+}
