@@ -22,9 +22,9 @@ enum NexCornerStyle: String, CaseIterable, Identifiable {
     /// Cards and panel sections.
     var card: CGFloat {
         switch self {
-        case .sharp: 6
+        case .sharp: 3
         case .standard: 12
-        case .round: 18
+        case .round: 22
         }
     }
 
@@ -48,9 +48,9 @@ enum NexDensity: String, CaseIterable, Identifiable {
     /// Multiplies every padding the shared surfaces use.
     var scale: CGFloat {
         switch self {
-        case .compact: 0.75
+        case .compact: 0.7
         case .standard: 1
-        case .spacious: 1.3
+        case .spacious: 1.35
         }
     }
 
@@ -188,11 +188,52 @@ struct NexDesignSettingsRows: View {
 /// control settles, the way the system's own switches feel.
 struct NexSwitchToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        Toggle(configuration)
-            .toggleStyle(.switch)
-            .onChange(of: configuration.isOn) { _, _ in
+        NexSwitch(configuration: configuration)
+    }
+}
+
+/// The switch drawn by hand so it reads the same on every macOS: an accent
+/// track and a white knob with a soft shadow that springs across, sized by
+/// the density choice. The label, when there is one, sits on the left.
+private struct NexSwitch: View {
+    let configuration: ToggleStyleConfiguration
+    @ObservedObject private var appearance = AppAppearanceController.shared
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.controlSize) private var controlSize
+    @State private var pressed = false
+
+    var body: some View {
+        let height: CGFloat = controlSize == .small || controlSize == .mini ? 18 : controlSize == .large ? 28 : 23
+        let width = height * 1.72
+        let on = configuration.isOn
+        HStack(spacing: 8) {
+            configuration.label
+            ZStack(alignment: on ? .trailing : .leading) {
+                Capsule()
+                    .fill(on ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.primary.opacity(0.16)))
+                    .overlay(Capsule().strokeBorder(Color.primary.opacity(on ? 0 : 0.08)))
+                Capsule()
+                    .fill(.white)
+                    .frame(width: (height - 4) + (pressed ? 5 : 0), height: height - 4)
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    .padding(2)
+            }
+            .frame(width: width, height: height)
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
+            .onTapGesture {
+                withAnimation(appearance.motion.spring ?? .default) { configuration.isOn.toggle() }
                 NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             }
+            .simultaneousGesture(DragGesture(minimumDistance: 0)
+                .onChanged { _ in withAnimation(.spring(response: 0.2, dampingFraction: 1)) { pressed = true } }
+                .onEnded { _ in withAnimation(.spring(response: 0.2, dampingFraction: 1)) { pressed = false } })
+            .animation(appearance.motion.spring, value: on)
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityValue(on ? "On" : "Off")
+            .accessibilityAction { configuration.isOn.toggle() }
+        }
     }
 }
 
