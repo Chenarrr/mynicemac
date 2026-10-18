@@ -478,3 +478,51 @@ struct NotchDayCard: View {
         }
     }
 }
+
+
+// MARK: - Track progress and lyrics
+
+/// A thin bar with elapsed and remaining time, and the lyric being sung.
+struct NotchTrackProgress: View {
+    let snapshot: RadialNowPlayingSnapshot
+    let playing: Bool
+    @ObservedObject private var lyrics = NotchLyrics.shared
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: playing ? 0.5 : 60)) { context in
+            let position = snapshot.position(at: context.date, playing: playing)
+            VStack(alignment: .leading, spacing: 4) {
+                if let position, let line = NotchLyrics.current(lyrics.lines, at: position), !line.text.isEmpty {
+                    Text(line.text)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                        .id(line.time)
+                        .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity),
+                                                removal: .opacity))
+                }
+                if let position, let duration = snapshot.duration, duration > 0 {
+                    HStack(spacing: 6) {
+                        Text(Self.clock(position)).font(.system(size: 9).monospacedDigit())
+                        GeometryReader { geometry in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(.white.opacity(0.15))
+                                Capsule().fill(.white)
+                                    .frame(width: geometry.size.width * min(1, position / duration))
+                            }
+                        }
+                        .frame(height: 3)
+                        Text("-" + Self.clock(max(0, duration - position))).font(.system(size: 9).monospacedDigit())
+                    }
+                    .foregroundStyle(.white.opacity(0.55))
+                }
+            }
+            .animation(AppAppearanceController.shared.motion.spring, value: position.map { Int($0) })
+        }
+    }
+
+    static func clock(_ seconds: Double) -> String {
+        let total = Int(seconds.rounded(.down))
+        return "\(total / 60):" + String(format: "%02d", locale: Locale(identifier: "en_US_POSIX"), total % 60)
+    }
+}

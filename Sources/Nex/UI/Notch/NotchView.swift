@@ -405,6 +405,7 @@ private struct NotchMediaModule: View {
                             .foregroundStyle(.white.opacity(0.6))
                             .lineLimit(1)
                         Spacer(minLength: 4)
+                        if large { NotchTrackProgress(snapshot: playing, playing: notch.isPlaying) }
                         controls
                     }
                     if large {
