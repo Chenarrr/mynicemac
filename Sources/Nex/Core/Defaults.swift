@@ -371,6 +371,7 @@ enum DefaultsKey {
     static let keySoundsVariation = "keySoundsVariation"
     static let keySoundsRelease = "keySoundsRelease"
     static let keySoundsModifiers = "keySoundsModifiers"
+    static let keySoundsCustomFolder = "keySoundsCustomFolder"
     static let batteryCareEnabled = "batteryCareEnabled"
     static let batteryCareLimit = "batteryCareLimit"
     static let batteryCareSailing = "batteryCareSailing"
