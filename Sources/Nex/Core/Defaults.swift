@@ -363,6 +363,7 @@ enum DefaultsKey {
     static let quickSwitchUsage = "quickSwitchUsage"
     static let clipboardHistoryOCR = "clipboardHistoryOCR"
     static let clipboardQuickPasteKeys = "clipboardQuickPasteKeys"
+    static let clipboardSaveScreenshots = "clipboardSaveScreenshots"
     static let keySoundsEnabled = "keySoundsEnabled"
     static let keySoundsPack = "keySoundsPack"
     static let keySoundsVolume = "keySoundsVolume"
@@ -1455,6 +1456,7 @@ enum Defaults {
         DefaultsKey.quickSwitchReopen: true,
         DefaultsKey.clipboardHistoryOCR: true,
         DefaultsKey.clipboardQuickPasteKeys: true,
+        DefaultsKey.clipboardSaveScreenshots: false,
         DefaultsKey.keySoundsEnabled: false,
         DefaultsKey.keySoundsPack: "cream",
         DefaultsKey.keySoundsVolume: 0.6,

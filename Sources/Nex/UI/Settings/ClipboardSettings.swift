@@ -23,6 +23,7 @@ struct ClipboardSettings: View {
     @AppStorage(DefaultsKey.clipboardAutoClearOnScreenLock) private var autoClearOnScreenLock = false
     @AppStorage(DefaultsKey.clipboardHistoryOCR) private var recognizeText = true
     @AppStorage(DefaultsKey.clipboardQuickPasteKeys) private var quickPasteKeys = true
+    @AppStorage(DefaultsKey.clipboardSaveScreenshots) private var saveScreenshots = false
 
     private var text: ClipboardFeatureStrings {
         FeatureStrings.clipboard(l10n.language)
@@ -60,6 +61,11 @@ struct ClipboardSettings: View {
                     NexToggleRow(title: "Paste with ⌃⌘1 to ⌃⌘9", icon: "doc.on.clipboard", subtitle: "Pastes the first nine clips straight into the app in front. Search with @link, @image, @color, @code or @ and an app name.", isOn: $quickPasteKeys)
                         .disabled(!enabled)
                         .onChange(of: quickPasteKeys) { _, _ in ClipboardQuickPasteHotkeys.shared.syncWithPreferences() }
+                    NexToggleRow(title: "Save screenshots to the history", icon: "camera.viewfinder",
+                                 subtitle: "Every screenshot macOS takes lands here too, searchable by its text. ⌃⌘↓ pastes clips one after another.",
+                                 isOn: $saveScreenshots)
+                        .disabled(!enabled)
+                        .onChange(of: saveScreenshots) { _, _ in ScreenshotHistoryWatcher.shared.syncWithPreferences() }
                     ClipboardIgnoredAppsList()
                         .disabled(!enabled)
                     NexSettingsRow(text.limit, icon: "text.alignleft") {
