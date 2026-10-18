@@ -17,6 +17,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchMusicActivity) private var musicActivity = true
     @AppStorage(DefaultsKey.notchHideInCaptures) private var hideInCaptures = false
     @AppStorage(DefaultsKey.notchSystemHUD) private var systemHUD = true
+    @AppStorage(DefaultsKey.notchLyrics) private var lyrics = true
     @AppStorage(DefaultsKey.notchWeatherCity) private var weatherCity = ""
     @AppStorage(DefaultsKey.notchWeatherFahrenheit) private var fahrenheit = false
     @AppStorage(DefaultsKey.notchEyeBreak) private var eyeBreak = false
@@ -77,6 +78,9 @@ struct NotchSettings: View {
                 NexToggleRow(title: "Music", icon: "waveform",
                              subtitle: "Artwork and a moving waveform beside the camera while music plays",
                              isOn: $musicActivity)
+                NexToggleRow(title: "Synced lyrics", icon: "quote.bubble",
+                             subtitle: "The line being sung under the track, from the open LRCLIB database",
+                             isOn: $lyrics)
                 NexToggleRow(title: "Volume and brightness", icon: "speaker.wave.2.fill",
                              subtitle: "The new level shows beside the camera for a moment",
                              isOn: $systemHUD)
