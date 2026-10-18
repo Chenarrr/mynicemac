@@ -17,6 +17,8 @@ struct SettingsView: View {
     @Namespace private var sidebarSelection
     /// Read so a window style change redraws the sidebar card at once.
     @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
+    /// Corners and density reshape the sidebar the moment they change.
+    @ObservedObject private var appearance = AppAppearanceController.shared
 
     private struct SearchResultsSnapshot: Equatable {
         let query: String
@@ -152,12 +154,12 @@ struct SettingsView: View {
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: SettingsShellStyle.sidebarRadius, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(SettingsShellStyle.sidebarRadius), style: .continuous)
                 .fill(SettingsShellStyle.sidebarFill)
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: SettingsShellStyle.sidebarRadius, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(SettingsShellStyle.sidebarRadius), style: .continuous)
                 .strokeBorder(SettingsShellStyle.hairline)
         )
     }
@@ -2019,6 +2021,7 @@ private struct SidebarSectionHeader: View {
 /// One page in the sidebar. The selected page reads in the accent, over a
 /// faint pill that slides from row to row.
 private struct SidebarPageRow: View {
+    @ObservedObject private var appearance = AppAppearanceController.shared
     let title: String
     let icon: String
     let isSelected: Bool
@@ -2041,14 +2044,14 @@ private struct SidebarPageRow: View {
             }
             .foregroundStyle(isSelected ? Theme.accent : Color.primary)
             .padding(.horizontal, 10)
-            .padding(.vertical, 7)
+            .padding(.vertical, 7 * AppAppearanceController.shared.density.scale)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)
                         .fill(Theme.accent.opacity(0.13))
                         .matchedGeometryEffect(id: "sidebarSelection", in: namespace)
                 } else if hovered {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)
                         .fill(Color.primary.opacity(0.05))
                 }
             }

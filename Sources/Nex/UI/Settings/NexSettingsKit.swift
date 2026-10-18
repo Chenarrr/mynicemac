@@ -7,10 +7,11 @@ struct NexSettingsPage<Content: View>: View {
     let title: String
     let subtitle: String
     @ViewBuilder var content: Content
+    @ObservedObject private var appearance = AppAppearanceController.shared
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
+            VStack(alignment: .leading, spacing: 26 * appearance.density.scale) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.system(size: 30, weight: .bold))
@@ -23,7 +24,8 @@ struct NexSettingsPage<Content: View>: View {
             .padding(.horizontal, 32)
             .padding(.top, 18)
             .padding(.bottom, 28)
-            .frame(maxWidth: 820, alignment: .leading)
+            // Wide enough to use a big window, narrow enough to read.
+            .frame(maxWidth: 1000, alignment: .leading)
             // Plain controls left inside a page read as rows too: the label on
             // the left, the switch or value on the right.
             .toggleStyle(NexRowToggleStyle())
@@ -42,6 +44,16 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
     let footer: Footer
     /// Read so a window style change redraws the card fill at once.
     @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
+    @ObservedObject private var appearance = AppAppearanceController.shared
+
+    /// Surfaces: clear cards barely lift, solid ones stand out.
+    private var cardFill: AnyShapeStyle {
+        switch appearance.glassStyle {
+        case .clear: AnyShapeStyle(SettingsShellStyle.cardFill.opacity(0.45))
+        case .regular: AnyShapeStyle(SettingsShellStyle.cardFill)
+        case .solid: AnyShapeStyle(Color(nsColor: .controlBackgroundColor))
+        }
+    }
 
     init(_ title: String? = nil, @ViewBuilder content: () -> Content)
     where Header == EmptyView, Footer == EmptyView {
@@ -113,11 +125,11 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
-                    .fill(SettingsShellStyle.cardFill)
+                RoundedRectangle(cornerRadius: appearance.cornerStyle.panel, style: .continuous)
+                    .fill(cardFill)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
+                RoundedRectangle(cornerRadius: appearance.cornerStyle.panel, style: .continuous)
                     .strokeBorder(SettingsShellStyle.hairline)
             )
             if Footer.self != EmptyView.self {
@@ -131,6 +143,7 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
 }
 
 struct NexSettingsRow<Control: View>: View {
+    @ObservedObject private var appearance = AppAppearanceController.shared
     let icon: String
     var image: NSImage?
     let title: String
@@ -178,8 +191,8 @@ struct NexSettingsRow<Control: View>: View {
             Spacer(minLength: 12)
             control
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 13)
+        .padding(.horizontal, 18 * appearance.density.scale)
+        .padding(.vertical, 13 * appearance.density.scale)
         .contentShape(Rectangle())
         .nexRowMarked()
     }
