@@ -1,6 +1,7 @@
 import AppKit
 import CoreLocation
 import EventKit
+import IOBluetooth
 import SwiftUI
 
 // The notch modules that need data of their own. Each is its own small
@@ -619,7 +620,9 @@ final class NotchLyrics: ObservableObject {
         var components = URLComponents(string: "https://lrclib.net/api/get")!
         components.queryItems = [URLQueryItem(name: "track_name", value: title),
                                  URLQueryItem(name: "artist_name", value: artist ?? "")]
-        if let duration { components.queryItems?.append(URLQueryItem(name: "duration", value: String(Int(duration.rounded())))) }
+        if let duration, duration.isFinite, (1...604_800).contains(duration) {
+            components.queryItems?.append(URLQueryItem(name: "duration", value: String(Int(duration.rounded()))))
+        }
         guard let url = components.url else { return }
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("Nex (https://github.com/Chenarrr/mynicemac)", forHTTPHeaderField: "User-Agent")
@@ -644,5 +647,154 @@ final class NotchLyrics: ObservableObject {
 
     nonisolated static func current(_ lines: [Line], at position: Double) -> Line? {
         NotchLyricsParser.current(lines, at: position)
+    }
+}
+
+// MARK: - Bluetooth
+
+/// Paired Bluetooth devices, connected with a click. Connecting blocks
+/// while the radio talks, so it runs off the main thread.
+@MainActor
+final class NotchBluetooth: ObservableObject {
+    static let shared = NotchBluetooth()
+
+    struct Device: Identifiable, Equatable {
+        let id: String
+        let name: String
+        let connected: Bool
+        let symbol: String
+    }
+
+    @Published private(set) var devices: [Device] = []
+    @Published private(set) var busy: Set<String> = []
+
+    func refresh() {
+        let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
+        devices = paired.compactMap { device in
+            guard let address = device.addressString else { return nil }
+            return Device(id: address, name: device.name ?? address, connected: device.isConnected(),
+                          symbol: Self.symbol(for: device))
+        }
+        .sorted { ($0.connected ? 0 : 1, $0.name) < ($1.connected ? 0 : 1, $1.name) }
+    }
+
+    func toggle(_ device: Device) {
+        guard !busy.contains(device.id) else { return }
+        busy.insert(device.id)
+        let address = device.id
+        let connect = !device.connected
+        DispatchQueue.global(qos: .userInitiated).async {
+            if let target = IOBluetoothDevice(addressString: address) {
+                _ = connect ? target.openConnection() : target.closeConnection()
+            }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self.busy.remove(address)
+                    withAnimation(AppAppearanceController.shared.motion.spring) { self.refresh() }
+                }
+            }
+        }
+    }
+
+    /// Major device class 4 is audio, 5 peripherals (keyboard, mouse).
+    private static func symbol(for device: IOBluetoothDevice) -> String {
+        let name = (device.name ?? "").lowercased()
+        if name.contains("airpods") { return "airpodspro" }
+        if name.contains("mouse") { return "computermouse.fill" }
+        if name.contains("trackpad") { return "rectangle.and.hand.point.up.left.fill" }
+        if name.contains("keyboard") { return "keyboard.fill" }
+        switch device.deviceClassMajor {
+        case 4: return "headphones"
+        case 5: return "keyboard.fill"
+        case 2: return "iphone"
+        default: return "dot.radiowaves.left.and.right"
+        }
+    }
+}
+
+// MARK: - Screen Time
+
+/// How long each app was in front today, counted from app switches only:
+/// no polling, no screenshots, nothing sent anywhere. Pauses while the Mac
+/// sleeps or the screen is locked.
+@MainActor
+final class NotchScreenTime: ObservableObject {
+    static let shared = NotchScreenTime()
+
+    @Published private(set) var today: [String: Double] = [:]
+    private var current: (id: String, since: Date)?
+    private var observers: [NSObjectProtocol] = []
+    private var dayKey = ""
+
+    var isRunning: Bool { !observers.isEmpty }
+
+    func sync(enabled: Bool) {
+        if enabled, observers.isEmpty { start() }
+        if !enabled, !observers.isEmpty { stop() }
+    }
+
+    private func start() {
+        load()
+        if let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier { current = (app, Date()) }
+        let center = NSWorkspace.shared.notificationCenter
+        observers.append(center.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            let id = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
+            MainActor.assumeIsolated { self?.switchTo(id) }
+        })
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+                     NSWorkspace.sessionDidResignActiveNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.switchTo(nil) }
+            })
+        }
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification,
+                     NSWorkspace.sessionDidBecomeActiveNotification] {
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.switchTo(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) }
+            })
+        }
+    }
+
+    private func stop() {
+        switchTo(nil)
+        observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        observers = []
+    }
+
+    private func switchTo(_ id: String?) {
+        let now = Date()
+        rollDayIfNeeded()
+        if let current {
+            today[current.id, default: 0] += now.timeIntervalSince(current.since)
+            save()
+        }
+        current = id.map { ($0, now) }
+    }
+
+    /// Today's totals, including the app in front right now.
+    func totals(at now: Date = Date()) -> [(id: String, seconds: Double)] {
+        var totals = today
+        if let current { totals[current.id, default: 0] += now.timeIntervalSince(current.since) }
+        return totals.sorted { $0.value > $1.value }.map { ($0.key, $0.value) }
+    }
+
+    private static func key(for date: Date) -> String { NotchFocusState.dayFormatter.string(from: date) }
+
+    private func rollDayIfNeeded() {
+        let key = Self.key(for: Date())
+        if key != dayKey {
+            dayKey = key
+            today = [:]
+        }
+    }
+
+    private func load() {
+        dayKey = Self.key(for: Date())
+        let saved = UserDefaults.standard.dictionary(forKey: DefaultsKey.notchScreenTime) ?? [:]
+        today = (saved["day"] as? String) == dayKey ? (saved["apps"] as? [String: Double] ?? [:]) : [:]
+    }
+
+    private func save() {
+        UserDefaults.standard.set(["day": dayKey, "apps": today], forKey: DefaultsKey.notchScreenTime)
     }
 }
