@@ -1,78 +1,129 @@
+<div align="center">
+
+<img src="docs/images/logo.png" width="112" alt="Nex logo">
+
 # Nex
 
-One menu bar icon doing the job of a dozen paid Mac apps. Runs entirely on your Mac — no account, no telemetry, no subscription.
+**One menu bar app doing the job of a dozen paid Mac utilities.**
+Notch, app switching, battery care, clipboard, monitors, windows, displays and more, all running on your Mac.
+
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
+![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-native-black)
+![Swift](https://img.shields.io/badge/Swift-AppKit%20%2B%20SwiftUI-F05138?logo=swift&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-none-success)
+![Privacy](https://img.shields.io/badge/telemetry-none-success)
+
+<img src="docs/images/notch.png" width="760" alt="The Nex notch, open on the focus timer">
+
+</div>
+
+## Why Nex
+
+- **Install only what you use.** 68 features, each its own install from Settings → Features. A feature you don't install never loads.
+- **Private by design.** No account, no telemetry, no subscription. Nothing leaves your Mac unless a feature needs it, like weather.
+- **Fast and light.** Plain Swift and AppKit, no dependencies, no Electron. Each feature's cost is shown in Settings (*Nothing at rest*, *Listens to the mouse*).
+- **Yours to change.** Accent colour, app icon, corners, density, glass, animation speed and a settings page for every feature.
 
 ## Install
 
-Download the notarized DMG from the Releases page and drag Nex to Applications, or:
+Get the notarized DMG from [Releases](../../releases) and drag Nex to Applications. With Homebrew, once the tap is published:
 
 ```sh
-brew install --cask Chenarrr/nex/nex     # once the tap is published (Tools/homebrew/nex.rb)
+brew install --cask Chenarrr/nex/nex
 ```
 
-## Build
+## Highlights
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Edge Rail
+Rings on the side of the screen: Claude and Codex limits, CPU, GPU, memory, battery, disk, network, temperature, fan, volume, Keep Awake, music and the focus timer. Hover a ring for details; click it to open or toggle what it stands for. You pick each ring, its order and its colour.
+
+</td>
+<td width="50%" align="center"><img src="docs/images/edge-rail.png" width="260" alt="Edge Rail"></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/quick-switch.png" width="260" alt="Quick Switch"></td>
+<td valign="top">
+
+### Quick Switch
+Middle mouse button or a tap of right ⌥, then a letter: the app is in front. It matches first letters, initials and letters in order, learns your habits and opens apps that aren't running. Wheel, list, row or fan layout.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### Menu bar panel
+Keep Awake, displays, mixer, system, network, disk, power, fans, tools, quick toggles, Claude usage and wallpapers in one panel. Every section can be hidden or reordered.
+
+</td>
+<td align="center"><img src="docs/images/panel.png" width="260" alt="Menu bar panel"></td>
+</tr>
+</table>
+
+## All features
+
+| Area | What you get |
+|---|---|
+| **Notch** | Music with synced lyrics, calendar, Reminders, weather, notes, favourite apps, Screen Time, Bluetooth, a file shelf with AirDrop and zip, clipboard, translation, a focus timer, Claude, and a developer view (Xcode builds, Codex, Docker, pull requests). Live activities next to the camera. Size, shape, trigger and every card can be changed |
+| **Battery Care** | Charge limit with a sailing range, discharge while plugged in, top up, heat protection, calibration, MagSafe light, Shortcuts actions |
+| **Clipboard** | History with previews, pins, type chips, text from screenshots, `@type` / `@app` / `#category` search, ⌃⌘1–9 quick paste, Apple Intelligence rewrite, snippets |
+| **Windows** | Layouts from halves to sixths, edge snapping, saved layouts, Dock previews, an app switcher with live previews, quit on close |
+| **Displays** | DDC brightness per display, extra dimming, resolutions, HiDPI, virtual displays, rotation, colour profiles, Night Shift and True Tone toggles |
+| **Input** | Key remapping on a picture of your keyboard, smooth scrolling, scroll inversion, mouse buttons, focus follows mouse, debounce |
+| **Sound** | Per-app volume mixer, output switching, several outputs at once, mic mute, mechanical typing sounds (12 switch types or your own) |
+| **System** | CPU, GPU, memory, disk, network and power monitors in the menu bar, fan control, alerts |
+| **Tools** | Uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, colour picker, Circle to Search, passwords from Bitwarden, Vaultwarden or 1Password |
+| **Desktop** | Nexwall video wallpapers, Nexfold lid fold animation, Nexpad app grid |
+| **Automation** | Shortcuts, Spotlight and Siri actions, a Focus filter, *Clean URL* service, settings backup to iCloud Drive |
+
+<div align="center"><img src="docs/images/settings.png" width="760" alt="Nex settings, Features page"></div>
+
+## Build from source
+
+Needs macOS 14+, Apple Silicon and the Xcode Command Line Tools. No Xcode project, no packages to fetch.
 
 ```sh
-./build.sh                  # build the bundle
-./build.sh --test           # run every test
+./Tools/setup-signing.sh    # once: a local signing identity so permission grants survive rebuilds
+./build.sh                  # build
+./build.sh --test           # run the test suites
 ./build.sh --install        # install to /Applications and launch
 ```
 
-Needs macOS 14+, Apple Silicon, Xcode Command Line Tools. Plain `swiftc`, no Xcode project, no dependencies. Nexpad (the app grid) lives in `Sources/Nexpad`; full Xcode builds it. Without Xcode the app builds without the grid.
+`./build/Nex --selftest` prints `SELFTEST OK` as a quick health check. Full Xcode also builds Nexpad (`Sources/Nexpad`); without it the app builds without the grid.
 
-Run `./Tools/setup-signing.sh` once before developing — it makes a local self-signed identity so Accessibility and Screen Recording grants survive rebuilds.
+## Project layout
 
-`./build/Nex --selftest` prints `SELFTEST OK` for a quick health check.
+```
+Sources/Nex/App        lifecycle, menu bar, feature runtime
+Sources/Nex/Core       feature catalog, defaults, localisation
+Sources/Nex/Services   one folder per feature
+Sources/Nex/UI         panel, notch, settings and feature views
+Tests/                 app suite and the wallpaper engine suite
+Tools/                 icon generator, signing, release scripts
+```
 
-## What it does
+Read more in [docs/](docs/): [architecture](docs/ARCHITECTURE.md), [permissions](docs/PERMISSIONS.md), [privacy](docs/PRIVACY.md), [troubleshooting](docs/TROUBLESHOOTING.md), [roadmap](docs/ROADMAP.md).
 
-67 features, each installable on its own from **Settings → Features**. Uninstalled ones stop loading entirely, so the app costs only what you turn on.
+## Contributing
 
-| | |
-|---|---|
-| **Notch** | Hover the notch: music with progress and synced lyrics, calendar week, Reminders to-dos, weather, notes, favourite apps, Screen Time, Bluetooth quick connect, shelf with drop actions (AirDrop, zip, to PNG, trash), clipboard cards you can drag out, translation, a focus timer, Claude, and a developer view (Xcode builds, Codex limits, Docker, pull requests). Live activities beside the camera: music, timer, volume and brightness, Xcode build result, eye breaks. On every display, glass or solid, module order |
-| **Quick Switch** | Middle mouse button, a tap of right ⌘ or a double tap of a modifier, then a letter: first letter, initials, letters in order; tap again to cycle. Learns your habits, opens apps and web apps that are not running, list, row or fan layout, your own letters |
-| **Battery Care** | Charge limit with sailing range, discharge while plugged in, top up once, heat protection, calibration cycle, MagSafe light, stop charging while asleep, menu bar item, Shortcuts actions, health and cycles. One password prompt to set up |
-| **Typing Sounds** | Mechanical keyboard sounds, twelve synthesized switch types or a folder of your own recordings, a voice per key group, release and modifier sounds |
-| **Edge Rail** | Rings on the side of the screen: Claude, Codex, CPU, GPU, memory, battery, disk, network, temperature, fan, volume, Keep Awake, music, focus timer, plus panel shortcuts. Hover for details, click to open or toggle. Each ring on/off, ordered, own colour; side, screen, height, size, thickness. Same rings as a notch Home card |
-| **Look** | Window style Glow, Black or Glass; Liquid Glass on macOS 26, your accent colour everywhere, corners, density, glass strength and animation speed, light/dark |
-| **Desktop** | Nexwall living wallpapers, Nexfold lid fold (the screen hinges over the desktop as you close the lid, on Macs with a hinge sensor), Nexpad app grid, window layouts (halves to sixths, fourths, edges, size cycling on a repeated shortcut, an ignore list, todo mode, your own saved layouts, a menu bar menu), Dock previews, app switcher with live previews |
-| **Display** | Per-display brightness over DDC, extra dimming, resolution switching, colour adjustments, mirroring, main display, rotation where the display offers it, colour profiles, automatic brightness, every reported mode, forced HiDPI, virtual displays, a live window of any display (PiP) |
-| **Input** | Scroll inversion, smooth scrolling, mouse buttons, key repeat, focus follows mouse, key remapping on a picture of each keyboard: per-keyboard Shift / Alt Gr symbols, text, shortcuts, app launch, UK ISO preset, keyd export for Linux |
-| **Clipboard** | History with previews, pinned entries, notes typed by hand, type chips (text, links, email, colors, code, images, files), source app, text read out of screenshots, `@type`, `@app` and `#category` search, categories, card grid, ⌃⌘1–9 and ⌃⌘↓ sequential paste, system screenshots in the history, Apple Intelligence rewrite, text snippets, file shelf |
-| **System** | CPU/GPU/RAM/disk/network/power monitors, fan control, per-app volume mixer |
-| **Tools** | App uninstaller, Homebrew, screenshots, screen recorder, scratchpad, command bar, Claude usage with a notification when Claude Code finishes or needs you, passwords from Bitwarden, your own Vaultwarden or 1Password (Apple Passwords opens on the shortcut) |
+Issues and pull requests are welcome.
 
-## Menu bar
-
-Click an icon for its panel, right-click for its Settings, Hide and Quit.
-
-## Automation
-
-Nex shows up in Shortcuts, Spotlight and Siri: Keep Mac Awake, Let Mac Sleep, Arrange Front Window, Next Wallpaper and more. Add the **Nex** filter to a Focus to keep the Mac awake while it is on. Select a link anywhere → Services → *Clean URL with Nex*. Settings → Advanced can save your setup to iCloud Drive and restore it on another Mac.
+1. Run `./build.sh --test` before you open a PR. It must pass.
+2. Keep each feature in its own folder under `Sources/Nex/Services`, and register it in `Core/FeatureCatalog.swift`.
+3. A feature must cost nothing when it is not installed.
 
 ## Releasing
 
 ```sh
-./build.sh && Tools/release.sh 0.23.6    # DMG, notarized + stapled, with a SHA-256
+./build.sh && Tools/release.sh 0.23.6    # notarized, stapled DMG with a SHA-256
 ```
 
-Pushing a `v*` tag does the same in CI (`.github/workflows/release.yml`; secrets are listed in the file).
-
-## Layout
-
-```
-Sources/Nex/App          lifecycle, menu bar, feature runtime
-Sources/Nex/Core         catalog, defaults, localisation
-Sources/Nex/Services     one directory per feature
-Sources/Nex/UI           panel, settings, per-feature views
-Tests/MetricsTests.swift the app suite (~11k checks)
-Tests/NexwallCore        the wallpaper engine suite (swift-testing)
-Tools/                   icon and brand generators, smoke scripts
-```
-
-More in [docs/](docs/): [architecture](docs/ARCHITECTURE.md), [Nexwall](docs/NEXWALL.md), [permissions](docs/PERMISSIONS.md), [privacy](docs/PRIVACY.md), [troubleshooting](docs/TROUBLESHOOTING.md).
+Pushing a `v*` tag does the same in CI ([release.yml](.github/workflows/release.yml)).
 
 ## Linux
 
-Same keyboard setup on Ubuntu: `sh linux/install.sh` (see [linux/README.md](linux/README.md)).
+The same keyboard setup on Ubuntu: `sh linux/install.sh` ([linux/README.md](linux/README.md)).
