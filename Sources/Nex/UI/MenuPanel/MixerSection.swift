@@ -71,6 +71,7 @@ struct MixerSection: View {
         VStack(alignment: .leading, spacing: 6) {
             universalOutputPicker
             systemSoundOutputPicker
+            MultiOutputRow(devices: universalOutputDevices)
             microphonePicker
             if let outputSwitchError = mixer.outputSwitchError {
                 inputMessage(String(format: l10n.s.mixerSystemOutputErrorFormat, outputSwitchError),
@@ -1257,3 +1258,56 @@ private struct LiquidGlassMixerSlider: View {
     }
 }
 #endif
+
+
+/// "Several outputs at once": tick the outputs, press Play on all.
+/// ponytail: English only, like the rest of what this fork adds.
+private struct MultiOutputRow: View {
+    let devices: [MixerOutputDevice]
+    @ObservedObject private var multi = MultiOutputAudio.shared
+    @State private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                withAnimation(AppAppearanceController.shared.motion.spring) { expanded.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "hifispeaker.2.fill").font(.system(size: 11, weight: .semibold))
+                    Text("Several outputs at once").font(.system(size: 12, weight: .medium))
+                    Spacer()
+                    if multi.isActive {
+                        Text("Playing").font(.system(size: 10, weight: .semibold)).foregroundStyle(Theme.accent)
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
+                }
+                .foregroundStyle(.secondary)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.nexPress)
+            if expanded {
+                ForEach(devices.filter { $0.uid != "com.nex.multi-output" }) { device in
+                    Toggle(device.name, isOn: Binding(get: { multi.selection.contains(device.uid) },
+                                                      set: { _ in multi.toggle(device.uid) }))
+                        .toggleStyle(.checkbox)
+                        .font(.system(size: 11))
+                        .disabled(multi.isActive)
+                }
+                HStack {
+                    if let error = multi.error {
+                        Text(error).font(.system(size: 10)).foregroundStyle(.orange)
+                    }
+                    Spacer()
+                    Button(multi.isActive ? "Stop" : "Play on all") {
+                        multi.isActive ? multi.stop() : multi.start()
+                    }
+                    .controlSize(.small)
+                    .buttonStyle(.borderedProminent)
+                }
+                .transition(.opacity)
+            }
+        }
+    }
+}

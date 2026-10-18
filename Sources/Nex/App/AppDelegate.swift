@@ -239,6 +239,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         endStartupWatch()
         // Never leave the charger switched off behind us.
         BatteryCareService.shared.restoreBeforeTermination()
+        // Nor a combined output that only Nex knows how to remove.
+        MultiOutputAudio.shared.stop()
         if AppFeature.brightness.isAvailable {
             BrightnessService.shared.restoreDisplaysBeforeTermination()
         }
