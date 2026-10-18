@@ -80,6 +80,10 @@ struct QuickTogglesList: View {
     @AppStorage(DefaultsKey.panelToggleLockScreen) private var showLockScreen = true
     @AppStorage(DefaultsKey.panelToggleDisplayOff) private var showDisplayOff = true
     @AppStorage(DefaultsKey.panelToggleScreenSaver) private var showScreenSaver = true
+    @AppStorage(DefaultsKey.panelToggleNightShift) private var showNightShift = true
+    @AppStorage(DefaultsKey.panelToggleTrueTone) private var showTrueTone = true
+    /// Bumped after a warmth switch so the rows re-read the system state.
+    @State private var warmthRevision = 0
     @AppStorage(DefaultsKey.panelToggleOrder) private var toggleOrderRaw = ""
 
     let editing: Bool
@@ -114,7 +118,8 @@ struct QuickTogglesList: View {
                     DefaultsKey.panelToggleEmptyTrash,
                     DefaultsKey.panelToggleEjectDisks, DefaultsKey.panelToggleHiddenFiles,
                     DefaultsKey.panelToggleDesktopIcons, DefaultsKey.panelToggleLockScreen,
-                    DefaultsKey.panelToggleDisplayOff, DefaultsKey.panelToggleScreenSaver] {
+                    DefaultsKey.panelToggleDisplayOff, DefaultsKey.panelToggleScreenSaver,
+                    DefaultsKey.panelToggleNightShift, DefaultsKey.panelToggleTrueTone] {
             defaults.set(true, forKey: key)
         }
     }
@@ -138,6 +143,8 @@ struct QuickTogglesList: View {
         orderedItems.filter {
             $0.feature.isAvailable
                 && ($0 != .keyboardLight || brightness.keyboardLightEnabled != nil)
+                && ($0 != .nightShift || DisplayWarmth.nightShiftSupported)
+                && ($0 != .trueTone || DisplayWarmth.trueToneSupported)
                 && (editing || isVisible($0))
         }
     }
@@ -158,6 +165,8 @@ struct QuickTogglesList: View {
         case .lockScreen: return $showLockScreen
         case .displayOff: return $showDisplayOff
         case .screenSaver: return $showScreenSaver
+        case .nightShift: return $showNightShift
+        case .trueTone: return $showTrueTone
         }
     }
 
@@ -284,6 +293,29 @@ struct QuickTogglesList: View {
                                         QuickTogglesService.shared.startScreenSaver()
                                     }
                                 })
+        // ponytail: English only, like the rest of what this fork adds.
+        case .nightShift:
+            PanelToggleRow(title: "Night Shift",
+                           caption: "Warmer colours for the evening.",
+                           systemImage: "moon.circle.fill",
+                           isOn: Binding(
+                               get: { _ = warmthRevision; return DisplayWarmth.nightShiftOn },
+                               set: { DisplayWarmth.setNightShift($0); warmthRevision += 1 }
+                           ),
+                           isEditing: editing,
+                           showsDragHandle: true,
+                           visibility: visibilityBinding(item))
+        case .trueTone:
+            PanelToggleRow(title: "True Tone",
+                           caption: "Matches the display to the light around you.",
+                           systemImage: "sun.horizon.circle.fill",
+                           isOn: Binding(
+                               get: { _ = warmthRevision; return DisplayWarmth.trueToneOn },
+                               set: { DisplayWarmth.setTrueTone($0); warmthRevision += 1 }
+                           ),
+                           isEditing: editing,
+                           showsDragHandle: true,
+                           visibility: visibilityBinding(item))
         }
     }
 
