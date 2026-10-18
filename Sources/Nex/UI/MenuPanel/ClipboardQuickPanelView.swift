@@ -10,6 +10,7 @@ struct ClipboardQuickPanelView: View {
     @State private var hoveredEntryID: UUID?
     @State private var previewEntryID: UUID?
     @State private var previewIsEditing = false
+    @AppStorage(DefaultsKey.clipboardGridMode) private var gridMode = false
 
     private var text: ClipboardFeatureStrings {
         FeatureStrings.clipboard(l10n.language)
@@ -123,6 +124,17 @@ struct ClipboardQuickPanelView: View {
             .help(text.previewLabel)
             .accessibilityLabel(text.previewLabel)
             Button {
+                withAnimation(AppAppearanceController.shared.motion.spring) { gridMode.toggle() }
+            } label: {
+                Image(systemName: gridMode ? "list.bullet" : "square.grid.2x2")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(gridMode ? Theme.accent : Color.secondary)
+                    .frame(width: 22, height: 22)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(.nexPress)
+            .help(gridMode ? "Show as a list" : "Show as cards")
+            Button {
                 withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
             } label: {
                 Image(systemName: isAddingNote ? "minus" : "plus")
@@ -191,8 +203,36 @@ struct ClipboardQuickPanelView: View {
     /// wrapped, the whole section becomes one lazy unit and builds every row.
     private static let eagerRowLimit = 300
 
+    /// A visual library: the same clips as cards.
+    private var grid: some View {
+        let shown = history.quickQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? history.pinnedEntries + history.recentEntries : filtered
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 150, maximum: 220), spacing: 10)], spacing: 10) {
+            ForEach(shown) { entry in
+                ClipboardGridCard(entry: entry, isSelected: history.selectedQuickEntryID == entry.id)
+                    .id(entry.id)
+                    .onTapGesture { history.copyQuickEntry(entry) }
+                    .contextMenu {
+                        Button(entry.isPinned ? text.unpin : text.pin) { history.togglePin(entry) }
+                        Button(text.copy) { history.copyOnlyQuickEntry(entry) }
+                        Divider()
+                        Button(text.delete, role: .destructive) { history.remove(entry) }
+                    }
+            }
+        }
+    }
+
     @ViewBuilder
     private var sections: some View {
+        if gridMode {
+            grid
+        } else {
+            listSections
+        }
+    }
+
+    @ViewBuilder
+    private var listSections: some View {
         if history.quickQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             section(title: text.pinned, entries: history.pinnedEntries)
             section(title: text.recent, entries: history.recentEntries,
@@ -787,6 +827,75 @@ enum ClipboardCategoryPrompt {
         if alert.runModal() == .alertFirstButtonReturn {
             let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             if !name.isEmpty { completion(name) }
+        }
+    }
+}
+
+
+/// One clip as a card: its picture, colour or first lines, with where it
+/// came from underneath.
+private struct ClipboardGridCard: View {
+    let entry: ClipboardHistoryEntry
+    let isSelected: Bool
+    @State private var hovered = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            preview
+                .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84, alignment: .topLeading)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            HStack(spacing: 4) {
+                ClipboardSourceLine(entry: entry)
+                Spacer(minLength: 0)
+                if entry.isPinned {
+                    Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(Theme.accent)
+                }
+            }
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.primary.opacity(hovered || isSelected ? 0.09 : 0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(isSelected ? Theme.accent.opacity(0.5) : Color.primary.opacity(0.06))
+        )
+        .scaleEffect(hovered ? 1.02 : 1)
+        .animation(AppAppearanceController.shared.motion.spring, value: hovered)
+        .onHover { hovered = $0 }
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        switch entry.kind {
+        case .image:
+            if let name = entry.imageFile, let image = ClipboardImageStore.thumbnail(named: name) {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                Image(systemName: "photo").font(.system(size: 24)).foregroundStyle(.secondary)
+            }
+        case .files:
+            HStack(spacing: 8) {
+                if let path = entry.filePaths.first {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable().frame(width: 40, height: 40)
+                }
+                Text(entry.preview).font(.system(size: 11)).lineLimit(3)
+            }
+        case .text:
+            if let color = ClipboardContentType.color(from: entry.text) {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color(red: color.red, green: color.green, blue: color.blue, opacity: color.alpha))
+                    .overlay(alignment: .bottomLeading) {
+                        Text(entry.text).font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .padding(6).foregroundStyle(.white).shadow(radius: 2)
+                    }
+            } else {
+                Text(entry.preview)
+                    .font(.system(size: 11, design: entry.contentType == .code ? .monospaced : .default))
+                    .lineLimit(5)
+            }
         }
     }
 }

@@ -350,6 +350,8 @@ enum DefaultsKey {
     static let notchLyrics = "notchLyrics"
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
+    static let multiOutputDevices = "multiOutputDevices"
+    static let clipboardGridMode = "clipboardGridMode"
     static let notchFocusEndsAt = "notchFocusEndsAt"
     static let notchFocusMinutes = "notchFocusMinutes"
     static let notchFocusSessionsToday = "notchFocusSessionsToday"
