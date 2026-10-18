@@ -13,6 +13,7 @@ struct QuickSwitchSettings: View {
     @AppStorage(DefaultsKey.quickSwitchLaunchApps) private var launchApps = true
     @AppStorage(DefaultsKey.quickSwitchReopen) private var reopen = true
     @State private var lettersDraft: [String: String] = [:]
+    @AppStorage(DefaultsKey.quickSwitchDoubleTap) private var doubleTapRaw = QuickSwitchDoubleTap.none.rawValue
 
     var body: some View {
         NexSettingsPage(title: "Quick Switch",
@@ -34,6 +35,11 @@ struct QuickSwitchSettings: View {
                     }
                     .labelsHidden()
                     .frame(width: 210)
+                }
+                NexSettingsRow("Double tap", icon: "hand.tap",
+                               subtitle: "Also opens with two quick taps of a modifier") {
+                    NexSegmented(options: QuickSwitchDoubleTap.allCases.map { ($0.rawValue, $0.title) },
+                                 selection: $doubleTapRaw)
                 }
                 NexSettingsRow("Show", icon: "scope") {
                     Picker("", selection: $placementRaw) {
