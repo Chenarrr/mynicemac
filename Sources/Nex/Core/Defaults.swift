@@ -348,6 +348,17 @@ enum DefaultsKey {
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
     static let notchLyrics = "notchLyrics"
+    static let notchWidth = "notchWidth"
+    static let notchHeight = "notchHeight"
+    static let notchCornerRadius = "notchCornerRadius"
+    static let notchOpenTrigger = "notchOpenTrigger"
+    static let notchCloseDelay = "notchCloseDelay"
+    static let notchHomeCards = "notchHomeCards"
+    static let notchShowBattery = "notchShowBattery"
+    static let notchShowSearch = "notchShowSearch"
+    static let notchShowGear = "notchShowGear"
+    static let notchShadow = "notchShadow"
+    static let notchFocusActivity = "notchFocusActivity"
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
     static let multiOutputDevices = "multiOutputDevices"
@@ -1464,6 +1475,17 @@ enum Defaults {
         DefaultsKey.notchTranslateTarget: "en",
         DefaultsKey.notchAllScreens: false,
         DefaultsKey.notchLyrics: true,
+        DefaultsKey.notchWidth: 640.0,
+        DefaultsKey.notchHeight: 196.0,
+        DefaultsKey.notchCornerRadius: 26.0,
+        DefaultsKey.notchOpenTrigger: "hover",
+        DefaultsKey.notchCloseDelay: 0.15,
+        DefaultsKey.notchHomeCards: "media,week,weather",
+        DefaultsKey.notchShowBattery: true,
+        DefaultsKey.notchShowSearch: true,
+        DefaultsKey.notchShowGear: true,
+        DefaultsKey.notchShadow: true,
+        DefaultsKey.notchFocusActivity: true,
         DefaultsKey.windowStyle: "glow",
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,

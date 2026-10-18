@@ -161,11 +161,20 @@ struct NotchGeometry: Equatable {
 /// The open notch's size, and how much the closed one grows for a live
 /// activity on either side of the camera.
 enum NotchMetrics {
-    static let expandedSize = CGSize(width: 640, height: 196)
+    /// The open notch's size, as chosen in Settings.
+    static var expandedSize: CGSize {
+        let defaults = UserDefaults.standard
+        let width = defaults.double(forKey: DefaultsKey.notchWidth)
+        let height = defaults.double(forKey: DefaultsKey.notchHeight)
+        return CGSize(width: width >= 520 ? min(width, 900) : 640, height: height >= 160 ? min(height, 300) : 196)
+    }
     static let activityWing: CGFloat = 34
     static let hudWing: CGFloat = 64
     static let closedCornerRadius: CGFloat = 8
-    static let expandedCornerRadius: CGFloat = 26
+    static var expandedCornerRadius: CGFloat {
+        let value = UserDefaults.standard.double(forKey: DefaultsKey.notchCornerRadius)
+        return value > 0 ? min(value, 48) : 26
+    }
 }
 
 /// A focus timer's state, persisted so it survives a relaunch.
@@ -222,4 +231,45 @@ enum NotchLyricsParser {
     static func current(_ lines: [Line], at position: Double) -> Line? {
         lines.last { $0.time <= position + 0.2 }
     }
+}
+
+/// How the notch opens.
+enum NotchOpenTrigger: String, CaseIterable, Identifiable {
+    case hover, click, both
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .hover: "Hover"
+        case .click: "Click"
+        case .both: "Hover or click"
+        }
+    }
+}
+
+/// A card Home can show; the person picks which and in what order.
+enum NotchHomeCard: String, CaseIterable, Identifiable {
+    case media, week, weather, focus, day, todos, battery
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .media: "Music"
+        case .week: "Calendar week"
+        case .weather: "Weather"
+        case .focus: "Focus timer"
+        case .day: "Day and quote"
+        case .todos: "Next to-dos"
+        case .battery: "Battery and system"
+        }
+    }
+
+    static let standard: [NotchHomeCard] = [.media, .week, .weather]
+
+    static func decode(_ raw: String?) -> [NotchHomeCard] {
+        guard let raw, !raw.isEmpty else { return standard }
+        var seen = Set<NotchHomeCard>()
+        let cards = raw.split(separator: ",").compactMap { NotchHomeCard(rawValue: String($0)) }.filter { seen.insert($0).inserted }
+        return Array(cards.prefix(4))
+    }
+
+    static func encode(_ cards: [NotchHomeCard]) -> String { cards.map(\.rawValue).joined(separator: ",") }
 }

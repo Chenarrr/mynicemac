@@ -79,13 +79,19 @@ final class NotchService: ObservableObject {
             .filter { !hidden.contains($0) && $0.isAvailable }
     }
 
+    var openTrigger: NotchOpenTrigger {
+        NotchOpenTrigger(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchOpenTrigger) ?? "") ?? .hover
+    }
+
+    var showsFocusActivity: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.notchFocusActivity) }
+
     var showsMusicActivity: Bool {
         UserDefaults.standard.bool(forKey: DefaultsKey.notchMusicActivity)
     }
 
     /// The closed notch only grows for an activity when there is one.
     var hasLiveActivity: Bool {
-        hud != nil || (showsMusicActivity && isPlaying && nowPlaying != nil) || focus.endsAt != nil
+        hud != nil || (showsMusicActivity && isPlaying && nowPlaying != nil) || (showsFocusActivity && focus.endsAt != nil)
     }
 
     /// How far each side of the closed notch reaches out.
@@ -135,7 +141,10 @@ final class NotchService: ObservableObject {
         self.panel = panel
 
         let hit = NotchHitWindow()
-        hit.hitView.onEnter = { [weak self] in self?.hoverBegan() }
+        hit.hitView.onEnter = { [weak self] in
+            guard let self, self.openTrigger != .click else { return }
+            self.hoverBegan()
+        }
         hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
         hit.hitView.onClick = { [weak self] in self?.expand() }
         hit.hitView.onDragEnter = { [weak self] in
@@ -306,7 +315,7 @@ final class NotchService: ObservableObject {
     }
 
     private func hover(on screen: NSScreen) {
-        guard !isExpanded else { return }
+        guard !isExpanded, openTrigger != .click else { return }
         moveFor(screen)
         hoverBegan()
     }
@@ -410,7 +419,8 @@ final class NotchService: ObservableObject {
             MainActor.assumeIsolated { self?.collapse() }
         }
         collapseWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
+        let delay = UserDefaults.standard.double(forKey: DefaultsKey.notchCloseDelay)
+        DispatchQueue.main.asyncAfter(deadline: .now() + min(1.5, max(0.05, delay)), execute: work)
     }
 
     func select(_ module: NotchModule) {

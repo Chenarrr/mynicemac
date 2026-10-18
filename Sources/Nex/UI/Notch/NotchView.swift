@@ -36,7 +36,8 @@ struct NotchRootView: View {
                 }
             }
             .frame(width: size.width, height: size.height)
-            .shadow(color: .black.opacity(notch.isExpanded ? 0.35 : 0), radius: 18, y: 8)
+            .shadow(color: .black.opacity(notch.isExpanded && UserDefaults.standard.bool(forKey: DefaultsKey.notchShadow) ? 0.35 : 0),
+                    radius: 18, y: 8)
             .animation(appearance.motion.spring, value: notch.isExpanded)
             .animation(appearance.motion.spring, value: notch.hasLiveActivity)
             .animation(appearance.motion.spring, value: wing)
@@ -156,7 +157,7 @@ private struct NotchActivityView: View {
                 .contentTransition(.symbolEffect(.replace))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 10)
-        } else if notch.focus.endsAt != nil {
+        } else if notch.focus.endsAt != nil, notch.showsFocusActivity {
             Image(systemName: "timer")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
@@ -197,7 +198,7 @@ private struct NotchActivityView: View {
             .frame(height: 5)
             .padding(.horizontal, 8)
             .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
-        } else if let endsAt = notch.focus.endsAt {
+        } else if let endsAt = notch.focus.endsAt, notch.showsFocusActivity {
             Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
                 .font(.system(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.accent)
@@ -243,6 +244,9 @@ struct NotchWaveform: View {
 
 private struct NotchExpandedView: View {
     @EnvironmentObject private var notch: NotchService
+    @AppStorage(DefaultsKey.notchShowBattery) private var showBattery = true
+    @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
+    @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
     let barHeight: CGFloat
     let cameraWidth: CGFloat
     @Namespace private var tabs
@@ -294,8 +298,8 @@ private struct NotchExpandedView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: cameraWidth)
             HStack(spacing: 10) {
-                NotchBatteryBadge()
-                if AppFeature.screenOCR.isAvailable {
+                if showBattery { NotchBatteryBadge() }
+                if AppFeature.screenOCR.isAvailable, showSearch {
                     Button {
                         notch.collapse()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
@@ -309,17 +313,19 @@ private struct NotchExpandedView: View {
                     .buttonStyle(.nexPress)
                     .help("Circle to Search: select anything on screen and search its text")
                 }
-                Button {
-                    notch.collapse()
-                    SettingsRouter.shared.page = .notch
-                    appDelegate()?.openSettingsWindow()
-                } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.6))
+                if showGear {
+                    Button {
+                        notch.collapse()
+                        SettingsRouter.shared.page = .notch
+                        appDelegate()?.openSettingsWindow()
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                    .buttonStyle(.nexPress)
+                    .help("Notch settings")
                 }
-                .buttonStyle(.nexPress)
-                .help("Notch settings")
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -390,14 +396,82 @@ private struct NotchBatteryBadge: View {
 
 // MARK: - Modules
 
+/// Home shows the cards the person picked, in their order; music takes a
+/// wider slot because it carries artwork and controls.
 private struct NotchHomeModule: View {
+    @AppStorage(DefaultsKey.notchHomeCards) private var cardsRaw = NotchHomeCard.encode(NotchHomeCard.standard)
+
     var body: some View {
         HStack(spacing: 10) {
-            NotchMediaModule(large: false)
-                .frame(width: 250)
-            NotchWeekCard()
-            NotchWeatherModule(compact: true)
-                .frame(width: 150)
+            ForEach(NotchHomeCard.decode(cardsRaw)) { card in
+                switch card {
+                case .media: NotchMediaModule(large: false).frame(minWidth: 230)
+                case .week: NotchWeekCard()
+                case .weather: NotchWeatherModule(compact: true)
+                case .focus: NotchFocusMini()
+                case .day: NotchDayCard()
+                case .todos: NotchTodosMini()
+                case .battery: NotchBatteryCard()
+                }
+            }
+        }
+    }
+}
+
+/// The next three to-dos, ticked off with a click.
+private struct NotchTodosMini: View {
+    @ObservedObject private var reminders = NotchReminders.shared
+
+    var body: some View {
+        NotchCard {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("To-dos", systemImage: "checklist").font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+                if reminders.access != .fullAccess {
+                    Button("Allow Reminders") { reminders.requestAccess() }
+                        .buttonStyle(.nexPress).font(.system(size: 11)).foregroundStyle(Theme.accent)
+                } else if reminders.items.isEmpty {
+                    Text("All done").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                }
+                ForEach(reminders.items.prefix(3), id: \.calendarItemIdentifier) { item in
+                    HStack(spacing: 6) {
+                        Button { reminders.complete(item) } label: {
+                            Image(systemName: "circle").font(.system(size: 12))
+                                .foregroundStyle(Color(nsColor: item.calendar.color))
+                        }
+                        .buttonStyle(.nexPress)
+                        Text(item.title ?? "").font(.system(size: 11, weight: .medium)).lineLimit(1)
+                    }
+                }
+            }
+        }
+        .onAppear { reminders.refresh() }
+    }
+}
+
+/// Charge, CPU and memory at a glance.
+private struct NotchBatteryCard: View {
+    @ObservedObject private var monitor = SystemMonitor.shared
+
+    var body: some View {
+        let snapshot = monitor.snapshot
+        NotchCard {
+            VStack(alignment: .leading, spacing: 8) {
+                if let power = snapshot.power, power.hasBattery, let percent = power.chargePercent {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(percent)%").font(.system(size: 24, weight: .bold).monospacedDigit())
+                            .contentTransition(.numericText())
+                        Image(systemName: power.isCharging ? "bolt.fill" : "battery.75percent")
+                            .foregroundStyle(power.isCharging ? .green : .white.opacity(0.6))
+                    }
+                }
+                Text("CPU \(Int((snapshot.cpuUsage ?? 0) * 100))%").font(.system(size: 11).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.65))
+                if let used = snapshot.memoryUsed, let total = snapshot.memoryTotal, total > 0 {
+                    Text("Memory \(Int(Double(used) / Double(total) * 100))%").font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.65))
+                }
+            }
         }
     }
 }
