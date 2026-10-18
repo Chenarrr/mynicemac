@@ -352,6 +352,25 @@ struct ClipboardTypeChips: View {
                     }
                     .buttonStyle(.nexPress)
                 }
+                ForEach(ClipboardHistoryService.shared.categories, id: \.self) { name in
+                    let tag = "#\(name.lowercased())"
+                    let active = query.lowercased().split(separator: " ").contains { $0 == tag }
+                    Button {
+                        withAnimation(AppAppearanceController.shared.motion.spring) {
+                            var words = query.split(separator: " ").map(String.init)
+                            if active { words.removeAll { $0.lowercased() == tag } } else { words.append(tag) }
+                            query = words.joined(separator: " ") + (words.isEmpty ? "" : " ")
+                        }
+                    } label: {
+                        Label(name, systemImage: "folder")
+                            .font(.system(size: 11, weight: .medium))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(active ? Theme.accent.opacity(0.22) : Color.primary.opacity(0.06)))
+                            .foregroundStyle(active ? Theme.accent : Color.secondary)
+                    }
+                    .buttonStyle(.nexPress)
+                }
             }
             .padding(.horizontal, 12)
         }
@@ -612,6 +631,21 @@ private struct QuickEntryRow: View, Equatable {
         Button(entry.isPinned ? text.unpin : text.pin) {
             history.togglePin(entry)
         }
+        // ponytail: English only, like the rest of what this fork adds.
+        Menu("Category") {
+            ForEach(history.categories, id: \.self) { name in
+                Button {
+                    history.setCategory(name, for: entry)
+                } label: {
+                    if entry.category == name { Label(name, systemImage: "checkmark") } else { Text(name) }
+                }
+            }
+            if !history.categories.isEmpty { Divider() }
+            Button("New Category…") { ClipboardCategoryPrompt.ask { history.setCategory($0, for: entry) } }
+            if entry.category != nil {
+                Button("Remove from Category") { history.setCategory(nil, for: entry) }
+            }
+        }
         Button(text.moveUp) {
             history.move(entry, .up)
         }
@@ -725,6 +759,27 @@ private struct ScrollBounceDisabler: NSViewRepresentable {
             DispatchQueue.main.async { [weak self] in
                 self?.enclosingScrollView?.verticalScrollElasticity = .none
             }
+        }
+    }
+}
+
+
+/// Asks for a new category name in a small alert.
+enum ClipboardCategoryPrompt {
+    static func ask(_ completion: @escaping (String) -> Void) {
+        let alert = NSAlert()
+        alert.messageText = "New Category"
+        alert.informativeText = "Clips in it are found with #name."
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 24))
+        field.placeholderString = "Work, Snippets, Colors…"
+        alert.accessoryView = field
+        alert.addButton(withTitle: "Add")
+        alert.addButton(withTitle: "Cancel")
+        alert.window.initialFirstResponder = field
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty { completion(name) }
         }
     }
 }
