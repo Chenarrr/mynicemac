@@ -1,0 +1,194 @@
+import Foundation
+
+/// One ring: a gauge (a live value) or a shortcut into a panel section. The
+/// Edge Rail and the notch each pick their own rings from this list. Raw
+/// values are stored in comma lists, so cases can be added but never renamed.
+enum RingGauge: String, CaseIterable, Identifiable {
+    // Limits
+    case claude, codex
+    // The Mac
+    case cpu, gpu, memory, battery, disk, network, cpuTemp, fan
+    // Live
+    case volume, keepAwake, media, focus
+    // Shortcuts into the menu panel
+    case display, mixer, utilities, controls, toggles, nexwall
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .claude: "Claude"
+        case .codex: "Codex"
+        case .cpu: "CPU"
+        case .gpu: "GPU"
+        case .memory: "Memory"
+        case .battery: "Battery"
+        case .disk: "Disk"
+        case .network: "Network"
+        case .cpuTemp: "CPU temperature"
+        case .fan: "Fan"
+        case .volume: "Volume"
+        case .keepAwake: "Keep Awake"
+        case .media: "Music"
+        case .focus: "Focus timer"
+        case .display: "Displays"
+        case .mixer: "Mixer"
+        case .utilities: "Tools"
+        case .controls: "Controls"
+        case .toggles: "Quick toggles"
+        case .nexwall: "Nexwall"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .claude: "sparkle"
+        case .codex: "chevron.left.forwardslash.chevron.right"
+        case .cpu: "cpu.fill"
+        case .gpu: "square.stack.3d.up.fill"
+        case .memory: "memorychip.fill"
+        case .battery: "battery.100percent"
+        case .disk: "internaldrive.fill"
+        case .network: "arrow.down.circle.fill"
+        case .cpuTemp: "thermometer.medium"
+        case .fan: "fanblades.fill"
+        case .volume: "speaker.wave.2.fill"
+        case .keepAwake: "cup.and.saucer.fill"
+        case .media: "music.note"
+        case .focus: "timer"
+        case .display: "display.2"
+        case .mixer: "slider.horizontal.3"
+        case .utilities: "wrench.and.screwdriver.fill"
+        case .controls: "switch.2"
+        case .toggles: "togglepower"
+        case .nexwall: "play.rectangle.on.rectangle.fill"
+        }
+    }
+
+    /// The section a click opens; nil when the ring acts by itself.
+    var panelSection: PanelSectionID? {
+        switch self {
+        case .display: .brightness
+        case .mixer: .mixer
+        case .utilities: .utilities
+        case .controls: .controls
+        case .toggles: .toggles
+        case .nexwall: .nexwall
+        case .network: .network
+        case .gpu, .fan, .cpuTemp: .system
+        default: nil
+        }
+    }
+
+    /// A shortcut has no value; its ring is a plain button.
+    var isShortcut: Bool {
+        switch self {
+        case .display, .mixer, .utilities, .controls, .toggles, .nexwall: true
+        default: false
+        }
+    }
+
+    var needsSystemMonitor: Bool {
+        switch self {
+        case .cpu, .gpu, .memory, .battery, .network, .cpuTemp, .fan: true
+        default: false
+        }
+    }
+
+    /// Default ring colours, each its own so a glance tells them apart.
+    var defaultHex: UInt32 {
+        switch self {
+        case .claude: 0xE8743B
+        case .codex: 0x22C55E
+        case .cpu: 0x3B82F6
+        case .gpu: 0x06B6D4
+        case .memory: 0xA855F7
+        case .battery: 0xEAB308
+        case .disk: 0x14B8A6
+        case .network: 0x0EA5E9
+        case .cpuTemp: 0xEF4444
+        case .fan: 0x94A3B8
+        case .volume: 0xF472B6
+        case .keepAwake: 0xF59E0B
+        case .media: 0xEC4899
+        case .focus: 0x84CC16
+        case .display, .mixer, .utilities, .controls, .toggles, .nexwall: 0x7C5CFF
+        }
+    }
+
+    static let railDefault = "claude,codex,cpu,memory,battery"
+    static let notchDefault = "claude,cpu,memory,battery,volume"
+
+    static func parse(_ raw: String?, fallback: String) -> [RingGauge] {
+        var seen = Set<RingGauge>()
+        return (raw ?? fallback).split(separator: ",").compactMap {
+            guard let gauge = RingGauge(rawValue: String($0)), seen.insert(gauge).inserted else { return nil }
+            return gauge
+        }
+    }
+
+    static func serialize(_ gauges: [RingGauge]) -> String {
+        gauges.map(\.rawValue).joined(separator: ",")
+    }
+}
+
+/// Colours the person picked, stored as "cpu:3B82F6,claude:E8743B".
+enum RingColors {
+    static func decode(_ raw: String?) -> [RingGauge: UInt32] {
+        var colors: [RingGauge: UInt32] = [:]
+        for pair in (raw ?? "").split(separator: ",") {
+            let parts = pair.split(separator: ":")
+            guard parts.count == 2, let gauge = RingGauge(rawValue: String(parts[0])),
+                  let value = UInt32(parts[1], radix: 16) else { continue }
+            colors[gauge] = value
+        }
+        return colors
+    }
+
+    static func encode(_ colors: [RingGauge: UInt32]) -> String {
+        RingGauge.allCases.compactMap { gauge in
+            colors[gauge].map { "\(gauge.rawValue):\(String(format: "%06X", $0))" }
+        }.joined(separator: ",")
+    }
+
+    static func hex(for gauge: RingGauge, raw: String?) -> UInt32 {
+        decode(raw)[gauge] ?? gauge.defaultHex
+    }
+}
+
+/// One ring's reading: the fill, the short text under the ring, and the
+/// rows of the card beside it.
+struct RingReading: Equatable {
+    var fraction: Double?
+    var headline: String
+    /// Under the ring; nil shows the fraction as a percentage.
+    var short: String?
+    var rows: [Row] = []
+
+    struct Row: Equatable {
+        var label: String
+        var value: String
+        var fraction: Double?
+    }
+
+    var shortText: String {
+        short ?? fraction.map { "\(Int(($0 * 100).rounded()))%" } ?? "–"
+    }
+
+    static func clamp(_ value: Double) -> Double { min(1, max(0, value)) }
+
+    /// Network speed on a log scale: 1 KB/s is empty, 100 MB/s is full.
+    static func speedFraction(_ bytesPerSecond: Double) -> Double {
+        guard bytesPerSecond > 1000 else { return 0 }
+        return clamp((log10(bytesPerSecond) - 3) / 5)
+    }
+
+    static func compactSpeed(_ bytesPerSecond: Double) -> String {
+        switch bytesPerSecond {
+        case ..<1000: "0K"
+        case ..<1_000_000: "\(Int(bytesPerSecond / 1000))K"
+        case ..<10_000_000: String(format: "%.1fM", locale: .current, bytesPerSecond / 1_000_000)
+        default: "\(Int(bytesPerSecond / 1_000_000))M"
+        }
+    }
+}
