@@ -1,5 +1,8 @@
 import AppKit
 import Carbon.HIToolbox
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
 import Vision
 
 /// Reads the text in a copied image with the system's own recognizer. All
@@ -199,3 +202,72 @@ final class ScreenshotHistoryWatcher {
         }
     }
 }
+
+/// Rewrites a clip with Apple's on-device model (macOS 26, Apple
+/// Intelligence on). The result lands as a new clip, ready to paste; the
+/// original stays. Nothing leaves the Mac.
+enum ClipboardRewrite: String, CaseIterable, Identifiable {
+    case fix, shorter, friendlier, formal, summarize, bullets
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .fix: "Fix spelling and grammar"
+        case .shorter: "Make it shorter"
+        case .friendlier: "Make it friendlier"
+        case .formal: "Make it more formal"
+        case .summarize: "Summarize"
+        case .bullets: "Turn into bullet points"
+        }
+    }
+
+    var instruction: String {
+        switch self {
+        case .fix: "Fix the spelling and grammar of the text. Keep its meaning, tone and language."
+        case .shorter: "Rewrite the text to be shorter and clearer. Keep its language."
+        case .friendlier: "Rewrite the text in a warmer, friendlier tone. Keep its language."
+        case .formal: "Rewrite the text in a more formal, professional tone. Keep its language."
+        case .summarize: "Summarize the text in two or three sentences, in its language."
+        case .bullets: "Turn the text into a short list of bullet points, in its language."
+        }
+    }
+
+    static var isAvailable: Bool {
+#if canImport(FoundationModels)
+        if #available(macOS 26.0, *) { return ModelBridge.available }
+#endif
+        return false
+    }
+
+    @MainActor
+    func run(on text: String) {
+#if canImport(FoundationModels)
+        guard #available(macOS 26.0, *) else { return }
+        Task {
+            do {
+                let result = try await ModelBridge.respond(instruction: instruction, text: text)
+                ClipboardHistoryService.shared.addRewrite(result)
+                Notifier.post(title: title, body: "The new text is on the clipboard.")
+            } catch {
+                Notifier.post(title: "Could not rewrite", body: error.localizedDescription)
+            }
+        }
+#endif
+    }
+}
+
+#if canImport(FoundationModels)
+@available(macOS 26.0, *)
+private enum ModelBridge {
+    static var available: Bool {
+        if case .available = SystemLanguageModel.default.availability { return true }
+        return false
+    }
+
+    static func respond(instruction: String, text: String) async throws -> String {
+        let session = LanguageModelSession(instructions: instruction + " Reply with the result only, no preface.")
+        return try await session.respond(to: text).content.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+#endif

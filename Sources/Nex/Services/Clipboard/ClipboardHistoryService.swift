@@ -415,6 +415,14 @@ final class ClipboardHistoryService: ObservableObject {
         save()
     }
 
+    /// A rewritten text: added as the newest clip and put on the clipboard.
+    func addRewrite(_ text: String) {
+        promote(text)
+        if let entry = entries.first(where: { $0.kind == .text && $0.text == text.trimmingCharacters(in: .whitespacesAndNewlines) }) {
+            copy(entry) { _ in }
+        }
+    }
+
     /// A screenshot the system saved: kept like a copied image, so it can
     /// be found and pasted again later.
     func importScreenshot(at url: URL) {

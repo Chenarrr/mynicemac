@@ -632,6 +632,13 @@ private struct QuickEntryRow: View, Equatable {
             history.togglePin(entry)
         }
         // ponytail: English only, like the rest of what this fork adds.
+        if entry.kind == .text, ClipboardRewrite.isAvailable {
+            Menu("Rewrite with Apple Intelligence") {
+                ForEach(ClipboardRewrite.allCases) { rewrite in
+                    Button(rewrite.title) { rewrite.run(on: entry.text) }
+                }
+            }
+        }
         Menu("Category") {
             ForEach(history.categories, id: \.self) { name in
                 Button {
