@@ -47,6 +47,7 @@ struct NotchSettings: View {
             behaviorGroup
             sizeAndShapeGroup
             homeGroup
+            ringsGroup
             headerGroup
             appearanceGroup
             liveActivitiesGroup
@@ -117,6 +118,13 @@ struct NotchSettings: View {
                 valueSlider($cornerRadius, in: 8...48, step: 1) { "\(Int($0))" }
             }
             NexToggleRow(title: "Shadow", icon: "shadow", subtitle: "A soft shadow under the open notch", isOn: $shadow)
+        }
+    }
+
+    private var ringsGroup: some View {
+        NexSettingsGroup("Rings card") {
+            NexSettingsNote("Add Rings to Home above, then choose up to six rings for it. Colours are shared with the Edge Rail.")
+            RingListEditor(key: DefaultsKey.notchRingItems, fallback: RingGauge.notchDefault, limit: 6)
         }
     }
 

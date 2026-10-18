@@ -412,9 +412,53 @@ private struct NotchHomeModule: View {
                 case .day: NotchDayCard()
                 case .todos: NotchTodosMini()
                 case .battery: NotchBatteryCard()
+                case .rings: NotchRingsCard()
                 }
             }
         }
+    }
+}
+
+/// The rings the person picked for the notch, the details of the one under
+/// the pointer in a line beneath. Readings run only while it is on screen.
+private struct NotchRingsCard: View {
+    @AppStorage(DefaultsKey.notchRingItems) private var raw = RingGauge.notchDefault
+    @AppStorage(DefaultsKey.ringThickness) private var thickness = 3.5
+    @State private var hovered: RingGauge?
+    @ObservedObject private var store = RingStore.shared
+
+    private var gauges: [RingGauge] { RingGauge.parse(raw, fallback: RingGauge.notchDefault) }
+
+    var body: some View {
+        NotchCard {
+            VStack(spacing: 8) {
+                HStack(spacing: 12) {
+                    ForEach(gauges) { gauge in
+                        RingView(gauge: gauge, diameter: 34, thickness: thickness, highlighted: hovered == gauge)
+                            .contentShape(Rectangle())
+                            .onHover { inside in
+                                if inside { hovered = gauge } else if hovered == gauge { hovered = nil }
+                            }
+                            .onTapGesture { store.activate(gauge) }
+                    }
+                }
+                Text(caption)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                    .contentTransition(.opacity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .onAppear { store.setClient("notch", gauges: Set(gauges)) }
+        .onDisappear { store.setClient("notch", gauges: []) }
+        .onChange(of: raw) { _, _ in store.setClient("notch", gauges: Set(gauges)) }
+    }
+
+    private var caption: String {
+        guard let hovered, let reading = store.readings[hovered] else { return "Hover a ring for details" }
+        let row = reading.rows.first
+        return [hovered.title, row?.label, row?.value].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 

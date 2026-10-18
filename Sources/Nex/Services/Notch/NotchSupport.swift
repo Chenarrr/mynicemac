@@ -248,7 +248,7 @@ enum NotchOpenTrigger: String, CaseIterable, Identifiable {
 
 /// A card Home can show; the person picks which and in what order.
 enum NotchHomeCard: String, CaseIterable, Identifiable {
-    case media, week, weather, focus, day, todos, battery
+    case media, week, weather, focus, day, todos, battery, rings
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -259,6 +259,7 @@ enum NotchHomeCard: String, CaseIterable, Identifiable {
         case .day: "Day and quote"
         case .todos: "Next to-dos"
         case .battery: "Battery and system"
+        case .rings: "Rings"
         }
     }
 
