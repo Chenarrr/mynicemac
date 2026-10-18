@@ -130,24 +130,34 @@ struct NotchWeatherModule: View {
 
 // MARK: - Notes
 
+/// The Scratchpad's open pad, not a second notepad: what you type here is
+/// there too.
 struct NotchNotesModule: View {
-    @AppStorage(DefaultsKey.notchNote) private var note = ""
+    @ObservedObject private var pad = ScratchpadService.shared
+    @AppStorage(DefaultsKey.notchNote) private var oldNote = ""
 
     var body: some View {
         NotchCard {
             ZStack(alignment: .topLeading) {
-                if note.isEmpty {
+                if pad.text.isEmpty {
                     Text("Jot something down…")
                         .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.35))
                         .padding(.top, 1)
                         .padding(.leading, 5)
                 }
-                TextEditor(text: $note)
+                TextEditor(text: $pad.text)
                     .font(.system(size: 13))
                     .scrollContentBackground(.hidden)
                     .foregroundStyle(.white)
             }
+        }
+        .onAppear {
+            pad.loadIfNeeded()
+            // Notes from before the notch shared the Scratchpad move over once.
+            guard pad.hasLoaded, !oldNote.isEmpty else { return }
+            pad.text = pad.text.isEmpty ? oldNote : pad.text + "\n\n" + oldNote
+            oldNote = ""
         }
     }
 }

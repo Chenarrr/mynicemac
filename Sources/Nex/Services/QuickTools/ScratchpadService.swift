@@ -41,7 +41,7 @@ final class ScratchpadService: NSObject, ObservableObject, NSWindowDelegate {
     private var document: ScratchpadDocument?
     private var store = ScratchpadStore(directoryURL: PrivateFileStore.containerURL,
                                         defaults: .standard)
-    private var hasLoaded = false
+    private(set) var hasLoaded = false
     private var isReplacingText = false
     private var modalInteractionActive = false
 
@@ -205,6 +205,11 @@ final class ScratchpadService: NSObject, ObservableObject, NSWindowDelegate {
 
     func setModalInteractionActive(_ active: Bool) {
         modalInteractionActive = active
+    }
+
+    /// The notch's Notes card edits this same pad, so it loads it first.
+    func loadIfNeeded() {
+        if !hasLoaded { loadApplyingRetention() }
     }
 
     /// Settings export asks for a current document only when the user invokes
