@@ -11,6 +11,32 @@ struct BatteryCareReading: Equatable {
     var watts: Double?
 }
 
+/// The calibration cycle: full, down to 10%, full again, then an
+/// hour resting at 100% before the limit returns.
+enum BatteryCalibrationPhase: String, Codable, Equatable {
+    case chargeFull, discharge, rechargeFull, hold
+
+    var title: String {
+        switch self {
+        case .chargeFull: "Charging to 100%"
+        case .discharge: "Discharging to 10%"
+        case .rechargeFull: "Charging back to 100%"
+        case .hold: "Resting at 100%"
+        }
+    }
+
+    /// The phase that follows once this one's target is reached, nil when
+    /// the cycle is over. `holdDone` tells whether the resting hour passed.
+    func next(percent: Int, holdDone: Bool) -> BatteryCalibrationPhase?? {
+        switch self {
+        case .chargeFull: return percent >= 100 ? .some(.discharge) : .none
+        case .discharge: return percent <= 10 ? .some(.rechargeFull) : .none
+        case .rechargeFull: return percent >= 100 ? .some(.hold) : .none
+        case .hold: return holdDone ? .some(nil) : .none
+        }
+    }
+}
+
 /// The choices that steer charging.
 struct BatteryCarePolicy: Equatable {
     var enabled: Bool
@@ -22,6 +48,7 @@ struct BatteryCarePolicy: Equatable {
     var topUp: Bool
     var heatProtection: Bool
     var heatLimit: Double
+    var calibration: BatteryCalibrationPhase? = nil
 }
 
 /// What the charger should be told.
@@ -38,6 +65,11 @@ enum BatteryCareDecision {
     static func command(for reading: BatteryCareReading, policy: BatteryCarePolicy,
                         currentlyInhibited: Bool) -> BatteryCareCommand {
         guard policy.enabled else { return .normal }
+        // Calibration drives the charger itself and skips heat protection,
+        // so the cycle can finish.
+        if let phase = policy.calibration {
+            return phase == .discharge ? BatteryCareCommand(allowCharging: false, adapterEnabled: false) : .normal
+        }
         if policy.topUp { return .normal }
         let limit = min(100, max(20, policy.limit))
         if policy.heatProtection, let temperature = reading.temperature, temperature >= policy.heatLimit {
@@ -59,6 +91,7 @@ enum BatteryCareDecision {
     /// A short state line.
     static func state(for reading: BatteryCareReading, command: BatteryCareCommand, policy: BatteryCarePolicy) -> String {
         if !policy.enabled { return reading.isCharging ? "Charging" : (reading.pluggedIn ? "Plugged in" : "On battery") }
+        if let phase = policy.calibration { return "Calibrating: \(phase.title.lowercased())" }
         if policy.topUp { return "Topping up to 100%" }
         if !command.adapterEnabled { return "Discharging to \(policy.limit)%" }
         if policy.heatProtection, let temperature = reading.temperature, temperature >= policy.heatLimit {
