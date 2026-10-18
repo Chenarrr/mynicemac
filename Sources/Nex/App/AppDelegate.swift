@@ -1362,6 +1362,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     // MARK: - Windows
 
+    /// Opens the menu panel on one section, for the rings' shortcuts.
+    func showPanel(section: PanelSectionID) {
+        MenuPanelFocus.shared.focus(section)
+        if !popover.isShown { showPopover() }
+    }
+
     func openSettingsWindow() {
         // Intentionally does NOT close the panel: the panel uses applicationDefined
         // dismissal, so it stays open beside Settings for a live preview.

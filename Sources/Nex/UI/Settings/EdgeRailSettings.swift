@@ -7,18 +7,19 @@ struct EdgeRailSettings: View {
     @AppStorage(DefaultsKey.edgeRailEnabled) private var enabled = false
     @AppStorage(DefaultsKey.edgeRailSide) private var sideRaw = EdgeRailSide.right.rawValue
     @AppStorage(DefaultsKey.edgeRailVisibility) private var visibilityRaw = EdgeRailVisibility.peek.rawValue
+    @AppStorage(DefaultsKey.edgeRailScreen) private var screenRaw = NotchScreenChoice.main.rawValue
     @AppStorage(DefaultsKey.edgeRailPosition) private var position = 0.5
     @AppStorage(DefaultsKey.edgeRailScale) private var scale = 1.0
-    @AppStorage(DefaultsKey.edgeRailItems) private var itemsRaw = EdgeRailItem.defaultList
-
-    private var items: [EdgeRailItem] { EdgeRailItem.parse(itemsRaw) }
+    @AppStorage(DefaultsKey.ringThickness) private var thickness = 3.5
+    @AppStorage(DefaultsKey.edgeRailShowValues) private var showValues = true
+    @AppStorage(DefaultsKey.edgeRailItems) private var itemsRaw = RingGauge.railDefault
 
     var body: some View {
         NexSettingsPage(title: "Edge Rail",
                         subtitle: "Rings on the side of the screen for your limits and your Mac, details on hover") {
             NexSettingsGroup("Rail") {
                 NexToggleRow(title: "Edge Rail", icon: "sidebar.right",
-                             subtitle: "Click a ring to open what it measures", isOn: $enabled)
+                             subtitle: "Click a ring to open or toggle what it stands for", isOn: $enabled)
                 NexSettingsRow("Side", icon: "arrow.left.and.right") {
                     NexSegmented(options: EdgeRailSide.allCases.map { ($0.rawValue, $0.title) }, selection: $sideRaw)
                 }
@@ -26,31 +27,33 @@ struct EdgeRailSettings: View {
                     NexSegmented(options: EdgeRailVisibility.allCases.map { ($0.rawValue, $0.title) },
                                  selection: $visibilityRaw)
                 }
+                NexSettingsRow("Screen", icon: "display") {
+                    Picker("", selection: $screenRaw) {
+                        ForEach(NotchScreenChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    .labelsHidden()
+                    .frame(width: 210)
+                }
                 NexSettingsRow("Height on screen", icon: "arrow.up.and.down") {
                     Slider(value: $position, in: 0...1).frame(width: 200)
                 }
+            }
+            NexSettingsGroup("Rings look") {
                 NexSettingsRow("Size", icon: "textformat.size") {
                     Slider(value: $scale, in: 0.7...1.5).frame(width: 200)
                 }
+                NexSettingsRow("Ring thickness", icon: "circle.dashed", subtitle: "The notch's rings follow this too") {
+                    Slider(value: $thickness, in: 2...7).frame(width: 200)
+                }
+                NexToggleRow(title: "Values under the rings", icon: "textformat.123", isOn: $showValues)
             }
             NexSettingsGroup("Rings") {
-                ForEach(EdgeRailItem.allCases) { item in
-                    NexToggleRow(title: item.title, icon: item.symbol, isOn: binding(item))
-                }
+                NexSettingsNote("Turn rings on and off, put them in order, pick each one's colour.")
+                RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
             }
         }
-        .onChange(of: "\(enabled)\(sideRaw)\(visibilityRaw)\(position)\(scale)\(itemsRaw)") { _, _ in
+        .onChange(of: "\(enabled)\(sideRaw)\(visibilityRaw)\(screenRaw)\(position)\(scale)\(thickness)\(showValues)\(itemsRaw)") { _, _ in
             EdgeRailService.shared.syncWithPreferences()
-        }
-    }
-
-    /// Ticking a ring adds it in the rail's own order.
-    private func binding(_ item: EdgeRailItem) -> Binding<Bool> {
-        Binding {
-            items.contains(item)
-        } set: { on in
-            let chosen = Set(items).union(on ? [item] : []).subtracting(on ? [] : [item])
-            itemsRaw = EdgeRailItem.serialize(EdgeRailItem.allCases.filter(chosen.contains))
         }
     }
 }

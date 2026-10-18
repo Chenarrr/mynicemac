@@ -10,7 +10,7 @@ struct EdgeRailView: View {
     private var scale: CGFloat { EdgeRailService.scale }
 
     var body: some View {
-        let size = EdgeRailService.railSize(items: rail.items.count)
+        let size = EdgeRailService.railSize(items: rail.gauges.count)
         ZStack(alignment: side == .right ? .trailing : .leading) {
             if rail.expanded {
                 EdgeRailShape(shoulder: 11 * scale, corner: 20 * scale)
@@ -35,61 +35,26 @@ struct EdgeRailView: View {
 
     private var rings: some View {
         VStack(spacing: 0) {
-            ForEach(rail.items) { item in
-                EdgeRailRing(item: item, reading: rail.readings[item], scale: scale,
-                             highlighted: rail.hovered == item)
-                    .frame(height: 66 * scale)
+            ForEach(rail.gauges) { gauge in
+                RingView(gauge: gauge, diameter: 36 * scale, thickness: EdgeRailService.thickness * scale,
+                         showsValue: EdgeRailService.showsValues, highlighted: rail.hovered == gauge)
+                    .frame(height: (EdgeRailService.showsValues ? 66 : 50) * scale)
                     .background(GeometryReader { proxy in
                         Color.clear.onAppear {
-                            rail.itemCentres[item] = proxy.frame(in: .named("rail")).midY
+                            rail.itemCentres[gauge] = proxy.frame(in: .named("rail")).midY
                         }
-                        .onChange(of: proxy.frame(in: .named("rail")).midY) { _, y in rail.itemCentres[item] = y }
+                        .onChange(of: proxy.frame(in: .named("rail")).midY) { _, y in rail.itemCentres[gauge] = y }
                     })
                     .contentShape(Rectangle())
                     .onHover { inside in
-                        if inside { rail.hover(item) } else if rail.hovered == item { rail.hover(nil) }
+                        if inside { rail.hover(gauge) } else if rail.hovered == gauge { rail.hover(nil) }
                     }
-                    .onTapGesture { rail.open(item) }
+                    .onTapGesture { RingStore.shared.activate(gauge) }
             }
         }
         .padding(.vertical, 11 * scale)
         .padding(side == .right ? .leading : .trailing, 2 * scale)
         .coordinateSpace(name: "rail")
-    }
-}
-
-/// One gauge: a coloured ring around the item's symbol, the value under it.
-private struct EdgeRailRing: View {
-    let item: EdgeRailItem
-    let reading: EdgeRailReading?
-    let scale: CGFloat
-    let highlighted: Bool
-
-    var body: some View {
-        let tint = Color(hex: item.hex)
-        let fraction = reading?.fraction ?? 0
-        VStack(spacing: 4 * scale) {
-            ZStack {
-                Circle().stroke(Color.white.opacity(0.12), lineWidth: 3.5 * scale)
-                Circle()
-                    .trim(from: 0, to: fraction)
-                    .stroke(tint, style: StrokeStyle(lineWidth: 3.5 * scale, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .shadow(color: tint.opacity(highlighted ? 0.7 : 0.35), radius: highlighted ? 5 : 2)
-                Image(systemName: item.symbol)
-                    .font(.system(size: 13 * scale, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .frame(width: 36 * scale, height: 36 * scale)
-            .scaleEffect(highlighted ? 1.08 : 1)
-            Text(reading?.percentText ?? "–")
-                .font(.system(size: 11 * scale, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.85))
-                .contentTransition(.numericText())
-        }
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: highlighted)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.title) \(reading?.percentText ?? "")")
     }
 }
 
@@ -122,40 +87,13 @@ struct EdgeRailCallout: View {
     @EnvironmentObject private var rail: EdgeRailService
 
     var body: some View {
-        let item = rail.hovered ?? .claude
-        let reading = rail.readings[item]
-        let tint = Color(hex: item.hex)
         let right = EdgeRailService.side == .right
         HStack(spacing: 0) {
             if !right { pointer.rotationEffect(.degrees(180)) }
-            VStack(alignment: .leading, spacing: 7) {
-                Label(reading?.headline ?? item.title, systemImage: item.symbol)
-                    .font(.system(size: 13, weight: .semibold))
-                ForEach(Array((reading?.rows ?? []).enumerated()), id: \.offset) { _, row in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(row.label)
-                            Spacer(minLength: 12)
-                            Text(row.value).foregroundStyle(.white.opacity(0.55))
-                        }
-                        .font(.system(size: 11))
-                        if let fraction = row.fraction {
-                            GeometryReader { proxy in
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(Color.white.opacity(0.12))
-                                    Capsule().fill(tint)
-                                        .frame(width: proxy.size.width * EdgeRailReading.clamp(fraction))
-                                }
-                            }
-                            .frame(height: 4)
-                        }
-                    }
-                }
-            }
-            .foregroundStyle(.white)
-            .padding(12)
-            .frame(width: 236, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
+            RingCard(gauge: rail.hovered ?? .claude)
+                .padding(12)
+                .frame(width: 236, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
             if right { pointer }
         }
         .fixedSize()
