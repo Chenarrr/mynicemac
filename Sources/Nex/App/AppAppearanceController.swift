@@ -37,6 +37,8 @@ final class AppAppearanceController: ObservableObject {
             if clean != accentHex { accentHex = clean; return }
             guard accentHex != oldValue else { return }
             UserDefaults.standard.set(accentHex, forKey: DefaultsKey.accentColor)
+            // The Dock icon wears the accent too.
+            Task { @MainActor in AppIconVariant.applyStored() }
         }
     }
 

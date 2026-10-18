@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The Dock icon choice: four renditions of the same mark, shown as they are.
+/// The Dock icon choice: four renditions of the same mark, in the accent.
 struct AppIconPickerRow: View {
     @ObservedObject private var l10n = L10n.shared
+    @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.appIconVariant) private var variantRaw = AppIconVariant.standard.rawValue
 
     private var strings: BrandIconStrings { FeatureStrings.brandIcons(l10n.language) }
@@ -16,9 +17,7 @@ struct AppIconPickerRow: View {
                 }
             }
         }
-        .onChange(of: variantRaw) { _, _ in
-            AppIconVariant.apply(variant)
-        }
+        .onChange(of: variantRaw) { _, _ in AppIconVariant.apply(variant) }
     }
 
     private func iconButton(_ option: AppIconVariant) -> some View {
@@ -27,14 +26,7 @@ struct AppIconPickerRow: View {
             variantRaw = option.rawValue
         } label: {
             VStack(spacing: 4) {
-                Group {
-                    if let image = option.image() ?? NSApp.applicationIconImage {
-                        Image(nsImage: image)
-                            .resizable()
-                            .interpolation(.high)
-                    }
-                }
-                .frame(width: 40, height: 40)
+                AppIconTile(variant: option, size: 40)
                 .overlay(
                     RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                         .strokeBorder(selected ? Theme.accent : Color.clear, lineWidth: 2)

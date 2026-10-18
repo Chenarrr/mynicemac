@@ -250,11 +250,16 @@ struct NexSlash: Shape {
 struct BrandMark: View {
     var width: CGFloat
     var tint: Color = .white
+    /// The dot's colour; nil is the accent.
+    var dot: Color? = nil
     var animated: Bool = false
 
     /// The mark's own proportions: 462 wide by 498 tall in the source.
     static let aspect: CGFloat = 462.0 / 498.0
     static var accent: Color { Theme.accent }
+
+    // Watched so every mark repaints the moment the accent changes.
+    @ObservedObject private var appearance = AppAppearanceController.shared
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var entered = false
@@ -269,7 +274,7 @@ struct BrandMark: View {
                 .offset(x: shown ? 0 : -width * 0.25)
                 .opacity(shown ? 1 : 0)
             Circle()
-                .fill(Self.accent)
+                .fill(dot ?? appearance.accent)
                 .frame(width: dotSide, height: dotSide)
                 // No offset: in the source the dot's right and bottom edges
                 // ARE the mark's own bounds (centre 86,86 radius 7 in a mark
@@ -290,18 +295,14 @@ struct BrandMark: View {
     }
 }
 
-/// Squircle badge with the mark on the space gradient — the app's face in the
-/// About tab and onboarding.
+/// The app's face in Settings, About and onboarding: the app icon the
+/// person picked, in their accent.
 struct BrandBadge: View {
     var size: CGFloat
+    @AppStorage(DefaultsKey.appIconVariant) private var variantRaw = AppIconVariant.standard.rawValue
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(Theme.spaceGradient)
-            BrandMark(width: size * 0.62, animated: true)
-        }
-        .frame(width: size, height: size)
+        AppIconTile(variant: AppIconVariant(rawValue: variantRaw) ?? .standard, size: size, animated: true)
     }
 }
 
