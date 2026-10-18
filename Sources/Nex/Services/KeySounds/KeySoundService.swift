@@ -21,6 +21,7 @@ final class KeySoundService: ObservableObject {
     private var nextPlayer = 0
     private var buffers: [KeySoundGroup: [AVAudioPCMBuffer]] = [:]
     private var builtPack: KeySoundPack?
+    private var builtFolder: String?
     private var lastKeyAt = Date.distantPast
     private var idleTimer: DispatchSourceTimer?
     private let audioQueue = DispatchQueue(label: "com.nex.key-sounds", qos: .userInteractive)
@@ -129,7 +130,9 @@ final class KeySoundService: ObservableObject {
 
     private func play(_ group: KeySoundGroup, release: Bool) {
         let pack = self.pack
-        if builtPack != pack {
+        let folder = UserDefaults.standard.string(forKey: DefaultsKey.keySoundsCustomFolder)
+        if builtPack != pack || (pack == .custom && builtFolder != folder) {
+            builtFolder = folder
             buffers = Dictionary(uniqueKeysWithValues: KeySoundGroup.allCases.map { group in
                 (group, Self.pitches.compactMap { pack.buffer(group, pitch: $0, format: format) })
             })
