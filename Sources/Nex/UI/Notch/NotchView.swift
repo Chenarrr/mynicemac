@@ -537,10 +537,10 @@ private struct NotchCalendarModule: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            VStack(spacing: 10) {
-                NotchWeekCard()
-            }
-            .frame(width: 230)
+            NotchWeekCard()
+                .frame(width: 210)
+            NotchDayCard()
+                .frame(width: 170)
             NotchCard {
                 if notch.calendarAccess != .fullAccess {
                     VStack(alignment: .leading, spacing: 6) {

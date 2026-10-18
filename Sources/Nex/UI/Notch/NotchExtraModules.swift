@@ -156,9 +156,9 @@ struct NotchNotesModule: View {
 
 struct NotchAppsModule: View {
     @EnvironmentObject private var notch: NotchService
+    @State private var apps: [(name: String, icon: NSImage, url: URL)] = []
 
     var body: some View {
-        let apps = NotchApps.favorites(limit: 8)
         NotchCard {
             HStack(spacing: 6) {
                 ForEach(apps, id: \.url) { app in
@@ -177,6 +177,11 @@ struct NotchAppsModule: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .task {
+            // Icons and app lookups stay off the main thread.
+            let found = await Task.detached(priority: .userInitiated) { NotchApps.favorites(limit: 8) }.value
+            withAnimation(AppAppearanceController.shared.motion.spring) { apps = found }
         }
     }
 }
