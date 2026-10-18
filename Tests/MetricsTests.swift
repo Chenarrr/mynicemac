@@ -26427,6 +26427,25 @@ struct MetricsTests {
                 }
             }
         }
+        group {
+            // A recorded sound in another rate and channel count comes out
+            // in the engine's mono format.
+            let monoFormat = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+            let stereo = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
+            let wavURL = FileManager.default.temporaryDirectory.appendingPathComponent("nex-test-key.caf")
+            if let file = try? AVAudioFile(forWriting: wavURL, settings: stereo.settings),
+               let tone = AVAudioPCMBuffer(pcmFormat: stereo, frameCapacity: 4_800) {
+                tone.frameLength = 4_800
+                for channel in 0..<2 {
+                    for frame in 0..<4_800 { tone.floatChannelData![channel][frame] = sin(Float(frame) * 0.05) * 0.5 }
+                }
+                try? file.write(from: tone)
+            }
+            let loaded = KeySoundCustomPack.load(wavURL, as: monoFormat)
+            expect(loaded?.format.channelCount == 1 && (loaded?.frameLength ?? 0) > 4_000,
+                   "an imported sound converts to the engine's format")
+            try? FileManager.default.removeItem(at: wavURL)
+        }
         expect(KeySoundGroup.of(keyCode: 49) == .space && KeySoundGroup.of(keyCode: 36) == .enter
                && KeySoundGroup.of(keyCode: 0) == .key, "keys fall into their sound groups")
 
