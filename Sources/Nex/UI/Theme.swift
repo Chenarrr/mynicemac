@@ -7,14 +7,14 @@ enum Theme {
     /// `AppAppearanceController.shared` so a change repaints them.
     static var accent: Color { AppAppearanceController.shared.accent }
 
-    /// Deep ink behind the brand mark, a touch of violet at the top, the same
-    /// ground the app icon stands on.
+    /// Near-black background behind the brand mark. Neutral greys into black, no
+    /// colour cast, with just a hint of depth so the badge does not read as flat.
     static let spaceGradient = LinearGradient(
-        colors: [Color(red: 0.16, green: 0.13, blue: 0.27),
-                 Color(red: 0.06, green: 0.06, blue: 0.10),
-                 Color(red: 0.02, green: 0.02, blue: 0.03)],
-        startPoint: .top,
-        endPoint: .bottom
+        colors: [Color(white: 0.10),
+                 Color(white: 0.04),
+                 Color.black],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
     )
 }
 
@@ -296,21 +296,12 @@ struct BrandBadge: View {
     var size: CGFloat
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
         ZStack {
-            shape.fill(Theme.spaceGradient)
-            // The accent glows out from behind the dot, as on the icon.
-            RadialGradient(colors: [Theme.accent.opacity(0.55), .clear],
-                           center: UnitPoint(x: 0.72, y: 0.72), startRadius: 0, endRadius: size * 0.55)
-                .clipShape(shape)
-            LinearGradient(colors: [.white.opacity(0.12), .clear], startPoint: .top, endPoint: .center)
-                .clipShape(shape)
+            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+                .fill(Theme.spaceGradient)
             BrandMark(width: size * 0.62, animated: true)
-                .shadow(color: .black.opacity(0.35), radius: size * 0.03, y: size * 0.015)
         }
-        .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: max(0.5, size * 0.004)))
         .frame(width: size, height: size)
-        .shadow(color: Theme.accent.opacity(0.25), radius: size * 0.12, y: size * 0.04)
     }
 }
 
