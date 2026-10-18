@@ -11,6 +11,7 @@ struct KeySoundSettings: View {
     @AppStorage(DefaultsKey.keySoundsVariation) private var variation = 0.5
     @AppStorage(DefaultsKey.keySoundsRelease) private var release = false
     @AppStorage(DefaultsKey.keySoundsModifiers) private var modifiers = false
+    @AppStorage(DefaultsKey.keySoundsCustomFolder) private var customFolder = ""
 
     var body: some View {
         NexSettingsPage(title: "Typing Sounds", subtitle: "A mechanical keyboard's sound on every key you press") {
@@ -31,6 +32,14 @@ struct KeySoundSettings: View {
                     }
                     .labelsHidden()
                     .frame(width: 200)
+                }
+                if packRaw == KeySoundPack.custom.rawValue {
+                    NexSettingsRow("Sound folder", icon: "folder",
+                                   subtitle: customFolder.isEmpty
+                                       ? "key, space, enter, backspace and modifier as .wav, .aif, .mp3 or .m4a"
+                                       : (customFolder as NSString).abbreviatingWithTildeInPath) {
+                        Button("Choose…") { chooseFolder() }
+                    }
                 }
                 NexSettingsRow("Try it", icon: "play.circle", subtitle: "Hear a key, the space bar and return") {
                     HStack(spacing: 6) {
@@ -54,5 +63,16 @@ struct KeySoundSettings: View {
         .onChange(of: enabled) { _, _ in KeySoundService.shared.syncWithPreferences() }
         .onChange(of: volume) { _, _ in KeySoundService.shared.syncWithPreferences() }
         .onChange(of: packRaw) { _, _ in KeySoundService.shared.preview() }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Use These Sounds"
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        customFolder = url.path
+        KeySoundService.shared.preview()
     }
 }
