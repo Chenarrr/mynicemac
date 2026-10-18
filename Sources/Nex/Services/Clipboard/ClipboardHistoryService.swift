@@ -88,6 +88,7 @@ final class ClipboardHistoryService: ObservableObject {
             unregisterHotkey()
         }
         ClipboardQuickPasteHotkeys.shared.syncWithPreferences()
+        ScreenshotHistoryWatcher.shared.syncWithPreferences()
     }
 
     /// Skips capturing pasteboard changes up to the given change count. Quick
@@ -402,14 +403,38 @@ final class ClipboardHistoryService: ObservableObject {
 
     /// `@type` and `@app` tags narrow the list first; the remaining words
     /// rank as before.
+    /// Every category in use, A to Z.
+    var categories: [String] {
+        Array(Set(entries.compactMap(\.category))).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    func setCategory(_ category: String?, for entry: ClipboardHistoryEntry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        let trimmed = category?.trimmingCharacters(in: .whitespacesAndNewlines)
+        entries[index].category = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        save()
+    }
+
+    /// A screenshot the system saved: kept like a copied image, so it can
+    /// be found and pasted again later.
+    func importScreenshot(at url: URL) {
+        guard let data = try? Data(contentsOf: url), let rep = NSBitmapImageRep(data: data),
+              let png = rep.representation(using: .png, properties: [:]) else { return }
+        let hash = Self.sha256Hex(png)
+        promoteImage((png, rep.pixelsWide, rep.pixelsHigh, hash))
+    }
+
     func filteredEntries(matching query: String) -> [ClipboardHistoryEntry] {
-        let tags = ClipboardSearchTags.split(query)
-        guard !tags.types.isEmpty || !tags.apps.isEmpty else { return rankedEntries(matching: query) }
+        let tags = ClipboardSearchTags.splitAll(query)
+        guard !tags.types.isEmpty || !tags.apps.isEmpty || !tags.categories.isEmpty else {
+            return rankedEntries(matching: query)
+        }
         let appNames = Dictionary(uniqueKeysWithValues: Set(entries.compactMap(\.sourceApp)).map {
             ($0, InstalledApps.name(for: $0).lowercased())
         })
         return rankedEntries(matching: tags.rest).filter { entry in
-            (tags.types.isEmpty || tags.types.contains(entry.contentType))
+            (tags.categories.isEmpty || tags.categories.contains { $0 == entry.category?.lowercased() })
+                && (tags.types.isEmpty || tags.types.contains(entry.contentType))
                 && (tags.apps.isEmpty || tags.apps.allSatisfy { tag in
                     guard let source = entry.sourceApp else { return false }
                     return appNames[source]?.contains(tag) == true || source.lowercased().contains(tag)
