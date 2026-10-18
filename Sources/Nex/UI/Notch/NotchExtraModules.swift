@@ -522,7 +522,117 @@ struct NotchTrackProgress: View {
     }
 
     static func clock(_ seconds: Double) -> String {
+        guard seconds.isFinite, (0...604_800).contains(seconds) else { return "--:--" }
         let total = Int(seconds.rounded(.down))
         return "\(total / 60):" + String(format: "%02d", locale: Locale(identifier: "en_US_POSIX"), total % 60)
+    }
+}
+
+
+// MARK: - Screen Time
+
+struct NotchScreenTimeModule: View {
+    @ObservedObject private var screenTime = NotchScreenTime.shared
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            let totals = screenTime.totals(at: context.date)
+            let sum = max(1, totals.reduce(0) { $0 + $1.seconds })
+            let top = Array(totals.prefix(5))
+            HStack(spacing: 10) {
+                NotchCard {
+                    HStack(spacing: 16) {
+                        ZStack {
+                            ForEach(Array(top.enumerated()), id: \.offset) { index, item in
+                                let start = top.prefix(index).reduce(0) { $0 + $1.seconds } / sum
+                                Circle().trim(from: start, to: start + item.seconds / sum)
+                                    .stroke(Self.color(index), style: StrokeStyle(lineWidth: 12, lineCap: .butt))
+                                    .rotationEffect(.degrees(-90))
+                            }
+                            VStack(spacing: 0) {
+                                Text(Self.duration(sum)).font(.system(size: 15, weight: .bold).monospacedDigit())
+                                Text("today").font(.system(size: 9)).foregroundStyle(.white.opacity(0.5))
+                            }
+                        }
+                        .frame(width: 104, height: 104)
+                        VStack(alignment: .leading, spacing: 7) {
+                            if top.isEmpty {
+                                Text("Counting starts now").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                            }
+                            ForEach(Array(top.enumerated()), id: \.offset) { index, item in
+                                HStack(spacing: 8) {
+                                    Circle().fill(Self.color(index)).frame(width: 7, height: 7)
+                                    if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: item.id) {
+                                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 16, height: 16)
+                                    }
+                                    Text(InstalledApps.name(for: item.id).replacingOccurrences(of: ".app", with: ""))
+                                        .font(.system(size: 12, weight: .medium)).lineLimit(1)
+                                    Spacer()
+                                    Text(Self.duration(item.seconds)).font(.system(size: 11).monospacedDigit())
+                                        .foregroundStyle(.white.opacity(0.6))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static func color(_ index: Int) -> Color {
+        [Theme.accent, .cyan, .orange, .pink, .green][index % 5]
+    }
+
+    static func duration(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds >= 0, seconds < 1e9 else { return "0m" }
+        let minutes = Int(seconds / 60)
+        return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+    }
+}
+
+// MARK: - Bluetooth
+
+struct NotchBluetoothModule: View {
+    @ObservedObject private var bluetooth = NotchBluetooth.shared
+    @ObservedObject private var monitor = SystemMonitor.shared
+
+    var body: some View {
+        NotchCard {
+            if bluetooth.devices.isEmpty {
+                Text("No paired devices").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(bluetooth.devices) { device in
+                            Button { bluetooth.toggle(device) } label: { tile(device) }
+                                .buttonStyle(.nexPress)
+                                .help(device.connected ? "Disconnect" : "Connect")
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear { bluetooth.refresh() }
+    }
+
+    private func tile(_ device: NotchBluetooth.Device) -> some View {
+        let battery = monitor.snapshot.peripheralBatteries.first { $0.name == device.name }?.percent
+        return VStack(spacing: 6) {
+            ZStack {
+                Circle().fill(device.connected ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.white.opacity(0.1)))
+                if bluetooth.busy.contains(device.id) {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: device.symbol).font(.system(size: 18, weight: .semibold))
+                }
+            }
+            .frame(width: 48, height: 48)
+            Text(device.name).font(.system(size: 10, weight: .medium)).lineLimit(1)
+            Text(battery.map { "\($0)%" } ?? (device.connected ? "Connected" : "Off"))
+                .font(.system(size: 9)).foregroundStyle(.white.opacity(0.5))
+        }
+        .frame(width: 84)
+        .animation(AppAppearanceController.shared.motion.spring, value: device.connected)
     }
 }
