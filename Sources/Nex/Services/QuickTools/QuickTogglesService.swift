@@ -7,7 +7,7 @@ enum QuickToggleAction: String, PanelOrderItem, Identifiable {
     // Case order is the default panel order: the appearance switch leads
     // because it is the tab's headline action (issue request).
     case darkMode, keyboardLight, micMute, emptyTrash, ejectDisks, hiddenFiles, desktopIcons,
-         lockScreen, displayOff, screenSaver
+         lockScreen, displayOff, screenSaver, nightShift, trueTone
 
     var id: String { rawValue }
 
@@ -382,4 +382,76 @@ final class QuickTogglesService: ObservableObject {
         return (unsafeBitCast(getSymbol, to: AppearanceGet.self),
                 unsafeBitCast(setSymbol, to: AppearanceSet.self))
     }()
+}
+
+
+/// Night Shift and True Tone, through the CoreBrightness clients System
+/// Settings itself uses. Both are read on demand and set in one call; on a
+/// Mac or display without them the rows hide.
+enum DisplayWarmth {
+    private static let loaded: Bool = {
+        dlopen("/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_LAZY) != nil
+    }()
+
+    private static func client(_ name: String) -> NSObject? {
+        guard loaded, let type = NSClassFromString(name) as? NSObject.Type else { return nil }
+        return type.init()
+    }
+
+    private static let blueLight = client("CBBlueLightClient")
+    private static let trueToneClient = client("CBTrueToneClient")
+
+    // MARK: Night Shift
+
+    static var nightShiftSupported: Bool {
+        guard let blueLight else { return false }
+        return blueLight.responds(to: NSSelectorFromString("setEnabled:"))
+    }
+
+    /// Reads the status struct's first byte, "active".
+    static var nightShiftOn: Bool {
+        guard let blueLight else { return false }
+        let selector = NSSelectorFromString("getBlueLightStatus:")
+        guard blueLight.responds(to: selector) else { return false }
+        typealias Getter = @convention(c) (NSObject, Selector, UnsafeMutableRawPointer) -> Bool
+        let getter = unsafeBitCast(blueLight.method(for: selector), to: Getter.self)
+        let status = UnsafeMutableRawPointer.allocate(byteCount: 128, alignment: 8)
+        defer { status.deallocate() }
+        status.initializeMemory(as: UInt8.self, repeating: 0, count: 128)
+        guard getter(blueLight, selector, status) else { return false }
+        return status.load(as: UInt8.self) != 0
+    }
+
+    static func setNightShift(_ on: Bool) {
+        guard let blueLight else { return }
+        let selector = NSSelectorFromString("setEnabled:")
+        typealias Setter = @convention(c) (NSObject, Selector, Bool) -> Bool
+        _ = unsafeBitCast(blueLight.method(for: selector), to: Setter.self)(blueLight, selector, on)
+    }
+
+    // MARK: True Tone
+
+    static var trueToneSupported: Bool {
+        guard let trueToneClient else { return false }
+        let selector = NSSelectorFromString("supported")
+        guard trueToneClient.responds(to: selector) else { return false }
+        typealias Getter = @convention(c) (NSObject, Selector) -> Bool
+        return unsafeBitCast(trueToneClient.method(for: selector), to: Getter.self)(trueToneClient, selector)
+    }
+
+    static var trueToneOn: Bool {
+        guard let trueToneClient else { return false }
+        let selector = NSSelectorFromString("enabled")
+        guard trueToneClient.responds(to: selector) else { return false }
+        typealias Getter = @convention(c) (NSObject, Selector) -> Bool
+        return unsafeBitCast(trueToneClient.method(for: selector), to: Getter.self)(trueToneClient, selector)
+    }
+
+    static func setTrueTone(_ on: Bool) {
+        guard let trueToneClient else { return }
+        let selector = NSSelectorFromString("setEnabled:")
+        guard trueToneClient.responds(to: selector) else { return }
+        typealias Setter = @convention(c) (NSObject, Selector, Bool) -> Bool
+        _ = unsafeBitCast(trueToneClient.method(for: selector), to: Setter.self)(trueToneClient, selector, on)
+    }
 }
