@@ -335,6 +335,18 @@ enum DefaultsKey {
     static let notchMusicActivity = "notchMusicActivity"
     static let notchHideInCaptures = "notchHideInCaptures"
     static let notchSystemHUD = "notchSystemHUD"
+    static let notchWeatherCity = "notchWeatherCity"
+    static let notchWeatherFahrenheit = "notchWeatherFahrenheit"
+    static let notchNote = "notchNote"
+    static let notchDevXcode = "notchDevXcode"
+    static let notchDevCodex = "notchDevCodex"
+    static let notchDevDocker = "notchDevDocker"
+    static let notchDevGitHub = "notchDevGitHub"
+    static let notchXcodeActivity = "notchXcodeActivity"
+    static let notchEyeBreak = "notchEyeBreak"
+    static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
+    static let notchTranslateTarget = "notchTranslateTarget"
+    static let notchAllScreens = "notchAllScreens"
     static let notchFocusEndsAt = "notchFocusEndsAt"
     static let notchFocusMinutes = "notchFocusMinutes"
     static let notchFocusSessionsToday = "notchFocusSessionsToday"
@@ -1418,10 +1430,21 @@ enum Defaults {
         DefaultsKey.notchClearBottom: 0.3,
         DefaultsKey.notchGlassDepth: 0.5,
         DefaultsKey.notchModuleOrder: "",
-        DefaultsKey.notchHiddenModules: "",
+        DefaultsKey.notchHiddenModules: "system,claude,developer,translate",
         DefaultsKey.notchMusicActivity: true,
         DefaultsKey.notchHideInCaptures: false,
         DefaultsKey.notchSystemHUD: true,
+        DefaultsKey.notchWeatherCity: "",
+        DefaultsKey.notchWeatherFahrenheit: false,
+        DefaultsKey.notchDevXcode: true,
+        DefaultsKey.notchDevCodex: true,
+        DefaultsKey.notchDevDocker: true,
+        DefaultsKey.notchDevGitHub: true,
+        DefaultsKey.notchXcodeActivity: true,
+        DefaultsKey.notchEyeBreak: false,
+        DefaultsKey.notchEyeBreakMinutes: 20,
+        DefaultsKey.notchTranslateTarget: "en",
+        DefaultsKey.notchAllScreens: false,
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,
         DefaultsKey.quickSwitchTrigger: "both",

@@ -17,6 +17,15 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchMusicActivity) private var musicActivity = true
     @AppStorage(DefaultsKey.notchHideInCaptures) private var hideInCaptures = false
     @AppStorage(DefaultsKey.notchSystemHUD) private var systemHUD = true
+    @AppStorage(DefaultsKey.notchWeatherCity) private var weatherCity = ""
+    @AppStorage(DefaultsKey.notchWeatherFahrenheit) private var fahrenheit = false
+    @AppStorage(DefaultsKey.notchEyeBreak) private var eyeBreak = false
+    @AppStorage(DefaultsKey.notchEyeBreakMinutes) private var eyeBreakMinutes = 20
+    @AppStorage(DefaultsKey.notchDevXcode) private var devXcode = true
+    @AppStorage(DefaultsKey.notchXcodeActivity) private var xcodeActivity = true
+    @AppStorage(DefaultsKey.notchDevCodex) private var devCodex = true
+    @AppStorage(DefaultsKey.notchDevDocker) private var devDocker = true
+    @AppStorage(DefaultsKey.notchDevGitHub) private var devGitHub = true
     @AppStorage(DefaultsKey.notchModuleOrder) private var orderRaw = ""
     @AppStorage(DefaultsKey.notchHiddenModules) private var hiddenRaw = ""
 
@@ -77,6 +86,44 @@ struct NotchSettings: View {
                 }
             }
 
+            NexSettingsGroup("Weather") {
+                NexSettingsRow("City", icon: "mappin.and.ellipse",
+                               subtitle: "Leave empty to use where this Mac is") {
+                    TextField("Automatic", text: $weatherCity)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 200)
+                        .onSubmit { MainActor.assumeIsolated { NotchWeather.shared.refresh() } }
+                }
+                NexSettingsRow("Units", icon: "thermometer.medium") {
+                    NexSegmented(options: [(false, "°C"), (true, "°F")], selection: $fahrenheit)
+                }
+            }
+
+            NexSettingsGroup("Health") {
+                NexToggleRow(title: "Eye break reminder", icon: "eye",
+                             subtitle: "Look 20 feet away for 20 seconds, counted down in the notch",
+                             isOn: $eyeBreak)
+                if eyeBreak {
+                    NexSettingsRow("Every", icon: "timer") {
+                        NexSegmented(options: [(20, "20 min"), (30, "30 min"), (45, "45 min"), (60, "1 h")],
+                                     selection: $eyeBreakMinutes)
+                    }
+                }
+            }
+
+            NexSettingsGroup("Developer") {
+                NexToggleRow(title: "Xcode builds", icon: "hammer",
+                             subtitle: "The last build's result, from Xcode's own build index", isOn: $devXcode)
+                NexToggleRow(title: "Build result in the closed notch", icon: "checkmark.seal",
+                             subtitle: "Built or failed shows beside the camera when a build ends", isOn: $xcodeActivity)
+                NexToggleRow(title: "Codex limits", icon: "terminal",
+                             subtitle: "Five hour and weekly use, read from Codex's own session logs", isOn: $devCodex)
+                NexToggleRow(title: "Docker containers", icon: "shippingbox",
+                             subtitle: "What is running, through the docker command", isOn: $devDocker)
+                NexToggleRow(title: "Pull requests", icon: "arrow.triangle.pull",
+                             subtitle: "Your open pull requests, through the GitHub CLI", isOn: $devGitHub)
+            }
+
             NexSettingsGroup("Modules") {
                 ForEach(Array(order.enumerated()), id: \.element) { index, module in
                     NexSettingsRow(module.title, icon: module.symbol,
@@ -101,6 +148,11 @@ struct NotchSettings: View {
         .onChange(of: hideInCaptures) { _, _ in sync() }
         .onChange(of: musicActivity) { _, _ in sync() }
         .onChange(of: systemHUD) { _, _ in sync() }
+        .onChange(of: eyeBreak) { _, _ in sync() }
+        .onChange(of: eyeBreakMinutes) { _, _ in sync() }
+        .onChange(of: xcodeActivity) { _, _ in sync() }
+        .onChange(of: devXcode) { _, _ in sync() }
+        .onChange(of: fahrenheit) { _, _ in MainActor.assumeIsolated { NotchWeather.shared.refresh() } }
         .onChange(of: orderRaw) { _, _ in sync() }
         .onChange(of: hiddenRaw) { _, _ in sync() }
         .onChange(of: backgroundRaw) { _, _ in sync() }
