@@ -327,7 +327,12 @@ enum DefaultsKey {
     static let edgeRailVisibility = "edgeRailVisibility"     // EdgeRailVisibility raw value
     static let edgeRailPosition = "edgeRailPosition"         // 0 bottom ... 1 top
     static let edgeRailScale = "edgeRailScale"
-    static let edgeRailItems = "edgeRailItems"               // comma list of EdgeRailItem
+    static let edgeRailItems = "edgeRailItems"               // comma list of RingGauge
+    static let edgeRailScreen = "edgeRailScreen"             // NotchScreenChoice raw value
+    static let edgeRailShowValues = "edgeRailShowValues"
+    static let notchRingItems = "notchRingItems"             // comma list of RingGauge
+    static let ringColors = "ringColors"                     // "cpu:3B82F6,claude:E8743B"
+    static let ringThickness = "ringThickness"
     static let notchScreen = "notchScreen"
     static let notchHoverDelay = "notchHoverDelay"
     static let notchHaptics = "notchHaptics"
@@ -1484,6 +1489,11 @@ enum Defaults {
         DefaultsKey.edgeRailPosition: 0.5,
         DefaultsKey.edgeRailScale: 1.0,
         DefaultsKey.edgeRailItems: "claude,codex,cpu,memory,battery",
+        DefaultsKey.edgeRailScreen: "main",
+        DefaultsKey.edgeRailShowValues: true,
+        DefaultsKey.notchRingItems: "claude,cpu,memory,battery,volume",
+        DefaultsKey.ringColors: "",
+        DefaultsKey.ringThickness: 3.5,
         DefaultsKey.notchScreen: "builtIn",
         DefaultsKey.notchHoverDelay: 0.0,
         DefaultsKey.notchHaptics: true,

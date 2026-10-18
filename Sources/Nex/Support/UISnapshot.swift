@@ -32,7 +32,7 @@ enum UISnapshot {
                 render(HStack(alignment: .top, spacing: 0) {
                     EdgeRailCallout().padding(.top, 10)
                     EdgeRailView()
-                }.environmentObject(EdgeRailService.shared), size: nil, dark: true,
+                }.environmentObject(EdgeRailService.shared).environment(\.colorScheme, .dark), size: nil, dark: true,
                        to: folder.appendingPathComponent("edgerail-\(name).png"))
                 QuickSwitchService.shared.loadSnapshotPreview()
                 render(QuickSwitchView().environmentObject(QuickSwitchService.shared), size: NSSize(width: 380, height: 380),
