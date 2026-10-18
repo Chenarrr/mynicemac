@@ -68,6 +68,13 @@ public func nexNowPlayingGet() {
         }
         set("kMRMediaRemoteNowPlayingInfoPlaybackRate",
             (info["kMRMediaRemoteNowPlayingInfoPlaybackRate"] as? NSNumber)?.doubleValue)
+        // Position: elapsed seconds as of the timestamp, plus the length.
+        set("kMRMediaRemoteNowPlayingInfoElapsedTime",
+            (info["kMRMediaRemoteNowPlayingInfoElapsedTime"] as? NSNumber)?.doubleValue)
+        set("kMRMediaRemoteNowPlayingInfoDuration",
+            (info["kMRMediaRemoteNowPlayingInfoDuration"] as? NSNumber)?.doubleValue)
+        set("kMRMediaRemoteNowPlayingInfoTimestamp",
+            (info["kMRMediaRemoteNowPlayingInfoTimestamp"] as? Date)?.timeIntervalSince1970)
         if let artwork = info["kMRMediaRemoteNowPlayingInfoArtworkData"] as? Data,
            !artwork.isEmpty, artwork.count <= maximumArtworkBytes {
             set("artworkBase64", artwork.base64EncodedString())

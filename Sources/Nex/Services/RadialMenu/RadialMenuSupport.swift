@@ -481,6 +481,17 @@ struct RadialNowPlayingSnapshot: Equatable {
     let artworkData: Data?
     let appBundleIdentifier: String?
     let appPID: Int32?
+    /// Seconds into the track as of `positionDate`, and its length.
+    var elapsed: Double? = nil
+    var duration: Double? = nil
+    var positionDate: Date? = nil
+
+    /// Where the track is now, moving on from the last reading while it plays.
+    func position(at now: Date, playing: Bool) -> Double? {
+        guard let elapsed else { return nil }
+        let moved = playing ? now.timeIntervalSince(positionDate ?? now) : 0
+        return min(duration ?? .greatestFiniteMagnitude, max(0, elapsed + moved))
+    }
 
     var radialLabel: String? {
         let parts = [title, artist].compactMap { $0 }
@@ -500,6 +511,9 @@ enum RadialNowPlayingSupport {
     static let albumKey = "kMRMediaRemoteNowPlayingInfoAlbum"
     static let artworkDataKey = "kMRMediaRemoteNowPlayingInfoArtworkData"
     static let playbackRateKey = "kMRMediaRemoteNowPlayingInfoPlaybackRate"
+    static let elapsedKey = "kMRMediaRemoteNowPlayingInfoElapsedTime"
+    static let durationKey = "kMRMediaRemoteNowPlayingInfoDuration"
+    static let timestampKey = "kMRMediaRemoteNowPlayingInfoTimestamp"
 
     private static let forbiddenScalars = CharacterSet.controlCharacters.union(.newlines)
     /// The one artwork cap. The adapter (`Sources/NowPlayingAdapter`) drops
@@ -540,6 +554,9 @@ enum RadialNowPlayingSupport {
             if let value = fields[key] as? String { info[key] = value }
         }
         if let rate = fields[playbackRateKey] as? NSNumber { info[playbackRateKey] = rate }
+        for key in [elapsedKey, durationKey, timestampKey] {
+            if let value = fields[key] as? NSNumber { info[key] = value }
+        }
         if let artwork = fields["artworkBase64"] as? String,
            let bytes = Data(base64Encoded: artwork), !bytes.isEmpty {
             info[artworkDataKey] = bytes
@@ -562,12 +579,16 @@ enum RadialNowPlayingSupport {
         let pid = appPID > 0 ? appPID : nil
         let artworkData = sanitizedArtworkData(info[artworkDataKey])
         guard title != nil || bundleIdentifier != nil || pid != nil else { return nil }
-        return RadialNowPlayingSnapshot(title: title,
-                                        artist: artist,
-                                        album: album,
-                                        artworkData: artworkData,
-                                        appBundleIdentifier: bundleIdentifier,
-                                        appPID: pid)
+        var snapshot = RadialNowPlayingSnapshot(title: title,
+                                                artist: artist,
+                                                album: album,
+                                                artworkData: artworkData,
+                                                appBundleIdentifier: bundleIdentifier,
+                                                appPID: pid)
+        snapshot.elapsed = (info[elapsedKey] as? NSNumber)?.doubleValue
+        snapshot.duration = (info[durationKey] as? NSNumber)?.doubleValue
+        snapshot.positionDate = (info[timestampKey] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+        return snapshot
     }
 
     private static func sanitizedText(_ value: Any?) -> String? {
