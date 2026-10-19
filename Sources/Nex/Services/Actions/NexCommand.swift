@@ -111,3 +111,14 @@ enum NexCommand: Hashable, Identifiable {
         }
     }
 }
+
+extension RadialMenuItem {
+    var nexCommand: NexCommand? {
+        kind == .nex ? NexCommand(rawValue: payload) : nil
+    }
+
+    /// An item that runs one of Nex's own actions, wearing its symbol.
+    init(command: NexCommand) {
+        self.init(kind: .nex, symbolName: command.symbolName, payload: command.rawValue)
+    }
+}

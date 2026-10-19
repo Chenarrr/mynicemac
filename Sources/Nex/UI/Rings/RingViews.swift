@@ -199,7 +199,7 @@ struct RingListEditor: View {
                 Divider()
                 ForEach(NexCommand.allCases) { command in
                     Button {
-                        let picked = RadialMenuItem(kind: .nex, payload: command.rawValue)
+                        let picked = RadialMenuItem(command: command)
                         update(gauge) { if alternate { $0.altClick = picked } else { $0.click = picked } }
                     } label: {
                         Label(command.title, systemImage: command.symbolName)

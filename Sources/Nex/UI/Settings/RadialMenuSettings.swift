@@ -877,7 +877,9 @@ struct RadialItemEditor: View {
             case .quickToggle: item.payload = availableQuickToggles.first?.rawValue ?? ""
             case .windowLayout: item.payload = WindowLayoutAction.leftHalf.rawValue
             case .media: item.payload = RadialMenuMediaKey.playPause.rawValue
-            case .nex: item.payload = NexCommand.keepAwake.rawValue
+            case .nex:
+                item.payload = NexCommand.keepAwake.rawValue
+                item.symbolName = NexCommand.keepAwake.symbolName
             default: item.payload = ""
             }
             if kind != .submenu { item.children = [] }
@@ -1004,7 +1006,10 @@ struct RadialItemEditor: View {
         case .submenu:
             EmptyView()
         case .nex:
-            Picker("Action", selection: $item.payload) {
+            Picker("Action", selection: Binding(get: { item.payload }, set: { raw in
+                item.payload = raw
+                item.symbolName = NexCommand(rawValue: raw)?.symbolName ?? item.symbolName
+            })) {
                 ForEach(NexCommand.allCases) { command in
                     Label(command.title, systemImage: command.symbolName).tag(command.rawValue)
                 }
