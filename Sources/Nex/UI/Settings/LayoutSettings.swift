@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Settings › Layout: every surface Nex draws, and what sits on it, on one
 /// page. Each surface's own page carries the same editors.
@@ -25,6 +26,21 @@ struct LayoutSettings: View {
 
     var body: some View {
         NexSettingsPage(title: "Layout", subtitle: "What sits where, what each thing does, and how it looks") {
+            NexSettingsGroup {
+                NexSettingsRow("Start from", icon: "wand.and.stars",
+                               subtitle: "Sets every surface at once; change anything after") {
+                    HStack(spacing: 8) {
+                        Menu("Starter") {
+                            ForEach(LayoutPreset.allCases) { preset in
+                                Button(preset.title) { preset.apply() }
+                            }
+                        }
+                        .fixedSize()
+                        Button("Export…") { LayoutPreset.export() }
+                        Button("Import…") { LayoutPreset.importFile() }
+                    }
+                }
+            }
             NexSegmented(options: Surface.allCases.map { ($0.rawValue, $0.title) }, selection: $surfaceRaw)
                 .frame(maxWidth: .infinity, alignment: .center)
             switch Surface(rawValue: surfaceRaw) ?? .panel {
@@ -166,5 +182,110 @@ struct NotchIdleAndClickRows: View {
         }
         .labelsHidden()
         .frame(width: 190)
+    }
+}
+
+// MARK: - Starters and sharing
+
+/// Three starting layouts, and a layout saved to a file and read back: the
+/// keys below are the whole of "what sits where", nothing else.
+enum LayoutPreset: String, CaseIterable, Identifiable {
+    case minimal, developer, creator
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+
+    static var keys: [String] {
+        [DefaultsKey.panelSectionOrder, DefaultsKey.notchModuleOrder, DefaultsKey.notchHiddenModules,
+         DefaultsKey.notchHomeCards, DefaultsKey.notchRingItems, DefaultsKey.edgeRailItems, DefaultsKey.ringPrefs,
+         DefaultsKey.ringColorMode, DefaultsKey.ringColors, DefaultsKey.notchActivityOrder, DefaultsKey.notchIdleLeft,
+         DefaultsKey.notchIdleRight, DefaultsKey.notchClosedClick]
+            + PanelSectionID.allCases.map(\.visibilityKey)
+    }
+
+    private var panel: [PanelSectionID] {
+        switch self {
+        case .minimal: [.keepAwake, .mixer, .system, .power]
+        case .developer: [.claude, .system, .network, .utilities, .controls, .keepAwake]
+        case .creator: [.keepAwake, .brightness, .mixer, .nexwall, .utilities]
+        }
+    }
+
+    private var tabs: [NotchModule] {
+        switch self {
+        case .minimal: [.home, .media, .calendar, .shelf]
+        case .developer: [.home, .claude, .developer, .media, .calendar, .clipboard, .shelf]
+        case .creator: [.home, .media, .shelf, .clipboard, .apps, .notes]
+        }
+    }
+
+    private var home: [NotchHomeCard] {
+        switch self {
+        case .minimal: [.media, .week, .weather]
+        case .developer: [.media, .week, .rings]
+        case .creator: [.media, .focus, .weather]
+        }
+    }
+
+    private var rail: [RingGauge] {
+        switch self {
+        case .minimal: [.battery, .cpu, .memory]
+        case .developer: [.claude, .codex, .cpu, .memory, .network, .battery]
+        case .creator: [.battery, .disk, .media, .focus, .recording]
+        }
+    }
+
+    private var activities: [NotchActivityKind] {
+        switch self {
+        case .minimal: [.focus, .music]
+        case .developer: [.recording, .focus, .music]
+        case .creator: [.recording, .music, .focus, .keepAwake]
+        }
+    }
+
+    @MainActor
+    func apply() {
+        let defaults = UserDefaults.standard
+        PanelLayout.setOrder(panel + PanelSectionID.allCases.filter { !panel.contains($0) })
+        for section in PanelSectionID.allCases { PanelLayout.setShown(panel.contains(section), for: section) }
+        let rest = NotchModule.allCases.filter { !tabs.contains($0) }
+        defaults.set(NotchModuleOrder.encode(tabs + rest), forKey: DefaultsKey.notchModuleOrder)
+        defaults.set(NotchModuleOrder.encode(rest), forKey: DefaultsKey.notchHiddenModules)
+        defaults.set(NotchHomeCard.encode(home), forKey: DefaultsKey.notchHomeCards)
+        defaults.set(RingGauge.serialize(rail), forKey: DefaultsKey.edgeRailItems)
+        NotchActivityKind.setOrder(activities, defaults)
+        defaults.set(self == .developer ? RingGauge.clock.rawValue : "", forKey: DefaultsKey.notchIdleLeft)
+        defaults.set(self == .developer ? RingGauge.battery.rawValue : "", forKey: DefaultsKey.notchIdleRight)
+        Self.applied()
+    }
+
+    static func export() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "Nex Layout.plist"
+        panel.allowedContentTypes = [.propertyList]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let defaults = UserDefaults.standard
+        let values = keys.reduce(into: [String: Any]()) { result, key in
+            if let value = defaults.object(forKey: key) { result[key] = value }
+        }
+        (values as NSDictionary).write(to: url, atomically: true)
+    }
+
+    @MainActor
+    static func importFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.propertyList]
+        guard panel.runModal() == .OK, let url = panel.url,
+              let values = NSDictionary(contentsOf: url) as? [String: Any] else { return }
+        // Only layout keys are taken from the file, whatever else it holds.
+        let allowed = Set(keys)
+        for (key, value) in values where allowed.contains(key) { UserDefaults.standard.set(value, forKey: key) }
+        applied()
+    }
+
+    @MainActor
+    private static func applied() {
+        NexHaptic.level()
+        NotchService.shared.syncWithPreferences()
+        EdgeRailService.shared.syncWithPreferences()
     }
 }
