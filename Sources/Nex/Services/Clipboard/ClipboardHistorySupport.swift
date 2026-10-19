@@ -636,8 +636,12 @@ enum ClipboardHistorySensitiveText {
     /// already gathers the types of every item on it, so one read covers a
     /// mark written on its own item as well as one written next to the text.
     static func isConcealed(_ types: [String]) -> Bool {
-        types.contains(concealedPasteboardType)
+        types.contains(concealedPasteboardType) || types.contains(transientPasteboardType)
     }
+
+    /// The other half of the convention: content only passing through the
+    /// pasteboard on its way somewhere, such as dictated words being typed.
+    static let transientPasteboardType = "org.nspasteboard.TransientType"
 
     /// Set by macOS on content that came from another device through
     /// Universal Clipboard.
