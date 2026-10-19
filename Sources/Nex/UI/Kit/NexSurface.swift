@@ -64,6 +64,13 @@ struct NexInk<S: Shape>: View {
 }
 
 extension View {
+    /// A heads-up display: ink in the given shape, always dark, the one
+    /// look every HUD and overlay shares with the notch.
+    func nexHUD<S: Shape>(_ shape: S) -> some View {
+        background(NexInk(shape: shape, elevation: .floating))
+            .environment(\.colorScheme, .dark)
+    }
+
     /// A card on an ink surface: a slightly lighter well with its own rim.
     func nexInkCard(radius: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
