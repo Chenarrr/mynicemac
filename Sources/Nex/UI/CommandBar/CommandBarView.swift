@@ -183,7 +183,7 @@ struct CommandBarView: View {
             if case .naming(let entryID) = service.mode,
                let entry = service.entry(withID: entryID) {
                 Text(entry.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .lineLimit(1)
                     .padding(.horizontal, 8)
@@ -193,7 +193,7 @@ struct CommandBarView: View {
             if case .argument(let entryID) = service.mode,
                let entry = service.entry(withID: entryID) {
                 Text(entry.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -201,7 +201,7 @@ struct CommandBarView: View {
             }
             TextField(fieldPlaceholder, text: $service.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 16))
+                .font(.nex(size: 16))
                 .focused($searchFocused)
                 .disableAutocorrection(true)
                 .accessibilityLabel(text.pageTitle)
@@ -211,7 +211,7 @@ struct CommandBarView: View {
                     service.query = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.nexPress)
@@ -226,11 +226,11 @@ struct CommandBarView: View {
     private var compactHints: some View {
         HStack(spacing: 4) {
             Text("↓")
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
             Text(text.suggestionsLabel)
-                .font(.system(size: 9))
+                .font(.nex(size: 9))
             Text("Esc")
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
                 .padding(.leading, 4)
         }
         .foregroundStyle(.tertiary)
@@ -243,7 +243,7 @@ struct CommandBarView: View {
     private var actionsList: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(text.actionsTitle.uppercased())
-                .font(.system(size: 9, weight: .bold))
+                .font(.nex(size: 9, weight: .bold))
                 .tracking(0.5)
                 .foregroundStyle(.tertiary)
                 .padding(.horizontal, 16)
@@ -256,16 +256,16 @@ struct CommandBarView: View {
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: action.symbolName)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.nex(size: 14, weight: .semibold))
                                 .foregroundStyle(action.isDestructive
                                                  ? Color.red : Color.primary.opacity(0.85))
                                 .frame(width: 30, height: 30)
                             Text(action.title)
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.nex(size: 13, weight: .medium))
                                 .foregroundStyle(action.isDestructive ? Color.red : Color.primary)
                             Spacer(minLength: 12)
                             Image(systemName: "return")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(.nex(size: 10, weight: .semibold))
                                 .foregroundStyle(.tertiary)
                                 .opacity(index == service.actionIndex ? 1 : 0)
                         }
@@ -297,14 +297,14 @@ struct CommandBarView: View {
                 HStack(spacing: 10) {
                     iconView(entry)
                     Text(entry.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.nex(size: 13, weight: .medium))
                     Spacer()
                 }
                 .padding(.horizontal, 17)
                 .padding(.top, 12)
             }
             Text(service.aliasWarning ?? text.argumentHint)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(service.aliasWarning == nil
                                  ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Color.orange))
                 .padding(.horizontal, 17)
@@ -321,11 +321,11 @@ struct CommandBarView: View {
                 HStack(spacing: 10) {
                     iconView(entry)
                     Text(entry.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.nex(size: 13, weight: .medium))
                     Spacer()
                     if let existing = service.rowShortcut(for: entry) {
                         Text(existing.displayString)
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(.nex(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(Theme.accent)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -336,7 +336,7 @@ struct CommandBarView: View {
                 .padding(.top, 12)
             }
             Text(service.aliasWarning ?? text.shortcutCaptureHint)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(service.aliasWarning == nil
                                  ? AnyShapeStyle(.tertiary) : AnyShapeStyle(Color.orange))
                 .padding(.horizontal, 17)
@@ -399,7 +399,7 @@ struct CommandBarView: View {
                 // one fills the field so it can be tried on the spot.
                 HStack(spacing: 5) {
                     Text(text.tryTheseLabel)
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.nex(size: 9, weight: .bold))
                         .tracking(0.5)
                         .foregroundStyle(.tertiary)
                     ForEach(CommandBarView.examples(text), id: \.self) { example in
@@ -407,7 +407,7 @@ struct CommandBarView: View {
                             service.query = example
                         } label: {
                             Text(example)
-                                .font(.system(size: 10, design: .rounded))
+                                .font(.nex(size: 10, design: .rounded))
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -461,10 +461,10 @@ struct CommandBarView: View {
             HStack(spacing: 3) {
                 if let source {
                     Image(systemName: source.symbolName)
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.nex(size: 9, weight: .semibold))
                 }
                 Text(label)
-                    .font(.system(size: 10, weight: isActive ? .semibold : .regular))
+                    .font(.nex(size: 10, weight: isActive ? .semibold : .regular))
             }
             // Tinted, never filled: white on a pale accent (yellow, orange in
             // light appearance) leaves the label invisible, and every other
@@ -484,7 +484,7 @@ struct CommandBarView: View {
 
     private func sectionHeader(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 9, weight: .bold))
+            .font(.nex(size: 9, weight: .bold))
             .tracking(0.5)
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -510,7 +510,7 @@ struct CommandBarView: View {
                 if service.commandIsHeld, index < 9 {
                     // Holding Command turns the list into nine numbered rows.
                     Text("⌘\(index + 1)")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 10, weight: .semibold, design: .rounded))
                         .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2.5)
@@ -520,13 +520,13 @@ struct CommandBarView: View {
                         )
                 } else if let value = entry.answerValue {
                     Text(value)
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 12, weight: .semibold, design: .rounded))
                         .foregroundStyle(Theme.accent)
                         .monospacedDigit()
                 } else if let shortcut = service.rowShortcut(for: entry)?.displayString
                             ?? entry.shortcut?.displayString ?? entry.menuShortcut {
                     Text(shortcut)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 10, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2.5)
@@ -536,7 +536,7 @@ struct CommandBarView: View {
                         )
                 }
                 Image(systemName: "return")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(.tertiary)
                     // Always laid out, only drawn on the selected row: without
                     // the reserved width every row shifted as the selection
@@ -583,7 +583,7 @@ struct CommandBarView: View {
     private func titleView(_ entry: CommandBarEntry) -> some View {
         if entry.isAnswer {
             Text(entry.title)
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .font(.nex(size: 17, weight: .semibold, design: .rounded))
                 .foregroundStyle(.primary)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -592,14 +592,14 @@ struct CommandBarView: View {
             let offsets = service.highlightOffsets(for: entry)
             if offsets.isEmpty {
                 Text(entry.title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.nex(size: 13, weight: .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(entry.title)
             } else {
                 Text(highlighted(entry.title, offsets: offsets))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.nex(size: 13, weight: .medium))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -626,12 +626,12 @@ struct CommandBarView: View {
         switch entry.trouble {
         case .needsSetup(let featureTitle, _):
             Text(String(format: text.needsSetupFormat, featureTitle))
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.orange)
                 .lineLimit(1)
         case .needsPermission:
             Text(text.needsPermissionHint)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.orange)
                 .lineLimit(1)
         case nil:
@@ -640,7 +640,7 @@ struct CommandBarView: View {
             // of names instead of a wall of repetition.
             if !entry.subtitle.isEmpty {
                 Text(entry.subtitle)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -677,7 +677,7 @@ struct CommandBarView: View {
         switch entry.icon {
         case .symbol(let name):
             Image(systemName: name)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.nex(size: 14, weight: .semibold))
                 .foregroundStyle(entry.isActive ? Theme.accent : Color.primary.opacity(0.85))
         case .appIcon(let path):
             Image(nsImage: CommandBarIconCache.icon(forPath: path))
@@ -693,7 +693,7 @@ struct CommandBarView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             } else {
                 Image(systemName: "photo")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nex(size: 14, weight: .semibold))
                     .foregroundStyle(Color.primary.opacity(0.85))
             }
         case .filePath(let path):
@@ -713,13 +713,13 @@ struct CommandBarView: View {
                 .frame(width: 26, height: 26)
                 .padding(.bottom, 2)
             Text(text.noResultsTitle)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .foregroundStyle(.secondary)
             Button {
                 service.goHome()
             } label: {
                 Text(text.noResultsAction)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -737,14 +737,14 @@ struct CommandBarView: View {
                 HStack(spacing: 10) {
                     iconView(entry)
                     Text(entry.title)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.nex(size: 13, weight: .medium))
                     Spacer()
                 }
                 .padding(.horizontal, 17)
                 .padding(.top, 12)
             }
             Text(text.argumentHint)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 17)
@@ -759,9 +759,9 @@ struct CommandBarView: View {
                     iconView(entry)
                     VStack(alignment: .leading, spacing: 1.5) {
                         Text(entry.confirmationPrompt ?? entry.title)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.nex(size: 13, weight: .semibold))
                         Text(text.confirmHint)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -792,30 +792,30 @@ struct CommandBarView: View {
     private var footer: some View {
         HStack(spacing: 5) {
             Image(systemName: "keyboard")
-                .font(.system(size: 9))
+                .font(.nex(size: 9))
                 .foregroundStyle(.tertiary)
             Text(GlobalShortcut.saved(for: DefaultsKey.commandBarShortcut,
                                       fallback: .commandBarDefault).displayString)
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
             Spacer()
             if service.canOpenActions {
                 Text("⌘K")
-                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 9, weight: .semibold, design: .rounded))
                     .foregroundStyle(.tertiary)
                 Text(text.actionsHint)
-                    .font(.system(size: 9))
+                    .font(.nex(size: 9))
                     .foregroundStyle(.tertiary)
                     .padding(.trailing, 4)
             }
             Text(service.isShowingSuggestions && !service.categoryChips.isEmpty ? "⌃P ⌃N ↑↓ ←→" : "⌃P ⌃N ↑↓")
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
             Image(systemName: "return")
-                .font(.system(size: 8))
+                .font(.nex(size: 8))
                 .foregroundStyle(.tertiary)
             Text("Esc")
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 16)
