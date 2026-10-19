@@ -44,6 +44,9 @@ final class NexwallService: ObservableObject {
     // MARK: Lifecycle
 
     func syncWithPreferences() {
+        // A design render draws the panel offscreen; it must not put real
+        // wallpaper windows on the person's desktop while it does.
+        guard !UISnapshot.isRunning else { return }
         guard AppFeature.nexwall.isAvailable else { return suspend() }
         if Self.standaloneIsRunning {
             blockedReason = "Motionwall is open. Quit it to let Nexwall use the library — they share it, and two writers would corrupt it."

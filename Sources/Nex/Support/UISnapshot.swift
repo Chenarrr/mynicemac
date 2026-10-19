@@ -5,6 +5,8 @@ import SwiftUI
 /// dark, without touching the screen: a way to review the design without a
 /// screen recording grant. Nothing is started, nothing is saved.
 enum UISnapshot {
+    static let isRunning = CommandLine.arguments.contains("--snapshot")
+
     static func runIfRequestedAndExit() {
         let args = CommandLine.arguments
         guard let index = args.firstIndex(of: "--snapshot"), args.indices.contains(index + 1) else { return }
