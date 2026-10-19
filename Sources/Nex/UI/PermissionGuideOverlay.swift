@@ -144,18 +144,18 @@ private struct PermissionGuideCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 7) {
                 Image(systemName: "hand.raised.fill")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                 Text(guide.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                 Text(permissionName)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 12)
                 Button(action: onClose) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.nexPress)
@@ -173,7 +173,7 @@ private struct PermissionGuideCard: View {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                     Text(guide.granted)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                         .foregroundStyle(.green)
                     if kind == .screenRecording {
                         Spacer(minLength: 8)
@@ -185,7 +185,7 @@ private struct PermissionGuideCard: View {
                     ProgressView()
                         .controlSize(.small)
                     Text(guide.waiting)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -194,7 +194,7 @@ private struct PermissionGuideCard: View {
             if model.stale, !model.granted {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(guide.staleHint)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(guide.startOver, action: onStartOver)
@@ -220,12 +220,12 @@ private struct PermissionGuideCard: View {
     private func stepRow(_ number: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("\(number)")
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .font(.nex(size: 10, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .frame(width: 16, height: 16)
                 .background(Circle().fill(Theme.accent))
             Text(text)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

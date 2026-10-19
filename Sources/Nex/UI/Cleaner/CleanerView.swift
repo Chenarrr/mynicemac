@@ -249,7 +249,7 @@ struct CleanerView: View {
             Text(l10n.s.cleanerIntroTitle)
                 .font(.system(size: compact ? 15 : 17, weight: .semibold))
             Text(l10n.s.cleanerIntroCaption)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -281,7 +281,7 @@ struct CleanerView: View {
     private var whatsAppOptInCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle(whatsAppStrings.title, isOn: $whatsAppEnabled)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nex(size: 12, weight: .medium))
             Text(whatsAppStrings.hubDescription)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -315,12 +315,12 @@ struct CleanerView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: whatsAppExpanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.nex(size: 9, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 9)
                     Image(systemName: "arrow.down.doc").foregroundStyle(.secondary)
                     Text(whatsAppStrings.title)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.nex(size: 12, weight: .medium))
                     Spacer()
                     Text(whatsAppSummary)
                         .font(.caption2)
@@ -466,12 +466,12 @@ struct CleanerView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: scheduleExpanded ? "chevron.down" : "chevron.right")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.nex(size: 9, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: 9)
                         Image(systemName: "clock").foregroundStyle(.secondary)
                         Text(l10n.s.cleanerScheduleTitle)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.nex(size: 12, weight: .medium))
                         Spacer()
                         Text(scheduleSummary)
                             .font(.caption2)
@@ -515,7 +515,7 @@ struct CleanerView: View {
             HStack(spacing: 8) {
                 Image(systemName: "clock").foregroundStyle(.secondary)
                 Text(l10n.s.cleanerScheduleTitle)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nex(size: 12, weight: .medium))
                 Spacer()
                 frequencyPicker
             }
@@ -586,7 +586,7 @@ struct CleanerView: View {
                 }
                 Toggle(l10n.s.cleanerScheduleNotifyToggle, isOn: $scheduleNotify)
                     .toggleStyle(.checkbox)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                 if scheduleNotify, notificationsDenied {
                     Text(l10n.s.cleanerNotifDenied)
                         .font(.caption2)
@@ -692,10 +692,10 @@ struct CleanerView: View {
                 VStack(spacing: 10) {
                     Spacer(minLength: 24)
                     Image(systemName: "checkmark.seal")
-                        .font(.system(size: 34, weight: .light))
+                        .font(.nex(size: 34, weight: .light))
                         .foregroundStyle(.green)
                     Text(l10n.s.cleanerNothingFound)
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 24)
                 }
@@ -720,13 +720,13 @@ struct CleanerView: View {
         HStack(spacing: 12) {
             SparkleGlyph(size: 22)
             VStack(alignment: .leading, spacing: 2) {
-                Text(l10n.s.cleanerName).font(.system(size: 15, weight: .semibold))
+                Text(l10n.s.cleanerName).font(.nex(size: 15, weight: .semibold))
                 Text("\(Self.byteString(cleaner.totalSize)) \(l10n.s.uninstallerFoundTitle)")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             Button { cleaner.reset() } label: {
-                Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(.secondary)
+                Image(systemName: "xmark.circle.fill").font(.nex(size: 16)).foregroundStyle(.secondary)
             }
             .buttonStyle(.nexPress)
         }
@@ -761,18 +761,18 @@ struct CleanerView: View {
             HStack(spacing: 10) {
                 Toggle("", isOn: groupBinding(group)).labelsHidden().toggleStyle(.checkbox)
                 Image(systemName: group.icon)
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title(for: group)).font(.system(size: 13, weight: .medium))
+                    Text(title(for: group)).font(.nex(size: 13, weight: .medium))
                     Text(caption(for: group))
-                        .font(.system(size: 11)).foregroundStyle(.secondary)
+                        .font(.nex(size: 11)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Text(Self.byteString(group_items.reduce(0) { $0 + $1.size }))
-                    .font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit()
+                    .font(.nex(size: 12)).foregroundStyle(.secondary).monospacedDigit()
             }
             .padding(.vertical, 3)
         }
@@ -782,14 +782,14 @@ struct CleanerView: View {
         HStack(spacing: 10) {
             Toggle("", isOn: includeBinding(item)).labelsHidden().toggleStyle(.checkbox)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.name).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
+                Text(item.name).font(.nex(size: 12)).lineLimit(1).truncationMode(.middle)
                 Text(prettyPath(item.url))
-                    .font(.system(size: 10)).foregroundStyle(.tertiary)
+                    .font(.nex(size: 10)).foregroundStyle(.tertiary)
                     .lineLimit(1).truncationMode(.head)
             }
             Spacer()
             Text(Self.byteString(item.size))
-                .font(.system(size: 11)).foregroundStyle(.secondary)
+                .font(.nex(size: 11)).foregroundStyle(.secondary)
                 .monospacedDigit()
         }
         .padding(.leading, 8)
@@ -805,7 +805,7 @@ struct CleanerView: View {
         HStack {
             Text(String(format: l10n.s.uninstallerSelectedFormat,
                         cleaner.selectedCount, cleaner.items.count))
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .foregroundStyle(.secondary)
             Spacer()
             Button(l10n.s.uninstallerCancel) { cleaner.reset() }
@@ -830,7 +830,7 @@ struct CleanerView: View {
                 .foregroundStyle(.green)
             Text(l10n.s.uninstallerDoneTitle).font(.system(size: compact ? 17 : 20, weight: .bold))
             Text(String(format: l10n.s.uninstallerFreedFormat, Self.byteString(freed)))
-                .font(.system(size: 13)).foregroundStyle(.secondary)
+                .font(.nex(size: 13)).foregroundStyle(.secondary)
             Text(l10n.s.cleanerDoneNote)
                 .font(.caption).foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
@@ -893,15 +893,15 @@ struct PanelCleanerView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "sparkle")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                 Text(l10n.s.cleanerName)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                 Spacer()
                 Button {
                     onClose()
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.nexPress)

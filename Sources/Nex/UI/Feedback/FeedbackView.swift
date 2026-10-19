@@ -187,7 +187,7 @@ struct FeedbackView: View {
     private var sentView: some View {
         VStack(spacing: 14) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 54))
+                .font(.nex(size: 54))
                 .foregroundStyle(.green)
             Text(strings.sentTitle)
                 .font(.title2.weight(.semibold))

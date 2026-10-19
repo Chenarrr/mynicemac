@@ -209,7 +209,7 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "menubar.dock.rectangle")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.nex(size: 9, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(3)
                     .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 4))
@@ -356,7 +356,7 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Text(strings.backdropPaddingLabel)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     // The column keeps the sliders aligned; the longest of
                     // these words runs past 64 points in Turkish and Spanish,
                     // so it gives a little rather than being cut.
@@ -370,7 +370,7 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
             }
             HStack(spacing: 8) {
                 Text(strings.backdropCornersLabel)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     // The column keeps the sliders aligned; the longest of
                     // these words runs past 64 points in Turkish and Spanish,
                     // so it gives a little rather than being cut.
@@ -383,7 +383,7 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
             }
             HStack(spacing: 8) {
                 Text(strings.backdropBlurLabel)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     // The column keeps the sliders aligned; the longest of
                     // these words runs past 64 points in Turkish and Spanish,
                     // so it gives a little rather than being cut.

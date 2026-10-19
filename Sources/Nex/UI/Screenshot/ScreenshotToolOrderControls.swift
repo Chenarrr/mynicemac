@@ -121,10 +121,10 @@ struct ScreenshotToolOrderControls: View {
         } label: {
             HStack(spacing: 3) {
                 Text(assignedNumber.map(String.init) ?? l10n.s.shortcutNone)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 11, weight: .semibold, design: .rounded))
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 7, weight: .semibold))
+                    .font(.nex(size: 7, weight: .semibold))
             }
             .frame(width: 62, height: 22)
             .background(.quaternary,

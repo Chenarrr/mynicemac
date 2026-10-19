@@ -38,7 +38,7 @@ struct PasswordsPanelView: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField(strings.searchPlaceholder, text: $panel.query)
                     .textFieldStyle(.plain)
-                    .font(.system(size: 15))
+                    .font(.nex(size: 15))
                     .focused($searchFocused)
                 if !panel.query.isEmpty {
                     Button { panel.query = "" } label: {
@@ -48,7 +48,7 @@ struct PasswordsPanelView: View {
                 }
             } else {
                 Text(strings.pageTitle)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.nex(size: 15, weight: .semibold))
                 Spacer()
             }
         }
@@ -63,7 +63,7 @@ struct PasswordsPanelView: View {
                 .padding(16)
         } else if let item = panel.repromptItem {
             VStack(alignment: .leading, spacing: 8) {
-                Text(item.name).font(.system(size: 13, weight: .semibold))
+                Text(item.name).font(.nex(size: 13, weight: .semibold))
                 PasswordsUnlockView(repromptFor: item, onVerified: { verified in
                     panel.completeReprompt(verified)
                 }, compact: true)
@@ -96,7 +96,7 @@ struct PasswordsPanelView: View {
                     ForEach(sections) { section in
                         if let title = section.title {
                             Text(title)
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.nex(size: 11, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .textCase(.uppercase)
                                 .padding(.horizontal, 14)
@@ -125,16 +125,16 @@ struct PasswordsPanelView: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: item.isOrganization ? "person.2.fill" : (item.reprompt ? "lock.fill" : "key.fill"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(selected ? Theme.accent : Color.secondary)
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.isOrganization ? strings.sharedItem : item.name)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.nex(size: 13, weight: .medium))
                         .lineLimit(1)
                     if !item.username.isEmpty {
                         Text(item.username)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -168,13 +168,13 @@ struct PasswordsPanelView: View {
     private var footer: some View {
         HStack {
             Text(panel.notice ?? strings.footerHint)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(panel.notice == nil ? .secondary : .primary)
                 .lineLimit(1)
             Spacer()
             if store.state == .unlocked {
                 Text(String(format: strings.itemsCountFormat, store.items.count))
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -193,7 +193,7 @@ struct TOTPBadge: View {
         let remaining = TOTPGenerator.secondsRemaining(period: params.period, at: now)
         HStack(spacing: 6) {
             Text(TOTPGenerator.code(params, at: now))
-                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .font(.nex(size: 12, weight: .semibold, design: .monospaced))
             Circle()
                 .trim(from: 0, to: CGFloat(remaining) / CGFloat(params.period))
                 .stroke(remaining <= 5 ? Color.red : Theme.accent, lineWidth: 2)

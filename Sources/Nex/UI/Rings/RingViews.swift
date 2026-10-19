@@ -59,7 +59,7 @@ struct RingCard: View {
         let tint = store.color(gauge)
         VStack(alignment: .leading, spacing: 7) {
             Label(reading?.headline ?? gauge.title, systemImage: gauge.symbol)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
             ForEach(Array((reading?.rows ?? []).enumerated()), id: \.offset) { _, row in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -67,7 +67,7 @@ struct RingCard: View {
                         Spacer(minLength: 12)
                         Text(row.value).foregroundStyle(.white.opacity(0.55))
                     }
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     if let fraction = row.fraction {
                         GeometryReader { proxy in
                             ZStack(alignment: .leading) {

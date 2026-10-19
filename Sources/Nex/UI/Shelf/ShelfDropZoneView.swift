@@ -44,12 +44,12 @@ private struct ShelfPill: View {
             leadingGlyph
             if shelf.itemCount > 0 {
                 Text("\(shelf.itemCount)")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(.primary)
             }
             Image(systemName: "chevron.down")
-                .font(.system(size: 9, weight: .bold))
+                .font(.nex(size: 9, weight: .bold))
                 .foregroundStyle(.secondary)
                 .opacity(hovered || targeted ? 1 : 0.55)
         }
@@ -85,7 +85,7 @@ private struct ShelfPill: View {
     private var leadingGlyph: some View {
         if shelf.dockedJustCaught {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.nex(size: 14, weight: .semibold))
                 .foregroundStyle(.green)
                 .transition(.scale.combined(with: .opacity))
         } else {

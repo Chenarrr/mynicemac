@@ -74,7 +74,7 @@ struct MenuBarMetricsPreview: View {
                 }
             }
         }
-        .font(.system(size: 12))
+        .font(.nex(size: 12))
         .padding(.horizontal, 14)
         .frame(height: 32)
         .frame(maxWidth: .infinity)
@@ -119,7 +119,7 @@ struct MenuBarMetricsPreview: View {
                 .frame(width: stacked ? 9.2 : 11.4, height: stacked ? 9.2 : 11.4)
         case let .largeSymbol(name):
             Image(systemName: name)
-                .font(.system(size: 13.6, weight: .semibold))
+                .font(.nex(size: 13.6, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 14.2, height: 14.2)
         case let .metricBlock(label, value, minimumValue, style, pressure):

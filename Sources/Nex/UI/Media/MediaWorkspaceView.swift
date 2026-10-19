@@ -194,7 +194,7 @@ struct MediaWorkspaceView: View {
             if let onClose {
                 Button(action: onClose) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.secondary)
                         .frame(width: 22, height: 22)
                 }
@@ -231,7 +231,7 @@ struct MediaWorkspaceView: View {
                 } label: {
                     HStack(spacing: 9) {
                         Image(systemName: selectedTool == .textExtractor ? "doc.text.viewfinder" : "doc.badge.plus")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.nex(size: 16, weight: .semibold))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(inputTitle)
                                 .font(.system(size: compact ? 11.5 : 12.5, weight: .semibold))

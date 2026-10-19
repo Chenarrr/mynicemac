@@ -141,7 +141,7 @@ struct UpdateHighlightsView: View {
             VStack(spacing: 4) {
                 HStack(spacing: 7) {
                     Image(systemName: highlight.symbol)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.nex(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
                     Text(highlight.title)

@@ -41,7 +41,7 @@ struct SnippetLibraryView: View {
                 .foregroundStyle(.secondary)
             TextField(text.librarySearchPlaceholder, text: $library.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 15))
+                .font(.nex(size: 15))
                 .focused($searchFocused)
             if !library.query.isEmpty {
                 Button {
@@ -77,7 +77,7 @@ struct SnippetLibraryView: View {
     private var emptyState: some View {
         VStack(spacing: 10) {
             Image(systemName: "text.badge.plus")
-                .font(.system(size: 28))
+                .font(.nex(size: 28))
                 .foregroundStyle(.secondary)
             Text(text.libraryEmpty)
                 .font(.callout)
@@ -120,7 +120,7 @@ struct SnippetLibraryView: View {
     private func folderHeader(_ name: String, topPadding: CGFloat) -> some View {
         HStack(spacing: 5) {
             Image(systemName: "folder")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.nex(size: 10, weight: .semibold))
             Text(name)
                 .font(.caption.weight(.semibold))
         }
@@ -139,7 +139,7 @@ struct SnippetLibraryView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
                         Text(snippet.name.isEmpty ? snippet.trigger : snippet.name)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.nex(size: 13, weight: .medium))
                             .lineLimit(1)
                         if !snippet.trigger.isEmpty {
                             Text(snippet.trigger)

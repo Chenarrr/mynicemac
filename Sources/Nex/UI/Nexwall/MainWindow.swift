@@ -123,7 +123,7 @@ struct MainWindow: View {
                     .padding(6)
                 VStack(spacing: 8) {
                     Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 34))
+                        .font(.nex(size: 34))
                         .foregroundStyle(NexwallStyle.accent)
                     Text("Drop to add")
                         .font(.nexSans(15, weight: .medium))

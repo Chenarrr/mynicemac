@@ -8,7 +8,7 @@ struct KeyCap: View {
 
     var body: some View {
         Text(label)
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .font(.nex(size: 12, weight: .semibold, design: .rounded))
             .frame(minWidth: 20, minHeight: 22)
             .padding(.horizontal, 5)
             .background(

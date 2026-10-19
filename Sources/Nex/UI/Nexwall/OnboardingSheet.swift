@@ -32,7 +32,7 @@ struct OnboardingSheet: View {
     var body: some View {
         VStack(spacing: NexwallStyle.space3) {
             Image(systemName: pages[page].symbol)
-                .font(.system(size: 44, weight: .ultraLight))
+                .font(.nex(size: 44, weight: .ultraLight))
                 .foregroundStyle(NexwallStyle.accent)
                 .padding(.top, NexwallStyle.space3)
 

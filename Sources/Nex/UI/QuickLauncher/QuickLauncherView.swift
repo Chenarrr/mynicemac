@@ -126,7 +126,7 @@ struct QuickLauncherView: View {
                             }
                         } label: {
                             Image(systemName: launcher.isEditing ? "checkmark.circle.fill" : "slider.horizontal.3")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.nex(size: 15, weight: .semibold))
                                 .foregroundStyle(launcher.isEditing ? Theme.accent : Color.secondary)
                                 .frame(width: 26, height: 26)
                         }
@@ -138,7 +138,7 @@ struct QuickLauncherView: View {
             }
             if launcher.isEditing, launcher.activeUtility == nil {
                 Text(l10n.s.launcherEditHint)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .multilineTextAlignment(.center)
@@ -152,7 +152,7 @@ struct QuickLauncherView: View {
             launcher.hide()
         } label: {
             Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.nex(size: 15, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 26, height: 26)
         }
@@ -166,7 +166,7 @@ struct QuickLauncherView: View {
             launcher.closeUtility()
         } label: {
             Image(systemName: "chevron.backward.circle.fill")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.nex(size: 15, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 26, height: 26)
         }
@@ -215,7 +215,7 @@ struct QuickLauncherView: View {
                         .frame(width: 46, height: 46)
                         .overlay(
                             Image(systemName: icon(for: item))
-                                .font(.system(size: 19, weight: .semibold))
+                                .font(.nex(size: 19, weight: .semibold))
                                 .foregroundStyle(iconColor(item))
                         )
                     if launcher.isEditing {
@@ -225,7 +225,7 @@ struct QuickLauncherView: View {
                             }
                         } label: {
                             Image(systemName: "minus.circle.fill")
-                                .font(.system(size: 14))
+                                .font(.nex(size: 14))
                                 .foregroundStyle(.white, Color.red)
                         }
                         .buttonStyle(.nexPress)
@@ -234,7 +234,7 @@ struct QuickLauncherView: View {
                         .accessibilityLabel(l10n.s.panelHideItem)
                         if hasQuickOptions(item) {
                             Image(systemName: "gearshape.circle.fill")
-                                .font(.system(size: 14))
+                                .font(.nex(size: 14))
                                 .foregroundStyle(.white, optionsItem == item ? Theme.accent : Color.secondary)
                                 .frame(width: 46, height: 46, alignment: .topLeading)
                                 .offset(x: -7, y: -7)
@@ -253,7 +253,7 @@ struct QuickLauncherView: View {
                         // the only hint that shortcut exists.
                         if let index, index < 9 {
                             Image(systemName: "\(index + 1).circle.fill")
-                                .font(.system(size: 13))
+                                .font(.nex(size: 13))
                                 .foregroundStyle(.white, isSelected ? Theme.accent : Color.secondary.opacity(0.8))
                                 .frame(width: 46, height: 46, alignment: .topLeading)
                                 .offset(x: -6, y: -6)
@@ -263,7 +263,7 @@ struct QuickLauncherView: View {
                     }
                 }
                 Text(title(for: item))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2, reservesSpace: true)
@@ -297,7 +297,7 @@ struct QuickLauncherView: View {
     private var hiddenTray: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(l10n.s.launcherAddSection.uppercased())
-                .font(.system(size: 9, weight: .bold))
+                .font(.nex(size: 9, weight: .bold))
                 .foregroundStyle(.secondary)
                 .tracking(0.5)
             FlowLayoutLite(spacing: 6) {
@@ -308,7 +308,7 @@ struct QuickLauncherView: View {
                         }
                     } label: {
                         Label(title(for: item), systemImage: "plus.circle.fill")
-                            .font(.system(size: 10, weight: .medium))
+                            .font(.nex(size: 10, weight: .medium))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(
@@ -323,7 +323,7 @@ struct QuickLauncherView: View {
 
     private var emptyState: some View {
         Text(l10n.s.launcherEmptyState)
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -333,14 +333,14 @@ struct QuickLauncherView: View {
     private var footer: some View {
         HStack(spacing: 5) {
             Image(systemName: "keyboard")
-                .font(.system(size: 9))
+                .font(.nex(size: 9))
                 .foregroundStyle(.tertiary)
             Text(GlobalShortcutRole.quickLauncher.savedShortcut.displayString)
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
             Spacer()
             Text("Esc")
-                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 9, weight: .semibold, design: .rounded))
                 .foregroundStyle(.tertiary)
         }
     }
@@ -364,14 +364,14 @@ struct QuickLauncherView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label(title(for: item), systemImage: icon(for: item))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button {
                     withAnimation(.easeOut(duration: 0.15)) { launcher.editingOptionsItem = nil }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.nexPress)
@@ -435,7 +435,7 @@ struct QuickLauncherView: View {
                 EmptyView()
             }
         }
-        .font(.system(size: 11))
+        .font(.nex(size: 11))
         .toggleStyle(.nexSwitch)
         .controlSize(.small)
         .padding(10)

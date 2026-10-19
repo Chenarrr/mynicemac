@@ -20,7 +20,7 @@ struct PasswordsNewItemSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 BrandMark(width: 18, tint: .primary)
-                Text(strings.newItem).font(.system(size: 15, weight: .semibold))
+                Text(strings.newItem).font(.nex(size: 15, weight: .semibold))
             }
             Form {
                 TextField(strings.nameLabel, text: $name)

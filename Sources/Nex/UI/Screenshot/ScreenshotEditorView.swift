@@ -576,7 +576,7 @@ struct ScreenshotEditorView: View {
                 toolOptionsShown.toggle()
             } label: {
                 Image(systemName: "gearshape.fill")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.nex(size: 13, weight: .medium))
                     .frame(width: 33, height: 29)
                     .background(
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -617,7 +617,7 @@ struct ScreenshotEditorView: View {
             model.tool = tool
         } label: {
             Image(systemName: tool.screenshotSymbolName)
-                .font(.system(size: 14, weight: .medium))
+                .font(.nex(size: 14, weight: .medium))
                 .symbolEffect(.bounce, value: isActive)
                 .frame(width: 33, height: 29)
                 .background(
@@ -632,7 +632,7 @@ struct ScreenshotEditorView: View {
                 .overlay(alignment: .topTrailing) {
                     if let shortcutNumber {
                         Text("\(shortcutNumber)")
-                            .font(.system(size: 8, weight: .bold, design: .rounded))
+                            .font(.nex(size: 8, weight: .bold, design: .rounded))
                             .foregroundStyle(isActive ? Theme.accent : Color.secondary)
                             .padding(2)
                             .opacity(isHovered || isActive ? 0.9 : 0)
@@ -934,9 +934,9 @@ struct ScreenshotEditorView: View {
         } label: {
             HStack(spacing: 5) {
                 Text(model.sticker.glyph)
-                    .font(.system(size: 16))
+                    .font(.nex(size: 16))
                 Text(strings.toolSticker)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nex(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 7)
@@ -1022,7 +1022,7 @@ struct ScreenshotEditorView: View {
             model.annotationShadowsEnabled.toggle()
         } label: {
             Image(systemName: "circle.lefthalf.filled")
-                .font(.system(size: 13, weight: .medium))
+                .font(.nex(size: 13, weight: .medium))
                 .frame(width: 25, height: 24)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -1048,11 +1048,11 @@ struct ScreenshotEditorView: View {
                 switch model.backdropStyle.sanitized().kind {
                 case .none:
                     Image(systemName: "sparkles.rectangle.stack")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.nex(size: 12, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.85))
                 case .image:
                     Image(systemName: "photo.fill")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.nex(size: 12, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.85))
                 case .preset, .solid, .gradient:
                     RoundedRectangle(cornerRadius: 4.5, style: .continuous)
@@ -1065,7 +1065,7 @@ struct ScreenshotEditorView: View {
                 }
             }
             Text(strings.backdropLabel)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nex(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 7)
@@ -1100,7 +1100,7 @@ struct ScreenshotEditorView: View {
         HStack(spacing: 8) {
             dragOutHandle
             Text(dimensionsLabel)
-                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .font(.nex(size: 11, weight: .medium).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .fixedSize()
@@ -1115,19 +1115,19 @@ struct ScreenshotEditorView: View {
         HStack(spacing: 3) {
             zoomButton(active: model.zoomOverride == nil, help: "⌘0") {
                 Image(systemName: "arrow.down.right.and.arrow.up.left")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
             } action: {
                 model.zoomOverride = nil
             }
             Text(zoomPercentLabel)
-                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .font(.nex(size: 11, weight: .medium).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 38)
                 .lineLimit(1)
                 .fixedSize()
             zoomButton(active: isActualZoom, help: "⌘1") {
                 Text("1:1")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
             } action: {
                 model.zoomOverride = 1 / model.scale
             }
@@ -1179,7 +1179,7 @@ struct ScreenshotEditorView: View {
     private var dragOutHandle: some View {
         Label(strings.dragOutHandleLabel, systemImage: "arrow.up.doc")
             .labelStyle(.iconOnly)
-            .font(.system(size: 11, weight: .medium))
+            .font(.nex(size: 11, weight: .medium))
             .frame(width: 26, height: 18)
             .contentShape(Rectangle())
             .onDrag {

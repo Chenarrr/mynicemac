@@ -99,15 +99,15 @@ struct ShelfView: View {
             // start item drags.
             HStack(spacing: 7) {
                 Image(systemName: "tray.full")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Text(title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if !shelf.items.isEmpty {
                     Text("\(shelf.itemCount)")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.nex(size: 11, weight: .bold))
                         .padding(.horizontal, 6).padding(.vertical, 1)
                         .background(Capsule().fill(Color.secondary.opacity(0.18)))
                 }
@@ -129,7 +129,7 @@ struct ShelfView: View {
     private var pinButton: some View {
         Button { shelf.togglePin() } label: {
             Image(systemName: shelf.isPinned ? "pin.fill" : "pin")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .frame(width: 30, height: 30)
                 .background(
                     Circle().fill(shelf.isPinned
@@ -154,7 +154,7 @@ struct ShelfView: View {
     private var closeButton: some View {
         Button { (onDismiss ?? { shelf.close() })() } label: {
             Image(systemName: dismissSystemImage)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .frame(width: 30, height: 30)
                 .background(
                     Circle()
@@ -175,7 +175,7 @@ struct ShelfView: View {
     private var bottomBar: some View {
         HStack(spacing: 8) {
             Text(l10n.s.shelfHint)
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.tertiary)
                 .lineLimit(1)
             Spacer(minLength: 8)
@@ -218,7 +218,7 @@ struct ShelfView: View {
     /// The shared face of the footer's two buttons.
     private func footerButtonFace(systemImage: String, tint: Color, hovered: Bool) -> some View {
         Image(systemName: systemImage)
-            .font(.system(size: 12, weight: .semibold))
+            .font(.nex(size: 12, weight: .semibold))
             .frame(width: 42, height: 28)
             .background(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -260,10 +260,10 @@ struct ShelfView: View {
             .overlay(
                 VStack(spacing: 8) {
                     Image(systemName: "arrow.down.to.line")
-                        .font(.system(size: 21))
+                        .font(.nex(size: 21))
                         .foregroundStyle(.secondary)
                     Text(l10n.s.shelfEmpty)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)

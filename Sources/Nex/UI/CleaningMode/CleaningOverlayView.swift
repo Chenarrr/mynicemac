@@ -25,15 +25,15 @@ struct CleaningOverlayView: View {
     private var fullBlackoutContent: some View {
         VStack(spacing: 18) {
             Image(systemName: "keyboard")
-                .font(.system(size: 48, weight: .regular))
+                .font(.nex(size: 48, weight: .regular))
                 .foregroundStyle(.white)
 
             Text(l10n.s.cleaningOverlayTitle)
-                .font(.system(size: 23, weight: .semibold))
+                .font(.nex(size: 23, weight: .semibold))
                 .foregroundStyle(.white)
 
             Text(l10n.s.cleaningOverlaySubtitle)
-                .font(.system(size: 15))
+                .font(.nex(size: 15))
                 .foregroundStyle(.white.opacity(0.75))
                 .multilineTextAlignment(.center)
 
@@ -42,7 +42,7 @@ struct CleaningOverlayView: View {
 
             Button(action: { manager.deactivate() }) {
                 Text(l10n.s.cleaningOverlayUnlock)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nex(size: 14, weight: .semibold))
                     .foregroundStyle(.black)
                     .frame(minWidth: 130)
                     .padding(.vertical, 10)
@@ -56,7 +56,7 @@ struct CleaningOverlayView: View {
             .padding(.top, 6)
 
             Text(l10n.s.cleaningOverlayMouseHint)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .foregroundStyle(.white.opacity(0.5))
         }
         .padding(44)
@@ -67,7 +67,7 @@ struct CleaningOverlayView: View {
         VStack {
             HStack(spacing: 12) {
                 Image(systemName: "keyboard")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.nex(size: 16, weight: .medium))
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
                     .background(
@@ -77,12 +77,12 @@ struct CleaningOverlayView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(l10n.s.cleaningOverlayTitle)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(Color.primary)
 
                     HStack(spacing: 8) {
                         Text(l10n.s.cleaningOverlaySubtitle)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(Color.secondary)
 
                         compactProgressDots
@@ -91,7 +91,7 @@ struct CleaningOverlayView: View {
 
                 Button(action: { manager.deactivate() }) {
                     Text(l10n.s.cleaningOverlayUnlock)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)

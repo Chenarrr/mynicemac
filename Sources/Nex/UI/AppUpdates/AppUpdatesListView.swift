@@ -224,7 +224,7 @@ struct AppUpdatesListView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(sourceBadge(for: item))
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.nex(size: 9, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)

@@ -130,12 +130,12 @@ struct KillProcessView: View {
                 Text(title)
                 if service.sortBy == column {
                     Image(systemName: service.sortAscending ? "chevron.up" : "chevron.down")
-                        .font(.system(size: 8, weight: .bold))
+                        .font(.nex(size: 8, weight: .bold))
                 }
             }
         }
         .buttonStyle(.nexPress)
-        .font(.system(size: 11, weight: .semibold))
+        .font(.nex(size: 11, weight: .semibold))
         .foregroundStyle(.secondary)
     }
 
@@ -183,25 +183,25 @@ struct KillProcessView: View {
                 .resizable().frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
-                    Text(entry.name).font(.system(size: 13)).lineLimit(1).truncationMode(.middle)
+                    Text(entry.name).font(.nex(size: 13)).lineLimit(1).truncationMode(.middle)
                     if entry.groupedCount > 1 {
                         Text(String(format: strings.processCountFormat, entry.groupedCount))
-                            .font(.system(size: 10)).foregroundStyle(.tertiary)
+                            .font(.nex(size: 10)).foregroundStyle(.tertiary)
                     }
                 }
                 Text(entry.path)
-                    .font(.system(size: 11)).foregroundStyle(.tertiary)
+                    .font(.nex(size: 11)).foregroundStyle(.tertiary)
                     .lineLimit(1).truncationMode(.head)
             }
             Spacer()
             Text(String(format: "%.1f%%", locale: MetricFormat.locale, entry.cpuPercent))
-                .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                .font(.nex(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 .frame(width: 52, alignment: .trailing)
             Text(MetricFormat.bytes(UInt64(max(0, entry.memoryBytes))))
-                .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                .font(.nex(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 .frame(width: 72, alignment: .trailing)
             Text(String(entry.pid))
-                .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                .font(.nex(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 .frame(width: 56, alignment: .trailing)
             Button(strings.killButton) {
                 pendingAction = .kill(entry, force: false)

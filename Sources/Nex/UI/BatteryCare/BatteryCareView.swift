@@ -49,10 +49,10 @@ struct BatteryCareView: View {
                 .frame(width: 74, height: 36)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(percent)%")
-                    .font(.system(size: 30, weight: .bold).monospacedDigit())
+                    .font(.nex(size: 30, weight: .bold).monospacedDigit())
                     .contentTransition(.numericText())
                 Text(care.stateLine)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nex(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                     .contentTransition(.opacity)
             }
@@ -67,14 +67,14 @@ struct BatteryCareView: View {
     private var setup: some View {
         HStack(spacing: 12) {
             Image(systemName: "lock.shield.fill")
-                .font(.system(size: 20))
+                .font(.nex(size: 20))
                 .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text(care.needsSetupUpdate ? "Update setup" : "One-time setup").font(.system(size: 13, weight: .semibold))
+                Text(care.needsSetupUpdate ? "Update setup" : "One-time setup").font(.nex(size: 13, weight: .semibold))
                 Text(care.needsSetupUpdate
                      ? "Allow the new MagSafe light control. One password prompt."
                      : "Battery Care needs your password once to control the charger.")
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
             }
             Spacer()
@@ -93,10 +93,10 @@ struct BatteryCareView: View {
     private var limitCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Charge limit").font(.system(size: 13, weight: .semibold))
+                Text("Charge limit").font(.nex(size: 13, weight: .semibold))
                 Spacer()
                 Text("\(limit)%")
-                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .font(.nex(size: 13, weight: .bold).monospacedDigit())
                     .foregroundStyle(Theme.accent)
                     .contentTransition(.numericText())
             }
@@ -129,9 +129,9 @@ struct BatteryCareView: View {
                      symbol: "thermometer.sun.fill", isOn: $heatProtection)
             VStack(alignment: .leading, spacing: 6) {
                 Label("Sailing", systemImage: "sailboat.fill")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                 Stepper("Start again \(sailing)% below", value: $sailing, in: 0...20)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
             }
             .padding(12)
@@ -146,13 +146,13 @@ struct BatteryCareView: View {
     private var calibrationCard: some View {
         HStack(spacing: 12) {
             Image(systemName: "arrow.triangle.2.circlepath")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.nex(size: 18, weight: .semibold))
                 .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Calibration").font(.system(size: 13, weight: .semibold))
+                Text("Calibration").font(.nex(size: 13, weight: .semibold))
                 Text(care.calibration?.title
                      ?? "Full, down to 10%, full again, an hour at 100%. Keeps the percentage honest. Once a month.")
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                     .contentTransition(.opacity)
             }
@@ -199,10 +199,10 @@ struct BatteryCareView: View {
     private func optionRow<Control: View>(_ title: String, _ symbol: String, _ detail: String,
                                           @ViewBuilder control: () -> Control) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 14)).foregroundStyle(.secondary).frame(width: 20)
+            Image(systemName: symbol).font(.nex(size: 14)).foregroundStyle(.secondary).frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 13, weight: .medium))
-                Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
+                Text(title).font(.nex(size: 13, weight: .medium))
+                Text(detail).font(.nex(size: 11)).foregroundStyle(.secondary)
             }
             Spacer()
             control()
@@ -222,10 +222,10 @@ struct BatteryCareView: View {
 
     private func detail(_ title: String, _ value: String, _ symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(.secondary)
-            Text(value).font(.system(size: 14, weight: .semibold).monospacedDigit())
+            Image(systemName: symbol).font(.nex(size: 11)).foregroundStyle(.secondary)
+            Text(value).font(.nex(size: 14, weight: .semibold).monospacedDigit())
                 .contentTransition(.numericText())
-            Text(title).font(.system(size: 10)).foregroundStyle(.secondary)
+            Text(title).font(.nex(size: 10)).foregroundStyle(.secondary)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,12 +247,12 @@ private struct ModeTile: View {
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.nex(size: 15, weight: .semibold))
                     .foregroundStyle(isOn ? .white : Theme.accent)
                     .symbolEffect(.bounce, value: isOn)
-                Text(title).font(.system(size: 12, weight: .semibold))
+                Text(title).font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(isOn ? .white : .primary)
-                Text(detail).font(.system(size: 10))
+                Text(detail).font(.nex(size: 10))
                     .foregroundStyle(isOn ? .white.opacity(0.8) : .secondary)
                     .lineLimit(2)
             }
@@ -290,7 +290,7 @@ private struct BatteryGlyph: View {
                 }
                 if charging {
                     Image(systemName: "bolt.fill")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.nex(size: 15, weight: .bold))
                         .foregroundStyle(.white)
                         .shadow(radius: 2)
                         .frame(width: body.width)

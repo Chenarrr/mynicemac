@@ -67,7 +67,7 @@ private struct DisplayTile: View {
 
             HStack(spacing: 5) {
                 Image(systemName: statusSymbol)
-                    .font(.system(size: 8))
+                    .font(.nex(size: 8))
                     .foregroundStyle(status == "Playing" ? NexwallStyle.success : NexwallStyle.muted)
                 Text(target.name)
                     .font(.nexSans(12, weight: .medium))
@@ -121,7 +121,7 @@ private struct MediaTile: View {
 
                 if usedCount > 0 {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 16))
+                        .font(.nex(size: 16))
                         .foregroundStyle(.white, NexwallStyle.accent)
                         .padding(7)
                         .shadow(color: .black.opacity(0.3), radius: 3)
@@ -129,7 +129,7 @@ private struct MediaTile: View {
 
                 if entry.kind == .video && !hovering {
                     Image(systemName: "play.circle.fill")
-                        .font(.system(size: 15))
+                        .font(.nex(size: 15))
                         .foregroundStyle(.white.opacity(0.9), .black.opacity(0.35))
                         .padding(7)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
@@ -261,7 +261,7 @@ private struct AddTile: View {
         } label: {
             VStack(spacing: 8) {
                 Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .light))
+                    .font(.nex(size: 20, weight: .light))
                 Text("Add")
                     .font(.nexSans(12, weight: .medium))
             }
@@ -290,7 +290,7 @@ private struct DropWell: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: "photo.badge.plus")
-                .font(.system(size: 38, weight: .ultraLight))
+                .font(.nex(size: 38, weight: .ultraLight))
                 .foregroundStyle(NexwallStyle.accent)
             Text("Drop a video or photo")
                 .font(.nexSans(15, weight: .medium))

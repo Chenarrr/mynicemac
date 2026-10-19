@@ -78,12 +78,12 @@ struct CameraPreviewView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "web.camera")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                 Text(currentCameraName)
                     .font(.caption)
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 8, weight: .semibold))
+                    .font(.nex(size: 8, weight: .semibold))
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -106,7 +106,7 @@ struct CameraPreviewView: View {
                                             @ViewBuilder extra: () -> Extra) -> some View {
         VStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.system(size: 26, weight: .light))
+                .font(.nex(size: 26, weight: .light))
                 .foregroundStyle(.white.opacity(0.55))
             Text(text)
                 .font(.caption)

@@ -59,9 +59,9 @@ struct UninstallerView: View {
                     VStack(spacing: 12) {
                         BrandMark(width: 40, tint: dropTargeted ? Theme.accent : .secondary)
                         Text(l10n.s.uninstallerDropTitle)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.nex(size: 16, weight: .semibold))
                         Text(l10n.s.uninstallerDropSubtitle)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .foregroundStyle(.secondary)
                     }
                 )
@@ -140,7 +140,7 @@ struct UninstallerView: View {
             if let target = uninstaller.target {
                 Image(nsImage: target.icon).resizable().frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(target.name).font(.system(size: 16, weight: .semibold))
+                    Text(target.name).font(.nex(size: 16, weight: .semibold))
                     Text(target.bundleID ?? target.url.path)
                         .font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
@@ -149,11 +149,11 @@ struct UninstallerView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(Self.byteString(uninstaller.totalSize))
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 15, weight: .semibold, design: .rounded))
                 Text(l10n.s.uninstallerFoundTitle).font(.caption2).foregroundStyle(.secondary)
             }
             Button { uninstaller.reset() } label: {
-                Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(.secondary)
+                Image(systemName: "xmark.circle.fill").font(.nex(size: 16)).foregroundStyle(.secondary)
             }
             .buttonStyle(.nexPress)
             .disabled(uninstaller.isRemovingWithHomebrew)
@@ -167,7 +167,7 @@ struct UninstallerView: View {
             Image(nsImage: AppIconCache.icon(forPath: item.url.path))
                 .resizable().frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.name).font(.system(size: 13)).lineLimit(1).truncationMode(.middle)
+                Text(item.name).font(.nex(size: 13)).lineLimit(1).truncationMode(.middle)
                 HStack(spacing: 5) {
                     if item.confidence == .related {
                         Label(l10n.s.cleanerOptionalSection, systemImage: "questionmark.circle")
@@ -178,7 +178,7 @@ struct UninstallerView: View {
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
             }
             Spacer()
             Button {
@@ -190,7 +190,7 @@ struct UninstallerView: View {
             .help(l10n.s.cleanerRevealInFinder)
             .accessibilityLabel(l10n.s.cleanerRevealInFinder)
             Text(Self.byteString(item.size))
-                .font(.system(size: 12)).foregroundStyle(.secondary)
+                .font(.nex(size: 12)).foregroundStyle(.secondary)
                 .monospacedDigit()
         }
         .padding(.vertical, 2)
@@ -201,7 +201,7 @@ struct UninstallerView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(String(format: l10n.s.uninstallerSelectedFormat,
                             uninstaller.items.filter(\.include).count, uninstaller.items.count))
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nex(size: 12, weight: .medium))
                 Text(Self.byteString(uninstaller.selectedSize))
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -272,11 +272,11 @@ struct UninstallerView: View {
         VStack(spacing: 16) {
             Spacer()
             Image(systemName: UninstallerSupport.doneSymbol(hasLeftovers: !failed.isEmpty))
-                .font(.system(size: 54))
+                .font(.nex(size: 54))
                 .foregroundStyle(failed.isEmpty ? .green : .orange)
-            Text(l10n.s.uninstallerDoneTitle).font(.system(size: 20, weight: .bold))
+            Text(l10n.s.uninstallerDoneTitle).font(.nex(size: 20, weight: .bold))
             Text(String(format: l10n.s.uninstallerFreedFormat, Self.byteString(freed)))
-                .font(.system(size: 13)).foregroundStyle(.secondary)
+                .font(.nex(size: 13)).foregroundStyle(.secondary)
             if !failed.isEmpty {
                 UninstallFailureNote(items: failed).frame(width: 360)
             }

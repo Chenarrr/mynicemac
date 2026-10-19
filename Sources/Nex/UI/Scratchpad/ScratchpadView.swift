@@ -96,7 +96,7 @@ struct ScratchpadView: View {
                 service.createPad(defaultName: text.pageTitle)
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
@@ -115,7 +115,7 @@ struct ScratchpadView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
@@ -145,7 +145,7 @@ struct ScratchpadView: View {
         } label: {
             HStack(spacing: 4) {
                 Text(pad.name)
-                    .font(.system(size: 11, weight: selected ? .semibold : .regular))
+                    .font(.nex(size: 11, weight: selected ? .semibold : .regular))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if showClose {
@@ -153,7 +153,7 @@ struct ScratchpadView: View {
                         requestClose(pad)
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 8, weight: .semibold))
+                            .font(.nex(size: 8, weight: .semibold))
                             .foregroundStyle(Color.secondary)
                             .frame(width: 14, height: 14)
                             .contentShape(Rectangle())
@@ -234,7 +234,7 @@ struct ScratchpadView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Text(text.pageTitle)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .padding(.leading, 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -244,7 +244,7 @@ struct ScratchpadView: View {
                 service.togglePin()
             } label: {
                 Image(systemName: service.isPinned ? "pin.fill" : "pin")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
@@ -256,7 +256,7 @@ struct ScratchpadView: View {
                 ScratchpadService.shared.hide()
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
@@ -340,7 +340,7 @@ struct ScratchpadView: View {
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .medium))
+                .font(.nex(size: 13, weight: .medium))
                 .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
                 .frame(width: 26, height: 26)
                 .contentShape(Rectangle())
