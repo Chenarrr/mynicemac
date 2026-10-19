@@ -20,7 +20,7 @@ struct KeepAwakeIconPicker: View {
             choiceHeader(l10n.s.keepAwakeActiveIconLabel,
                          value: selectedIcon.title(l10n.s))
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: compact ? 5 : 7), count: 5),
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: compact ? 5 : 7), count: 6),
                       spacing: compact ? 5 : 7) {
                 ForEach(KeepAwakeActiveIcon.allCases) { icon in
                     iconButton(icon)

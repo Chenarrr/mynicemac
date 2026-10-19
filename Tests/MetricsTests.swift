@@ -1788,12 +1788,14 @@ struct MetricsTests {
                "valid keep-awake active icon tint is preserved")
         expect(Defaults.sanitizedKeepAwakeIconTint("bad") == .orange,
                "invalid keep-awake active icon tint falls back to orange")
-        expect(Defaults.sanitizedKeepAwakeActiveIcon("coffee") == .coffee,
+        expect(Defaults.sanitizedKeepAwakeActiveIcon("bolt") == .bolt,
                "valid keep-awake active icon is preserved")
+        expect(Defaults.sanitizedKeepAwakeActiveIcon("coffee") == .nex,
+               "a removed keep-awake icon falls back to the Nex glyph")
         expect(Defaults.sanitizedKeepAwakeActiveIcon("bad") == .nex,
                "invalid keep-awake active icon falls back to the Nex glyph")
-        expect(KeepAwakeActiveIcon.eye.systemSymbolName == "eye.fill",
-               "keep-awake eye option maps to its menu bar symbol")
+        expect(KeepAwakeActiveIcon.bolt.systemSymbolName == "bolt.fill",
+               "keep-awake bolt option maps to its menu bar symbol")
         expect(!KeepAwakeAutomationSupport.hasExternalDisplay(builtInFlags: []),
                "no online display does not count as an external display")
         expect(!KeepAwakeAutomationSupport.hasExternalDisplay(builtInFlags: [true]),

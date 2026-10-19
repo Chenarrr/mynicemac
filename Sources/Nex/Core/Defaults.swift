@@ -905,8 +905,9 @@ enum KeepAwakeIconTint: String, CaseIterable, Identifiable {
 }
 
 enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
-    case nex, coffee, eye, moon, light
-    case bolt, flame, sun, star, sparkles, leaf, heart, infinity, pawprint, hourglass
+    // The older cup, eye, moon and bulb are gone; a stored one falls back to nex.
+    case nex
+    case bolt, flame, sun, star, sparkles, leaf, heart, infinity, pawprint, hourglass, crown
 
     var id: String { rawValue }
 
@@ -919,10 +920,6 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     var systemSymbolName: String? {
         switch self {
         case .nex: return nil
-        case .coffee: return "cup.and.saucer.fill"
-        case .eye: return "eye.fill"
-        case .moon: return "moon.fill"
-        case .light: return "lightbulb.fill"
         case .bolt: return "bolt.fill"
         case .flame: return "flame.fill"
         case .sun: return "sun.max.fill"
@@ -933,6 +930,7 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
         case .infinity: return "infinity"
         case .pawprint: return "pawprint.fill"
         case .hourglass: return "hourglass"
+        case .crown: return "crown.fill"
         }
     }
 
@@ -941,8 +939,7 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     /// as sitting high when their ink is centered geometrically.
     var menuBarDrop: CGFloat {
         switch self {
-        case .coffee: return 1
-        case .light, .flame: return 0.5
+        case .flame: return 0.5
         default: return 0
         }
     }
@@ -950,10 +947,6 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     func title(_ strings: Strings) -> String {
         switch self {
         case .nex: return strings.keepAwakeActiveIconNex
-        case .coffee: return strings.keepAwakeActiveIconCoffee
-        case .eye: return strings.keepAwakeActiveIconEye
-        case .moon: return strings.keepAwakeActiveIconMoon
-        case .light: return strings.keepAwakeActiveIconLight
         // ponytail: English only, like the rest of what this fork adds.
         case .bolt: return "Bolt"
         case .flame: return "Flame"
@@ -965,6 +958,7 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
         case .infinity: return "Infinity"
         case .pawprint: return "Paw"
         case .hourglass: return "Hourglass"
+        case .crown: return "Crown"
         }
     }
 }
