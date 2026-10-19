@@ -76,6 +76,10 @@ enum SettingsDirectory {
                                        featureKeywords: AppFeature.allCases.map {
                                         ($0, [$0.hubTitle(s, hub: FeatureStrings.hub(language))])
                                        }),
+                // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .layout, title: "Layout", icon: "rectangle.3.group",
+                                      keywords: ["layout", "arrange", "order", "rings", "tabs", "panel", "notch",
+                                                 "edge rail", "wheel", "click", "action", "customize"]),
             ]),
             // The Mac itself: its screens, its power and its sensors.
             (categories.hardware, [

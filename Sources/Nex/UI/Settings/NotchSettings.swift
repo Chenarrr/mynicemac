@@ -12,7 +12,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchActivityOrder) private var activityOrderRaw: String?
     @AppStorage(DefaultsKey.notchIdleLeft) private var idleLeft = ""
     @AppStorage(DefaultsKey.notchIdleRight) private var idleRight = ""
-    @AppStorage(DefaultsKey.notchClosedClick) private var closedClick = NotchClosedClick.open.rawValue
     @AppStorage(DefaultsKey.notchEnabled) private var enabled = true
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
@@ -31,7 +30,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchCornerRadius) private var cornerRadius = 26.0
     @AppStorage(DefaultsKey.notchOpenTrigger) private var openTriggerRaw = NotchOpenTrigger.hover.rawValue
     @AppStorage(DefaultsKey.notchCloseDelay) private var closeDelay = 0.15
-    @AppStorage(DefaultsKey.notchHomeCards) private var homeCardsRaw = NotchHomeCard.encode(NotchHomeCard.standard)
     @AppStorage(DefaultsKey.notchShowBattery) private var showBattery = true
     @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
     @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
@@ -141,11 +139,7 @@ struct NotchSettings: View {
     private var homeGroup: some View {
         NexSettingsGroup("Home") {
             NexSettingsNote("Up to four cards. Drag one to move it.")
-            NexChipEditor(shown: Binding(get: { NotchHomeCard.decode(homeCardsRaw) },
-                                         set: { homeCardsRaw = NotchHomeCard.encode($0) }),
-                          all: NotchHomeCard.allCases, limit: 4, minimum: 1,
-                          title: \.title, symbol: \.symbol) { _ in EmptyView() }
-                .padding(.horizontal, 14)
+            NotchHomeEditor()
         }
     }
 
@@ -201,11 +195,7 @@ struct NotchSettings: View {
     private var liveActivitiesGroup: some View {
         NexSettingsGroup("Live activities") {
             NexSettingsNote("Shown beside the camera while they run. When two run, the first one here wins.")
-            NexChipEditor(shown: Binding(get: { _ = activityOrderRaw; return NotchActivityKind.order() },
-                                         set: { NotchActivityKind.setOrder($0); sync() }),
-                          all: NotchActivityKind.orderable,
-                          title: \.title, symbol: \.symbol) { _ in EmptyView() }
-                .padding(.horizontal, 14)
+            NotchActivitiesEditor()
             NexToggleRow(title: "Synced lyrics", icon: "quote.bubble",
                          subtitle: "The line being sung under the track, from the open LRCLIB database",
                          isOn: $lyrics)
@@ -227,23 +217,7 @@ struct NotchSettings: View {
             NexSettingsRow("Music, right", icon: "music.note") {
                 NexSegmented(options: NotchMusicRight.allCases.map { ($0.rawValue, $0.title) }, selection: $musicRight)
             }
-            NexSettingsRow("When idle, left", icon: "rectangle.lefthalf.inset.filled",
-                           subtitle: "Shown while nothing runs; the notch stays a little wider") {
-                idlePicker($idleLeft)
-            }
-            NexSettingsRow("When idle, right", icon: "rectangle.righthalf.inset.filled") {
-                idlePicker($idleRight)
-            }
-            NexSettingsRow("Click", icon: "cursorarrow.click", subtitle: "What a click on the closed notch does") {
-                Menu(closedClickTitle) {
-                    ForEach(NexCommand.allCases) { command in
-                        Button { closedClick = command.rawValue } label: {
-                            Label(command.title, systemImage: command.symbolName)
-                        }
-                    }
-                }
-                .fixedSize()
-            }
+            NotchIdleAndClickRows()
         }
     }
 
@@ -294,27 +268,9 @@ struct NotchSettings: View {
     private var modulesGroup: some View {
         NexSettingsGroup("Tabs") {
             NexSettingsNote("The notch's tabs, left to right. Drag one to move it.")
-            NexChipEditor(shown: shownModules, all: NotchModule.allCases.filter(\.isAvailable), minimum: 1,
-                          title: \.title, symbol: \.symbol) { _ in EmptyView() }
-                .padding(.horizontal, 14)
+            NotchTabsEditor()
         }
     }
-
-    /// The tabs shown, in order; the hidden ones keep their place after them.
-    private var shownModules: Binding<[NotchModule]> {
-        Binding {
-            let hidden = NotchModuleOrder.hidden(hiddenRaw)
-            return order.filter { !hidden.contains($0) && $0.isAvailable }
-        } set: { shown in
-            let rest = NotchModule.allCases.filter { !shown.contains($0) }
-            // A tab whose feature is not installed keeps whatever it had.
-            let wasHidden = NotchModuleOrder.hidden(hiddenRaw)
-            orderRaw = NotchModuleOrder.encode(shown + rest)
-            hiddenRaw = NotchModuleOrder.encode(rest.filter { $0.isAvailable || wasHidden.contains($0) })
-        }
-    }
-
-    private var order: [NotchModule] { NotchModuleOrder.decode(orderRaw) }
 
     private func valueSlider(_ value: Binding<Double>, in range: ClosedRange<Double>, step: Double,
                              label: @escaping (Double) -> String) -> some View {
@@ -324,23 +280,6 @@ struct NotchSettings: View {
                 .font(.nex(size: 13, weight: .medium).monospacedDigit())
                 .frame(width: 56, alignment: .trailing)
         }
-    }
-
-    private func idlePicker(_ selection: Binding<String>) -> some View {
-        Picker("", selection: selection) {
-            Text("Nothing").tag("")
-            Divider()
-            ForEach(RingGauge.allCases.filter { !$0.isShortcut }) { gauge in
-                Label(gauge.title, systemImage: gauge.symbol).tag(gauge.rawValue)
-            }
-        }
-        .labelsHidden()
-        .frame(width: 190)
-    }
-
-    private var closedClickTitle: String {
-        if let command = NexCommand(rawValue: closedClick) { return command.title }
-        return NotchClosedClick(rawValue: closedClick)?.title ?? NexCommand.openNotch.title
     }
 
     private func sync() {

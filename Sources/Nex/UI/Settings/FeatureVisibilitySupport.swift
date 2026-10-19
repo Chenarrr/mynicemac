@@ -14,6 +14,7 @@ enum SettingsPage: Hashable {
     case keySounds
     case batteryCare
     case edgeRail
+    case layout
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -315,7 +316,7 @@ enum FeatureVisibilitySupport {
         case .batteryCare: return [.batteryCare]
         case .edgeRail: return [.edgeRail]
         case .commandBar: return [.commandBar]
-        case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support:
+        case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support, .layout:
             return []
         }
     }

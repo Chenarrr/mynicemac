@@ -351,6 +351,7 @@ struct SettingsView: View {
         case .keySounds: KeySoundSettings()
         case .batteryCare: BatteryCareSettings()
         case .edgeRail: EdgeRailSettings()
+        case .layout: LayoutSettings()
         case .energy: EnergySettings()
         case .monitor: MonitorSettings()
         case .displays: DisplaySettings()
