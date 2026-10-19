@@ -131,6 +131,17 @@ final class RingStore: ObservableObject {
         case .focus:
             let notch = NotchService.shared
             if let ends = notch.focus.endsAt, ends > Date() { notch.stopFocus() } else { notch.startFocus() }
+        case .clock, .date, .nextEvent:
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Calendar.app"))
+        case .weather:
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Weather.app"))
+        case .devices:
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings")!)
+        case .uptime:
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
+        case .clipboard: ClipboardHistoryService.shared.showHistoryWindow()
+        case .shelf: ShelfService.shared.summon()
+        case .recording: ScreenRecorderService.shared.toggle()
         default: break
         }
         update()
@@ -154,6 +165,8 @@ final class RingStore: ObservableObject {
     private func readSlow(_ wanted: Set<RingGauge>) {
         slowReadAt = Date()
         let wantsCodex = wanted.contains(.codex), wantsDisk = wanted.contains(.disk)
+        if wanted.contains(.weather) { NotchWeather.shared.refreshIfStale() }
+        if wanted.contains(.nextEvent) { NotchService.shared.refreshEvents() }
         guard wantsCodex || wantsDisk else { return }
         Task.detached(priority: .utility) {
             let limits = wantsCodex ? NotchDeveloper.latestCodexLimits() : nil
@@ -297,6 +310,81 @@ final class RingStore: ObservableObject {
                                                                .init(label: "Sessions today", value: "\(focus.sessionsToday)")])
         case .display, .mixer, .utilities, .controls, .toggles, .nexwall:
             return RingReading(fraction: nil, headline: gauge.title, short: "", rows: [.init(label: "Click to open", value: "")])
+        case .clock:
+            // The hand of a 12-hour dial.
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
+            let fraction = (Double((parts.hour ?? 0) % 12) + Double(parts.minute ?? 0) / 60) / 12
+            return RingReading(fraction: fraction, headline: now.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                               short: now.formatted(.dateTime.hour().minute()),
+                               rows: [.init(label: "Time", value: now.formatted(.dateTime.hour().minute().second()))])
+        case .date:
+            let calendar = Calendar.current
+            let days = Double(calendar.range(of: .day, in: .month, for: now)?.count ?? 30)
+            let day = calendar.component(.day, from: now)
+            return RingReading(fraction: Double(day) / days, headline: now.formatted(.dateTime.weekday(.wide)),
+                               short: now.formatted(.dateTime.day().month(.abbreviated)),
+                               rows: [.init(label: now.formatted(.dateTime.day().month(.wide).year()), value: ""),
+                                      .init(label: "Week", value: "\(calendar.component(.weekOfYear, from: now))")])
+        case .nextEvent:
+            guard let event = NotchService.shared.events.first(where: { $0.endDate > now }) else {
+                return RingReading(fraction: nil, headline: "Next event", short: "–",
+                                   rows: [.init(label: "Nothing in the next two days", value: "")])
+            }
+            let until = event.startDate.timeIntervalSince(now)
+            // Fills over the last hour before it starts.
+            let fraction = until <= 0 ? 1 : RingReading.clamp(1 - until / 3600)
+            return RingReading(fraction: fraction, headline: event.title ?? "Event",
+                               short: until <= 0 ? "Now" : Self.minutes(until),
+                               rows: [.init(label: event.startDate.formatted(.dateTime.weekday().hour().minute()),
+                                            value: event.location ?? "")])
+        case .weather:
+            let weather = NotchWeather.shared
+            guard let reading = weather.reading else {
+                return RingReading(fraction: nil, headline: "Weather", short: "–",
+                                   rows: [.init(label: weather.status ?? "Loading", value: "")])
+            }
+            let look = NotchWeather.describe(reading.code, isDay: reading.isDay)
+            let span = max(1, reading.high - reading.low)
+            return RingReading(fraction: RingReading.clamp((reading.temperature - reading.low) / span), headline: reading.place,
+                               short: "\(Int(reading.temperature.rounded()))°", rows: [
+                .init(label: look.text, value: "\(Int(reading.temperature.rounded()))°"),
+                .init(label: "High and low", value: "\(Int(reading.high.rounded()))° / \(Int(reading.low.rounded()))°"),
+                .init(label: "Humidity", value: "\(Int(reading.humidity.rounded()))%"),
+            ])
+        case .devices:
+            let devices = snapshot.peripheralBatteries
+            guard let lowest = devices.min(by: { $0.percent < $1.percent }) else {
+                return RingReading(fraction: nil, headline: "Devices", short: "–",
+                                   rows: [.init(label: "No device reporting its battery", value: "")])
+            }
+            return RingReading(fraction: Double(lowest.percent) / 100, headline: "Devices",
+                               rows: devices.map { .init(label: $0.name, value: "\($0.percent)%", fraction: Double($0.percent) / 100) })
+        case .uptime:
+            let up = ProcessInfo.processInfo.systemUptime
+            let days = Int(up / 86_400), hours = Int(up.truncatingRemainder(dividingBy: 86_400) / 3600)
+            // A week of uptime fills the ring: time to restart.
+            return RingReading(fraction: RingReading.clamp(up / (7 * 86_400)), headline: "Uptime",
+                               short: days > 0 ? "\(days)d" : "\(hours)h",
+                               rows: [.init(label: "Up for", value: Self.duration(up))])
+        case .clipboard:
+            let entries = ClipboardHistoryService.shared.entries
+            return RingReading(fraction: nil, headline: "Clipboard", short: "\(entries.count)",
+                               rows: entries.prefix(3).map { .init(label: $0.preview, value: "") }
+                                   .ifEmpty([.init(label: "Nothing copied yet", value: "")]))
+        case .shelf:
+            let items = ShelfService.shared.items
+            return RingReading(fraction: nil, headline: "Shelf", short: "\(items.count)",
+                               rows: [.init(label: items.isEmpty ? "Drop files on the notch to keep them here"
+                                                                 : "\(items.count) waiting", value: "")])
+        case .recording:
+            let recorder = ScreenRecorderService.shared
+            guard recorder.isRecording else {
+                return RingReading(fraction: 0, headline: "Screen recording", short: "Off",
+                                   rows: [.init(label: "Click to record", value: "")])
+            }
+            let seconds = TimeInterval(recorder.elapsedSeconds)
+            return RingReading(fraction: 1, headline: "Recording", short: Self.clock(seconds),
+                               rows: [.init(label: "Click to stop", value: Self.clock(seconds))])
         }
     }
 
@@ -372,4 +460,8 @@ final class RingStore: ObservableObject {
             .focus: RingReading(fraction: 0.6, headline: "Focus timer", short: "14:58"),
         ]
     }
+}
+
+private extension Array {
+    func ifEmpty(_ fallback: [Element]) -> [Element] { isEmpty ? fallback : self }
 }

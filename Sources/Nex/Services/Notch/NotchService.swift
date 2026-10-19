@@ -541,7 +541,7 @@ final class NotchService: ObservableObject {
         }
     }
 
-    private func refreshEvents() {
+    func refreshEvents() {
         calendarAccess = EKEventStore.authorizationStatus(for: .event)
         guard calendarAccess == .fullAccess else {
             events = []

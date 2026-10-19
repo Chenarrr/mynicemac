@@ -12,6 +12,8 @@ enum RingGauge: String, CaseIterable, Identifiable {
     case volume, keepAwake, media, focus
     // Shortcuts into the menu panel
     case display, mixer, utilities, controls, toggles, nexwall
+    // Everyday
+    case clock, date, nextEvent, weather, devices, uptime, clipboard, shelf, recording
 
     var id: String { rawValue }
 
@@ -37,6 +39,15 @@ enum RingGauge: String, CaseIterable, Identifiable {
         case .controls: "Controls"
         case .toggles: "Quick toggles"
         case .nexwall: "Nexwall"
+        case .clock: "Clock"
+        case .date: "Date"
+        case .nextEvent: "Next event"
+        case .weather: "Weather"
+        case .devices: "AirPods and devices"
+        case .uptime: "Uptime"
+        case .clipboard: "Clipboard"
+        case .shelf: "Shelf"
+        case .recording: "Screen recording"
         }
     }
 
@@ -62,6 +73,15 @@ enum RingGauge: String, CaseIterable, Identifiable {
         case .controls: "switch.2"
         case .toggles: "togglepower"
         case .nexwall: "play.rectangle.on.rectangle.fill"
+        case .clock: "clock"
+        case .date: "calendar"
+        case .nextEvent: "calendar.badge.clock"
+        case .weather: "cloud.sun.fill"
+        case .devices: "airpodspro"
+        case .uptime: "power"
+        case .clipboard: "doc.on.clipboard"
+        case .shelf: "tray.full"
+        case .recording: "record.circle"
         }
     }
 
@@ -90,7 +110,7 @@ enum RingGauge: String, CaseIterable, Identifiable {
 
     var needsSystemMonitor: Bool {
         switch self {
-        case .cpu, .gpu, .memory, .battery, .network, .cpuTemp, .fan: true
+        case .cpu, .gpu, .memory, .battery, .network, .cpuTemp, .fan, .devices: true
         default: false
         }
     }
@@ -99,7 +119,7 @@ enum RingGauge: String, CaseIterable, Identifiable {
     var toneRule: NexTone.Rule {
         switch self {
         case .claude, .codex, .cpu, .gpu, .memory, .disk, .cpuTemp, .fan: .high
-        case .battery: .low
+        case .battery, .devices: .low
         default: .none
         }
     }
@@ -122,6 +142,12 @@ enum RingGauge: String, CaseIterable, Identifiable {
         case .media: 0xEC4899
         case .focus: 0x84CC16
         case .display, .mixer, .utilities, .controls, .toggles, .nexwall: 0x7C5CFF
+        case .clock, .date, .uptime: 0xE5E7EB
+        case .nextEvent: 0xF43F5E
+        case .weather: 0x38BDF8
+        case .devices: 0x10B981
+        case .clipboard, .shelf: 0xA3A3A3
+        case .recording: 0xEF4444
         }
     }
 
