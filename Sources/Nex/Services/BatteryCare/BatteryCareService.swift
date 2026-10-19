@@ -148,6 +148,10 @@ final class BatteryCareService: ObservableObject {
             return
         }
         self.reading = reading
+        let defaults = UserDefaults.standard
+        defaults.set(BatteryHistory.appending(reading.percent, at: Date().timeIntervalSince1970,
+                                              to: defaults.string(forKey: DefaultsKey.batteryCareHistory)),
+                     forKey: DefaultsKey.batteryCareHistory)
         var policy = self.policy
         if policy.topUp, reading.percent >= 100 {
             UserDefaults.standard.set(false, forKey: DefaultsKey.batteryCareTopUp)

@@ -1840,6 +1840,10 @@ struct MetricsTests {
             runningAppsEnabled: true,
             selectedAppsRunning: false
         ).isEmpty, "running-apps stays off when none of the selected apps are open")
+        let week = BatteryHistory.appending(80, at: 10_000_000, to: "1:50,9999700:79")
+        expect(week == "9999700:79", "a reading within ten minutes of the last is skipped and week-old ones drop")
+        expect(BatteryHistory.appending(81, at: 10_000_000, to: "9999000:79") == "9999000:79,10000000:81",
+               "a reading ten minutes on is kept")
         expect(KeepAwakeAutomationSupport.hasDownloadInProgress(fileNames: ["a.zip", "b.dmg.crdownload"]),
                "a browser's partial file means a download is running")
         expect(!KeepAwakeAutomationSupport.hasDownloadInProgress(fileNames: ["a.zip", "notes.txt", "partial.pdf"]),

@@ -439,6 +439,7 @@ enum DefaultsKey {
     static let batteryCareStopWhenSleeping = "batteryCareStopWhenSleeping"
     static let batteryCareMenuBar = "batteryCareMenuBar"
     static let batteryCareSetupVersion = "batteryCareSetupVersion"
+    static let batteryCareHistory = "batteryCareHistory"     // "unixTime:percent,..." the last seven days, every ten minutes
     static let claudeAccounts = "claudeAccounts"
     static let claudeRefreshInterval = "claudeRefreshInterval"
     static let claudeMenuBarEnabled = "claudeMenuBarEnabled"

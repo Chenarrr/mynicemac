@@ -102,3 +102,32 @@ enum BatteryCareDecision {
         return reading.isCharging ? "Charging to \(policy.limit)%" : "Plugged in"
     }
 }
+
+/// The charge over the last seven days, one sample every ten minutes at
+/// most, kept as "unixTime:percent" pairs: about a thousand numbers, so a
+/// plain string in the preferences holds it.
+enum BatteryHistory {
+    static let window: TimeInterval = 7 * 86_400
+    static let spacing: TimeInterval = 600
+
+    static func decode(_ raw: String?) -> [(time: TimeInterval, percent: Int)] {
+        (raw ?? "").split(separator: ",").compactMap { pair in
+            let parts = pair.split(separator: ":")
+            guard parts.count == 2, let time = TimeInterval(parts[0]), let percent = Int(parts[1]) else { return nil }
+            return (time, percent)
+        }
+    }
+
+    /// The history with this reading added, if the last one is old enough,
+    /// and anything older than the window dropped.
+    static func appending(_ percent: Int, at now: TimeInterval, to raw: String?) -> String {
+        var samples = decode(raw).filter { now - $0.time <= window }
+        if let last = samples.last, now - last.time < spacing { return encode(samples) }
+        samples.append((now, min(100, max(0, percent))))
+        return encode(samples)
+    }
+
+    static func encode(_ samples: [(time: TimeInterval, percent: Int)]) -> String {
+        samples.map { "\(Int($0.time)):\($0.percent)" }.joined(separator: ",")
+    }
+}

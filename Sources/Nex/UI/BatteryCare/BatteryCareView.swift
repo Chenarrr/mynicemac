@@ -16,6 +16,7 @@ struct BatteryCareView: View {
     @AppStorage(DefaultsKey.batteryCareLED) private var led = "system"
     @AppStorage(DefaultsKey.batteryCareStopWhenSleeping) private var stopWhenSleeping = false
     @AppStorage(DefaultsKey.batteryCareMenuBar) private var menuBar = false
+    @AppStorage(DefaultsKey.batteryCareHistory) private var historyRaw = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -28,6 +29,7 @@ struct BatteryCareView: View {
             calibrationCard
             moreOptions
             details
+            history
         }
         .animation(appearance.motion.spring, value: care.reading)
         .animation(appearance.motion.spring, value: care.isInstalled)
@@ -217,6 +219,39 @@ struct BatteryCareView: View {
             detail("Cycles", care.reading?.cycles.map(String.init) ?? "–", "arrow.triangle.2.circlepath")
             detail("Temperature", care.reading?.temperature.map { "\(Int($0.rounded()))°C" } ?? "–", "thermometer.medium")
             detail("Power", care.reading?.watts.map { "\(Int($0.rounded())) W" } ?? "–", "bolt.fill")
+        }
+    }
+
+    /// The charge over the last week, with the limit as a faint line, so
+    /// it shows how the limit is being kept.
+    @ViewBuilder
+    private var history: some View {
+        let samples = BatteryHistory.decode(historyRaw)
+        if samples.count >= 2 {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("Last 7 days").font(.nex(size: 12, weight: .semibold))
+                    Spacer()
+                    Text("\(samples.map(\.percent).min() ?? 0)–\(samples.map(\.percent).max() ?? 0)%")
+                        .font(.nex(size: 11).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                ZStack(alignment: .top) {
+                    Sparkline(values: samples.map { Double($0.percent) }, color: .primary, maxValue: 100, fillOpacity: 0.08)
+                    if enabled {
+                        GeometryReader { proxy in
+                            Rectangle()
+                                .fill(Color.primary.opacity(0.25))
+                                .frame(height: 1)
+                                .offset(y: proxy.size.height * (1 - CGFloat(limit) / 100))
+                        }
+                    }
+                }
+                .frame(height: 54)
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
+                .fill(Color.primary.opacity(0.045)))
         }
     }
 
