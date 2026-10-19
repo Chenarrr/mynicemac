@@ -962,56 +962,107 @@ private struct NotchFocusMini: View {
 private struct NotchFocusModule: View {
     @EnvironmentObject private var notch: NotchService
 
+    private var running: Bool { notch.focus.endsAt.map { $0 > Date() } ?? false }
+
     var body: some View {
         HStack(spacing: 10) {
             NotchCard {
-                HStack(spacing: 18) {
+                HStack(spacing: 22) {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let total = Double(notch.focus.minutes * 60)
                         let left = notch.focus.endsAt.map { max(0, $0.timeIntervalSince(context.date)) } ?? total
                         ZStack {
-                            Circle().stroke(.white.opacity(0.1), lineWidth: 8)
+                            Circle().stroke(.white.opacity(0.08), lineWidth: 9)
                             Circle().trim(from: 0, to: total > 0 ? left / total : 0)
-                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                                .stroke(Theme.accent.gradient, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
+                                .shadow(color: Theme.accent.opacity(running ? 0.6 : 0.25), radius: running ? 8 : 4)
                                 .animation(.linear(duration: 1), value: left)
-                            Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
-                                .font(.system(size: 20, weight: .bold).monospacedDigit())
-                        }
-                        .frame(width: 104, height: 104)
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 6) {
-                            ForEach([15, 25, 50], id: \.self) { minutes in
-                                Button("\(minutes)m") { notch.startFocus(minutes: minutes) }
-                                    .buttonStyle(.bordered)
-                                    .tint(notch.focus.minutes == minutes ? Theme.accent : .gray)
+                            VStack(spacing: 2) {
+                                Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
+                                    .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                                    .contentTransition(.numericText(countsDown: true))
+                                Text(running ? "focusing" : "ready")
+                                    .font(.system(size: 10, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.45))
                             }
                         }
-                        if notch.focus.endsAt != nil {
-                            Button("Stop session") { notch.stopFocus() }.buttonStyle(.bordered)
-                        } else {
-                            Button("Start focus") { notch.startFocus() }.buttonStyle(.borderedProminent)
+                        .frame(width: 112, height: 112)
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 6) {
+                            ForEach([15, 25, 50], id: \.self) { minutes in
+                                NotchChip(title: "\(minutes)m", selected: notch.focus.minutes == minutes) {
+                                    notch.startFocus(minutes: minutes)
+                                }
+                            }
+                        }
+                        NotchChip(title: running ? "Stop session" : "Start focus",
+                                  symbol: running ? "stop.fill" : "play.fill",
+                                  prominent: !running) {
+                            running ? notch.stopFocus() : notch.startFocus()
                         }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             NotchCard {
-                VStack(alignment: .leading, spacing: 8) {
-                    stat("flame.fill", "\(notch.focus.streak) day streak")
-                    stat("checkmark.circle.fill", "\(notch.focus.sessionsToday) sessions today")
-                    stat("clock.fill", "\(notch.focus.sessionsToday * notch.focus.minutes) min focused")
+                VStack(alignment: .leading, spacing: 10) {
+                    stat("flame.fill", notch.focus.streak, "day streak", .orange)
+                    stat("checkmark.circle.fill", notch.focus.sessionsToday, "sessions today", .green)
+                    stat("clock.fill", notch.focus.sessionsToday * notch.focus.minutes, "min focused", Theme.accent)
                 }
+                .frame(maxHeight: .infinity, alignment: .center)
             }
             .frame(width: 180)
         }
     }
 
-    private func stat(_ symbol: String, _ text: String) -> some View {
-        Label(text, systemImage: symbol)
-            .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(.white.opacity(0.8))
+    private func stat(_ symbol: String, _ value: Int, _ caption: String, _ tint: Color) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 18)
+            Text("\(value)")
+                .font(.system(size: 17, weight: .bold, design: .rounded).monospacedDigit())
+                .contentTransition(.numericText())
+            Text(caption)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.white.opacity(0.55))
+        }
+    }
+}
+
+/// A capsule button for the notch's dark ground: quiet by default, the
+/// accent when selected or prominent.
+struct NotchChip: View {
+    let title: String
+    var symbol: String?
+    var selected = false
+    var prominent = false
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 10, weight: .bold)) }
+                Text(title).font(.system(size: 12, weight: .semibold))
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 28)
+            .foregroundStyle(prominent || selected ? .white : .white.opacity(0.8))
+            .background {
+                Capsule().fill(prominent ? AnyShapeStyle(Theme.accent.gradient)
+                               : selected ? AnyShapeStyle(Theme.accent.opacity(0.35))
+                               : AnyShapeStyle(Color.white.opacity(hovering ? 0.16 : 0.1)))
+            }
+            .overlay(Capsule().strokeBorder(.white.opacity(prominent ? 0.25 : 0.06), lineWidth: 0.5))
+        }
+        .buttonStyle(.nexPress)
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
     }
 }
 
