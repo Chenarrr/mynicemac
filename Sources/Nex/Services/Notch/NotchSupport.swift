@@ -90,6 +90,53 @@ enum NotchBackground: String, CaseIterable, Identifiable {
     var title: String { self == .glass ? "Liquid Glass" : "Solid" }
 }
 
+/// What the closed notch shows on each side of the camera for an activity,
+/// and what a click on it does. Raw values are stored.
+enum NotchFocusLeft: String, CaseIterable, Identifiable {
+    case ring, icon, none
+    var id: String { rawValue }
+    var title: String { self == .ring ? "Ring" : self == .icon ? "Icon" : "Nothing" }
+}
+
+enum NotchFocusRight: String, CaseIterable, Identifiable {
+    case time, none
+    var id: String { rawValue }
+    var title: String { self == .time ? "Time left" : "Nothing" }
+}
+
+enum NotchMusicLeft: String, CaseIterable, Identifiable {
+    case artwork, icon, none
+    var id: String { rawValue }
+    var title: String { self == .artwork ? "Artwork" : self == .icon ? "Icon" : "Nothing" }
+}
+
+enum NotchMusicRight: String, CaseIterable, Identifiable {
+    case waveform, title, none
+    var id: String { rawValue }
+    var title: String { self == .waveform ? "Waveform" : self == .title ? "Song" : "Nothing" }
+}
+
+enum NotchActivityKind { case hud, focus, music }
+
+/// Which activity the closed notch shows when both run.
+enum NotchActivityFirst: String, CaseIterable, Identifiable {
+    case focus, music
+    var id: String { rawValue }
+    var title: String { self == .focus ? "Focus timer" : "Music" }
+}
+
+enum NotchClosedClick: String, CaseIterable, Identifiable {
+    case open, playPause, focus
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .open: "Open the notch"
+        case .playPause: "Play or pause"
+        case .focus: "Start or stop focus"
+        }
+    }
+}
+
 /// Which display carries the notch.
 enum NotchScreenChoice: String, CaseIterable, Identifiable {
     case builtIn, main, cursor

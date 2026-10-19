@@ -372,6 +372,12 @@ enum DefaultsKey {
     static let notchShowGear = "notchShowGear"
     static let notchShadow = "notchShadow"
     static let notchFocusActivity = "notchFocusActivity"
+    static let notchFocusLeft = "notchFocusLeft"              // NotchFocusLeft raw value
+    static let notchFocusRight = "notchFocusRight"            // NotchFocusRight raw value
+    static let notchMusicLeft = "notchMusicLeft"              // NotchMusicLeft raw value
+    static let notchMusicRight = "notchMusicRight"            // NotchMusicRight raw value
+    static let notchActivityFirst = "notchActivityFirst"      // NotchActivityFirst raw value
+    static let notchClosedClick = "notchClosedClick"          // NotchClosedClick raw value
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
     static let multiOutputDevices = "multiOutputDevices"
@@ -1526,6 +1532,12 @@ enum Defaults {
         DefaultsKey.notchShowGear: true,
         DefaultsKey.notchShadow: true,
         DefaultsKey.notchFocusActivity: true,
+        DefaultsKey.notchFocusLeft: "ring",
+        DefaultsKey.notchFocusRight: "time",
+        DefaultsKey.notchMusicLeft: "artwork",
+        DefaultsKey.notchMusicRight: "waveform",
+        DefaultsKey.notchActivityFirst: "focus",
+        DefaultsKey.notchClosedClick: "open",
         DefaultsKey.windowStyle: "glow",
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,

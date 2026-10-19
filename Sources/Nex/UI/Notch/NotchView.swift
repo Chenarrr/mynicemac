@@ -148,76 +148,129 @@ private struct NotchActivityView: View {
         .padding(.horizontal, 2)
     }
 
+    @AppStorage(DefaultsKey.notchFocusLeft) private var focusLeft = NotchFocusLeft.ring.rawValue
+    @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
+    @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
+    @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
+    @AppStorage(DefaultsKey.notchActivityFirst) private var activityFirst = NotchActivityFirst.focus.rawValue
+
     @ViewBuilder
     private var leading: some View {
-        if let hud = notch.hud {
-            Image(systemName: hud.symbol)
-                .font(.nex(size: 13, weight: .semibold))
-                .foregroundStyle(hudTint(hud))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, 10)
-        } else if let endsAt = notch.focus.endsAt, notch.showsFocusActivity {
-            // The session draining away, at a glance.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let total = Double(max(1, notch.focus.minutes * 60))
-                let left = max(0, endsAt.timeIntervalSince(context.date))
-                ZStack {
-                    Circle().stroke(.white.opacity(0.15), lineWidth: 2.5)
-                    Circle().trim(from: 0, to: left / total)
-                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .animation(.linear(duration: 1), value: left)
-                }
-                .frame(width: 15, height: 15)
+        switch notch.closedActivity {
+        case .hud:
+            if let hud = notch.hud {
+                Image(systemName: hud.symbol)
+                    .font(.nex(size: 13, weight: .semibold))
+                    .foregroundStyle(hudTint(hud))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 10)
             }
-        } else if let artwork = notch.artwork {
-            Image(nsImage: artwork)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 20, height: 20)
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                .overlay(NexRimLight(shape: RoundedRectangle(cornerRadius: 5, style: .continuous), strength: 0.7))
-        } else {
-            Image(systemName: "music.note")
-                .font(.nex(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
+        case .focus:
+            if let endsAt = notch.focus.endsAt {
+                switch NotchFocusLeft(rawValue: focusLeft) ?? .ring {
+                case .ring:
+                    // The session draining away, at a glance.
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let total = Double(max(1, notch.focus.minutes * 60))
+                        let left = max(0, endsAt.timeIntervalSince(context.date))
+                        ZStack {
+                            Circle().stroke(.white.opacity(0.15), lineWidth: 2.5)
+                            Circle().trim(from: 0, to: left / total)
+                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                            Image(systemName: "timer").font(.system(size: 7, weight: .bold))
+                        }
+                        .frame(width: 16, height: 16)
+                    }
+                case .icon:
+                    Image(systemName: "timer").font(.nex(size: 13, weight: .semibold)).foregroundStyle(Theme.accent)
+                case .none:
+                    EmptyView()
+                }
+            }
+        case .music:
+            switch NotchMusicLeft(rawValue: musicLeft) ?? .artwork {
+            case .artwork:
+                if let artwork = notch.artwork {
+                    Image(nsImage: artwork)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 20, height: 20)
+                        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                } else {
+                    musicIcon
+                }
+            case .icon:
+                musicIcon
+            case .none:
+                EmptyView()
+            }
+        case nil:
+            EmptyView()
         }
+    }
+
+    private var musicIcon: some View {
+        Image(systemName: "music.note")
+            .font(.nex(size: 12, weight: .semibold))
+            .foregroundStyle(.white)
     }
 
     @ViewBuilder
     private var trailing: some View {
-        if let hud = notch.hud, let until = hud.until {
-            Text(timerInterval: Date()...max(Date(), until), countsDown: true)
-                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(Theme.accent)
-                .lineLimit(1)
-        } else if let hud = notch.hud, let text = hud.text {
-            Text(text)
-                .font(.nex(size: 11, weight: .semibold))
-                .foregroundStyle(hudTint(hud))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        } else if let hud = notch.hud {
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.18))
-                    Capsule().fill(hud.muted ? Color.white.opacity(0.35) : Theme.accent)
-                        .frame(width: max(4, geometry.size.width * min(1, max(0, hud.level))))
+        switch notch.closedActivity {
+        case .hud:
+            if let hud = notch.hud {
+                if let until = hud.until {
+                    Text(timerInterval: Date()...max(Date(), until), countsDown: true)
+                        .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                } else if let text = hud.text {
+                    Text(text)
+                        .font(.nex(size: 11, weight: .semibold))
+                        .foregroundStyle(hudTint(hud))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(.white.opacity(0.18))
+                            Capsule().fill(hud.muted ? Color.white.opacity(0.35) : Color.white)
+                                .frame(width: max(4, geometry.size.width * min(1, max(0, hud.level))))
+                        }
+                    }
+                    .frame(height: 5)
+                    .padding(.horizontal, 8)
+                    .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
                 }
             }
-            .frame(height: 5)
-            .padding(.horizontal, 8)
-            .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
-        } else if let endsAt = notch.focus.endsAt, notch.showsFocusActivity {
-            Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
-                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(Theme.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        } else {
-            NotchWaveform(playing: notch.isPlaying)
-                .frame(width: 18, height: 12)
+        case .focus:
+            if let endsAt = notch.focus.endsAt, NotchFocusRight(rawValue: focusRight) ?? .time == .time {
+                Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
+                    .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        case .music:
+            switch NotchMusicRight(rawValue: musicRight) ?? .waveform {
+            case .waveform:
+                NotchWaveform(playing: notch.isPlaying)
+                    .frame(width: 18, height: 12)
+            case .title:
+                Text(notch.nowPlaying?.title ?? "")
+                    .font(.nex(size: 10, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .padding(.horizontal, 4)
+            case .none:
+                EmptyView()
+            }
+        case nil:
+            EmptyView()
         }
     }
 }

@@ -89,9 +89,34 @@ final class NotchService: ObservableObject {
         UserDefaults.standard.bool(forKey: DefaultsKey.notchMusicActivity)
     }
 
+    private var focusRunning: Bool { showsFocusActivity && (focus.endsAt.map { $0 > Date() } ?? false) }
+    private var musicRunning: Bool { showsMusicActivity && isPlaying && nowPlaying != nil }
+
+    /// The activity the closed notch shows, after the person's choice of
+    /// which one wins when both run. A level change always wins.
+    var closedActivity: NotchActivityKind? {
+        if hud != nil { return .hud }
+        let first = NotchActivityFirst(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchActivityFirst) ?? "") ?? .focus
+        switch (focusRunning, musicRunning) {
+        case (true, true): return first == .focus ? .focus : .music
+        case (true, false): return .focus
+        case (false, true): return .music
+        default: return nil
+        }
+    }
+
+    /// A click on the closed notch, as the person set it.
+    func closedClick() {
+        switch NotchClosedClick(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchClosedClick) ?? "") ?? .open {
+        case .open: expand()
+        case .playPause: media(.playPause)
+        case .focus: focusRunning ? stopFocus() : startFocus()
+        }
+    }
+
     /// The closed notch only grows for an activity when there is one.
     var hasLiveActivity: Bool {
-        hud != nil || (showsMusicActivity && isPlaying && nowPlaying != nil) || (showsFocusActivity && focus.endsAt != nil)
+        closedActivity != nil
     }
 
     /// How far each side of the closed notch reaches out.
@@ -146,7 +171,7 @@ final class NotchService: ObservableObject {
             self.hoverBegan()
         }
         hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
-        hit.hitView.onClick = { [weak self] in self?.expand() }
+        hit.hitView.onClick = { [weak self] in self?.closedClick() }
         hit.hitView.onDragEnter = { [weak self] in
             guard let self else { return }
             self.isDropTargeted = true
@@ -303,7 +328,7 @@ final class NotchService: ObservableObject {
             hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
             hit.hitView.onClick = { [weak self] in
                 self?.moveFor(screen)
-                self?.expand()
+                self?.closedClick()
             }
             hit.setFrame(CGRect(x: geometry.notchRect.minX - 6, y: geometry.notchRect.minY - 4,
                                 width: geometry.notchRect.width + 12, height: geometry.notchRect.height + 4),

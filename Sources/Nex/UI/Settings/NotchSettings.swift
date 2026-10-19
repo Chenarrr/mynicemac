@@ -5,6 +5,12 @@ import SwiftUI
 ///
 /// ponytail: English only, like the rest of what this fork adds.
 struct NotchSettings: View {
+    @AppStorage(DefaultsKey.notchFocusLeft) private var focusLeft = NotchFocusLeft.ring.rawValue
+    @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
+    @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
+    @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
+    @AppStorage(DefaultsKey.notchActivityFirst) private var activityFirst = NotchActivityFirst.focus.rawValue
+    @AppStorage(DefaultsKey.notchClosedClick) private var closedClick = NotchClosedClick.open.rawValue
     @AppStorage(DefaultsKey.notchEnabled) private var enabled = true
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
@@ -180,6 +186,7 @@ struct NotchSettings: View {
         }
     }
 
+    @ViewBuilder
     private var liveActivitiesGroup: some View {
         NexSettingsGroup("Live activities") {
             NexToggleRow(title: "Music", icon: "waveform",
@@ -194,6 +201,31 @@ struct NotchSettings: View {
             NexToggleRow(title: "Focus timer", icon: "timer",
                          subtitle: "The time left shows beside the camera while a session runs",
                          isOn: $focusActivity)
+        }
+        NexSettingsGroup("Closed notch") {
+            NexSettingsNote("What sits left and right of the camera while the notch is closed.")
+            NexSettingsRow("Focus, left", icon: "timer") {
+                NexSegmented(options: NotchFocusLeft.allCases.map { ($0.rawValue, $0.title) }, selection: $focusLeft)
+            }
+            NexSettingsRow("Focus, right", icon: "timer") {
+                NexSegmented(options: NotchFocusRight.allCases.map { ($0.rawValue, $0.title) }, selection: $focusRight)
+            }
+            NexSettingsRow("Music, left", icon: "music.note") {
+                NexSegmented(options: NotchMusicLeft.allCases.map { ($0.rawValue, $0.title) }, selection: $musicLeft)
+            }
+            NexSettingsRow("Music, right", icon: "music.note") {
+                NexSegmented(options: NotchMusicRight.allCases.map { ($0.rawValue, $0.title) }, selection: $musicRight)
+            }
+            NexSettingsRow("When both run", icon: "square.stack", subtitle: "Volume and brightness always show first") {
+                NexSegmented(options: NotchActivityFirst.allCases.map { ($0.rawValue, $0.title) }, selection: $activityFirst)
+            }
+            NexSettingsRow("Click", icon: "cursorarrow.click", subtitle: "What a click on the closed notch does") {
+                Picker("", selection: $closedClick) {
+                    ForEach(NotchClosedClick.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .labelsHidden()
+                .frame(width: 190)
+            }
         }
     }
 
