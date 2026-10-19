@@ -72,6 +72,19 @@ final class QuickSwitchService: ObservableObject {
         UserDefaults.standard.dictionary(forKey: DefaultsKey.quickSwitchLetters) as? [String: String] ?? [:]
     }
 
+    /// Pins a letter to an app, or clears its pin with nil.
+    func pin(_ candidate: Candidate, letter: String?) {
+        guard let id = candidate.bundleID else { return }
+        var pins = letters
+        pins[id] = letter?.lowercased()
+        UserDefaults.standard.set(pins, forKey: DefaultsKey.quickSwitchLetters)
+        objectWillChange.send()
+    }
+
+    func isPinned(_ candidate: Candidate) -> Bool {
+        candidate.bundleID.map { letters[$0] != nil } ?? false
+    }
+
     /// The letter on an app's badge: the one pinned to it, else its first.
     func badge(for candidate: Candidate) -> String {
         (candidate.bundleID.flatMap { letters[$0] } ?? String(candidate.name.prefix(1))).uppercased()

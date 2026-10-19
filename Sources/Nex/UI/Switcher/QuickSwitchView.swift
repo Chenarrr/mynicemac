@@ -232,6 +232,7 @@ struct QuickSwitchView: View {
                 }
                 .buttonStyle(.nexPress)
                 .help(candidate.name)
+                .contextMenu { pinMenu(candidate) }
                 .offset(x: cos(angle.radians) * radius, y: sin(angle.radians) * radius)
                 .onHover { if $0 { service.hovered = index; service.selection = index } }
             }
@@ -252,6 +253,19 @@ struct QuickSwitchView: View {
             }
         }
         .frame(width: radius * 2 + 100, height: radius * 2 + 100)
+    }
+
+    /// Right-click an app to give it its own letter.
+    @ViewBuilder
+    private func pinMenu(_ candidate: QuickSwitchService.Candidate) -> some View {
+        Menu("Pin to letter") {
+            ForEach(Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ").map(String.init), id: \.self) { letter in
+                Button(letter) { service.pin(candidate, letter: letter) }
+            }
+        }
+        if service.isPinned(candidate) {
+            Button("Unpin") { service.pin(candidate, letter: nil) }
+        }
     }
 
     /// The letter that picks this app, on a small dark disc.
