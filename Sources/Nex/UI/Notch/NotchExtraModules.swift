@@ -108,14 +108,19 @@ struct NotchWeatherModule: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            } else if let status = weather.status {
+                NexEmptyState(symbol: "cloud.sun", message: status, actionTitle: "Try again") { weather.refresh() }
             } else {
-                VStack(spacing: 6) {
-                    Image(systemName: "cloud.sun").font(.nex(size: 22)).foregroundStyle(.white.opacity(0.4))
-                    Text(weather.status ?? "Loading weather…")
-                        .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.55))
-                        .multilineTextAlignment(.center)
+                // The card's own shape while the first reading is on the way.
+                HStack(spacing: 14) {
+                    Image(systemName: "cloud.sun.fill").font(.system(size: compact ? 30 : 44))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("00°").font(.system(size: compact ? 24 : 34, weight: .bold))
+                        Text("Partly cloudy").font(.nex(size: 12, weight: .medium))
+                    }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .nexSkeleton(true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
         .onAppear { weather.refreshIfStale() }
