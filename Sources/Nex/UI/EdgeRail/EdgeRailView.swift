@@ -59,8 +59,12 @@ struct EdgeRailView: View {
                         if inside { rail.hover(gauge) } else if rail.hovered == gauge { rail.hover(nil) }
                     }
                     .onTapGesture { RingStore.shared.activate(gauge) }
+                    .contextMenu { EdgeRailMenu(gauge: gauge) }
             }
         }
+        .gesture(DragGesture(minimumDistance: 6)
+            .onChanged { _ in rail.drag(ended: false) }
+            .onEnded { _ in rail.drag(ended: true) })
         .padding(.vertical, 11 * scale)
         .padding(side == .right ? .leading : .trailing, 2 * scale)
         .coordinateSpace(name: "rail")
@@ -130,5 +134,43 @@ struct EdgeRailCallout: View {
         }
         .fill(Color.black)
         .frame(width: 9, height: 18)
+    }
+}
+
+/// A right-click on a ring: the quick things it can do, and the way to the
+/// rail's settings.
+struct EdgeRailMenu: View {
+    let gauge: RingGauge
+
+    var body: some View {
+        Button("Open \(gauge.title)") { RingStore.shared.activate(gauge) }
+        switch gauge {
+        case .keepAwake:
+            Divider()
+            Button("Keep awake for 1 hour") { KeepAwakeManager.shared.activate(minutes: 60) }
+            Button("Keep awake for 3 hours") { KeepAwakeManager.shared.activate(minutes: 180) }
+            Button("Keep awake until stopped") { KeepAwakeManager.shared.activate(minutes: 0) }
+        case .focus:
+            Divider()
+            ForEach([15, 25, 50], id: \.self) { minutes in
+                Button("Focus for \(minutes) minutes") { NotchService.shared.startFocus(minutes: minutes) }
+            }
+        case .media:
+            Divider()
+            Button("Previous track") { NotchService.shared.media(.previousTrack) }
+            Button("Next track") { NotchService.shared.media(.nextTrack) }
+        default:
+            EmptyView()
+        }
+        Divider()
+        Button("Arrange rings…") {
+            SettingsRouter.shared.page = .layout
+            UserDefaults.standard.set(LayoutSettings.Surface.rail.rawValue, forKey: "layoutSettingsSurface")
+            (NSApp.delegate as? AppDelegate)?.openSettingsWindow()
+        }
+        Button("Hide the rail") {
+            UserDefaults.standard.set(false, forKey: DefaultsKey.edgeRailEnabled)
+            EdgeRailService.shared.syncWithPreferences()
+        }
     }
 }
