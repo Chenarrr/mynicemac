@@ -367,6 +367,7 @@ struct RadialMenuVisualCanvas: View {
         case .windowLayout: return FeatureStrings.windowLayout(L10n.shared.language).title
         case .media: return text.kindMedia
         case .submenu: return text.kindSubmenu
+        case .nex: return "Nex"
         }
     }
 }

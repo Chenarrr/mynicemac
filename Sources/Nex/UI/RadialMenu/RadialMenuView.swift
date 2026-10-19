@@ -477,6 +477,8 @@ extension RadialMenuItem {
             }
         case .submenu:
             return text.kindSubmenu
+        case .nex:
+            return nexCommand?.title ?? "Nex"
         }
     }
 

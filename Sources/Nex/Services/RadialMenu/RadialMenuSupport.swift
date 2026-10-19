@@ -210,6 +210,8 @@ enum RadialMenuProfilePreset: String, CaseIterable, Identifiable {
 struct RadialMenuItem: Codable, Identifiable, Equatable {
     enum Kind: String, Codable, CaseIterable {
         case app, file, url, shortcut, tool, quickToggle, windowLayout, media, submenu
+        /// One of Nex's own actions; `payload` is a `NexCommand` raw value.
+        case nex
     }
 
     var id = UUID()
@@ -236,6 +238,10 @@ struct RadialMenuItem: Codable, Identifiable, Equatable {
         kind == .windowLayout ? WindowLayoutAction(rawValue: payload) : nil
     }
 
+    var nexCommand: NexCommand? {
+        kind == .nex ? NexCommand(rawValue: payload) : nil
+    }
+
     /// The symbol drawn when the user picked none. App and file items prefer
     /// their real file icons in the UI; these are the fallbacks.
     var defaultSymbolName: String {
@@ -255,6 +261,7 @@ struct RadialMenuItem: Codable, Identifiable, Equatable {
             default: return "playpause.fill"
             }
         case .submenu: return "ellipsis.circle"
+        case .nex: return nexCommand?.symbolName ?? "sparkle"
         }
     }
 
@@ -669,6 +676,7 @@ enum RadialMenuSupport {
         case .windowLayout: return item.windowLayoutAction != nil
         case .media: return item.mediaKey != nil
         case .submenu: return true
+        case .nex: return item.nexCommand != nil
         }
     }
 

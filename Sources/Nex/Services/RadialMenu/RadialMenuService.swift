@@ -695,7 +695,9 @@ final class RadialMenuService: ObservableObject {
 
     // MARK: - Actions
 
-    private func run(_ item: RadialMenuItem) {
+    /// Runs one action, from the wheel or from anywhere else that offers a
+    /// picked action (a ring's click, the closed notch).
+    func run(_ item: RadialMenuItem) {
         switch item.kind {
         case .app:
             let url = URL(fileURLWithPath: (item.payload as NSString).expandingTildeInPath)
@@ -734,6 +736,12 @@ final class RadialMenuService: ObservableObject {
             if let action = item.windowLayoutAction { run(action) }
         case .submenu:
             break
+        case .nex:
+            guard let command = item.nexCommand else { return }
+            // The wheel's beat to disappear first, as the tools have.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                MainActor.assumeIsolated { command.run() }
+            }
         }
     }
 

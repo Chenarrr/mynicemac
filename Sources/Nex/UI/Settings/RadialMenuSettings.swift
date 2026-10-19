@@ -606,6 +606,7 @@ private struct RadialItemRow: View {
         case .windowLayout: return FeatureStrings.windowLayout(L10n.shared.language).title
         case .media: return text.kindMedia
         case .submenu: return text.kindSubmenu
+        case .nex: return "Nex"
         }
     }
 
@@ -792,6 +793,7 @@ private struct RadialItemEditor: View {
                             .tag(RadialMenuItem.Kind.windowLayout)
                     }
                     Text(text.kindMedia).tag(RadialMenuItem.Kind.media)
+                    Text("Nex").tag(RadialMenuItem.Kind.nex)
                     if allowsSubmenu {
                         Text(text.kindSubmenu).tag(RadialMenuItem.Kind.submenu)
                     }
@@ -875,6 +877,7 @@ private struct RadialItemEditor: View {
             case .quickToggle: item.payload = availableQuickToggles.first?.rawValue ?? ""
             case .windowLayout: item.payload = WindowLayoutAction.leftHalf.rawValue
             case .media: item.payload = RadialMenuMediaKey.playPause.rawValue
+            case .nex: item.payload = NexCommand.keepAwake.rawValue
             default: item.payload = ""
             }
             if kind != .submenu { item.children = [] }
@@ -1000,6 +1003,12 @@ private struct RadialItemEditor: View {
             }
         case .submenu:
             EmptyView()
+        case .nex:
+            Picker("Action", selection: $item.payload) {
+                ForEach(NexCommand.allCases) { command in
+                    Label(command.title, systemImage: command.symbolName).tag(command.rawValue)
+                }
+            }
         }
     }
 
