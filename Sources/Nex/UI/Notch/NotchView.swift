@@ -152,14 +152,14 @@ private struct NotchActivityView: View {
     private var leading: some View {
         if let hud = notch.hud {
             Image(systemName: hud.symbol)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .foregroundStyle(hudTint(hud))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 10)
         } else if notch.focus.endsAt != nil, notch.showsFocusActivity {
             Image(systemName: "timer")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
         } else if let artwork = notch.artwork {
             Image(nsImage: artwork)
@@ -169,7 +169,7 @@ private struct NotchActivityView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
         } else {
             Image(systemName: "music.note")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
         }
     }
@@ -178,12 +178,12 @@ private struct NotchActivityView: View {
     private var trailing: some View {
         if let hud = notch.hud, let until = hud.until {
             Text(timerInterval: Date()...max(Date(), until), countsDown: true)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.accent)
                 .lineLimit(1)
         } else if let hud = notch.hud, let text = hud.text {
             Text(text)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(hudTint(hud))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -200,7 +200,7 @@ private struct NotchActivityView: View {
             .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
         } else if let endsAt = notch.focus.endsAt, notch.showsFocusActivity {
             Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -289,7 +289,7 @@ private struct NotchExpandedView: View {
                         }
                     } label: {
                         Image(systemName: "magnifyingglass")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.nex(size: 11, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
                     }
                     .buttonStyle(.nexPress)
@@ -302,7 +302,7 @@ private struct NotchExpandedView: View {
                         appDelegate()?.openSettingsWindow()
                     } label: {
                         Image(systemName: "gearshape.fill")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.nex(size: 11, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
                     }
                     .buttonStyle(.nexPress)
@@ -323,7 +323,7 @@ private struct NotchExpandedView: View {
                         notch.select(module)
                     } label: {
                         Image(systemName: module.symbol)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.nex(size: 11, weight: .semibold))
                             .frame(width: 26, height: 20)
                             .foregroundStyle(notch.activeModule == module ? .white : .white.opacity(0.5))
                             .background {
@@ -387,10 +387,10 @@ private struct NotchBatteryBadge: View {
         if let power = monitor.snapshot.power, power.hasBattery, let percent = power.chargePercent {
             HStack(spacing: 4) {
                 Text("\(percent)%")
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                     .contentTransition(.numericText())
                 Image(systemName: power.isCharging ? "battery.100percent.bolt" : batterySymbol(percent))
-                    .font(.system(size: 13))
+                    .font(.nex(size: 13))
                     .foregroundStyle(percent <= 20 && !power.isCharging ? .red : .white)
             }
             .foregroundStyle(.white.opacity(0.85))
@@ -457,7 +457,7 @@ private struct NotchRingsCard: View {
                     }
                 }
                 Text(caption)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
                     .contentTransition(.opacity)
@@ -483,22 +483,22 @@ private struct NotchTodosMini: View {
     var body: some View {
         NotchCard {
             VStack(alignment: .leading, spacing: 6) {
-                Label("To-dos", systemImage: "checklist").font(.system(size: 11, weight: .semibold))
+                Label("To-dos", systemImage: "checklist").font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
                 if reminders.access != .fullAccess {
                     Button("Allow Reminders") { reminders.requestAccess() }
-                        .buttonStyle(.nexPress).font(.system(size: 11)).foregroundStyle(Theme.accent)
+                        .buttonStyle(.nexPress).font(.nex(size: 11)).foregroundStyle(Theme.accent)
                 } else if reminders.items.isEmpty {
-                    Text("All done").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                    Text("All done").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.5))
                 }
                 ForEach(reminders.items.prefix(3), id: \.calendarItemIdentifier) { item in
                     HStack(spacing: 6) {
                         Button { reminders.complete(item) } label: {
-                            Image(systemName: "circle").font(.system(size: 12))
+                            Image(systemName: "circle").font(.nex(size: 12))
                                 .foregroundStyle(Color(nsColor: item.calendar.color))
                         }
                         .buttonStyle(.nexPress)
-                        Text(item.title ?? "").font(.system(size: 11, weight: .medium)).lineLimit(1)
+                        Text(item.title ?? "").font(.nex(size: 11, weight: .medium)).lineLimit(1)
                     }
                 }
             }
@@ -517,16 +517,16 @@ private struct NotchBatteryCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let power = snapshot.power, power.hasBattery, let percent = power.chargePercent {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text("\(percent)%").font(.system(size: 24, weight: .bold).monospacedDigit())
+                        Text("\(percent)%").font(.nex(size: 24, weight: .bold).monospacedDigit())
                             .contentTransition(.numericText())
                         Image(systemName: power.isCharging ? "bolt.fill" : "battery.75percent")
                             .foregroundStyle(power.isCharging ? .green : .white.opacity(0.6))
                     }
                 }
-                Text("CPU \(Int((snapshot.cpuUsage ?? 0) * 100))%").font(.system(size: 11).monospacedDigit())
+                Text("CPU \(Int((snapshot.cpuUsage ?? 0) * 100))%").font(.nex(size: 11).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.65))
                 if let used = snapshot.memoryUsed, let total = snapshot.memoryTotal, total > 0 {
-                    Text("Memory \(Int(Double(used) / Double(total) * 100))%").font(.system(size: 11).monospacedDigit())
+                    Text("Memory \(Int(Double(used) / Double(total) * 100))%").font(.nex(size: 11).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.65))
                 }
             }
@@ -565,10 +565,10 @@ private struct NotchMediaModule: View {
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "music.note")
-                        .font(.system(size: 20))
+                        .font(.nex(size: 20))
                         .foregroundStyle(.white.opacity(0.4))
                     Text("Nothing playing")
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.white.opacity(0.5))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -625,7 +625,7 @@ private struct NotchWeekCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(Date(), format: .dateTime.month(.abbreviated))
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.nex(size: 20, weight: .bold))
                     Spacer()
                 }
                 weekStrip
@@ -643,10 +643,10 @@ private struct NotchWeekCard: View {
                 let isToday = day == today
                 VStack(spacing: 2) {
                     Text(day, format: .dateTime.weekday(.narrow))
-                        .font(.system(size: 9, weight: .medium))
+                        .font(.nex(size: 9, weight: .medium))
                         .foregroundStyle(.white.opacity(0.45))
                     Text(day, format: .dateTime.day())
-                        .font(.system(size: 14, weight: isToday ? .bold : .medium).monospacedDigit())
+                        .font(.nex(size: 14, weight: isToday ? .bold : .medium).monospacedDigit())
                         .foregroundStyle(isToday ? Theme.accent : .white.opacity(0.8))
                 }
                 .frame(maxWidth: .infinity)
@@ -659,20 +659,20 @@ private struct NotchWeekCard: View {
         if notch.calendarAccess != .fullAccess {
             Button("Show events") { notch.requestCalendarAccess() }
                 .buttonStyle(.nexPress)
-                .font(.system(size: 11, weight: .medium))
+                .font(.nex(size: 11, weight: .medium))
                 .foregroundStyle(Theme.accent)
         } else if let event = notch.events.first {
             HStack(spacing: 6) {
                 Capsule().fill(Color(nsColor: event.calendar.color)).frame(width: 3, height: 22)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(event.title ?? "Event").font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                    Text(event.title ?? "Event").font(.nex(size: 11, weight: .semibold)).lineLimit(1)
                     Text(event.startDate, format: .relative(presentation: .named))
-                        .font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+                        .font(.nex(size: 10)).foregroundStyle(.white.opacity(0.55))
                 }
             }
         } else {
             Label("No more events today", systemImage: "calendar.badge.checkmark")
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.white.opacity(0.55))
         }
     }
@@ -691,24 +691,24 @@ private struct NotchCalendarModule: View {
                 if notch.calendarAccess != .fullAccess {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("See your next events here.")
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .foregroundStyle(.white.opacity(0.6))
                         Button("Allow Calendar access") { notch.requestCalendarAccess() }
                             .buttonStyle(.borderedProminent)
                     }
                 } else if notch.events.isEmpty {
                     Label("Nothing else today or tomorrow", systemImage: "sparkles")
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.white.opacity(0.6))
                 } else {
                     VStack(alignment: .leading, spacing: 7) {
                         ForEach(notch.events, id: \.eventIdentifier) { event in
                             HStack(spacing: 8) {
                                 Capsule().fill(Color(nsColor: event.calendar.color)).frame(width: 3, height: 20)
-                                Text(event.title ?? "Event").font(.system(size: 12, weight: .medium)).lineLimit(1)
+                                Text(event.title ?? "Event").font(.nex(size: 12, weight: .medium)).lineLimit(1)
                                 Spacer()
                                 Text(event.startDate, format: .dateTime.hour().minute())
-                                    .font(.system(size: 11).monospacedDigit())
+                                    .font(.nex(size: 11).monospacedDigit())
                                     .foregroundStyle(.white.opacity(0.55))
                             }
                         }
@@ -737,11 +737,11 @@ private struct NotchShelfModule: View {
             if shelf.items.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: notch.isDropTargeted ? "tray.and.arrow.down.fill" : "tray")
-                        .font(.system(size: 24))
+                        .font(.nex(size: 24))
                         .symbolEffect(.bounce, value: notch.isDropTargeted)
                         .foregroundStyle(notch.isDropTargeted ? Theme.accent : .white.opacity(0.4))
                     Text("Drop files here to keep them for later")
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.white.opacity(0.55))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -755,7 +755,7 @@ private struct NotchShelfModule: View {
                                     .aspectRatio(contentMode: .fit)
                                     .frame(width: 56, height: 56)
                                 Text(item.title)
-                                    .font(.system(size: 10))
+                                    .font(.nex(size: 10))
                                     .lineLimit(1)
                                     .frame(width: 72)
                             }
@@ -792,7 +792,7 @@ private struct NotchClipboardModule: View {
         if entries.isEmpty {
             NotchCard {
                 Text("Copied items show up here")
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.white.opacity(0.55))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -814,11 +814,11 @@ private struct NotchClipboardModule: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: symbol(entry))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                 Spacer()
                 Text(entry.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
-                    .font(.system(size: 9))
+                    .font(.nex(size: 9))
                     .foregroundStyle(.white.opacity(0.4))
             }
             if entry.kind == .image, let name = entry.imageFile, let image = ClipboardImageStore.thumbnail(named: name) {
@@ -827,7 +827,7 @@ private struct NotchClipboardModule: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             } else {
                 Text(entry.preview)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.white.opacity(0.85))
                     .lineLimit(5)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -879,15 +879,15 @@ private struct NotchSystemModule: View {
             }
             NotchCard {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Devices").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                    Text("Devices").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
                     if snapshot.peripheralBatteries.isEmpty {
-                        Text("No devices").font(.system(size: 11)).foregroundStyle(.white.opacity(0.4))
+                        Text("No devices").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.4))
                     }
                     ForEach(snapshot.peripheralBatteries.prefix(4)) { device in
                         HStack {
-                            Text(device.name).font(.system(size: 11)).lineLimit(1)
+                            Text(device.name).font(.nex(size: 11)).lineLimit(1)
                             Spacer()
-                            Text("\(device.percent)%").font(.system(size: 11, weight: .semibold).monospacedDigit())
+                            Text("\(device.percent)%").font(.nex(size: 11, weight: .semibold).monospacedDigit())
                                 .foregroundStyle(device.percent <= 20 ? .red : .white)
                         }
                     }
@@ -910,12 +910,12 @@ private struct NotchSystemModule: View {
                         .stroke(Theme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text("\(Int(value * 100))%")
-                        .font(.system(size: 12, weight: .bold).monospacedDigit())
+                        .font(.nex(size: 12, weight: .bold).monospacedDigit())
                         .contentTransition(.numericText())
                 }
                 .frame(width: 58, height: 58)
                 Text(detail.map { "\(title) · \($0)" } ?? title)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.nex(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
             }
@@ -933,26 +933,26 @@ private struct NotchFocusMini: View {
         NotchCard {
             VStack(alignment: .leading, spacing: 6) {
                 Label("Focus", systemImage: "moon.fill")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                 if let endsAt = notch.focus.endsAt {
                     Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
-                        .font(.system(size: 22, weight: .bold).monospacedDigit())
+                        .font(.nex(size: 22, weight: .bold).monospacedDigit())
                     Button("Stop") { notch.stopFocus() }
                         .buttonStyle(.nexPress)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                 } else {
                     Text("\(notch.focus.minutes) min")
-                        .font(.system(size: 22, weight: .bold).monospacedDigit())
+                        .font(.nex(size: 22, weight: .bold).monospacedDigit())
                     Button("Start") { notch.startFocus() }
                         .buttonStyle(.nexPress)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 Spacer(minLength: 0)
                 Text("\(notch.focus.streak) day streak")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.white.opacity(0.45))
             }
         }
@@ -980,10 +980,10 @@ private struct NotchFocusModule: View {
                                 .animation(.linear(duration: 1), value: left)
                             VStack(spacing: 2) {
                                 Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
-                                    .font(.system(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                                    .font(.nex(size: 22, weight: .bold, design: .rounded).monospacedDigit())
                                     .contentTransition(.numericText(countsDown: true))
                                 Text(running ? "focusing" : "ready")
-                                    .font(.system(size: 10, weight: .medium))
+                                    .font(.nex(size: 10, weight: .medium))
                                     .foregroundStyle(.white.opacity(0.45))
                             }
                         }
@@ -1021,14 +1021,14 @@ private struct NotchFocusModule: View {
     private func stat(_ symbol: String, _ value: Int, _ caption: String, _ tint: Color) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: 18)
             Text("\(value)")
-                .font(.system(size: 17, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.nex(size: 17, weight: .bold, design: .rounded).monospacedDigit())
                 .contentTransition(.numericText())
             Text(caption)
-                .font(.system(size: 11, weight: .medium))
+                .font(.nex(size: 11, weight: .medium))
                 .foregroundStyle(.white.opacity(0.55))
         }
     }
@@ -1047,8 +1047,8 @@ struct NotchChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 5) {
-                if let symbol { Image(systemName: symbol).font(.system(size: 10, weight: .bold)) }
-                Text(title).font(.system(size: 12, weight: .semibold))
+                if let symbol { Image(systemName: symbol).font(.nex(size: 10, weight: .bold)) }
+                Text(title).font(.nex(size: 12, weight: .semibold))
             }
             .padding(.horizontal, 12)
             .frame(height: 28)
@@ -1074,7 +1074,7 @@ private struct NotchClaudeModule: View {
             if store.accounts.isEmpty {
                 NotchCard {
                     Text("Add a Claude account in Settings")
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.white.opacity(0.55))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -1090,17 +1090,17 @@ private struct NotchClaudeModule: View {
                                 .stroke(session > 0.85 ? Color.red : Theme.accent,
                                         style: StrokeStyle(lineWidth: 7, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                            Text("\(Int(session * 100))%").font(.system(size: 14, weight: .bold).monospacedDigit())
+                            Text("\(Int(session * 100))%").font(.nex(size: 14, weight: .bold).monospacedDigit())
                         }
                         .frame(width: 76, height: 76)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(account.label).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                            Text(account.label).font(.nex(size: 13, weight: .semibold)).lineLimit(1)
                             if let resets = snapshot?.session.resetsAt {
                                 Text("Resets \(resets, format: .relative(presentation: .named))")
-                                    .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                                    .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))
                             }
                             let weekly = (snapshot?.weekly.percent(at: Date()) ?? 0) / 100
-                            Text("Week \(Int(weekly * 100))%").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                            Text("Week \(Int(weekly * 100))%").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))
                             ProgressView(value: min(1, weekly)).tint(Theme.accent)
                         }
                     }

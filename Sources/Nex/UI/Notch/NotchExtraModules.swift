@@ -16,7 +16,7 @@ struct NotchTodosModule: View {
             if reminders.access != .fullAccess {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Your Reminders, ticked off from the notch")
-                        .font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
+                        .font(.nex(size: 12)).foregroundStyle(.white.opacity(0.6))
                     Button("Allow Reminders") { reminders.requestAccess() }.buttonStyle(.borderedProminent)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -26,24 +26,24 @@ struct NotchTodosModule: View {
                         VStack(alignment: .leading, spacing: 6) {
                             if reminders.items.isEmpty {
                                 Label("All done", systemImage: "checkmark.seal.fill")
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.nex(size: 12, weight: .medium))
                                     .foregroundStyle(Theme.accent)
                             }
                             ForEach(reminders.items, id: \.calendarItemIdentifier) { item in
                                 HStack(spacing: 8) {
                                     Button { reminders.complete(item) } label: {
                                         Image(systemName: "circle")
-                                            .font(.system(size: 14))
+                                            .font(.nex(size: 14))
                                             .foregroundStyle(Color(nsColor: item.calendar.color))
                                     }
                                     .buttonStyle(.nexPress)
                                     Text(item.title ?? "")
-                                        .font(.system(size: 12, weight: .medium))
+                                        .font(.nex(size: 12, weight: .medium))
                                         .lineLimit(1)
                                     Spacer(minLength: 4)
                                     if let due = item.dueDateComponents?.date {
                                         Text(due, format: .relative(presentation: .named))
-                                            .font(.system(size: 10))
+                                            .font(.nex(size: 10))
                                             .foregroundStyle(due < Date() ? .red : .white.opacity(0.45))
                                     }
                                 }
@@ -53,12 +53,12 @@ struct NotchTodosModule: View {
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(reminders.items.count)")
-                            .font(.system(size: 30, weight: .bold).monospacedDigit())
+                            .font(.nex(size: 30, weight: .bold).monospacedDigit())
                             .contentTransition(.numericText())
-                        Text("open").font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
+                        Text("open").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.5))
                         TextField("New to-do", text: $draft)
                             .textFieldStyle(.plain)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .padding(6)
                             .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.08)))
                             .onSubmit {
@@ -92,9 +92,9 @@ struct NotchWeatherModule: View {
                         Text("\(Int(reading.temperature.rounded()))°")
                             .font(.system(size: compact ? 24 : 34, weight: .bold).monospacedDigit())
                             .contentTransition(.numericText())
-                        Text(look.text).font(.system(size: 12, weight: .medium))
+                        Text(look.text).font(.nex(size: 12, weight: .medium))
                         if !compact {
-                            Text(reading.place).font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
+                            Text(reading.place).font(.nex(size: 11)).foregroundStyle(.white.opacity(0.5))
                         }
                     }
                     if !compact {
@@ -110,9 +110,9 @@ struct NotchWeatherModule: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else {
                 VStack(spacing: 6) {
-                    Image(systemName: "cloud.sun").font(.system(size: 22)).foregroundStyle(.white.opacity(0.4))
+                    Image(systemName: "cloud.sun").font(.nex(size: 22)).foregroundStyle(.white.opacity(0.4))
                     Text(weather.status ?? "Loading weather…")
-                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.55))
+                        .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.55))
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -123,7 +123,7 @@ struct NotchWeatherModule: View {
 
     private func stat(_ symbol: String, _ value: String) -> some View {
         Label(value, systemImage: symbol)
-            .font(.system(size: 11, weight: .medium).monospacedDigit())
+            .font(.nex(size: 11, weight: .medium).monospacedDigit())
             .foregroundStyle(.white.opacity(0.75))
     }
 }
@@ -141,13 +141,13 @@ struct NotchNotesModule: View {
             ZStack(alignment: .topLeading) {
                 if pad.text.isEmpty {
                     Text("Jot something down…")
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(.white.opacity(0.35))
                         .padding(.top, 1)
                         .padding(.leading, 5)
                 }
                 TextEditor(text: $pad.text)
-                    .font(.system(size: 13))
+                    .font(.nex(size: 13))
                     .scrollContentBackground(.hidden)
                     .foregroundStyle(.white)
             }
@@ -178,7 +178,7 @@ struct NotchAppsModule: View {
                     } label: {
                         VStack(spacing: 5) {
                             Image(nsImage: app.icon).resizable().frame(width: 52, height: 52)
-                            Text(app.name).font(.system(size: 10, weight: .medium)).lineLimit(1)
+                            Text(app.name).font(.nex(size: 10, weight: .medium)).lineLimit(1)
                                 .foregroundStyle(.white.opacity(0.75))
                         }
                         .frame(maxWidth: .infinity)
@@ -210,19 +210,19 @@ struct NotchDeveloperModule: View {
             if showXcode {
                 NotchCard {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("Xcode", systemImage: "hammer.fill").font(.system(size: 11, weight: .semibold))
+                        Label("Xcode", systemImage: "hammer.fill").font(.nex(size: 11, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
                         if let build = dev.xcode {
                             Image(systemName: build.succeeded ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                                .font(.system(size: 22))
+                                .font(.nex(size: 22))
                                 .foregroundStyle(build.succeeded ? .green : .red)
-                            Text(build.project).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                            Text(build.project).font(.nex(size: 12, weight: .semibold)).lineLimit(1)
                             Text("\(build.errors) errors · \(build.warnings) warnings")
-                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+                                .font(.nex(size: 10)).foregroundStyle(.white.opacity(0.55))
                             Text(build.finishedAt, format: .relative(presentation: .named))
-                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.4))
+                                .font(.nex(size: 10)).foregroundStyle(.white.opacity(0.4))
                         } else {
-                            Text("No builds yet").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                            Text("No builds yet").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                         }
                     }
                 }
@@ -230,17 +230,17 @@ struct NotchDeveloperModule: View {
             if showCodex {
                 NotchCard {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("Codex", systemImage: "terminal.fill").font(.system(size: 11, weight: .semibold))
+                        Label("Codex", systemImage: "terminal.fill").font(.nex(size: 11, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
                         if let codex = dev.codex {
                             bar("5 h", codex.sessionPercent / 100)
                             bar("Week", codex.weeklyPercent / 100)
                             if let resets = codex.sessionResets {
                                 Text("Resets \(resets, format: .relative(presentation: .named))")
-                                    .font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
+                                    .font(.nex(size: 10)).foregroundStyle(.white.opacity(0.45))
                             }
                         } else {
-                            Text("Run Codex once to see limits").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                            Text("Run Codex once to see limits").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                         }
                     }
                 }
@@ -250,41 +250,41 @@ struct NotchDeveloperModule: View {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 6) {
                             if showDocker {
-                                Label("Docker", systemImage: "shippingbox.fill").font(.system(size: 11, weight: .semibold))
+                                Label("Docker", systemImage: "shippingbox.fill").font(.nex(size: 11, weight: .semibold))
                                     .foregroundStyle(.white.opacity(0.6))
                                 if let containers = dev.containers, containers.first?.status == "stopped" {
-                                    Text("Docker is not running").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                    Text("Docker is not running").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                                 } else if let containers = dev.containers {
                                     if containers.isEmpty {
-                                        Text("No containers running").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                        Text("No containers running").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                                     }
                                     ForEach(containers.prefix(4)) { container in
                                         HStack {
                                             Circle().fill(.green).frame(width: 6, height: 6)
-                                            Text(container.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                                            Text(container.name).font(.nex(size: 11, weight: .medium)).lineLimit(1)
                                         }
                                     }
                                 } else if !dev.loaded {
                                     ProgressView().controlSize(.small)
                                 } else {
-                                    Text("Docker not found").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                    Text("Docker not found").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                                 }
                             }
                             if showGitHub {
-                                Label("Pull requests", systemImage: "arrow.triangle.pull").font(.system(size: 11, weight: .semibold))
+                                Label("Pull requests", systemImage: "arrow.triangle.pull").font(.nex(size: 11, weight: .semibold))
                                     .foregroundStyle(.white.opacity(0.6))
                                     .padding(.top, showDocker ? 4 : 0)
                                 if let pulls = dev.pullRequests {
                                     if pulls.isEmpty {
-                                        Text("None open").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                        Text("None open").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                                     }
                                     ForEach(pulls) { pull in
                                         Button {
                                             if let url = URL(string: pull.url) { NSWorkspace.shared.open(url) }
                                         } label: {
                                             VStack(alignment: .leading, spacing: 0) {
-                                                Text(pull.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
-                                                Text(pull.repository).font(.system(size: 9)).foregroundStyle(.white.opacity(0.45))
+                                                Text(pull.title).font(.nex(size: 11, weight: .medium)).lineLimit(1)
+                                                Text(pull.repository).font(.nex(size: 9)).foregroundStyle(.white.opacity(0.45))
                                             }
                                         }
                                         .buttonStyle(.nexPress)
@@ -292,7 +292,7 @@ struct NotchDeveloperModule: View {
                                 } else if !dev.loaded {
                                     ProgressView().controlSize(.small)
                                 } else {
-                                    Text("Install the gh CLI to see them").font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                                    Text("Install the gh CLI to see them").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.45))
                                 }
                             }
                         }
@@ -306,9 +306,9 @@ struct NotchDeveloperModule: View {
     private func bar(_ title: String, _ value: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(title).font(.system(size: 10)).foregroundStyle(.white.opacity(0.55))
+                Text(title).font(.nex(size: 10)).foregroundStyle(.white.opacity(0.55))
                 Spacer()
-                Text("\(Int((value * 100).rounded()))%").font(.system(size: 10, weight: .semibold).monospacedDigit())
+                Text("\(Int((value * 100).rounded()))%").font(.nex(size: 10, weight: .semibold).monospacedDigit())
             }
             ProgressView(value: min(1, max(0, value))).tint(value > 0.85 ? .red : Theme.accent)
         }
@@ -335,7 +335,7 @@ struct NotchTranslateModule: View {
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("Type or paste to translate", text: $source, axis: .vertical)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .lineLimit(4)
                         .onSubmit { request += 1 }
                     Spacer(minLength: 0)
@@ -344,7 +344,7 @@ struct NotchTranslateModule: View {
                             source = NSPasteboard.general.string(forType: .string) ?? source
                             request += 1
                         }
-                        .buttonStyle(.nexPress).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
+                        .buttonStyle(.nexPress).font(.nex(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
                         Spacer()
                         Picker("", selection: $target) {
                             ForEach(Self.languages, id: \.0) { Text($0.1).tag($0.0) }
@@ -358,7 +358,7 @@ struct NotchTranslateModule: View {
             NotchCard {
                 VStack(alignment: .leading, spacing: 6) {
                     ScrollView { Text(result.isEmpty ? "Translation appears here" : result)
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(result.isEmpty ? .white.opacity(0.35) : .white)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -368,7 +368,7 @@ struct NotchTranslateModule: View {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(result, forType: .string)
                         }
-                        .buttonStyle(.nexPress).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
+                        .buttonStyle(.nexPress).font(.nex(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
                     }
                 }
             }
@@ -440,9 +440,9 @@ struct NotchDropActionsBar: View {
             ForEach(NotchDropAction.allCases) { action in
                 VStack(spacing: 6) {
                     Image(systemName: action.symbol)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.nex(size: 20, weight: .semibold))
                         .symbolEffect(.bounce, value: hovered == action)
-                    Text(action.title).font(.system(size: 11, weight: .semibold))
+                    Text(action.title).font(.nex(size: 11, weight: .semibold))
                 }
                 .foregroundStyle(hovered == action ? .white : .white.opacity(0.7))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -481,11 +481,11 @@ struct NotchDayCard: View {
                         Circle().trim(from: 0, to: fraction)
                             .stroke(Theme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                        Text("\(Int(fraction * 100))%").font(.system(size: 11, weight: .bold).monospacedDigit())
+                        Text("\(Int(fraction * 100))%").font(.nex(size: 11, weight: .bold).monospacedDigit())
                     }
                     .frame(width: 52, height: 52)
                     Text(NotchQuotes.today)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.7))
                         .lineLimit(4)
                 }
@@ -509,7 +509,7 @@ struct NotchTrackProgress: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let position, let line = NotchLyrics.current(lyrics.lines, at: position), !line.text.isEmpty {
                     Text(line.text)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .lineLimit(1)
                         .id(line.time)
@@ -518,7 +518,7 @@ struct NotchTrackProgress: View {
                 }
                 if let position, let duration = snapshot.duration, duration > 0 {
                     HStack(spacing: 6) {
-                        Text(Self.clock(position)).font(.system(size: 9).monospacedDigit())
+                        Text(Self.clock(position)).font(.nex(size: 9).monospacedDigit())
                         GeometryReader { geometry in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(.white.opacity(0.15))
@@ -527,7 +527,7 @@ struct NotchTrackProgress: View {
                             }
                         }
                         .frame(height: 3)
-                        Text("-" + Self.clock(max(0, duration - position))).font(.system(size: 9).monospacedDigit())
+                        Text("-" + Self.clock(max(0, duration - position))).font(.nex(size: 9).monospacedDigit())
                     }
                     .foregroundStyle(.white.opacity(0.55))
                 }
@@ -565,14 +565,14 @@ struct NotchScreenTimeModule: View {
                                     .rotationEffect(.degrees(-90))
                             }
                             VStack(spacing: 0) {
-                                Text(Self.duration(sum)).font(.system(size: 15, weight: .bold).monospacedDigit())
-                                Text("today").font(.system(size: 9)).foregroundStyle(.white.opacity(0.5))
+                                Text(Self.duration(sum)).font(.nex(size: 15, weight: .bold).monospacedDigit())
+                                Text("today").font(.nex(size: 9)).foregroundStyle(.white.opacity(0.5))
                             }
                         }
                         .frame(width: 104, height: 104)
                         VStack(alignment: .leading, spacing: 7) {
                             if top.isEmpty {
-                                Text("Counting starts now").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                                Text("Counting starts now").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.5))
                             }
                             ForEach(Array(top.enumerated()), id: \.offset) { index, item in
                                 HStack(spacing: 8) {
@@ -581,9 +581,9 @@ struct NotchScreenTimeModule: View {
                                         Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 16, height: 16)
                                     }
                                     Text(InstalledApps.name(for: item.id).replacingOccurrences(of: ".app", with: ""))
-                                        .font(.system(size: 12, weight: .medium)).lineLimit(1)
+                                        .font(.nex(size: 12, weight: .medium)).lineLimit(1)
                                     Spacer()
-                                    Text(Self.duration(item.seconds)).font(.system(size: 11).monospacedDigit())
+                                    Text(Self.duration(item.seconds)).font(.nex(size: 11).monospacedDigit())
                                         .foregroundStyle(.white.opacity(0.6))
                                 }
                             }
@@ -614,7 +614,7 @@ struct NotchBluetoothModule: View {
     var body: some View {
         NotchCard {
             if bluetooth.devices.isEmpty {
-                Text("No paired devices").font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                Text("No paired devices").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.5))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -639,13 +639,13 @@ struct NotchBluetoothModule: View {
                 if bluetooth.busy.contains(device.id) {
                     ProgressView().controlSize(.small)
                 } else {
-                    Image(systemName: device.symbol).font(.system(size: 18, weight: .semibold))
+                    Image(systemName: device.symbol).font(.nex(size: 18, weight: .semibold))
                 }
             }
             .frame(width: 48, height: 48)
-            Text(device.name).font(.system(size: 10, weight: .medium)).lineLimit(1)
+            Text(device.name).font(.nex(size: 10, weight: .medium)).lineLimit(1)
             Text(battery.map { "\($0)%" } ?? (device.connected ? "Connected" : "Off"))
-                .font(.system(size: 9)).foregroundStyle(.white.opacity(0.5))
+                .font(.nex(size: 9)).foregroundStyle(.white.opacity(0.5))
         }
         .frame(width: 84)
         .animation(AppAppearanceController.shared.motion.spring, value: device.connected)
