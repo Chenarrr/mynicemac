@@ -365,6 +365,7 @@ enum DefaultsKey {
     static let notchMomentEvents = "notchMomentEvents"
     static let notchMomentClaude = "notchMomentClaude"
     static let notchMomentShelf = "notchMomentShelf"
+    static let notchMomentMic = "notchMomentMic"
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
@@ -1535,6 +1536,7 @@ enum Defaults {
         DefaultsKey.notchMomentEvents: true,
         DefaultsKey.notchMomentClaude: true,
         DefaultsKey.notchMomentShelf: true,
+        DefaultsKey.notchMomentMic: true,
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",

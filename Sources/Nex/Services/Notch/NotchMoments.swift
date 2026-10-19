@@ -12,7 +12,7 @@ final class NotchMoments: NSObject {
     static let shared = NotchMoments()
 
     enum Moment: String, CaseIterable, Identifiable {
-        case charging, devices, focusDone, events, claude, shelf
+        case charging, devices, focusDone, events, claude, shelf, mic
         var id: String { rawValue }
 
         var key: String {
@@ -23,6 +23,7 @@ final class NotchMoments: NSObject {
             case .events: DefaultsKey.notchMomentEvents
             case .claude: DefaultsKey.notchMomentClaude
             case .shelf: DefaultsKey.notchMomentShelf
+            case .mic: DefaultsKey.notchMomentMic
             }
         }
 
@@ -34,6 +35,7 @@ final class NotchMoments: NSObject {
             case .events: "Event in five minutes"
             case .claude: "Claude limit nearly used"
             case .shelf: "Something added to the Shelf"
+            case .mic: "Microphone muted or back on"
             }
         }
 
@@ -45,6 +47,7 @@ final class NotchMoments: NSObject {
             case .events: "calendar.badge.clock"
             case .claude: "sparkle"
             case .shelf: "tray.and.arrow.down.fill"
+            case .mic: "mic.slash.fill"
             }
         }
 
@@ -102,6 +105,19 @@ final class NotchMoments: NSObject {
             ClaudeUsageStore.shared.objectWillChange
                 .debounce(for: .seconds(1), scheduler: RunLoop.main)
                 .sink { _ in MainActor.assumeIsolated { NotchMoments.shared.checkClaude() } }
+                .store(in: &cancellables)
+        }
+        if wants(.mic) {
+            MicMuteService.shared.$isMuted
+                .dropFirst()
+                .removeDuplicates()
+                .receive(on: RunLoop.main)
+                .sink { muted in
+                    MainActor.assumeIsolated {
+                        NotchMoments.shared.flash(.mic, symbol: muted ? "mic.slash.fill" : "mic.fill",
+                                                  text: muted ? "Mic off" : "Mic on", warn: muted, duration: 1.8)
+                    }
+                }
                 .store(in: &cancellables)
         }
         if wants(.shelf) {
