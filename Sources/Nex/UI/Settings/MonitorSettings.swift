@@ -140,7 +140,7 @@ struct MonitorSettings: View {
                     HStack(spacing: 6) {
                         Text(fanStrings.title)
                         Text(l10n.s.betaBadge)
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.nex(size: 8, weight: .bold))
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
@@ -294,10 +294,10 @@ private struct MenuBarMetricOrderEditor: View {
                     HStack(spacing: 8) {
                         HStack(spacing: 8) {
                             Image(systemName: "line.3.horizontal")
-                                .font(.system(size: 12))
+                                .font(.nex(size: 12))
                                 .foregroundStyle(.tertiary)
                             Image(systemName: metric.symbolName)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.nex(size: 13, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .frame(width: 18)
                             Text(metric.title(l10n.s))
@@ -432,7 +432,7 @@ private struct MenuBarMetricVisibilityToggle: View {
             shown.toggle()
         } label: {
             Image(systemName: shown ? "eye.fill" : "eye.slash.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(shown ? Theme.accent : Color.secondary)
                 .frame(width: 30, height: 24)
                 .contentShape(Rectangle())
@@ -495,7 +495,7 @@ struct PanelOrderEditor: View {
                     HStack(spacing: 8) {
                         HStack(spacing: 8) {
                             Image(systemName: "line.3.horizontal")
-                                .font(.system(size: 12))
+                                .font(.nex(size: 12))
                                 .foregroundStyle(.tertiary)
                             Text(id.title(l10n.s))
                                 .foregroundStyle(isShown(id) ? .primary : .secondary)
@@ -573,7 +573,7 @@ private struct SectionVisibilityEye: View {
             onChange()
         } label: {
             Image(systemName: shown ? "eye.fill" : "eye.slash.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(shown ? Theme.accent : Color.secondary)
                 .frame(width: 30, height: 24)
                 .contentShape(Rectangle())

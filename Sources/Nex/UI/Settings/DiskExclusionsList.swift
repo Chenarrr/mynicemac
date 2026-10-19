@@ -24,11 +24,11 @@ struct DiskExclusionsList: View {
             ForEach(protection.excludedVolumes, id: \.self) { name in
                 HStack(spacing: 8) {
                     Image(systemName: "externaldrive")
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                         .frame(width: 16)
                     Text(name)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .lineLimit(1)
                     Spacer()
                     Button {

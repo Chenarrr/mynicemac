@@ -60,7 +60,7 @@ struct HomebrewSettings: View {
     private var pageHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(l10n.s.homebrewName, systemImage: "shippingbox")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.nex(size: 14, weight: .semibold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -203,12 +203,12 @@ struct HomebrewSettings: View {
     private var shellSetupBanner: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "terminal")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.nex(size: 15, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 4) {
                 Text(l10n.s.homebrewShellSetupTitle)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                 Text(homebrew.didOpenShellConfig ? l10n.s.homebrewShellSetupOpened : l10n.s.homebrewShellSetupBody)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -297,7 +297,7 @@ struct HomebrewSettings: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
                 Text(title)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                 if let count {
                     countBadge(count)
@@ -312,7 +312,7 @@ struct HomebrewSettings: View {
 
     private func countBadge(_ count: Int) -> some View {
         Text("\(count)")
-            .font(.system(size: 9, weight: .semibold, design: .rounded))
+            .font(.nex(size: 9, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
@@ -350,15 +350,15 @@ struct HomebrewSettings: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: package.kind == .formula ? "terminal" : "app")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 16)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(package.displayName)
-                            .font(.system(size: 12, weight: homebrew.selectedPackage?.id == package.id ? .semibold : .regular))
+                            .font(.nex(size: 12, weight: homebrew.selectedPackage?.id == package.id ? .semibold : .regular))
                             .lineLimit(1)
                         Text(package.versionText ?? package.name)
-                            .font(.system(size: 10))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -380,7 +380,7 @@ struct HomebrewSettings: View {
             } else if package.isInstalled {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
             }
         }
         .padding(.horizontal, 6)
@@ -400,7 +400,7 @@ struct HomebrewSettings: View {
             pendingAction = HomebrewPendingAction(action: .upgrade, package: package)
         } label: {
             Image(systemName: "arrow.up.circle.fill")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .foregroundStyle(.orange)
                 .frame(width: 22, height: 20)
                 .contentShape(Rectangle())
@@ -481,7 +481,7 @@ struct HomebrewSettings: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(package.displayName)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.nex(size: 18, weight: .semibold))
                     .lineLimit(2)
                 statusBadge(package)
             }
@@ -564,10 +564,10 @@ struct HomebrewSettings: View {
         VStack(spacing: 12) {
             Spacer()
             Image(systemName: "shippingbox")
-                .font(.system(size: 44, weight: .light))
+                .font(.nex(size: 44, weight: .light))
                 .foregroundStyle(.secondary)
             Text(l10n.s.homebrewMissingTitle)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.nex(size: 16, weight: .semibold))
             Text(l10n.s.homebrewMissingBody)
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -604,7 +604,7 @@ struct HomebrewSettings: View {
     private var emptyDetail: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(l10n.s.homebrewDetailsTitle, systemImage: "shippingbox")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.nex(size: 18, weight: .semibold))
             Text(l10n.s.homebrewNoSelection)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -619,7 +619,7 @@ struct HomebrewSettings: View {
                 : (package.isInstalled ? l10n.s.homebrewInstalledBadge : l10n.s.homebrewNotInstalledBadge))
         let color: Color = active != nil ? Theme.accent : (package.update != nil ? .orange : (package.isInstalled ? .green : .secondary))
         return Text(title)
-            .font(.system(size: 10, weight: .semibold))
+            .font(.nex(size: 10, weight: .semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -641,7 +641,7 @@ struct HomebrewSettings: View {
 
     private func popularityBadge(_ popularity: HomebrewPopularity) -> some View {
         Text(popularity.compactCount)
-            .font(.system(size: 10, weight: .semibold))
+            .font(.nex(size: 10, weight: .semibold))
             .foregroundStyle(Theme.accent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

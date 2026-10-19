@@ -188,7 +188,7 @@ struct SettingsView: View {
     private func searchResultRows(_ searchResults: SearchResultsSnapshot) -> some View {
         if searchResults.groups.isEmpty {
             Text(l10n.s.settingsSearchPlaceholder)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .foregroundStyle(.tertiary)
                 .padding(10)
         }
@@ -833,7 +833,7 @@ struct EnergySettings: View {
                                     Slider(value: extraBrightnessLevelBinding, in: 10...100, step: 5)
                                         .frame(width: 200)
                                     Text("\(extraBrightnessLevel)%")
-                                        .font(.system(size: 13, weight: .medium).monospacedDigit())
+                                        .font(.nex(size: 13, weight: .medium).monospacedDigit())
                                         .frame(width: 44, alignment: .trailing)
                                         .contentTransition(.numericText())
                                 }
@@ -1599,7 +1599,7 @@ struct AboutSettings: View {
                         .foregroundStyle(.secondary)
                     if AppInfo.isBeta {
                         Text(l10n.s.betaBadgeLabel)
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.nex(size: 9, weight: .bold))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1.5)
                             .background(Color.orange.opacity(0.18))
@@ -1616,7 +1616,7 @@ struct AboutSettings: View {
                 }
             }
             Text(l10n.s.aboutDescription)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             HStack(spacing: 12) {
@@ -1683,11 +1683,11 @@ struct ReleaseNotesSettings: View {
     private var fallbackNote: some View {
         HStack(alignment: .top, spacing: 9) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 18, alignment: .center)
             Text(l10n.s.obWhatsNewFallback)
-                .font(.system(size: 13))
+                .font(.nex(size: 13))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1697,7 +1697,7 @@ struct ReleaseNotesSettings: View {
         VStack(alignment: .leading, spacing: 9) {
             if !section.title.isEmpty {
                 Text(section.title.uppercased())
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
                     .tracking(1.2)
             }
@@ -1712,17 +1712,17 @@ struct ReleaseNotesSettings: View {
         switch item {
         case let .paragraph(text):
             Text(text)
-                .font(.system(size: 12.8))
+                .font(.nex(size: 12.8))
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
         case let .bullet(text):
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: iconName(for: sectionTitle))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 18, alignment: .center)
                 Text(text)
-                    .font(.system(size: 13))
+                    .font(.nex(size: 13))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1788,7 +1788,7 @@ struct SupportSettings: View {
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
                     Text(l10n.s.supportIntroStarMessage)
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1939,9 +1939,9 @@ private struct SettingsBrandHeader: View {
                 BrandBadge(size: 36)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(AppInfo.name)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.nex(size: 17, weight: .semibold))
                     Text(AppInfo.version)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -1964,11 +1964,11 @@ private struct SidebarSearchField: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 13, weight: .medium))
+                .font(.nex(size: 13, weight: .medium))
                 .foregroundStyle(.secondary)
             TextField(l10n.s.settingsSearchPlaceholder, text: $query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 13))
+                .font(.nex(size: 13))
                 .focused(isFocused)
                 .onExitCommand { query = "" }
             if !query.isEmpty {
@@ -2006,9 +2006,9 @@ private struct SidebarSectionHeader: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 9, weight: .semibold))
+                .font(.nex(size: 9, weight: .semibold))
             Text(title.uppercased())
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.nex(size: 10.5, weight: .semibold))
                 .tracking(0.8)
         }
         .foregroundStyle(.secondary)
@@ -2035,11 +2035,11 @@ private struct SidebarPageRow: View {
         Button(action: action) {
             HStack(spacing: 11) {
                 Image(systemName: icon)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.nex(size: 14, weight: .medium))
                     .frame(width: 20)
                     .symbolEffect(.bounce, value: isSelected)
                 Text(title)
-                    .font(.system(size: 13.5, weight: isSelected || emphasized ? .semibold : .medium))
+                    .font(.nex(size: 13.5, weight: isSelected || emphasized ? .semibold : .medium))
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -2073,7 +2073,7 @@ private struct SettingsTitlePill: View {
     var body: some View {
         HStack(spacing: 14) {
             Text("\(AppInfo.name) Settings")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
             Divider().frame(height: 14)
             Button {
                 withAnimation(appearance.motion.spring) {
@@ -2084,9 +2084,9 @@ private struct SettingsTitlePill: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "circle.lefthalf.filled")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.nex(size: 14, weight: .medium))
                     Text(appearance.appearance.rawValue.capitalized)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.secondary)
                         .contentTransition(.opacity)
                 }
@@ -2097,7 +2097,7 @@ private struct SettingsTitlePill: View {
                 SettingsRouter.shared.page = .support
             } label: {
                 Image(systemName: "questionmark.circle")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.nex(size: 15, weight: .medium))
             }
             .buttonStyle(.nexPress)
             .help("Help")

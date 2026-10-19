@@ -12,11 +12,11 @@ struct SettingsPageHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.system(size: 30, weight: .bold))
+                .font(.nex(size: 30, weight: .bold))
                 .contentTransition(.opacity)
             if let subtitle {
                 Text(subtitle)
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
             }
         }

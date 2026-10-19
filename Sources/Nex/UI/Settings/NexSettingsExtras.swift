@@ -25,7 +25,7 @@ struct NexSettingsNote: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
             .nexGroupInset()

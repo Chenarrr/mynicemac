@@ -669,7 +669,7 @@ private struct RadialItemRow: View {
                 .frame(width: 30, height: 30)
                 .overlay(
                     Image(systemName: item.effectiveSymbolName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                 )
         }
@@ -1078,7 +1078,7 @@ private struct RadialSymbolPicker: View {
             Group {
                 if let symbol {
                     Image(systemName: symbol)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.nex(size: 14, weight: .semibold))
                 } else if item.kind == .app || item.kind == .file, !item.payload.isEmpty {
                     Image(nsImage: RadialMenuIconStore.fileIcon(for: item.payload))
                         .resizable()
@@ -1091,7 +1091,7 @@ private struct RadialSymbolPicker: View {
                         .frame(width: 20, height: 20)
                 } else {
                     Image(systemName: item.defaultSymbolName)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.nex(size: 14, weight: .semibold))
                 }
             }
             .frame(width: 34, height: 30)

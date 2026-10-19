@@ -269,7 +269,7 @@ struct NotchSettings: View {
         HStack(spacing: 12) {
             Slider(value: value, in: range, step: step).frame(width: 200)
             Text(label(value.wrappedValue))
-                .font(.system(size: 13, weight: .medium).monospacedDigit())
+                .font(.nex(size: 13, weight: .medium).monospacedDigit())
                 .frame(width: 56, alignment: .trailing)
         }
     }

@@ -61,7 +61,7 @@ struct CommandBarSettings: View {
                             .foregroundStyle(.tertiary)
                         ForEach(examples, id: \.self) { example in
                             Text(example)
-                                .font(.system(size: 11, design: .rounded))
+                                .font(.nex(size: 11, design: .rounded))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Color.primary.opacity(0.06)))
@@ -122,11 +122,11 @@ struct CommandBarSettings: View {
                 ForEach(fileScopes, id: \.self) { scope in
                     HStack(spacing: 8) {
                         Image(systemName: "folder")
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(Theme.accent)
                             .frame(width: 16)
                         Text(scope)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()
@@ -150,11 +150,11 @@ struct CommandBarSettings: View {
                         ForEach(fileIgnores, id: \.self) { pattern in
                             HStack(spacing: 8) {
                                 Image(systemName: "eye.slash")
-                                    .font(.system(size: 11))
+                                    .font(.nex(size: 11))
                                     .foregroundStyle(.secondary)
                                     .frame(width: 16)
                                 Text(pattern)
-                                    .font(.system(size: 12))
+                                    .font(.nex(size: 12))
                                     .lineLimit(1)
                                 Spacer()
                                 Button(text.removeButton) { removeFileIgnore(pattern) }
@@ -185,13 +185,13 @@ struct CommandBarSettings: View {
                 ForEach(links) { link in
                     HStack(spacing: 8) {
                         Image(systemName: link.kind.symbolName)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(Theme.accent)
                             .frame(width: 16)
                         Text(link.name)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(.nex(size: 12, weight: .semibold, design: .rounded))
                         Text(link.destination)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -220,10 +220,10 @@ struct CommandBarSettings: View {
                 ForEach(boundRows, id: \.key) { entry in
                     HStack {
                         Text(entry.alias)
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .font(.nex(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(Theme.accent)
                         Text(entry.title)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         Spacer()
@@ -248,10 +248,10 @@ struct CommandBarSettings: View {
                 ForEach(named, id: \.key) { entry in
                     HStack {
                         Text(entry.alias)
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .font(.nex(size: 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(Theme.accent)
                         Text(entry.title)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         Spacer()
@@ -271,7 +271,7 @@ struct CommandBarSettings: View {
                 ForEach(pinned, id: \.key) { entry in
                     HStack {
                         Text(entry.title)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .lineLimit(1)
                         Spacer()
                         Button(text.removeButton) { removePin(entry.key) }
@@ -290,7 +290,7 @@ struct CommandBarSettings: View {
                 ForEach(hidden, id: \.key) { entry in
                     HStack {
                         Text(entry.title)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .lineLimit(1)
                         Spacer()
                         Button(text.removeButton) { unhide(entry.key) }
@@ -504,7 +504,7 @@ private struct CommandBarLinkEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(text.linksTitle)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.nex(size: 15, weight: .semibold))
 
             Picker("", selection: $draft.kind) {
                 Text(text.linkKindLink).tag(CommandBarLink.Kind.link)
@@ -550,9 +550,9 @@ private struct CommandBarLinkEditor: View {
                             } label: {
                                 VStack(spacing: 1) {
                                     Text(placeholder.token)
-                                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                        .font(.nex(size: 11, weight: .semibold, design: .rounded))
                                     Text(meaning(of: placeholder))
-                                        .font(.system(size: 9))
+                                        .font(.nex(size: 9))
                                         .foregroundStyle(.secondary)
                                 }
                                 .padding(.horizontal, 8)

@@ -11,12 +11,12 @@ struct BatteryCareSettings: View {
             BatteryCareView()
             if let error = care.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.orange)
             }
             if !care.isSupported {
                 Label("This Mac's charger does not accept a limit.", systemImage: "xmark.octagon.fill")
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.secondary)
             }
             if care.isInstalled {

@@ -78,7 +78,7 @@ struct KeyboardDebounceSettings: View {
                     ForEach(keyWindows) { row in
                         HStack(spacing: 8) {
                             Text(KeyboardDebounceKeyCatalog.label(for: row.keyCode))
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.nex(size: 12, weight: .semibold))
                                 .frame(width: 70, alignment: .leading)
                             Stepper(value: binding(for: row.keyCode),
                                     in: Defaults.allowedKeyboardDebounceWindowRange,

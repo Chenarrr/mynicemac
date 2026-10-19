@@ -72,7 +72,7 @@ struct FeatureHubSettings: View {
                 NexSettingsGroup {
                     HStack(spacing: 10) {
                         Image(systemName: "arrow.clockwise.circle.fill")
-                            .font(.system(size: 22))
+                            .font(.nex(size: 22))
                             .foregroundStyle(Theme.accent)
                         Text(hub.restartNote)
                             .font(.callout)
@@ -257,10 +257,10 @@ private struct PresetCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Image(systemName: preset.symbolName)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                 Text(name)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .lineLimit(1)
             }
             Text(caption)
@@ -384,7 +384,7 @@ private struct FeatureHubRow: View {
                 .frame(width: 30, height: 30)
                 .overlay(
                     Image(systemName: symbolName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(installed ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 )
             VStack(alignment: .leading, spacing: 2) {
@@ -393,7 +393,7 @@ private struct FeatureHubRow: View {
                         .foregroundStyle(installed ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                     if feature.isBeta {
                         Text(l10n.s.betaBadge)
-                            .font(.system(size: 8, weight: .bold))
+                            .font(.nex(size: 8, weight: .bold))
                             .foregroundStyle(Color.white)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
@@ -402,13 +402,13 @@ private struct FeatureHubRow: View {
                     }
                     ForEach(feature.permissions, id: \.self) { permission in
                         Image(systemName: permission.symbolName)
-                            .font(.system(size: 9))
+                            .font(.nex(size: 9))
                             .foregroundStyle(.tertiary)
                             .help(permission.name(hub))
                             .accessibilityHidden(true)
                     }
                     Text(energyLabel)
-                        .font(.system(size: 9))
+                        .font(.nex(size: 9))
                         .foregroundStyle(.tertiary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
@@ -423,7 +423,7 @@ private struct FeatureHubRow: View {
             Spacer(minLength: 8)
             if showsChevron {
                 Image(systemName: "chevron.forward")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
@@ -560,7 +560,7 @@ private struct PermissionPortalRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: permission.symbolName)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.nex(size: 14, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 24, height: 24)
             VStack(alignment: .leading, spacing: 4) {

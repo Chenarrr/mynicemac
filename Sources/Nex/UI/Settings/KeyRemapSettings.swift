@@ -36,7 +36,7 @@ struct KeyRemapSettings: View {
                 HStack(spacing: 10) {
                     BrandMark(width: 22, tint: .primary)
                     Text(strings.pageTitle)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.nex(size: 15, weight: .semibold))
                     Spacer()
                     NexToggleRow(title: "", icon: "slider.horizontal.3", isOn: $enabled)
                         .labelsHidden()
@@ -66,7 +66,7 @@ struct KeyRemapSettings: View {
                 NexSettingsGroup(strings.testTitle) {
                     caption(strings.testCaption)
                     Text(lastKey ?? strings.testIdle)
-                        .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                        .font(.nex(size: 15, weight: .semibold, design: .monospaced))
                         .foregroundStyle(lastKey == nil ? .secondary : .primary)
                 }
             }
@@ -92,7 +92,7 @@ struct KeyRemapSettings: View {
                 Image(systemName: device.isBuiltIn ? "laptopcomputer" : "keyboard")
                     .foregroundStyle(.secondary)
                 Text(device.name)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                 if device.isBuiltIn {
                     Text(strings.builtInBadge)
                         .font(.caption2.weight(.semibold))
@@ -152,7 +152,7 @@ struct KeyRemapSettings: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(KeyRemapSupport.keyName(usage) ?? "?")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                 Spacer()
                 if isChanged {
                     Button(strings.resetKey) { clear(usage, on: device.id) }

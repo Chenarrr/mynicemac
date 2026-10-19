@@ -27,7 +27,7 @@ struct PasswordsSettings: View {
             NexSettingsGroup {
                 HStack(spacing: 10) {
                     BrandMark(width: 22, tint: .primary)
-                    Text(strings.pageTitle).font(.system(size: 15, weight: .semibold))
+                    Text(strings.pageTitle).font(.nex(size: 15, weight: .semibold))
                     Spacer()
                     NexToggleRow(title: "", icon: "slider.horizontal.3", isOn: $enabled)
                         .labelsHidden()
@@ -215,7 +215,7 @@ private struct PasswordsLoginSheet: View {
             HStack(spacing: 10) {
                 BrandMark(width: 18, tint: .primary)
                 Text(step == nil ? (creating ? strings.createAccount : strings.signIn) : title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.nex(size: 15, weight: .semibold))
             }
             Form {
                 switch step {

@@ -14,9 +14,9 @@ struct NexSettingsPage<Content: View>: View {
             VStack(alignment: .leading, spacing: 26 * appearance.density.scale) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.nex(size: 30, weight: .bold))
                     Text(subtitle)
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.secondary)
                 }
                 content
@@ -91,12 +91,12 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             if let title {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nex(size: 14, weight: .semibold))
                     .padding(.leading, 6)
             }
             if Header.self != EmptyView.self {
                 header
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nex(size: 14, weight: .semibold))
                     .padding(.leading, 6)
             }
             VStack(spacing: 0) {
@@ -134,7 +134,7 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
             )
             if Footer.self != EmptyView.self {
                 footer
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 6)
             }
@@ -173,17 +173,17 @@ struct NexSettingsRow<Control: View>: View {
                     Image(nsImage: image).resizable().frame(width: 22, height: 22)
                 } else {
                     Image(systemName: icon)
-                        .font(.system(size: 15))
+                        .font(.nex(size: 15))
                         .foregroundStyle(.secondary)
                 }
             }
             .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.nex(size: 14, weight: .medium))
                 if let subtitle {
                     Text(subtitle)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -252,7 +252,7 @@ struct NexPercentSliderRow: View {
                 Slider(value: $value, in: 0...1)
                     .frame(width: 200)
                 Text("\(Int((value * 100).rounded()))%")
-                    .font(.system(size: 13, weight: .medium).monospacedDigit())
+                    .font(.nex(size: 13, weight: .medium).monospacedDigit())
                     .frame(width: 44, alignment: .trailing)
                     .contentTransition(.numericText())
             }
@@ -276,7 +276,7 @@ struct NexSegmented<Value: Hashable>: View {
                     withAnimation(AppAppearanceController.shared.motion.spring) { selection = option.value }
                 } label: {
                     Text(option.title)
-                        .font(.system(size: 13, weight: selected ? .semibold : .medium))
+                        .font(.nex(size: 13, weight: selected ? .semibold : .medium))
                         .lineLimit(1)
                         .fixedSize()
                         .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.75))
@@ -309,7 +309,7 @@ struct NexRowToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .center, spacing: 12) {
             configuration.label
-                .font(.system(size: 14))
+                .font(.nex(size: 14))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Toggle("", isOn: configuration.$isOn)
                 .labelsHidden()
@@ -323,7 +323,7 @@ struct NexRowLabeledContentStyle: LabeledContentStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(alignment: .center, spacing: 12) {
             configuration.label
-                .font(.system(size: 14))
+                .font(.nex(size: 14))
             Spacer(minLength: 12)
             configuration.content
         }

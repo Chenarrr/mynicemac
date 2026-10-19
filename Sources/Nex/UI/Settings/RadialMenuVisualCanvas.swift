@@ -62,9 +62,9 @@ struct RadialMenuVisualCanvas: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.backward")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.nex(size: 11, weight: .bold))
                         Text(openSubmenu.displayName(text))
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.nex(size: 12, weight: .medium))
                     }
                     .foregroundStyle(profileColor)
                 }
@@ -72,7 +72,7 @@ struct RadialMenuVisualCanvas: View {
                 .help(text.backButton)
             } else {
                 Text(text.pageTitle)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
                     .textCase(.uppercase)
             }
@@ -292,10 +292,10 @@ struct RadialMenuVisualCanvas: View {
         if let target = targetIndex, items.indices.contains(target) {
             VStack(spacing: 2) {
                 Image(systemName: "arrow.triangle.swap")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.nex(size: 13, weight: .bold))
                     .foregroundStyle(profileColor)
                 Text(items[target].displayName(text))
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.nex(size: 9, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -305,31 +305,31 @@ struct RadialMenuVisualCanvas: View {
             let item = items[index]
             VStack(spacing: 1) {
                 Text(item.displayName(text))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                 Text(kindLabel(for: item))
-                    .font(.system(size: 8, weight: .medium))
+                    .font(.nex(size: 8, weight: .medium))
                     .foregroundStyle(.white.opacity(0.6))
             }
             .padding(.horizontal, 6)
         } else if openSubmenu != nil {
             VStack(spacing: 3) {
                 Image(systemName: "chevron.backward")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.nex(size: 12, weight: .bold))
                     .foregroundStyle(profileColor)
                 Text(text.backButton)
-                    .font(.system(size: 9, weight: .medium))
+                    .font(.nex(size: 9, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
         } else if items.isEmpty {
             VStack(spacing: 3) {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.nex(size: 14, weight: .bold))
                     .foregroundStyle(profileColor)
                 Text(text.addButton)
-                    .font(.system(size: 8, weight: .medium))
+                    .font(.nex(size: 8, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
         } else {
@@ -405,7 +405,7 @@ private struct RadialCanvasChip: View {
     private var chipIcon: some View {
         if item.mediaKey == .nowPlaying {
             Image(systemName: "music.note")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.nex(size: 16, weight: .semibold))
                 .foregroundStyle(isHighlighted ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.9)))
         } else if item.symbolName.isEmpty, let customImage = RadialMenuIconStore.customIcon(for: item) {
             Image(nsImage: customImage)
@@ -419,7 +419,7 @@ private struct RadialCanvasChip: View {
                 .frame(width: 26, height: 26)
         } else {
             Image(systemName: item.effectiveSymbolName)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.nex(size: 16, weight: .semibold))
                 .foregroundStyle(isHighlighted ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.9)))
         }
     }

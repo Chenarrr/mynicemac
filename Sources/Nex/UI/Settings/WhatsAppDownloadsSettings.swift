@@ -212,7 +212,7 @@ struct WhatsAppDownloadsSettings: View {
                 Text(organizerText.title)
                     .font(.headline)
                 Text(organizerText.experimental.uppercased())
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.nex(size: 9, weight: .bold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .foregroundStyle(.orange)
@@ -570,16 +570,16 @@ struct WhatsAppDownloadsSettings: View {
                 .foregroundStyle(candidate.excluded ? Color.secondary : Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text(candidate.name)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text("\(categoryName(candidate.category)) · \(Self.shortDate.string(from: candidate.downloadedAt))")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
             }
             Spacer(minLength: 8)
             Text(byteString(candidate.size))
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
             if candidate.excluded {
