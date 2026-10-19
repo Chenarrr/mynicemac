@@ -50,6 +50,10 @@ final class AppAppearanceController: ObservableObject {
         didSet { UserDefaults.standard.set(density.rawValue, forKey: DefaultsKey.designDensity) }
     }
 
+    @Published var textSize: NexTextSize {
+        didSet { UserDefaults.standard.set(textSize.rawValue, forKey: DefaultsKey.designTextSize) }
+    }
+
     @Published var glassStyle: NexGlassStyle {
         didSet { UserDefaults.standard.set(glassStyle.rawValue, forKey: DefaultsKey.designGlassStyle) }
     }
@@ -88,6 +92,7 @@ final class AppAppearanceController: ObservableObject {
         let defaults = UserDefaults.standard
         cornerStyle = defaults.string(forKey: DefaultsKey.designCornerStyle).flatMap(NexCornerStyle.init) ?? .standard
         density = defaults.string(forKey: DefaultsKey.designDensity).flatMap(NexDensity.init) ?? .standard
+        textSize = defaults.string(forKey: DefaultsKey.designTextSize).flatMap(NexTextSize.init) ?? .standard
         glassStyle = defaults.string(forKey: DefaultsKey.designGlassStyle).flatMap(NexGlassStyle.init) ?? .regular
         motion = defaults.string(forKey: DefaultsKey.designMotion).flatMap(NexMotion.init) ?? .standard
     }

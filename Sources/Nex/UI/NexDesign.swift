@@ -128,6 +128,8 @@ private struct NexDesignModifier: ViewModifier {
             .tint(appearance.accent)
             .controlSize(appearance.density.controlSize)
             .transaction { appearance.motion.apply(to: &$0, reduceMotion: reduceMotion) }
+            // Text sizes are read as views draw; a new choice redraws all.
+            .id(appearance.textSize)
     }
 }
 
@@ -166,6 +168,9 @@ struct NexDesignSettingsRows: View {
     var body: some View {
         NexSettingsRow("Corners", icon: "square.on.circle", subtitle: "How round every card and panel is") {
             NexSegmented(options: NexCornerStyle.allCases.map { ($0, $0.title) }, selection: $appearance.cornerStyle)
+        }
+        NexSettingsRow("Text size", icon: "textformat.size", subtitle: "Every label in the app") {
+            NexSegmented(options: NexTextSize.allCases.map { ($0, $0.title) }, selection: $appearance.textSize)
         }
         NexSettingsRow("Density", icon: "rectangle.compress.vertical", subtitle: "Room around controls") {
             NexSegmented(options: NexDensity.allCases.map { ($0, $0.title) }, selection: $appearance.density)
