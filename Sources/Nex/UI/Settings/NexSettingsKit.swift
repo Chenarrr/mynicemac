@@ -12,13 +12,7 @@ struct NexSettingsPage<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26 * appearance.density.scale) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.nex(size: 30, weight: .bold))
-                    Text(subtitle)
-                        .font(.nex(size: 14))
-                        .foregroundStyle(.secondary)
-                }
+                SettingsHero(title: title, subtitle: subtitle)
                 content
             }
             .padding(.horizontal, 32)

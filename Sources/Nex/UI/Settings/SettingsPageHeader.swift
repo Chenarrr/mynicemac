@@ -5,21 +5,39 @@ import SwiftUI
 ///
 /// ponytail: English subtitles, like the rest of what this fork adds; the
 /// titles come from the localized directory.
+/// A page's title block: the page's icon tile, its name, one line under it.
+struct SettingsHero: View {
+    let title: String
+    let subtitle: String?
+    @ObservedObject private var router = SettingsRouter.shared
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            if let icon = SettingsPageSubtitles.icon(router.page) {
+                NexIconTile(symbol: icon, size: 54)
+                    .id(router.page)
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.nex(size: 30, weight: .bold))
+                    .contentTransition(.opacity)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.nex(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
 struct SettingsPageHeader: View {
     let title: String
     let subtitle: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.nex(size: 30, weight: .bold))
-                .contentTransition(.opacity)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.nex(size: 14))
-                    .foregroundStyle(.secondary)
-            }
-        }
+        SettingsHero(title: title, subtitle: subtitle)
         .frame(maxWidth: 744, alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .center)
         // Lines up with the section titles of the grouped forms below.
@@ -36,6 +54,14 @@ enum SettingsPageSubtitles {
         let source = SuperKeySource.sanitized(UserDefaults.standard.string(forKey: DefaultsKey.superKeySource))
         return SettingsDirectory.sections(l10n.s, language: l10n.language, superKeySource: source)
             .lazy.flatMap(\.items).first { $0.page == page }?.title ?? ""
+    }
+
+    /// The page's sidebar symbol, for the big tile beside its title.
+    static func icon(_ page: SettingsPage) -> String? {
+        let l10n = L10n.shared
+        let source = SuperKeySource.sanitized(UserDefaults.standard.string(forKey: DefaultsKey.superKeySource))
+        return SettingsDirectory.sections(l10n.s, language: l10n.language, superKeySource: source)
+            .lazy.flatMap(\.items).first { $0.page == page }?.icon
     }
 
     /// Pages built on `NexSettingsPage`; every other page gets the shared
