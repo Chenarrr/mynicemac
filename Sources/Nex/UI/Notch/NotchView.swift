@@ -351,7 +351,13 @@ struct NotchPip: View {
         PipView(size: size, mood: brain.mood)
             .contentShape(Rectangle())
             .onTapGesture { brain.poke() }
-            .help("Pip")
+            // Pulled down out of the notch, Pip moves to the desktop.
+            .gesture(DragGesture(minimumDistance: 8).onEnded { value in
+                guard value.translation.height > 40 else { return }
+                NotchService.shared.collapse()
+                PipDesktop.shared.release(at: NSEvent.mouseLocation)
+            })
+            .help("Pip: click to poke, drag down to set it loose on the desktop")
             .onAppear {
                 brain.appeared()
                 if greets { brain.greet() }

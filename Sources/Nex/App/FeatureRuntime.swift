@@ -279,7 +279,10 @@ final class FeatureRuntime: ObservableObject {
         .nexpad: { MainActor.assumeIsolated { NexpadService.shared.syncWithPreferences() } },
         .nexwall: { MainActor.assumeIsolated { NexwallService.shared.syncWithPreferences() } },
         .nexfold: { MainActor.assumeIsolated { NexfoldService.shared.syncWithPreferences() } },
-        .notch: { MainActor.assumeIsolated { NotchService.shared.syncWithPreferences() } },
+        .notch: { MainActor.assumeIsolated {
+            NotchService.shared.syncWithPreferences()
+            PipDesktop.shared.syncWithPreferences()
+        } },
         .quickSwitch: { QuickSwitchService.shared.syncWithPreferences() },
         .keySounds: { KeySoundService.shared.syncWithPreferences() },
         .batteryCare: { BatteryCareService.shared.syncWithPreferences() },
