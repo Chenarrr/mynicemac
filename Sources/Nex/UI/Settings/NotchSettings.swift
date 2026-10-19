@@ -9,7 +9,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
     @AppStorage(DefaultsKey.notchHaptics) private var haptics = true
-    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.glass.rawValue
+    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.solid.rawValue
     @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
     @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3

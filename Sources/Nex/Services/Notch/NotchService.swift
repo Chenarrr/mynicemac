@@ -69,7 +69,7 @@ final class NotchService: ObservableObject {
     }
 
     var background: NotchBackground {
-        NotchBackground(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchBackground) ?? "") ?? .glass
+        NotchBackground(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchBackground) ?? "") ?? .solid
     }
 
     var modules: [NotchModule] {

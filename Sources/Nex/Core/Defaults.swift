@@ -1493,7 +1493,7 @@ enum Defaults {
         DefaultsKey.notchScreen: "builtIn",
         DefaultsKey.notchHoverDelay: 0.0,
         DefaultsKey.notchHaptics: true,
-        DefaultsKey.notchBackground: "glass",
+        DefaultsKey.notchBackground: "solid",
         DefaultsKey.notchTintStrength: 1.0,
         DefaultsKey.notchGradientReach: 0.6,
         DefaultsKey.notchClearBottom: 0.3,

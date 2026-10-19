@@ -93,7 +93,7 @@ struct NotchShape: Shape {
 private struct NotchBackgroundView: View {
     let expanded: Bool
     let revision: Int
-    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.glass.rawValue
+    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.solid.rawValue
     @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
     @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3
@@ -594,9 +594,8 @@ private struct NotchMediaModule: View {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
                 ZStack {
-                    LinearGradient(colors: [Theme.accent.opacity(0.7), Theme.accent.opacity(0.25)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    Image(systemName: "music.note").font(.system(size: side / 3)).foregroundStyle(.white)
+                    Color.white.opacity(0.08)
+                    Image(systemName: "music.note").font(.system(size: side / 3)).foregroundStyle(.white.opacity(0.6))
                 }
             }
         }
@@ -1013,9 +1012,9 @@ private struct NotchFocusModule: View {
             }
             NotchCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    stat("flame.fill", notch.focus.streak, "day streak", .orange)
-                    stat("checkmark.circle.fill", notch.focus.sessionsToday, "sessions today", .green)
-                    stat("clock.fill", notch.focus.sessionsToday * notch.focus.minutes, "min focused", Theme.accent)
+                    stat("flame.fill", notch.focus.streak, "day streak", .white.opacity(0.5))
+                    stat("checkmark.circle.fill", notch.focus.sessionsToday, "sessions today", .white.opacity(0.5))
+                    stat("clock.fill", notch.focus.sessionsToday * notch.focus.minutes, "min focused", .white.opacity(0.5))
                 }
                 .frame(maxHeight: .infinity, alignment: .center)
             }
