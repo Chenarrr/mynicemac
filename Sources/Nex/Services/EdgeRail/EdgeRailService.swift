@@ -63,6 +63,7 @@ final class EdgeRailService: ObservableObject {
         if Self.visibility == .always { expanded = true }
         layout()
         syncReading()
+        syncFullScreen()
     }
 
     private func setUp() {
@@ -80,6 +81,71 @@ final class EdgeRailService: ObservableObject {
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
             .sink { [weak self] _ in MainActor.assumeIsolated { self?.layout() } }
             .store(in: &cancellables)
+        let workspace = NSWorkspace.shared.notificationCenter
+        Publishers.Merge(workspace.publisher(for: NSWorkspace.activeSpaceDidChangeNotification),
+                         workspace.publisher(for: NSWorkspace.didActivateApplicationNotification))
+            // The space's windows settle a beat after the switch.
+            .debounce(for: .milliseconds(250), scheduler: RunLoop.main)
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.syncFullScreen() } }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Full screen
+
+    private var hiddenForFullScreen = false
+
+    /// Out of the way of a full screen video, game or slide show on its
+    /// screen; back as soon as that space is left.
+    private func syncFullScreen() {
+        guard let panel, let screen else { return }
+        let wantsHide = UserDefaults.standard.object(forKey: DefaultsKey.edgeRailHideInFullScreen) as? Bool ?? true
+        let hide = wantsHide && Self.frontAppIsFullScreen(on: screen)
+        guard hide != hiddenForFullScreen else { return }
+        hiddenForFullScreen = hide
+        if hide {
+            panel.orderOut(nil)
+            callout?.orderOut(nil)
+        } else {
+            panel.orderFrontRegardless()
+        }
+    }
+
+    private static func frontAppIsFullScreen(on screen: NSScreen) -> Bool {
+        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                       kCGNullWindowID) as? [[String: Any]] else { return false }
+        // Window bounds are top-left based, from the primary screen's top.
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? screen.frame.height
+        let frame = screen.frame
+        let target = CGRect(x: frame.minX, y: primaryHeight - frame.maxY, width: frame.width, height: frame.height)
+        return windows.contains { info in
+            guard info[kCGWindowOwnerPID as String] as? pid_t == pid,
+                  info[kCGWindowLayer as String] as? Int == 0,
+                  let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
+            return rect == target
+        }
+    }
+
+    // MARK: - Dragging
+
+    private var dragOffset: CGFloat?
+
+    /// The rail follows the pointer up and down its edge; where it is let go
+    /// is kept.
+    func drag(ended: Bool) {
+        guard let panel, let screen else { return }
+        let pointer = NSEvent.mouseLocation.y
+        if dragOffset == nil { dragOffset = pointer - panel.frame.minY }
+        let visible = screen.visibleFrame
+        let room = max(1, visible.height - panel.frame.height)
+        let position = min(1, max(0, (pointer - (dragOffset ?? 0) - visible.minY) / room))
+        UserDefaults.standard.set(Double(position), forKey: DefaultsKey.edgeRailPosition)
+        layout()
+        if ended {
+            dragOffset = nil
+            NexHaptic.align()
+        }
     }
 
     private func tearDown() {
@@ -92,6 +158,7 @@ final class EdgeRailService: ObservableObject {
         calloutHost = nil
         expanded = false
         hovered = nil
+        hiddenForFullScreen = false
         RingStore.shared.setClient("rail", gauges: [])
     }
 

@@ -13,6 +13,7 @@ struct EdgeRailSettings: View {
     @AppStorage(DefaultsKey.ringThickness) private var thickness = 3.5
     @AppStorage(DefaultsKey.edgeRailShowValues) private var showValues = true
     @AppStorage(DefaultsKey.ringColorMode) private var colorMode = RingColorMode.mono.rawValue
+    @AppStorage(DefaultsKey.edgeRailHideInFullScreen) private var hideInFullScreen = true
     @AppStorage(DefaultsKey.edgeRailItems) private var itemsRaw = RingGauge.railDefault
 
     var body: some View {
@@ -35,9 +36,12 @@ struct EdgeRailSettings: View {
                     .labelsHidden()
                     .frame(width: 210)
                 }
-                NexSettingsRow("Height on screen", icon: "arrow.up.and.down") {
+                NexSettingsRow("Height on screen", icon: "arrow.up.and.down",
+                               subtitle: "Or drag the rail itself up and down its edge") {
                     Slider(value: $position, in: 0...1).frame(width: 200)
                 }
+                NexToggleRow(title: "Hide in full screen", icon: "arrow.up.left.and.arrow.down.right",
+                             subtitle: "Out of the way of a full screen video, game or slide show", isOn: $hideInFullScreen)
             }
             NexSettingsGroup("Rings look") {
                 NexSettingsRow("Size", icon: "textformat.size") {
@@ -57,7 +61,7 @@ struct EdgeRailSettings: View {
                 RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
             }
         }
-        .onChange(of: "\(enabled)\(sideRaw)\(visibilityRaw)\(screenRaw)\(position)\(scale)\(thickness)\(showValues)\(itemsRaw)") { _, _ in
+        .onChange(of: "\(enabled)\(sideRaw)\(visibilityRaw)\(screenRaw)\(position)\(scale)\(thickness)\(showValues)\(itemsRaw)\(hideInFullScreen)") { _, _ in
             EdgeRailService.shared.syncWithPreferences()
         }
     }
