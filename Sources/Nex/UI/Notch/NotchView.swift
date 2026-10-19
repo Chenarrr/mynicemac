@@ -152,7 +152,8 @@ private struct NotchActivityView: View {
     @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
-    @AppStorage(DefaultsKey.notchActivityFirst) private var activityFirst = NotchActivityFirst.focus.rawValue
+    @ObservedObject private var recorder = ScreenRecorderService.shared
+    @ObservedObject private var keepAwake = KeepAwakeManager.shared
 
     @ViewBuilder
     private var leading: some View {
@@ -206,6 +207,15 @@ private struct NotchActivityView: View {
             case .none:
                 EmptyView()
             }
+        case .recording:
+            Image(systemName: "record.circle.fill")
+                .font(.nex(size: 13, weight: .semibold))
+                .foregroundStyle(.red)
+                .symbolEffect(.pulse, options: .repeating)
+        case .keepAwake:
+            Image(systemName: "cup.and.heat.waves.fill")
+                .font(.nex(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
         case nil:
             EmptyView()
         }
@@ -268,6 +278,21 @@ private struct NotchActivityView: View {
                     .padding(.horizontal, 4)
             case .none:
                 EmptyView()
+            }
+        case .recording:
+            Text(Duration.seconds(recorder.elapsedSeconds).formatted(.time(pattern: .minuteSecond)))
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.white)
+                .contentTransition(.numericText())
+        case .keepAwake:
+            if let end = keepAwake.endDate {
+                Text(timerInterval: Date()...max(Date(), end), countsDown: true)
+                    .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            } else {
+                Text("On").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
             }
         case nil:
             EmptyView()

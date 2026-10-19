@@ -116,13 +116,52 @@ enum NotchMusicRight: String, CaseIterable, Identifiable {
     var title: String { self == .waveform ? "Waveform" : self == .title ? "Song" : "Nothing" }
 }
 
-enum NotchActivityKind { case hud, focus, music }
-
-/// Which activity the closed notch shows when both run.
-enum NotchActivityFirst: String, CaseIterable, Identifiable {
-    case focus, music
+enum NotchActivityKind: String, CaseIterable, Identifiable {
+    case hud, focus, music, recording, keepAwake
     var id: String { rawValue }
-    var title: String { self == .focus ? "Focus timer" : "Music" }
+
+    /// The ones the person puts in order; a level change always comes first.
+    static let orderable: [NotchActivityKind] = [.focus, .music, .recording, .keepAwake]
+
+    var title: String {
+        switch self {
+        case .hud: "Volume and brightness"
+        case .focus: "Focus timer"
+        case .music: "Music"
+        case .recording: "Screen recording"
+        case .keepAwake: "Keep Awake"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .hud: "speaker.wave.2"
+        case .focus: "timer"
+        case .music: "music.note"
+        case .recording: "record.circle"
+        case .keepAwake: "cup.and.heat.waves"
+        }
+    }
+
+    /// Which activities the closed notch shows, first wins. Before the list
+    /// existed there were two switches and a "which wins" choice; a Mac that
+    /// still has those gets the same behaviour, plus the recording.
+    static func order(_ defaults: UserDefaults = .standard) -> [NotchActivityKind] {
+        if let raw = defaults.string(forKey: DefaultsKey.notchActivityOrder) {
+            var seen = Set<NotchActivityKind>()
+            return raw.split(separator: ",").compactMap { NotchActivityKind(rawValue: String($0)) }
+                .filter { orderable.contains($0) && seen.insert($0).inserted }
+        }
+        var list: [NotchActivityKind] = defaults.string(forKey: DefaultsKey.notchActivityFirst) == "music"
+            ? [.music, .focus] : [.focus, .music]
+        if defaults.object(forKey: DefaultsKey.notchFocusActivity) as? Bool == false { list.removeAll { $0 == .focus } }
+        if defaults.object(forKey: DefaultsKey.notchMusicActivity) as? Bool == false { list.removeAll { $0 == .music } }
+        return list + [.recording]
+    }
+
+    static func setOrder(_ list: [NotchActivityKind], _ defaults: UserDefaults = .standard) {
+        defaults.set(list.map(\.rawValue).joined(separator: ","), forKey: DefaultsKey.notchActivityOrder)
+    }
 }
 
 enum NotchClosedClick: String, CaseIterable, Identifiable {

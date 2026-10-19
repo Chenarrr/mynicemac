@@ -44,6 +44,7 @@ final class NotchService: ObservableObject {
     private var focusTimer: Timer?
     private var outsideClickMonitor: Any?
     private var observers: [NSObjectProtocol] = []
+    private var activityWatch: AnyCancellable?
     private var distributedObservers: [NSObjectProtocol] = []
     private let eventStore = EKEventStore()
     private var lastArtworkData: Data?
@@ -83,31 +84,35 @@ final class NotchService: ObservableObject {
         NotchOpenTrigger(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchOpenTrigger) ?? "") ?? .hover
     }
 
-    var showsFocusActivity: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.notchFocusActivity) }
+    private var activityOrder: [NotchActivityKind] { NotchActivityKind.order() }
 
-    var showsMusicActivity: Bool {
-        UserDefaults.standard.bool(forKey: DefaultsKey.notchMusicActivity)
-    }
+    var showsMusicActivity: Bool { activityOrder.contains(.music) }
 
-    private var focusRunning: Bool { showsFocusActivity && (focus.endsAt.map { $0 > Date() } ?? false) }
-    private var musicRunning: Bool { showsMusicActivity && isPlaying && nowPlaying != nil }
-
-    /// The activity the closed notch shows, after the person's choice of
-    /// which one wins when both run. A level change always wins.
-    var closedActivity: NotchActivityKind? {
-        if hud != nil { return .hud }
-        let first = NotchActivityFirst(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchActivityFirst) ?? "") ?? .focus
-        switch (focusRunning, musicRunning) {
-        case (true, true): return first == .focus ? .focus : .music
-        case (true, false): return .focus
-        case (false, true): return .music
-        default: return nil
+    private func isRunning(_ kind: NotchActivityKind) -> Bool {
+        switch kind {
+        case .hud: hud != nil
+        case .focus: focus.endsAt.map { $0 > Date() } ?? false
+        case .music: isPlaying && nowPlaying != nil
+        case .recording: ScreenRecorderService.shared.isRecording
+        case .keepAwake: KeepAwakeManager.shared.isActive
         }
     }
 
-    /// A click on the closed notch, as the person set it.
+    private var focusRunning: Bool { isRunning(.focus) }
+
+    /// The activity the closed notch shows: a level change, else the first
+    /// one running in the person's order.
+    var closedActivity: NotchActivityKind? {
+        if hud != nil { return .hud }
+        return activityOrder.first(where: isRunning)
+    }
+
+    /// A click on the closed notch, as the person set it: any Nex action,
+    /// or one of the three it offered before.
     func closedClick() {
-        switch NotchClosedClick(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchClosedClick) ?? "") ?? .open {
+        let raw = UserDefaults.standard.string(forKey: DefaultsKey.notchClosedClick) ?? ""
+        if let command = NexCommand(rawValue: raw) { return command.run() }
+        switch NotchClosedClick(rawValue: raw) ?? .open {
         case .open: expand()
         case .playPause: media(.playPause)
         case .focus: focusRunning ? stopFocus() : startFocus()
@@ -213,6 +218,15 @@ final class NotchService: ObservableObject {
         }
         syncHUDWatchers()
         syncEyeBreak()
+        activityWatch = Publishers.Merge(ScreenRecorderService.shared.$isRecording.map { _ in () },
+                                         KeepAwakeManager.shared.$isActive.map { _ in () })
+            .receive(on: RunLoop.main)
+            .sink { [weak self] in
+                MainActor.assumeIsolated {
+                    self?.objectWillChange.send()
+                    self?.updateHitFrame()
+                }
+            }
         NotchDeveloper.shared.onBuildFinished = { [weak self] build in self?.showBuild(build) }
         NotchDeveloper.shared.syncXcodeWatch()
         refreshNowPlaying()

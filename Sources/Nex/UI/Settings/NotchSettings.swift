@@ -9,7 +9,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
-    @AppStorage(DefaultsKey.notchActivityFirst) private var activityFirst = NotchActivityFirst.focus.rawValue
+    @AppStorage(DefaultsKey.notchActivityOrder) private var activityOrderRaw: String?
     @AppStorage(DefaultsKey.notchClosedClick) private var closedClick = NotchClosedClick.open.rawValue
     @AppStorage(DefaultsKey.notchEnabled) private var enabled = true
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
@@ -20,7 +20,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
     @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3
     @AppStorage(DefaultsKey.notchGlassDepth) private var depth = 0.5
-    @AppStorage(DefaultsKey.notchMusicActivity) private var musicActivity = true
     @AppStorage(DefaultsKey.notchHideInCaptures) private var hideInCaptures = false
     @AppStorage(DefaultsKey.notchSystemHUD) private var systemHUD = true
     @AppStorage(DefaultsKey.notchLyrics) private var lyrics = true
@@ -35,7 +34,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
     @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
     @AppStorage(DefaultsKey.notchShadow) private var shadow = true
-    @AppStorage(DefaultsKey.notchFocusActivity) private var focusActivity = true
     @AppStorage(DefaultsKey.notchWeatherCity) private var weatherCity = ""
     @AppStorage(DefaultsKey.notchWeatherFahrenheit) private var fahrenheit = false
     @AppStorage(DefaultsKey.notchEyeBreak) private var eyeBreak = false
@@ -72,9 +70,10 @@ struct NotchSettings: View {
     }
 
     private var syncSignature: String {
-        let flags = [enabled, hideInCaptures, musicActivity, systemHUD, allScreens, focusActivity,
+        let flags = [enabled, hideInCaptures, systemHUD, allScreens,
                      eyeBreak, xcodeActivity, devXcode].map { $0 ? "1" : "0" }.joined()
-        let values: [String] = [screenRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw]
+        let values: [String] = [screenRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw,
+                                activityOrderRaw ?? ""]
         return flags + "|" + values.joined(separator: "|")
     }
 
@@ -199,18 +198,18 @@ struct NotchSettings: View {
     @ViewBuilder
     private var liveActivitiesGroup: some View {
         NexSettingsGroup("Live activities") {
-            NexToggleRow(title: "Music", icon: "waveform",
-                         subtitle: "Artwork and a moving waveform beside the camera while music plays",
-                         isOn: $musicActivity)
+            NexSettingsNote("Shown beside the camera while they run. When two run, the first one here wins.")
+            NexChipEditor(shown: Binding(get: { _ = activityOrderRaw; return NotchActivityKind.order() },
+                                         set: { NotchActivityKind.setOrder($0); sync() }),
+                          all: NotchActivityKind.orderable,
+                          title: \.title, symbol: \.symbol) { _ in EmptyView() }
+                .padding(.horizontal, 14)
             NexToggleRow(title: "Synced lyrics", icon: "quote.bubble",
                          subtitle: "The line being sung under the track, from the open LRCLIB database",
                          isOn: $lyrics)
             NexToggleRow(title: "Volume and brightness", icon: "speaker.wave.2.fill",
-                         subtitle: "The new level shows beside the camera for a moment",
+                         subtitle: "The new level shows beside the camera for a moment, before anything else",
                          isOn: $systemHUD)
-            NexToggleRow(title: "Focus timer", icon: "timer",
-                         subtitle: "The time left shows beside the camera while a session runs",
-                         isOn: $focusActivity)
         }
         NexSettingsGroup("Closed notch") {
             NexSettingsNote("What sits left and right of the camera while the notch is closed.")
@@ -226,15 +225,15 @@ struct NotchSettings: View {
             NexSettingsRow("Music, right", icon: "music.note") {
                 NexSegmented(options: NotchMusicRight.allCases.map { ($0.rawValue, $0.title) }, selection: $musicRight)
             }
-            NexSettingsRow("When both run", icon: "square.stack", subtitle: "Volume and brightness always show first") {
-                NexSegmented(options: NotchActivityFirst.allCases.map { ($0.rawValue, $0.title) }, selection: $activityFirst)
-            }
             NexSettingsRow("Click", icon: "cursorarrow.click", subtitle: "What a click on the closed notch does") {
-                Picker("", selection: $closedClick) {
-                    ForEach(NotchClosedClick.allCases) { Text($0.title).tag($0.rawValue) }
+                Menu(closedClickTitle) {
+                    ForEach(NexCommand.allCases) { command in
+                        Button { closedClick = command.rawValue } label: {
+                            Label(command.title, systemImage: command.symbolName)
+                        }
+                    }
                 }
-                .labelsHidden()
-                .frame(width: 190)
+                .fixedSize()
             }
         }
     }
@@ -316,6 +315,11 @@ struct NotchSettings: View {
                 .font(.nex(size: 13, weight: .medium).monospacedDigit())
                 .frame(width: 56, alignment: .trailing)
         }
+    }
+
+    private var closedClickTitle: String {
+        if let command = NexCommand(rawValue: closedClick) { return command.title }
+        return NotchClosedClick(rawValue: closedClick)?.title ?? NexCommand.openNotch.title
     }
 
     private func sync() {
