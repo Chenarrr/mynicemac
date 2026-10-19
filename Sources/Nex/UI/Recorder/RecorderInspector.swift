@@ -52,7 +52,7 @@ struct RecorderInspector: View {
                             pointerSection
                         } else {
                             Text(strings.noPointerNote)
-                                .font(.system(size: 11))
+                                .font(.nex(size: 11))
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -106,7 +106,7 @@ struct RecorderInspector: View {
             VStack(spacing: 6) {
                 lookPreview(look, icon: icon)
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.78)
@@ -128,7 +128,7 @@ struct RecorderInspector: View {
             .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.28))
                     .padding(6)
             }
@@ -151,7 +151,7 @@ struct RecorderInspector: View {
                 .frame(width: 31, height: 20)
                 .overlay(alignment: .bottomTrailing) {
                     Image(systemName: icon)
-                        .font(.system(size: 8, weight: .bold))
+                        .font(.nex(size: 8, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(3)
                 }
@@ -185,10 +185,10 @@ struct RecorderInspector: View {
                     Text(model.showsBackdrop
                          ? strings.backgroundSectionLabel
                          : FeatureStrings.screenshot(l10n.language).backdropNone)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.nex(size: 9, weight: .semibold))
                         .foregroundStyle(.tertiary)
                 }
                 .contentShape(Rectangle())
@@ -244,7 +244,7 @@ struct RecorderInspector: View {
                                   onReset: @escaping () -> Void) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(Color(white: 0.72))
                 .lineLimit(1)
                 .minimumScaleFactor(0.82)
@@ -253,7 +253,7 @@ struct RecorderInspector: View {
                 .controlSize(.mini)
                 .onTapGesture(count: 2) { onReset() }
             Text(String(format: "%.0f%%", locale: MetricFormat.locale, value * 100))
-                .font(.system(size: 11, weight: .medium))
+                .font(.nex(size: 11, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(Color(white: 0.86))
                 .frame(width: 34, alignment: .trailing)
@@ -273,9 +273,9 @@ struct RecorderInspector: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                     Text(strings.backToOptions)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                     Spacer()
                 }
                 .contentShape(Rectangle())
@@ -296,7 +296,7 @@ struct RecorderInspector: View {
                         })
             VStack(alignment: .leading, spacing: 5) {
                 Text(strings.zoomWhereLabel)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(Color(white: 0.72))
                 Picker("", selection: Binding(
                     get: { segment.followsPointer },
@@ -315,7 +315,7 @@ struct RecorderInspector: View {
                 if !segment.followsPointer {
                     Button(strings.zoomPickSpotHint) { model.beginAiming() }
                         .buttonStyle(.borderless)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(Theme.accent)
                 }
             }
@@ -335,9 +335,9 @@ struct RecorderInspector: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                     Text(strings.backToOptions)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                     Spacer()
                 }
                 .contentShape(Rectangle())
@@ -374,7 +374,7 @@ struct RecorderInspector: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(strings.textPositionLabel)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(Color(white: 0.72))
                 anchorGrid(selected: overlay.anchor) { anchor in
                     model.updateSelectedText { $0.anchor = anchor }
@@ -383,7 +383,7 @@ struct RecorderInspector: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(strings.textColorLabel)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(Color(white: 0.72))
                 HStack(spacing: 6) {
                     ForEach(RecorderTextOverlay.Palette.allCases, id: \.rawValue) { palette in
@@ -424,9 +424,9 @@ struct RecorderInspector: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                     Text(strings.backToOptions)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                     Spacer()
                 }
                 .contentShape(Rectangle())
@@ -437,7 +437,7 @@ struct RecorderInspector: View {
             sectionTitle(strings.thisImageLabel)
 
             Text(URL(fileURLWithPath: overlay.path).lastPathComponent)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -468,7 +468,7 @@ struct RecorderInspector: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(strings.imagePositionLabel)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(Color(white: 0.72))
                 anchorGrid(selected: overlay.anchor) { anchor in
                     model.updateSelectedImage { $0.anchor = anchor }
@@ -493,9 +493,9 @@ struct RecorderInspector: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                     Text(strings.backToOptions)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                     Spacer()
                 }
                 .contentShape(Rectangle())
@@ -515,7 +515,7 @@ struct RecorderInspector: View {
             .controlSize(.small)
             .disabled(model.isPickingBlurArea)
             Text(model.isPickingBlurArea ? strings.blurPickAreaHint : strings.blurCaption)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -570,11 +570,11 @@ struct RecorderInspector: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(title)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(Color(white: 0.72))
                 Spacer()
                 Text(String(format: format, value * scale))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Color(white: 0.86))
             }
@@ -639,7 +639,7 @@ struct RecorderInspector: View {
                         .toggleStyle(.nexSwitch)
                         .controlSize(.mini)
                     Text(strings.typingZoomCaption)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -656,7 +656,7 @@ struct RecorderInspector: View {
                         if model.hasPointerTrack {
                             Button(strings.regenerateZooms) { model.regenerateZooms() }
                                 .buttonStyle(.borderless)
-                                .font(.system(size: 11, weight: .medium))
+                                .font(.nex(size: 11, weight: .medium))
                                 .foregroundStyle(Theme.accent)
                         }
                     }
@@ -675,14 +675,14 @@ struct RecorderInspector: View {
                     .fill(Theme.accent.opacity(0.12))
                     .frame(width: 38, height: 38)
                 Image(systemName: "plus.magnifyingglass")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.nex(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }
             VStack(spacing: 3) {
                 Text(strings.zoomEmptyTitle)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                 Text(strings.zoomEmptyCaption)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -713,7 +713,7 @@ struct RecorderInspector: View {
 
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.nex(size: 11, weight: .semibold))
             .foregroundStyle(Color(white: 0.62))
             .textCase(.uppercase)
             .kerning(0.4)
