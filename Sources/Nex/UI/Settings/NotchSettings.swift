@@ -47,6 +47,8 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchDevGitHub) private var devGitHub = true
     @AppStorage(DefaultsKey.notchModuleOrder) private var orderRaw = ""
     @AppStorage(DefaultsKey.notchHiddenModules) private var hiddenRaw = ""
+    /// Bumped when a moment's switch flips, so its row redraws.
+    @State private var momentsRevision = 0
 
     var body: some View {
         NexSettingsPage(title: "Notch", subtitle: "Turn the notch into music, calendar, files and timers") {
@@ -185,9 +187,11 @@ struct NotchSettings: View {
 
     private func momentBinding(_ moment: NotchMoments.Moment) -> Binding<Bool> {
         Binding {
-            moment.isOn
+            _ = momentsRevision
+            return moment.isOn
         } set: { on in
             UserDefaults.standard.set(on, forKey: moment.key)
+            momentsRevision &+= 1
             sync()
         }
     }
