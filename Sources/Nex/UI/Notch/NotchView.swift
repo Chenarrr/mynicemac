@@ -157,20 +157,29 @@ private struct NotchActivityView: View {
                 .contentTransition(.symbolEffect(.replace))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 10)
-        } else if notch.focus.endsAt != nil, notch.showsFocusActivity {
-            Image(systemName: "timer")
-                .font(.nex(size: 13, weight: .semibold))
-                .foregroundStyle(Theme.accent)
+        } else if let endsAt = notch.focus.endsAt, notch.showsFocusActivity {
+            // The session draining away, at a glance.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let total = Double(max(1, notch.focus.minutes * 60))
+                let left = max(0, endsAt.timeIntervalSince(context.date))
+                ZStack {
+                    Circle().stroke(.white.opacity(0.15), lineWidth: 2.5)
+                    Circle().trim(from: 0, to: left / total)
+                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.linear(duration: 1), value: left)
+                }
+                .frame(width: 15, height: 15)
+            }
         } else if let artwork = notch.artwork {
             Image(nsImage: artwork)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 20, height: 20)
                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .overlay(NexRimLight(shape: RoundedRectangle(cornerRadius: 5, style: .continuous), strength: 0.7))
         } else {
-            Image(systemName: "music.note")
-                .font(.nex(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
+            NexIconTile(symbol: "music.note", size: 20)
         }
     }
 
