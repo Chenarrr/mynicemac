@@ -2034,9 +2034,8 @@ private struct SidebarPageRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 11) {
-                Image(systemName: icon)
-                    .font(.nex(size: 14, weight: .medium))
-                    .frame(width: 20)
+                // The page in view wears the accent tile; the rest stay quiet.
+                NexIconTile(symbol: icon, size: 24, active: isSelected)
                     .symbolEffect(.bounce, value: isSelected)
                 Text(title)
                     .font(.nex(size: 13.5, weight: isSelected || emphasized ? .semibold : .medium))
