@@ -18,6 +18,9 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchHaptics) private var haptics = true
     @AppStorage(DefaultsKey.notchGestures) private var gestures = true
     @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
+    @AppStorage(DefaultsKey.agentBridgeOpensNotch) private var agentsOpenNotch = true
+    @AppStorage(DefaultsKey.notchMomentAgents) private var agentsDoneMoment = true
+    @ObservedObject private var agents = AgentBridge.shared
     @AppStorage(DefaultsKey.pipOnDesktop) private var pipOnDesktop = false
     @AppStorage(DefaultsKey.pipSounds) private var pipSounds = true
     @AppStorage(DefaultsKey.pipVolume) private var pipVolume = 0.5
@@ -62,6 +65,7 @@ struct NotchSettings: View {
             headerGroup
             appearanceGroup
             pipGroup
+            claudeCodeGroup
             liveActivitiesGroup
             momentsGroup
             weatherGroup
@@ -210,6 +214,27 @@ struct NotchSettings: View {
             }
         }
         .onChange(of: "\(pipEnabled)\(pipOnDesktop)") { _, _ in PipDesktop.shared.syncWithPreferences() }
+    }
+
+    private var claudeCodeGroup: some View {
+        NexSettingsGroup("Claude Code") {
+            NexSettingsRow(agents.isConnected ? "Connected" : "Claude Code in the notch", icon: "terminal",
+                           subtitle: agents.problem ?? (agents.isConnected
+                               ? (agents.listening ? "Sessions and permission requests come to the notch" : "Starting…")
+                               : "See every session, and Allow or Deny its requests from the notch. Adds hooks to ~/.claude/settings.json, keeping a copy of it beside it.")) {
+                if agents.isConnected {
+                    Button("Disconnect") { agents.disconnect(); sync() }
+                } else {
+                    Button("Connect") { agents.connect(); sync() }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+            if agents.isConnected {
+                NexToggleRow(title: "Open the notch for a request", icon: "hand.raised",
+                             subtitle: "Otherwise it flashes beside the camera", isOn: $agentsOpenNotch)
+                NexToggleRow(title: "Flash when a session finishes", icon: "checkmark.circle", isOn: $agentsDoneMoment)
+            }
+        }
     }
 
     private var momentsGroup: some View {

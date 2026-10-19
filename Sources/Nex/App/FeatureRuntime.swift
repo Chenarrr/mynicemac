@@ -282,6 +282,7 @@ final class FeatureRuntime: ObservableObject {
         .notch: { MainActor.assumeIsolated {
             NotchService.shared.syncWithPreferences()
             PipDesktop.shared.syncWithPreferences()
+            AgentBridge.shared.syncWithPreferences()
         } },
         .quickSwitch: { QuickSwitchService.shared.syncWithPreferences() },
         .keySounds: { KeySoundService.shared.syncWithPreferences() },

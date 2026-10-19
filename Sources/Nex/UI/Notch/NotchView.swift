@@ -516,6 +516,7 @@ private struct NotchExpandedView: View {
         case .translate: NotchTranslateModule()
         case .screenTime: NotchScreenTimeModule()
         case .bluetooth: NotchBluetoothModule()
+        case .agents: NotchAgentsModule()
         }
     }
 }

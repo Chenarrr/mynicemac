@@ -6,6 +6,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
     case home, media, calendar, shelf, clipboard, system, timer, claude
     case todos, weather, notes, apps, developer, translate
     case screenTime, bluetooth
+    case agents
 
     var id: String { rawValue }
 
@@ -27,6 +28,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .translate: "Translate"
         case .screenTime: "Screen Time"
         case .bluetooth: "Bluetooth"
+        case .agents: "Claude Code"
         }
     }
 
@@ -48,6 +50,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .translate: "character.bubble.fill"
         case .screenTime: "hourglass"
         case .bluetooth: "dot.radiowaves.left.and.right"
+        case .agents: "terminal"
         }
     }
 
@@ -58,6 +61,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .shelf: AppFeature.shelf.isAvailable
         case .clipboard: AppFeature.clipboardHistory.isAvailable
         case .claude: AppFeature.claudeUsage.isAvailable
+        case .agents: UserDefaults.standard.bool(forKey: DefaultsKey.agentBridgeEnabled)
         default: true
         }
     }

@@ -393,6 +393,11 @@ enum DefaultsKey {
     static let edgeRailHideInFullScreen = "edgeRailHideInFullScreen"
     static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
     static let pipEnabled = "pipEnabled"                      // Pip, Nex's character, in the notch
+    static let agentBridgeEnabled = "agentBridgeEnabled"      // Claude Code's hooks post to Nex
+    static let agentBridgePort = "agentBridgePort"
+    static let agentBridgeToken = "agentBridgeToken"
+    static let agentBridgeOpensNotch = "agentBridgeOpensNotch" // a permission request opens the notch on Claude Code
+    static let notchMomentAgents = "notchMomentAgents"        // a Claude Code session finishing flashes in the notch
     static let pipSounds = "pipSounds"
     static let pipVolume = "pipVolume"
     static let pipOnDesktop = "pipOnDesktop"
@@ -1550,6 +1555,9 @@ enum Defaults {
         DefaultsKey.notchMomentShelf: true,
         DefaultsKey.notchMomentMic: true,
         DefaultsKey.pipEnabled: true,
+        DefaultsKey.agentBridgeEnabled: false,
+        DefaultsKey.agentBridgeOpensNotch: true,
+        DefaultsKey.notchMomentAgents: true,
         DefaultsKey.pipSounds: true,
         DefaultsKey.pipVolume: 0.5,
         DefaultsKey.pipOnDesktop: false,
