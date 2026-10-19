@@ -1840,6 +1840,10 @@ struct MetricsTests {
             runningAppsEnabled: true,
             selectedAppsRunning: false
         ).isEmpty, "running-apps stays off when none of the selected apps are open")
+        expect(KeepAwakeAutomationSupport.hasDownloadInProgress(fileNames: ["a.zip", "b.dmg.crdownload"]),
+               "a browser's partial file means a download is running")
+        expect(!KeepAwakeAutomationSupport.hasDownloadInProgress(fileNames: ["a.zip", "notes.txt", "partial.pdf"]),
+               "finished files alone are not a download in progress")
         expect(KeepAwakeAutomationSupport.action(
             featureAvailable: true,
             matchingConditions: [.externalDisplay],

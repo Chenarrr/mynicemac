@@ -290,6 +290,7 @@ final class KeepAwakeManager: ObservableObject {
         setScreenMonitoringEnabled(observeScreens)
         setPowerMonitoringEnabled(observePower)
         setRunningAppsMonitoringEnabled(observeRunningApps)
+        setDownloadsMonitoringEnabled(available && UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeDownloads))
         evaluateAutomation()
     }
 
@@ -421,6 +422,31 @@ final class KeepAwakeManager: ObservableObject {
         }
     }
 
+    private var downloadsTimer: Timer?
+
+    /// Downloads leave no notification behind, so the folder is looked at
+    /// every 20 seconds while the condition is on, and never otherwise.
+    private func setDownloadsMonitoringEnabled(_ enabled: Bool) {
+        if enabled {
+            guard downloadsTimer == nil else { return }
+            let timer = Timer(timeInterval: 20, repeats: true) { [weak self] _ in
+                self?.scheduleAutomationEvaluation(after: 0)
+            }
+            timer.tolerance = 5
+            RunLoop.main.add(timer, forMode: .common)
+            downloadsTimer = timer
+        } else {
+            downloadsTimer?.invalidate()
+            downloadsTimer = nil
+        }
+    }
+
+    private static func downloadInProgress() -> Bool {
+        let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        let names = folder.flatMap { try? FileManager.default.contentsOfDirectory(atPath: $0.path) } ?? []
+        return KeepAwakeAutomationSupport.hasDownloadInProgress(fileNames: names)
+    }
+
     private func scheduleAutomationEvaluation(after delay: TimeInterval) {
         automationEvaluationWorkItem?.cancel()
         let work = DispatchWorkItem { [weak self] in
@@ -438,6 +464,7 @@ final class KeepAwakeManager: ObservableObject {
         setScreenMonitoringEnabled(false)
         setPowerMonitoringEnabled(false)
         setRunningAppsMonitoringEnabled(false)
+        setDownloadsMonitoringEnabled(false)
         let center = DistributedNotificationCenter.default()
         for observer in screenLockObservers { center.removeObserver(observer) }
         screenLockObservers.removeAll()
@@ -503,6 +530,7 @@ final class KeepAwakeManager: ObservableObject {
         let connectedToPower = powerEnabled
             && (SystemInfo.batterySnapshot().map { !$0.isOnBattery } ?? false)
 
+        let downloadsEnabled = UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeDownloads)
         let runningAppsEnabled = UserDefaults.standard.bool(forKey: DefaultsKey.keepAwakeRunningApps)
         let selectedAppsRunning: Bool
         if runningAppsEnabled, !runningAppBundleIDs.isEmpty {
@@ -521,7 +549,9 @@ final class KeepAwakeManager: ObservableObject {
             powerEnabled: powerEnabled,
             connectedToPower: connectedToPower,
             runningAppsEnabled: runningAppsEnabled,
-            selectedAppsRunning: selectedAppsRunning
+            selectedAppsRunning: selectedAppsRunning,
+            downloadsEnabled: downloadsEnabled,
+            downloading: downloadsEnabled && Self.downloadInProgress()
         )
     }
 

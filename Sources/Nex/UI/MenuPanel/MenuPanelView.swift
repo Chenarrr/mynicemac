@@ -2549,6 +2549,7 @@ struct KeepAwakeCard: View {
     @AppStorage(DefaultsKey.keepAwakeExternalDisplay) private var keepAwakeExternalDisplay = false
     @AppStorage(DefaultsKey.keepAwakeConnectedToPower) private var keepAwakeConnectedToPower = false
     @AppStorage(DefaultsKey.keepAwakeRunningApps) private var keepAwakeRunningApps = false
+    @AppStorage(DefaultsKey.keepAwakeDownloads) private var keepAwakeDownloads = false
     @AppStorage(DefaultsKey.keepAwakePauseWhenLocked) private var keepAwakePauseWhenLocked = false
     @AppStorage(DefaultsKey.keepAwakeIconTint) private var keepAwakeIconTint = KeepAwakeIconTint.orange.rawValue
     @AppStorage(DefaultsKey.keepAwakeActiveIcon) private var keepAwakeActiveIcon = KeepAwakeActiveIcon.nex.rawValue
@@ -2754,6 +2755,7 @@ struct KeepAwakeCard: View {
         if !keepAwakeExternalDisplay,
            !keepAwakeConnectedToPower,
            !keepAwakeRunningApps,
+           !keepAwakeDownloads,
            !keepAwakePauseWhenLocked {
             Text(automationStrings.automationOff)
                 .font(.nex(size: 10, weight: .medium))
@@ -2769,6 +2771,9 @@ struct KeepAwakeCard: View {
                 if keepAwakeRunningApps {
                     automationSystemBadge("app.fill")
                 }
+                if keepAwakeDownloads {
+                    automationSystemBadge("arrow.down.circle.fill")
+                }
                 if keepAwakePauseWhenLocked {
                     automationSystemBadge("lock.fill")
                 }
@@ -2779,9 +2784,9 @@ struct KeepAwakeCard: View {
     private func automationSystemBadge(_ icon: String) -> some View {
         Image(systemName: icon)
             .font(.nex(size: 9, weight: .semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(.secondary)
             .frame(width: 17, height: 17)
-            .background(Circle().fill(Theme.accent.opacity(0.12)))
+            .background(Circle().fill(Color.primary.opacity(0.08)))
     }
 
     private func compactOptionToggle(icon: String,

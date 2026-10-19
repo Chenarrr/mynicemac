@@ -422,6 +422,7 @@ enum DefaultsKey {
     static let keySoundsRelease = "keySoundsRelease"
     static let keySoundsModifiers = "keySoundsModifiers"
     static let keySoundsCustomFolder = "keySoundsCustomFolder"
+    static let keepAwakeDownloads = "keepAwakeDownloads"     // stays awake while a browser download is in progress
     static let keySoundsStereo = "keySoundsStereo"           // each key from where it sits on the board
     static let keySoundsDynamics = "keySoundsDynamics"       // fast runs play softer than single presses
     static let keySoundsQuietInCalls = "keySoundsQuietInCalls" // silent while a microphone is in use

@@ -5,6 +5,7 @@ enum KeepAwakeAutomationCondition: String, CaseIterable, Hashable {
     case externalDisplay
     case power
     case runningApps
+    case downloads
 }
 
 enum KeepAwakeAutomationAction: Equatable {
@@ -40,6 +41,16 @@ enum KeepAwakeAutomationSupport {
         return (value as? NSNumber)?.boolValue ?? false
     }
 
+    /// A browser writes a download to a temporary file beside the finished
+    /// one: Safari's ".download" bundle, Chrome's ".crdownload", Firefox's
+    /// ".part". Any of those in the folder means one is still running.
+    static func hasDownloadInProgress(fileNames: [String]) -> Bool {
+        fileNames.contains { name in
+            let lower = name.lowercased()
+            return lower.hasSuffix(".download") || lower.hasSuffix(".crdownload") || lower.hasSuffix(".part")
+        }
+    }
+
     static func selectedAppsAreRunning(selectedBundleIDs: [String],
                                        runningBundleIDs: [String]) -> Bool {
         guard !selectedBundleIDs.isEmpty else { return false }
@@ -52,7 +63,9 @@ enum KeepAwakeAutomationSupport {
                                    powerEnabled: Bool,
                                    connectedToPower: Bool,
                                    runningAppsEnabled: Bool,
-                                   selectedAppsRunning: Bool) -> Set<KeepAwakeAutomationCondition> {
+                                   selectedAppsRunning: Bool,
+                                   downloadsEnabled: Bool = false,
+                                   downloading: Bool = false) -> Set<KeepAwakeAutomationCondition> {
         var matches = Set<KeepAwakeAutomationCondition>()
         if externalDisplayEnabled, externalDisplayConnected {
             matches.insert(.externalDisplay)
@@ -62,6 +75,9 @@ enum KeepAwakeAutomationSupport {
         }
         if runningAppsEnabled, selectedAppsRunning {
             matches.insert(.runningApps)
+        }
+        if downloadsEnabled, downloading {
+            matches.insert(.downloads)
         }
         return matches
     }
