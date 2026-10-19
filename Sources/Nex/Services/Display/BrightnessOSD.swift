@@ -159,20 +159,14 @@ struct BrightnessOSDView: View {
                 ForEach(0..<16, id: \.self) { index in
                     RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                         .fill(index < filledSegments
-                              ? Color.white.opacity(0.70)
-                              : Color.white.opacity(0.12))
+                              ? AnyShapeStyle(Theme.accent.gradient)
+                              : AnyShapeStyle(Color.white.opacity(0.12)))
                 }
             }
             .frame(width: 152, height: 7)
         }
         .frame(width: 196, height: 154)
-        .background(.regularMaterial,
-                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .strokeBorder(.white.opacity(0.08), lineWidth: 0.5)
-        )
-        .environment(\.colorScheme, .dark)
+        .nexHUD(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(percentage)%")
         .accessibilityValue("\(percentage)%")
