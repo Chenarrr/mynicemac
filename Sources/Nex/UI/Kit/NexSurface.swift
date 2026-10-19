@@ -38,7 +38,7 @@ struct NexRimLight<S: Shape>: View {
 
     var body: some View {
         shape
-            .stroke(LinearGradient(colors: [.white.opacity(0.22 * strength), .white.opacity(0.05 * strength),
+            .stroke(LinearGradient(colors: [.white.opacity(0.12 * strength), .white.opacity(0.04 * strength),
                                             .white.opacity(0.02 * strength)],
                                    startPoint: .top, endPoint: .bottom),
                     lineWidth: 1)
@@ -56,8 +56,6 @@ struct NexInk<S: Shape>: View {
     var body: some View {
         shape
             .fill(Color.black)
-            .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.06), .clear],
-                                               startPoint: .top, endPoint: .center)))
             .overlay(NexRimLight(shape: shape))
             .shadow(color: .black.opacity(elevation.opacity), radius: elevation.radius, y: elevation.y)
     }
@@ -75,8 +73,7 @@ extension View {
     func nexInkCard(radius: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return background(
-            shape.fill(LinearGradient(colors: [.white.opacity(0.09), .white.opacity(0.05)],
-                                      startPoint: .top, endPoint: .bottom))
+            shape.fill(Color.white.opacity(0.07))
                 .overlay(NexRimLight(shape: shape, strength: 0.6))
         )
     }
