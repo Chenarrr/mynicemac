@@ -335,6 +335,7 @@ enum DefaultsKey {
     static let notchRingItems = "notchRingItems"             // comma list of RingGauge
     static let ringColors = "ringColors"                     // "cpu:3B82F6,claude:E8743B"
     static let ringColorMode = "ringColorMode"               // mono, accent or custom
+    static let ringPrefs = "ringPrefs"                       // JSON: per ring, its click, ⌥-click and look
     static let ringThickness = "ringThickness"
     static let notchScreen = "notchScreen"
     static let notchHoverDelay = "notchHoverDelay"

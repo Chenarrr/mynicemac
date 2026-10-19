@@ -216,3 +216,55 @@ struct RingReading: Equatable {
         }
     }
 }
+
+/// How one ring is drawn.
+enum RingStyle: String, Codable, CaseIterable, Identifiable {
+    /// An arc filling around the symbol.
+    case ring
+    /// The value itself, large, in a plain circle.
+    case value
+    /// Only the symbol.
+    case icon
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .ring: "Ring"
+        case .value: "Number"
+        case .icon: "Icon"
+        }
+    }
+}
+
+/// What one ring does and looks like past its defaults: a click and an
+/// ⌥-click picked from every action Nex has, and its style. A ring with no
+/// entry keeps what it stands for.
+struct RingPref: Codable, Equatable {
+    var click: RadialMenuItem?
+    var altClick: RadialMenuItem?
+    var style: RingStyle?
+
+    var isEmpty: Bool { click == nil && altClick == nil && style == nil }
+}
+
+/// The prefs, stored as JSON keyed by ring. Entries are read one by one, so
+/// one that no longer decodes drops alone instead of taking the rest along.
+enum RingPrefs {
+    static func decode(_ raw: String?) -> [RingGauge: RingPref] {
+        guard let data = raw?.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        var prefs: [RingGauge: RingPref] = [:]
+        for (key, value) in object {
+            guard let gauge = RingGauge(rawValue: key),
+                  let entry = try? JSONSerialization.data(withJSONObject: value),
+                  let pref = try? JSONDecoder().decode(RingPref.self, from: entry) else { continue }
+            prefs[gauge] = pref
+        }
+        return prefs
+    }
+
+    static func encode(_ prefs: [RingGauge: RingPref]) -> String {
+        let kept = Dictionary(uniqueKeysWithValues: prefs.filter { !$0.value.isEmpty }.map { ($0.key.rawValue, $0.value) })
+        guard let data = try? JSONEncoder().encode(kept) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+}

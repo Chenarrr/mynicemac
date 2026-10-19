@@ -15,6 +15,7 @@ final class RingStore: ObservableObject {
     /// Bumped when a colour changes, so every ring repaints.
     @Published private(set) var colorsRaw = UserDefaults.standard.string(forKey: DefaultsKey.ringColors) ?? ""
     @Published private(set) var colorMode = RingStore.storedColorMode
+    @Published private(set) var prefs = RingPrefs.decode(UserDefaults.standard.string(forKey: DefaultsKey.ringPrefs))
 
     private var clients: [String: Set<RingGauge>] = [:]
     private var tick: Timer?
@@ -33,6 +34,8 @@ final class RingStore: ObservableObject {
                     if self?.colorsRaw != raw { self?.colorsRaw = raw }
                     let mode = RingStore.storedColorMode
                     if self?.colorMode != mode { self?.colorMode = mode }
+                    let prefs = RingPrefs.decode(UserDefaults.standard.string(forKey: DefaultsKey.ringPrefs))
+                    if self?.prefs != prefs { self?.prefs = prefs }
                 }
             }
             .store(in: &cancellables)
@@ -97,8 +100,18 @@ final class RingStore: ObservableObject {
 
     // MARK: - Actions
 
+    func style(_ gauge: RingGauge) -> RingStyle { prefs[gauge]?.style ?? .ring }
+
+    /// A click on a ring: the action the person picked for it (⌥ held picks
+    /// the second one), else what the ring stands for.
     func activate(_ gauge: RingGauge) {
         NexHaptic.tap()
+        let pref = prefs[gauge]
+        let alternate = NSEvent.modifierFlags.contains(.option)
+        if let item = alternate ? pref?.altClick ?? pref?.click : pref?.click {
+            RadialMenuService.shared.run(item)
+            return
+        }
         if let section = gauge.panelSection, gauge.isShortcut || gauge == .network {
             return Self.delegate?.showPanel(section: section) ?? ()
         }
