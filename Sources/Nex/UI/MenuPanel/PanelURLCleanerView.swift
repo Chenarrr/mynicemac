@@ -64,7 +64,7 @@ struct PanelURLCleanerView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(l10n.s.urlCleanerManualTitle)
                 .font(.nex(size: 10, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             HStack(spacing: 6) {
                 TextField(l10n.s.urlCleanerInputPlaceholder, text: $input)
                     .textFieldStyle(.roundedBorder)
@@ -108,7 +108,7 @@ struct PanelURLCleanerView: View {
         if output.isEmpty {
             Text(message ?? l10n.s.urlCleanerOutputPlaceholder)
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .lineLimit(2)
         } else {
             VStack(alignment: .leading, spacing: 5) {

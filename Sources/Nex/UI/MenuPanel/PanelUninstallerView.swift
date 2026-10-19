@@ -95,7 +95,7 @@ struct PanelUninstallerView: View {
 
             Text(l10n.s.uninstallerEmptyNote)
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -230,7 +230,7 @@ struct PanelUninstallerView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label(for: category).uppercased())
                 .font(.nex(size: 9, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             ForEach(group) { item in
                 row(item)
             }
@@ -258,7 +258,7 @@ struct PanelUninstallerView: View {
                             .accessibilityLabel(l10n.s.cleanerOptionalSection)
                     }
                     Text(prettyPath(item.url))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.head)
                 }

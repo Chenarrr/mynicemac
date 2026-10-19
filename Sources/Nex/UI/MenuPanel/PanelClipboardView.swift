@@ -66,7 +66,7 @@ struct PanelClipboardView: View {
             if enabled, shortcutEnabled {
                 Text("\(text.shortcut): \(shortcut.displayString)")
                     .font(.nex(size: 10, weight: .medium, design: .rounded))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             HStack(spacing: 6) {
                 TextField(text.search, text: $query)
@@ -148,7 +148,7 @@ struct PanelClipboardView: View {
     private func emptyState(_ message: String) -> some View {
         Text(message)
             .font(.nex(size: 11))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)
             .frame(height: 72)
             .panelCard()
@@ -289,7 +289,7 @@ struct PanelClipboardView: View {
                 Spacer()
                 Text(entry.copiedAt, style: .time)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .panelCard()

@@ -275,7 +275,7 @@ struct PanelSection<Content: View>: View {
     private var collapseIcon: some View {
         Image(systemName: "chevron.right")
             .font(.nex(size: 9, weight: .semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .rotationEffect(.degrees(collapsed ? 0 : 90))
     }
 
@@ -342,7 +342,7 @@ struct PanelDragHandle: View {
     var body: some View {
         Image(systemName: "line.3.horizontal")
             .font(.nex(size: 11, weight: .semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .frame(width: 16, height: 22)
             .contentShape(Rectangle())
             .help(L10n.shared.s.monitorOrderHint)
@@ -442,7 +442,7 @@ struct PanelHiddenItemRow: View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
                 .font(.nex(size: 11, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .frame(width: 16)
             Text(title)
                 .font(.nex(size: 11, weight: .semibold))

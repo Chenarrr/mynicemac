@@ -203,7 +203,7 @@ struct PanelHomebrewView: View {
             .pickerStyle(.segmented)
             Text(l10n.s.homebrewKeyboardHint)
                 .font(.nex(size: 9))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -293,7 +293,7 @@ struct PanelHomebrewView: View {
             HStack {
                 Text(mode == .search ? l10n.s.homebrewSearchResults : l10n.s.homebrewInstalled)
                     .font(.nex(size: 10, weight: .semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 if !isLoading {
                     countBadge(packages.count)
                 }
@@ -486,7 +486,7 @@ struct PanelHomebrewView: View {
                 HStack(spacing: 8) {
                     Text(package.name)
                         .font(.nex(size: 10, design: .monospaced))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 0)

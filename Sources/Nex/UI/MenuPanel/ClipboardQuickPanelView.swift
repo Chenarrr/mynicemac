@@ -284,7 +284,7 @@ struct ClipboardQuickPanelView: View {
         VStack(spacing: 10) {
             Image(systemName: "doc.on.clipboard")
                 .font(.nex(size: 27, weight: .light))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             Text(message)
                 .font(.nex(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
@@ -366,7 +366,7 @@ struct ClipboardSourceLine: View {
             }
         }
         .font(.nex(size: 10))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -606,7 +606,7 @@ private struct QuickEntryRow: View, Equatable {
                     if entry.filePaths.count > 1 {
                         Text(entry.preview)
                             .font(.nex(size: 10))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
@@ -649,7 +649,7 @@ private struct QuickEntryRow: View, Equatable {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(entry.copiedAt, style: .time)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 if let shortcutIndex {
                     Text("⌘\(shortcutIndex + 1)")
                         .font(.nex(size: 10, weight: .semibold, design: .rounded))

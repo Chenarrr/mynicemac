@@ -357,15 +357,13 @@ struct MenuPanelView: View {
                 }
                 .buttonStyle(.nexPress)
                 .focused($focusedSection, equals: id)
-                .foregroundStyle(isActive ? Theme.accent : Color.secondary.opacity(0.86))
+                .foregroundStyle(isActive ? Color.primary : Color.secondary.opacity(0.86))
                 .background {
                     // One highlight that travels between tabs instead of each
                     // tab fading its own in and out.
                     if isActive {
                         RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                             .fill(navigationActiveFill)
-                            .overlay(NexRimLight(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous),
-                                                 strength: 0.5))
                             .matchedGeometryEffect(id: "tab", in: tabIndicator)
                     }
                 }
@@ -386,7 +384,7 @@ struct MenuPanelView: View {
     }
 
     private var navigationActiveFill: Color {
-        colorScheme == .light ? Theme.accent.opacity(0.13) : Theme.accent.opacity(0.20)
+        Color.primary.opacity(colorScheme == .light ? 0.08 : 0.11)
     }
 
     private func metricNavigationHeader(_ kind: MetricDetailKind) -> some View {
@@ -1941,7 +1939,7 @@ struct QuickControlsSection: View {
             }
             Text(l10n.s.switcherIconRowModeCaption)
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.leading, 31)
@@ -2082,7 +2080,7 @@ struct UtilityActionButton: View {
                 if let shortcutHint {
                     Text(shortcutHint)
                         .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(
@@ -2093,7 +2091,7 @@ struct UtilityActionButton: View {
                 if showChevron {
                     Image(systemName: "chevron.right")
                         .font(.nex(size: 9, weight: .semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -2112,7 +2110,7 @@ struct UtilityActionButton: View {
 
     private var iconColor: Color {
         if isHiddenInEditor { return .secondary }
-        return needsAttention ? .orange : Theme.accent
+        return needsAttention ? .orange : .primary
     }
 
     private var captionColor: Color {
@@ -2140,8 +2138,9 @@ struct PanelIconBadge: View {
             .symbolEffect(.bounce, value: filled)
             .frame(width: 30, height: 30)
             .background(
+                // A plain tile; only a switch that is on wears the accent.
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(filled ? AnyShapeStyle(color) : AnyShapeStyle(color.opacity(0.14)))
+                    .fill(filled ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.07)))
             )
             .animation(AppAppearanceController.shared.motion.spring, value: filled)
     }
@@ -2683,7 +2682,7 @@ struct KeepAwakeCard: View {
                     automationSummaryBadges
                     Image(systemName: automationExpanded ? "chevron.down" : "chevron.right")
                         .font(.nex(size: 9, weight: .bold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
             }
@@ -2711,7 +2710,7 @@ struct KeepAwakeCard: View {
            !keepAwakePauseWhenLocked {
             Text(automationStrings.automationOff)
                 .font(.nex(size: 10, weight: .medium))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         } else {
             HStack(spacing: 4) {
                 if keepAwakeExternalDisplay {

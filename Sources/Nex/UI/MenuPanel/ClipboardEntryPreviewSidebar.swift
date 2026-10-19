@@ -243,7 +243,7 @@ struct ClipboardEntryPreviewSidebar: View {
     private var emptyState: some View {
         Image(systemName: "doc.on.clipboard")
             .font(.nex(size: 22, weight: .light))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -262,7 +262,7 @@ struct ClipboardEntryPreviewSidebar: View {
             .help(entry.isPinned ? text.unpin : text.pin)
             Text(entry.copiedAt, style: .time)
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             Spacer()
             if editingEntryID == entry.id {
                 Button(text.cancel) {

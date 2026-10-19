@@ -85,7 +85,7 @@ struct RecentCapturesView: View {
         if visibleEntries.isEmpty {
             Text(text.empty)
                 .font(.nex(size: 11))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .frame(height: 92)
@@ -117,7 +117,7 @@ struct RecentCapturesView: View {
                 }
                 Text(entry.createdAt, style: .relative)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 HStack(spacing: 6) {
                     Button(entry.kind == .screenshot ? text.restore : text.open) {
                         history.open(entry)
@@ -155,7 +155,7 @@ struct RecentCapturesView: View {
             } else {
                 Image(systemName: entry.kind == .screenshot ? "photo" : "film")
                     .font(.nex(size: 20, weight: .medium))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(width: 104, height: 68)

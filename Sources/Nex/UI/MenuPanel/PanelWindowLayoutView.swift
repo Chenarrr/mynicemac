@@ -137,7 +137,7 @@ struct PanelWindowLayoutView: View {
                 }
             Text(text.edgeSnapCaption)
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if edgeSnapEnabled {
                 WindowEdgeSnapZonePicker(disabledZonesStorage: $edgeSnapDisabledZones,
@@ -157,7 +157,7 @@ struct PanelWindowLayoutView: View {
                 if edgeSnapEnabled {
                     Text(text.edgeSnapWaitingForSystem)
                         .font(.nex(size: 10))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(text.edgeSnapOpenSystemSettings) {
@@ -181,7 +181,7 @@ struct PanelWindowLayoutView: View {
             if shortcutsEnabled {
                 Text(text.shortcutsCaption)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Divider()
@@ -205,7 +205,7 @@ struct PanelWindowLayoutView: View {
                                    compact: true)
                 Text(text.gestureResizeHint)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !permissions.accessibility {
@@ -236,7 +236,7 @@ struct PanelWindowLayoutView: View {
             VStack(alignment: .leading, spacing: 7) {
                 Text(groupTitle.uppercased())
                     .font(.nex(size: 10, weight: .bold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 7) {
                     ForEach(shown) { action in
                         Button {
