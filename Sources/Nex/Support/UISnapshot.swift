@@ -50,6 +50,14 @@ enum UISnapshot {
                        to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
                 render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
                        to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
+                render(HStack(spacing: 18) {
+                    ForEach(PipMood.allCases) { mood in
+                        VStack(spacing: 6) {
+                            PipView(size: 56, mood: mood, frozenAt: 1.0)
+                            Text(mood.rawValue).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pip-\(name).png"))
                 render(AccentTinted { EdgeRailSettings() }, size: NSSize(width: 760, height: 1100), dark: dark,
                        to: folder.appendingPathComponent("settings-edgerail-\(name).png"))
                 let pages: [(String, SettingsPage)] = [
