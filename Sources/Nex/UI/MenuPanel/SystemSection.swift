@@ -207,7 +207,7 @@ struct SystemSection: View {
                 if breakdownRows.isEmpty {
                     Text(breakdownIsLoading ? l10n.s.breakdownMeasuring : emptyBreakdownText(for: kind))
                         .font(.nex(size: 11))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .padding(.leading, 38)
                 } else {
                     ForEach(breakdownRows) { row in
@@ -261,7 +261,7 @@ struct SystemSection: View {
                    monitor.snapshot.gpuTemperature == nil {
                     Text(l10n.s.monitorUnavailable)
                         .font(.nex(size: 10))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -310,7 +310,7 @@ struct SystemSection: View {
                          kind: .cpu, editing: editing, visible: $sysCPU)
                 if graphCPU, monitor.snapshot.cpuHistory.count >= 2 {
                     Sparkline(values: monitor.snapshot.cpuHistory,
-                              color: Theme.accent,
+                              color: PanelMetricColor.green(for: colorScheme),
                               maxValue: 1,
                               showsZeroBaseline: true)
                         .frame(height: 22)
@@ -567,13 +567,7 @@ struct UsageBar: View {
         .frame(height: 5)
     }
 
-    private var barColor: Color {
-        switch fraction {
-        case ..<0.6: return Theme.accent
-        case ..<0.85: return PanelMetricColor.yellow(for: colorScheme)
-        default: return PanelMetricColor.red(for: colorScheme)
-        }
-    }
+    private var barColor: Color { NexTone.fill(fraction) }
 }
 
 /// Traffic-light pill for memory pressure: green = normal, yellow = caution,

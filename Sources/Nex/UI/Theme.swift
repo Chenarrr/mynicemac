@@ -18,18 +18,15 @@ enum Theme {
     )
 }
 
+/// Metric colours. Only trouble has a hue (yellow, orange, red); the rest
+/// read in the label colour at two strengths, so a pair (down and up, read
+/// and write) still tells apart without painting the panel.
 enum PanelMetricColor {
-    static func green(for scheme: ColorScheme) -> Color {
-        scheme == .light ? Color(red: 0.00, green: 0.44, blue: 0.18) : .green
-    }
+    static func green(for scheme: ColorScheme) -> Color { Color.primary.opacity(0.85) }
 
-    static func cyan(for scheme: ColorScheme) -> Color {
-        scheme == .light ? Color(red: 0.00, green: 0.43, blue: 0.54) : .cyan
-    }
+    static func cyan(for scheme: ColorScheme) -> Color { Color.primary.opacity(0.85) }
 
-    static func mint(for scheme: ColorScheme) -> Color {
-        scheme == .light ? Color(red: 0.00, green: 0.44, blue: 0.40) : .mint
-    }
+    static func mint(for scheme: ColorScheme) -> Color { Color.primary.opacity(0.5) }
 
     static func yellow(for scheme: ColorScheme) -> Color {
         scheme == .light ? Color(red: 0.56, green: 0.36, blue: 0.00) : .yellow
@@ -43,9 +40,7 @@ enum PanelMetricColor {
         scheme == .light ? Color(red: 0.68, green: 0.30, blue: 0.00) : .orange
     }
 
-    static func pink(for scheme: ColorScheme) -> Color {
-        scheme == .light ? Color(red: 0.68, green: 0.06, blue: 0.34) : .pink
-    }
+    static func pink(for scheme: ColorScheme) -> Color { Color.primary.opacity(0.5) }
 }
 
 enum PanelSurface {

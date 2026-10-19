@@ -136,7 +136,7 @@ struct NetworkSection: View {
                 HStack(spacing: 6) {
                     Text(l10n.s.networkApps)
                         .font(.nex(size: 10, weight: .medium))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     if editing {
                         PanelInlineHideButton(isVisible: $netApps)
@@ -145,7 +145,7 @@ struct NetworkSection: View {
                 if appRows.isEmpty {
                     Text(appRowsLoading ? l10n.s.breakdownMeasuring : l10n.s.networkAppsIdle)
                         .font(.nex(size: 11))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 } else {
                     ForEach(appRows) { row in
                         ProcessUsageRow(row: row,
@@ -175,7 +175,7 @@ struct NetworkSection: View {
                     rateColumn(icon: "arrow.down",
                                label: l10n.s.networkDownload,
                                value: monitor.snapshot.netDownBytesPerSec,
-                               color: Theme.accent)
+                               color: PanelMetricColor.green(for: colorScheme))
                     Divider().frame(height: 28)
                     rateColumn(icon: "arrow.up",
                                label: l10n.s.networkUpload,
@@ -214,7 +214,7 @@ struct NetworkSection: View {
         let up = monitor.snapshot.netUpHistory
         let peak = max(down.max() ?? 0, up.max() ?? 0, 1)
         return ZStack {
-            Sparkline(values: down, color: Theme.accent, maxValue: peak, showsZeroBaseline: true)
+            Sparkline(values: down, color: PanelMetricColor.green(for: colorScheme), maxValue: peak, showsZeroBaseline: true)
             Sparkline(values: up,
                       color: PanelMetricColor.green(for: colorScheme),
                       maxValue: peak,
@@ -233,7 +233,7 @@ struct NetworkSection: View {
             HStack(spacing: 6) {
                 Text(l10n.s.networkThisSession)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 Spacer()
                 if let down = monitor.snapshot.netTotalDown, let up = monitor.snapshot.netTotalUp {
                     Text("↓\(MetricFormat.bytes(down))  ↑\(MetricFormat.bytes(up))")
@@ -293,7 +293,7 @@ struct NetworkSection: View {
                 } else if let latency = speed.latencyMs {
                     Text("\(l10n.s.speedTestLatency): \(Int(latency.rounded())) ms")
                         .font(.nex(size: 10))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

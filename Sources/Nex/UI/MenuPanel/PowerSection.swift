@@ -31,7 +31,7 @@ struct PowerSection: View {
                 if blocks(editing: editing).isEmpty {
                     Text(l10n.s.powerUnavailable)
                         .font(.nex(size: 11))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 ForEach(Array(blocks(editing: editing).enumerated()), id: \.element) { index, block in
                     if index > 0 { Divider() }
@@ -138,12 +138,12 @@ struct PowerSection: View {
             peripheralBatteryRows
         case .system:
             if pwrSystem, let watts = power?.systemWatts {
-                row(icon: "bolt.fill", color: PanelMetricColor.orange(for: colorScheme),
+                row(icon: "bolt.fill", color: .secondary,
                     label: l10n.s.powerSystem, value: MetricFormat.watts(watts),
                     visible: $pwrSystem, editing: editing)
                 if showGraph, monitor.snapshot.systemPowerHistory.count >= 2 {
                     Sparkline(values: monitor.snapshot.systemPowerHistory,
-                              color: PanelMetricColor.orange(for: colorScheme),
+                              color: PanelMetricColor.green(for: colorScheme),
                               showsZeroBaseline: true)
                         .frame(height: 26)
                 }
@@ -154,7 +154,7 @@ struct PowerSection: View {
             }
         case .adapter:
             if pwrAdapter, let power, power.externalConnected, let adapter = power.adapterWatts {
-                row(icon: "powerplug.fill", color: Theme.accent,
+                row(icon: "powerplug.fill", color: .secondary,
                     label: l10n.s.powerAdapter, value: MetricFormat.watts(adapter),
                     caption: adapterCaption(power),
                     visible: $pwrAdapter, editing: editing)
@@ -166,7 +166,7 @@ struct PowerSection: View {
         case .battery:
             if pwrBattery, power?.hasBattery == true, let flow = power?.batteryWatts {
                 row(icon: flow >= 0 ? "battery.100.bolt" : "battery.50",
-                    color: flow >= 0 ? PanelMetricColor.green(for: colorScheme) : .secondary,
+                    color: .secondary,
                     label: l10n.s.powerBattery,
                     value: MetricFormat.watts(abs(flow)),
                     caption: flow >= 0 ? l10n.s.powerCharging : l10n.s.powerOnBattery,
@@ -178,7 +178,7 @@ struct PowerSection: View {
             }
         case .health:
             if pwrHealth, let power, let health = power.healthPercent {
-                row(icon: "heart.fill", color: PanelMetricColor.pink(for: colorScheme),
+                row(icon: "heart.fill", color: .secondary,
                     label: l10n.s.powerHealth,
                     value: "\(Int(health.rounded()))%",
                     caption: power.cycleCount.map { "\($0) \(l10n.s.powerCycles)" },
@@ -193,7 +193,7 @@ struct PowerSection: View {
                !power.externalConnected, !power.isCharging {
                 let strings = FeatureStrings.batteryTime(l10n.language)
                 let value = power.timeRemainingSeconds.flatMap(BatteryTimeSupport.formatted)
-                row(icon: "clock", color: PanelMetricColor.green(for: colorScheme),
+                row(icon: "clock", color: .secondary,
                     label: strings.title,
                     value: value ?? "...",
                     caption: value == nil ? strings.calculating : strings.systemEstimate,
@@ -272,7 +272,7 @@ struct PowerSection: View {
             if extra > 0 {
                 Text("+\(extra)")
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -377,7 +377,7 @@ private struct EnergyAppsBreakdown: View {
             if expanded {
                 if rows.isEmpty {
                     Text(loading ? l10n.s.breakdownMeasuring : l10n.s.energyAppsIdle)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 } else {
                     ForEach(rows) { row in
                         ProcessUsageRow(row: row,

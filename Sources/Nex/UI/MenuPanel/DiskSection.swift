@@ -29,7 +29,7 @@ struct DiskSection: View {
                 if disks.isEmpty {
                     Text(l10n.s.diskNoDisks)
                         .font(.nex(size: 11))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 } else {
                     diskSelector
                     if let selected = selectedDisk {
@@ -141,7 +141,7 @@ struct DiskSection: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(l10n.s.diskSelect)
                 .font(.nex(size: 10, weight: .medium))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             LazyVGrid(columns: diskSelectorColumns, alignment: .leading, spacing: 6) {
                 ForEach(disks) { disk in
                     diskSelectorButton(for: disk)
@@ -198,7 +198,7 @@ struct DiskSection: View {
     }
 
     private func selectorBackground(for disk: DiskDeviceReading) -> some ShapeStyle {
-        disk.id == selectedDisk?.id ? Theme.accent.opacity(0.18) : Color.primary.opacity(0.06)
+        disk.id == selectedDisk?.id ? Color.primary.opacity(0.12) : Color.primary.opacity(0.06)
     }
 
     @ViewBuilder
@@ -232,7 +232,7 @@ struct DiskSection: View {
                     .font(.nex(size: 10))
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 }
             }
         }
@@ -251,7 +251,7 @@ struct DiskSection: View {
                     rateColumn(icon: "arrow.down",
                                label: l10n.s.diskRead,
                                value: disk.readBytesPerSec,
-                               color: Theme.accent)
+                               color: PanelMetricColor.green(for: colorScheme))
                     Divider().frame(height: 28)
                     rateColumn(icon: "arrow.up",
                                label: l10n.s.diskWrite,
@@ -264,7 +264,7 @@ struct DiskSection: View {
                 HStack(spacing: 6) {
                     Text(l10n.s.networkThisSession)
                         .font(.nex(size: 10))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     Spacer()
                     Text("↓ \(MetricFormat.diskBytes(disk.totalReadBytes ?? 0))  ↑ \(MetricFormat.diskBytes(disk.totalWrittenBytes ?? 0))")
                         .font(.nex(size: 11, weight: .medium))
@@ -281,7 +281,7 @@ struct DiskSection: View {
         let write = monitor.snapshot.diskWriteHistory
         let peak = max(read.max() ?? 0, write.max() ?? 0, 1)
         return ZStack {
-            Sparkline(values: read, color: Theme.accent, maxValue: peak, showsZeroBaseline: true)
+            Sparkline(values: read, color: PanelMetricColor.green(for: colorScheme), maxValue: peak, showsZeroBaseline: true)
             Sparkline(values: write,
                       color: PanelMetricColor.pink(for: colorScheme),
                       maxValue: peak,
@@ -325,7 +325,7 @@ struct DiskSection: View {
                     } else {
                         Text(l10n.s.diskSMARTUnavailable)
                             .font(.nex(size: 11))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -496,7 +496,7 @@ struct DiskSection: View {
         HStack(spacing: 6) {
             Text(title)
                 .font(.nex(size: 10, weight: .medium))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             if editing {
                 PanelInlineHideButton(isVisible: visible)
@@ -587,11 +587,5 @@ private struct DiskUsageBar: View {
         .frame(height: 6)
     }
 
-    private var color: Color {
-        switch fraction {
-        case ..<0.75: return Theme.accent
-        case ..<0.9: return PanelMetricColor.yellow(for: colorScheme)
-        default: return PanelMetricColor.red(for: colorScheme)
-        }
-    }
+    private var color: Color { NexTone.fill(fraction) }
 }

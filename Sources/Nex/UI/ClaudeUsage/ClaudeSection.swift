@@ -170,7 +170,7 @@ struct ClaudeSection: View {
                     if stale {
                         Text("Showing the last reading")
                             .font(.nex(size: 10))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -195,7 +195,7 @@ struct ClaudeSection: View {
             Label("New session started", systemImage: "checkmark.circle.fill")
                 .symbolEffect(.bounce, value: at)
                 .font(.nex(size: 11))
-                .foregroundStyle(.green)
+                .foregroundStyle(.primary)
         case .failed(let message):
             Label(message, systemImage: "xmark.octagon.fill")
                 .font(.nex(size: 11))
@@ -249,19 +249,14 @@ struct ClaudeSection: View {
             if let resetsAt {
                 Text("Resets \(resetsAt.formatted(.relative(presentation: .named)))")
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
     }
 
-    /// Green until the allowance is mostly gone, then amber, then red — the
-    /// same reading as the battery indicator.
+    /// Plain until the allowance is mostly gone, then orange, then red.
     private func color(for percent: Double) -> Color {
-        switch percent {
-        case ..<80: return .green
-        case ..<95: return .orange
-        default: return .red
-        }
+        NexTone.fill(percent / 100)
     }
 
     private static let resetFormatter: DateFormatter = {

@@ -253,7 +253,7 @@ struct MetricDetailView: View {
         if down.count >= 2 || up.count >= 2 {
             let peak = max(down.max() ?? 0, up.max() ?? 0, 1)
             ZStack {
-                Sparkline(values: down, color: Theme.accent, maxValue: peak, showsZeroBaseline: true)
+                Sparkline(values: down, color: PanelMetricColor.green(for: colorScheme), maxValue: peak, showsZeroBaseline: true)
                 Sparkline(values: up,
                           color: PanelMetricColor.green(for: colorScheme),
                           maxValue: peak,
@@ -323,7 +323,7 @@ struct MetricDetailView: View {
             } else if let latency = speed.latencyMs {
                 Text("\(l10n.s.speedTestLatency): \(Int(latency.rounded())) ms")
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .panelCard()
@@ -334,14 +334,14 @@ struct MetricDetailView: View {
             HStack(spacing: 6) {
                 Text(processTitle)
                     .font(.nex(size: 10, weight: .medium))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 ActivityMonitorButton()
             }
             if processRows.isEmpty {
                 Text(processRowsLoading ? l10n.s.breakdownMeasuring : emptyProcessText)
                     .font(.nex(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             } else {
                 ForEach(processRows) { row in
                     ProcessUsageRow(row: row, value: processValue(row))
@@ -522,24 +522,7 @@ struct MetricDetailView: View {
         }
     }
 
-    private var summaryColor: Color {
-        switch kind {
-        case .cpu, .network:
-            return Theme.accent
-        case .gpu:
-            return PanelMetricColor.cyan(for: colorScheme)
-        case .memory:
-            return PanelMetricColor.mint(for: colorScheme)
-        case .disk:
-            return PanelMetricColor.yellow(for: colorScheme)
-        case .battery:
-            return PanelMetricColor.green(for: colorScheme)
-        case .power:
-            return PanelMetricColor.orange(for: colorScheme)
-        case .fan:
-            return PanelMetricColor.cyan(for: colorScheme)
-        }
-    }
+    private var summaryColor: Color { Color.primary.opacity(0.85) }
 
     private var emptyProcessText: String {
         switch kind {
