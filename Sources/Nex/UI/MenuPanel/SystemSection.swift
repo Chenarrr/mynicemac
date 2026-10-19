@@ -406,10 +406,12 @@ struct SystemSection: View {
                 .minimumScaleFactor(0.8)
                 .frame(width: 52, alignment: .leading)
             UsageBar(fraction: fraction ?? 0)
-            Text(fraction.map { String(format: "%.0f%%", locale: MetricFormat.locale, $0 * 100) } ?? "-")
+                .nexSkeleton(fraction == nil)
+            Text(fraction.map { String(format: "%.0f%%", locale: MetricFormat.locale, $0 * 100) } ?? "00%")
                 .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                .nexSkeleton(fraction == nil)
                 .frame(width: 38, alignment: .trailing)
             trailing()
         }
