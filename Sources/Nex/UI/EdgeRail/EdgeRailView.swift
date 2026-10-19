@@ -13,8 +13,7 @@ struct EdgeRailView: View {
         let size = EdgeRailService.railSize(items: rail.gauges.count)
         ZStack(alignment: side == .right ? .trailing : .leading) {
             if rail.expanded {
-                EdgeRailShape(shoulder: 11 * scale, corner: 20 * scale)
-                    .fill(Color.black)
+                NexInk(shape: EdgeRailShape(shoulder: 11 * scale, corner: 20 * scale), elevation: .raised)
                     .scaleEffect(x: side == .right ? 1 : -1)
                     .overlay(rings)
                     .transition(.move(edge: side == .right ? .trailing : .leading).combined(with: .opacity))
@@ -93,7 +92,7 @@ struct EdgeRailCallout: View {
             RingCard(gauge: rail.hovered ?? .claude)
                 .padding(12)
                 .frame(width: 236, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
+                .background(NexInk(shape: RoundedRectangle(cornerRadius: 14, style: .continuous), elevation: .flat))
             if right { pointer }
         }
         .fixedSize()
