@@ -32,11 +32,21 @@ struct EdgeRailView: View {
         .environment(\.colorScheme, .dark)
     }
 
+    /// Dock style: the ring under the pointer grows most, its neighbours a
+    /// little, the rest not at all.
+    private func magnification(_ gauge: RingGauge) -> CGFloat {
+        guard let hovered = rail.hovered, let a = rail.gauges.firstIndex(of: hovered),
+              let b = rail.gauges.firstIndex(of: gauge) else { return 1 }
+        return 1 + 0.14 * max(0, 1 - CGFloat(abs(a - b)) / 2)
+    }
+
     private var rings: some View {
         VStack(spacing: 0) {
             ForEach(rail.gauges) { gauge in
                 RingView(gauge: gauge, diameter: 36 * scale, thickness: EdgeRailService.thickness * scale,
                          showsValue: EdgeRailService.showsValues, highlighted: rail.hovered == gauge)
+                    .scaleEffect(magnification(gauge), anchor: side == .right ? .trailing : .leading)
+                    .animation(.spring(response: 0.28, dampingFraction: 0.72), value: rail.hovered)
                     .frame(height: (EdgeRailService.showsValues ? 66 : 50) * scale)
                     .background(GeometryReader { proxy in
                         Color.clear.onAppear {
@@ -84,6 +94,7 @@ struct EdgeRailShape: Shape {
 /// The card beside the hovered ring: what the ring stands for, in full.
 struct EdgeRailCallout: View {
     @EnvironmentObject private var rail: EdgeRailService
+    @State private var shown = false
 
     var body: some View {
         let right = EdgeRailService.side == .right
@@ -96,7 +107,17 @@ struct EdgeRailCallout: View {
             if right { pointer }
         }
         .fixedSize()
+        // Springs out of the ring it points at.
+        .scaleEffect(shown ? 1 : 0.88, anchor: right ? .trailing : .leading)
+        .opacity(shown ? 1 : 0)
+        .onAppear { pop() }
+        .onChange(of: rail.hovered) { old, new in if old == nil, new != nil { pop() } }
         .environment(\.colorScheme, .dark)
+    }
+
+    private func pop() {
+        shown = false
+        withAnimation(.spring(response: 0.26, dampingFraction: 0.7)) { shown = true }
     }
 
     /// The little arrow that points at the ring.
