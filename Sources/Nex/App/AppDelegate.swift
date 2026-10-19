@@ -869,6 +869,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // it has to be known before the content is asked for its size.
         PanelInteractionState.shared.anchorScreen = statusScreen(for: button)
         statusController.setMicBadgeHeld(true)
+        NexSpeed.measure("panel", budgetMS: 80)
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         if let window = popover.contentViewController?.view.window {
             configurePopoverWindow(window)

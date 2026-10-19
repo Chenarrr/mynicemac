@@ -358,6 +358,7 @@ final class NotchService: ObservableObject {
     func expand() {
         collapseWork?.cancel()
         guard !isExpanded, let panel else { return }
+        NexSpeed.measure("notch", budgetMS: 80)
         if !modules.contains(activeModule) { activeModule = modules.first ?? .home }
         panel.ignoresMouseEvents = false
         if UserDefaults.standard.bool(forKey: DefaultsKey.notchHaptics) {

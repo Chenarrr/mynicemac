@@ -214,6 +214,7 @@ final class QuickSwitchService: ObservableObject {
 
     func show() {
         guard !isShown else { return }
+        NexSpeed.measure("quick switch", budgetMS: 50)
         query = ""
         selection = 0
         if installed.isEmpty {
