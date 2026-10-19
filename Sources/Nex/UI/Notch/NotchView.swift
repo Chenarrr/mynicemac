@@ -278,7 +278,8 @@ private struct NotchActivityView: View {
 private func hudTint(_ hud: NotchHUD) -> Color {
     switch hud.kind {
     case let .build(succeeded): return succeeded ? .green : .red
-    case .eyeBreak: return Theme.accent
+    case .eyeBreak: return .white
+    case let .note(_, warn): return warn ? .orange : .white
     default: return .white
     }
 }

@@ -57,6 +57,7 @@ struct NotchSettings: View {
             headerGroup
             appearanceGroup
             liveActivitiesGroup
+            momentsGroup
             weatherGroup
             healthGroup
             developerGroup
@@ -170,6 +171,24 @@ struct NotchSettings: View {
                 NexPercentSliderRow(title: "Glass depth", icon: "drop.fill",
                                     subtitle: "Extra darkness inside the glass itself", value: $depth)
             }
+        }
+    }
+
+    private var momentsGroup: some View {
+        NexSettingsGroup("Moments") {
+            NexSettingsNote("A few seconds beside the camera when something happens.")
+            ForEach(NotchMoments.Moment.allCases) { moment in
+                NexToggleRow(title: moment.title, icon: moment.symbol, isOn: momentBinding(moment))
+            }
+        }
+    }
+
+    private func momentBinding(_ moment: NotchMoments.Moment) -> Binding<Bool> {
+        Binding {
+            moment.isOn
+        } set: { on in
+            UserDefaults.standard.set(on, forKey: moment.key)
+            sync()
         }
     }
 

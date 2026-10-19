@@ -217,6 +217,8 @@ enum NotchMetrics {
     }
     static let activityWing: CGFloat = 34
     static let hudWing: CGFloat = 64
+    /// A moment's words need a little more room than a level bar.
+    static let noteWing: CGFloat = 104
     static let closedCornerRadius: CGFloat = 8
     static var expandedCornerRadius: CGFloat {
         let value = UserDefaults.standard.double(forKey: DefaultsKey.notchCornerRadius)

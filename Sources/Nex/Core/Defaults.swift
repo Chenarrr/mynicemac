@@ -359,6 +359,12 @@ enum DefaultsKey {
     static let notchDevGitHub = "notchDevGitHub"
     static let notchXcodeActivity = "notchXcodeActivity"
     static let notchEyeBreak = "notchEyeBreak"
+    static let notchMomentCharging = "notchMomentCharging"
+    static let notchMomentDevices = "notchMomentDevices"
+    static let notchMomentFocusDone = "notchMomentFocusDone"
+    static let notchMomentEvents = "notchMomentEvents"
+    static let notchMomentClaude = "notchMomentClaude"
+    static let notchMomentShelf = "notchMomentShelf"
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
@@ -1519,6 +1525,12 @@ enum Defaults {
         DefaultsKey.notchDevDocker: true,
         DefaultsKey.notchDevGitHub: true,
         DefaultsKey.notchXcodeActivity: true,
+        DefaultsKey.notchMomentCharging: true,
+        DefaultsKey.notchMomentDevices: true,
+        DefaultsKey.notchMomentFocusDone: true,
+        DefaultsKey.notchMomentEvents: true,
+        DefaultsKey.notchMomentClaude: true,
+        DefaultsKey.notchMomentShelf: true,
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",

@@ -122,6 +122,7 @@ final class NotchService: ObservableObject {
     /// How far each side of the closed notch reaches out.
     var wingWidth: CGFloat {
         guard hasLiveActivity else { return 0 }
+        if case .note = hud?.kind { return NotchMetrics.noteWing }
         return hud != nil ? NotchMetrics.hudWing : NotchMetrics.activityWing
     }
 
@@ -136,6 +137,7 @@ final class NotchService: ObservableObject {
         panel?.sharingType = UserDefaults.standard.bool(forKey: DefaultsKey.notchHideInCaptures) ? .none : .readOnly
         syncHUDWatchers()
         syncEyeBreak()
+        NotchMoments.shared.sync(running: true)
         NotchDeveloper.shared.syncXcodeWatch()
         NotchScreenTime.shared.sync(enabled: modules.contains(.screenTime))
         hitWindow?.sharingType = panel?.sharingType ?? .readOnly
@@ -224,6 +226,9 @@ final class NotchService: ObservableObject {
         showsSystemHUD ? volumeWatcher.start() : volumeWatcher.stop()
     }
 
+    /// A moment from outside the notch (power, a device, the calendar).
+    func flash(_ hud: NotchHUD, duration: TimeInterval) { showHUD(hud, duration: duration) }
+
     /// Widens the closed notch with the new level for a moment. Ignored
     /// while the notch is open, where the change is visible anyway.
     private func showHUD(_ next: NotchHUD, duration: TimeInterval = 1.6) {
@@ -292,6 +297,7 @@ final class NotchService: ObservableObject {
         NotchScreenTime.shared.sync(enabled: false)
         eyeBreakTimer?.invalidate()
         eyeBreakTimer = nil
+        NotchMoments.shared.sync(running: false)
         NotchDeveloper.shared.syncXcodeWatch()
         hudWork?.cancel()
         hud = nil
@@ -607,6 +613,7 @@ final class NotchService: ObservableObject {
         updateHitFrame()
         Notifier.post(title: "Focus session done", body: "\(focus.sessionsToday) today · \(focus.streak) day streak")
         NSSound(named: "Glass")?.play()
+        NotchMoments.shared.focusFinished(sessionsToday: focus.sessionsToday)
     }
 
     private func persistFocus() {
@@ -732,7 +739,11 @@ final class NotchHostingView: NSHostingView<AnyView> {
 /// What the closed notch shows for a moment after a volume or brightness
 /// change.
 struct NotchHUD: Equatable {
-    enum Kind: Equatable { case volume, brightness, build(succeeded: Bool), eyeBreak }
+    enum Kind: Equatable {
+        case volume, brightness, build(succeeded: Bool), eyeBreak
+        /// A moment: its symbol on the left, its words on the right.
+        case note(symbol: String, warn: Bool)
+    }
     let kind: Kind
     var level: Double = 0
     var muted = false
@@ -745,6 +756,7 @@ struct NotchHUD: Equatable {
         switch kind {
         case let .build(succeeded): return succeeded ? "hammer.fill" : "xmark.octagon.fill"
         case .eyeBreak: return "eye.fill"
+        case let .note(symbol, _): return symbol
         case .brightness: return level < 0.5 ? "sun.min.fill" : "sun.max.fill"
         case .volume:
             if muted || level <= 0.001 { return "speaker.slash.fill" }
