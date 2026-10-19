@@ -437,6 +437,9 @@ final class QuickSwitchService: ObservableObject {
         hide()
         if let id = candidate.bundleID { recordUse(id) }
         if let app = candidate.running {
+            // Picking the app already in front brings up its next window,
+            // the way ⌘` does.
+            if app.isActive, Self.raiseNextWindow(of: app) { return }
             if app.isHidden { app.unhide() }
             app.activate(options: [.activateAllWindows])
             if UserDefaults.standard.bool(forKey: DefaultsKey.quickSwitchReopen) {
@@ -449,6 +452,24 @@ final class QuickSwitchService: ObservableObject {
         } else if let url = candidate.url {
             NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
         }
+    }
+
+    /// Raises the window at the back of the app's stack; repeating it walks
+    /// through every window. False when there is no second window.
+    private static func raiseNextWindow(of app: NSRunningApplication) -> Bool {
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &value) == .success,
+              let windows = value as? [AXUIElement] else { return false }
+        let normal = windows.filter { window in
+            var minimized: CFTypeRef?
+            AXUIElementCopyAttributeValue(window, kAXMinimizedAttribute as CFString, &minimized)
+            return (minimized as? Bool) != true
+        }
+        guard normal.count > 1, let back = normal.last else { return false }
+        AXUIElementPerformAction(back, kAXRaiseAction as CFString)
+        AXUIElementSetAttributeValue(back, kAXMainAttribute as CFString, kCFBooleanTrue)
+        return true
     }
 
     @Published var hovered: Int?
