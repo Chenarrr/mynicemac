@@ -164,6 +164,12 @@ struct RingListEditor: View {
             ForEach(chosen.wrappedValue) { gauge in
                 RingView(gauge: gauge, diameter: 30)
             }
+            if chosen.wrappedValue.isEmpty {
+                Text("No rings yet; add one below")
+                    .font(.nex(size: 12))
+                    .foregroundStyle(.white.opacity(0.5))
+                    .frame(height: 44)
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

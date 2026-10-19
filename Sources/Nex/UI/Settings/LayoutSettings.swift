@@ -45,8 +45,12 @@ struct LayoutSettings: View {
                 .frame(maxWidth: .infinity, alignment: .center)
             switch Surface(rawValue: surfaceRaw) ?? .panel {
             case .panel:
+                NexSettingsGroup("Pinned rings") {
+                    NexSettingsNote("Rings over the panel's tabs, live while it is open. Leave empty for none.")
+                    RingListEditor(key: DefaultsKey.panelRingItems, fallback: "", limit: 6)
+                }
                 NexSettingsGroup("Menu bar panel") {
-                    NexSettingsNote("The panel's sections, top to bottom. Drag to move, the eye to hide.")
+                    NexSettingsNote("The panel's tabs, left to right. Drag to move, the eye to hide. Right-click a tab in the panel for the same.")
                     PanelOrderEditor()
                 }
             case .notch:
@@ -195,7 +199,7 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
     var title: String { rawValue.capitalized }
 
     static var keys: [String] {
-        [DefaultsKey.panelSectionOrder, DefaultsKey.notchModuleOrder, DefaultsKey.notchHiddenModules,
+        [DefaultsKey.panelSectionOrder, DefaultsKey.panelRingItems, DefaultsKey.notchModuleOrder, DefaultsKey.notchHiddenModules,
          DefaultsKey.notchHomeCards, DefaultsKey.notchRingItems, DefaultsKey.edgeRailItems, DefaultsKey.ringPrefs,
          DefaultsKey.ringColorMode, DefaultsKey.ringColors, DefaultsKey.notchActivityOrder, DefaultsKey.notchIdleLeft,
          DefaultsKey.notchIdleRight, DefaultsKey.notchClosedClick]

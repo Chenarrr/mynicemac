@@ -79,6 +79,7 @@ struct MenuPanelView: View {
     @AppStorage(DefaultsKey.panelShowClaude) private var showClaude = true
     @AppStorage(DefaultsKey.panelShowNexwall) private var showNexwall = true
     @AppStorage(DefaultsKey.panelSectionOrder) private var sectionOrderRaw = ""
+    @AppStorage(DefaultsKey.panelRingItems) private var panelRingsRaw = ""
     @State private var navigableContentHeight: CGFloat = 0
     @State private var metricContentHeight: CGFloat = 0
     @State private var updateBannerHeight: CGFloat = 0
@@ -176,6 +177,7 @@ struct MenuPanelView: View {
             UpdateBanner()
                 .reportHeight($updateBannerHeight)
             header
+            if !panelRings.isEmpty { pinnedRings }
             sectionNavigation
 
             OverlayScrollView(measuredHeight: $navigableContentHeight) {
@@ -260,7 +262,7 @@ struct MenuPanelView: View {
             ? (max(updateBannerHeight, 48) + 12)
             : 0
         // Toolbar, tabs, the gaps between them and the panel's padding.
-        return 120 + bannerHeight
+        return 120 + bannerHeight + (panelRings.isEmpty ? 0 : Self.pinnedRingsHeight + 12)
     }
 
     private var estimatedNavigableContentHeight: CGFloat {
@@ -368,6 +370,7 @@ struct MenuPanelView: View {
                     }
                 }
                 .help(id.title(l10n.s))
+                .contextMenu { tabMenu(id) }
                 .accessibilityLabel(id.title(l10n.s))
                 .accessibilityAddTraits(isActive ? .isSelected : [])
             }
@@ -381,6 +384,50 @@ struct MenuPanelView: View {
             RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7)
         )
+    }
+
+    /// Right-click a tab: hide it or move it, without a trip to Settings.
+    @ViewBuilder
+    private func tabMenu(_ id: PanelSectionID) -> some View {
+        let sections = visibleSections
+        let index = sections.firstIndex(of: id) ?? 0
+        Button("Move left") { moveTab(id, by: -1) }.disabled(index == 0)
+        Button("Move right") { moveTab(id, by: 1) }.disabled(index == sections.count - 1)
+        Divider()
+        Button("Hide \(id.title(l10n.s))") { PanelLayout.setShown(false, for: id) }
+            .disabled(sections.count <= 1)
+    }
+
+    private func moveTab(_ id: PanelSectionID, by offset: Int) {
+        let sections = visibleSections
+        guard let from = sections.firstIndex(of: id), sections.indices.contains(from + offset) else { return }
+        var order = orderedSections
+        guard let a = order.firstIndex(of: id), let b = order.firstIndex(of: sections[from + offset]) else { return }
+        order.swapAt(a, b)
+        withAnimation(appearance.motion.spring) { PanelLayout.setOrder(order) }
+    }
+
+    private var panelRings: [RingGauge] { RingGauge.parse(panelRingsRaw, fallback: "") }
+
+    private static let pinnedRingsHeight: CGFloat = 62
+
+    /// The rings the person pinned over the tabs, live while the panel is open.
+    private var pinnedRings: some View {
+        HStack(spacing: 0) {
+            ForEach(panelRings) { gauge in
+                RingView(gauge: gauge, diameter: 28, thickness: 3)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .onTapGesture { RingStore.shared.activate(gauge) }
+                    .help(gauge.title)
+            }
+        }
+        .frame(height: Self.pinnedRingsHeight)
+        .background(NexInk(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous), elevation: .flat))
+        .environment(\.colorScheme, .dark)
+        .onAppear { RingStore.shared.setClient("panel", gauges: Set(panelRings)) }
+        .onDisappear { RingStore.shared.setClient("panel", gauges: []) }
+        .onChange(of: panelRingsRaw) { _, _ in RingStore.shared.setClient("panel", gauges: Set(panelRings)) }
     }
 
     private var navigationActiveFill: Color {

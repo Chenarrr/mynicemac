@@ -391,6 +391,7 @@ enum DefaultsKey {
     static let notchIdleRight = "notchIdleRight"
     static let notchGestures = "notchGestures"                // swipe the closed notch: sideways skips, down opens
     static let edgeRailHideInFullScreen = "edgeRailHideInFullScreen"
+    static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
     static let notchClosedClick = "notchClosedClick"          // NotchClosedClick raw value
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
