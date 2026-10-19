@@ -191,12 +191,9 @@ struct QuickSwitchView: View {
         let count = max(items.count, 1)
         let radius: CGFloat = 112
         return ZStack {
-            Circle()
-                .fill(.ultraThinMaterial)
-                .overlay(Circle().fill(Color.black.opacity(0.25)))
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.14)))
+            NexInk(shape: Circle())
                 .frame(width: radius * 2 + 84, height: radius * 2 + 84)
-                .shadow(color: .black.opacity(0.35), radius: 30, y: 12)
+                .environment(\.colorScheme, .dark)
             Circle()
                 .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
                 .frame(width: radius * 2, height: radius * 2)
@@ -213,6 +210,7 @@ struct QuickSwitchView: View {
                                 Circle()
                                     .fill(Theme.accent.opacity(0.35))
                                     .overlay(Circle().strokeBorder(Theme.accent, lineWidth: 2))
+                                    .shadow(color: Theme.accent.opacity(0.7), radius: 10)
                                     .matchedGeometryEffect(id: "wheelSelection", in: highlight)
                             }
                         }
