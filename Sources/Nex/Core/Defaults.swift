@@ -422,6 +422,9 @@ enum DefaultsKey {
     static let keySoundsRelease = "keySoundsRelease"
     static let keySoundsModifiers = "keySoundsModifiers"
     static let keySoundsCustomFolder = "keySoundsCustomFolder"
+    static let keySoundsStereo = "keySoundsStereo"           // each key from where it sits on the board
+    static let keySoundsDynamics = "keySoundsDynamics"       // fast runs play softer than single presses
+    static let keySoundsQuietInCalls = "keySoundsQuietInCalls" // silent while a microphone is in use
     static let batteryCareEnabled = "batteryCareEnabled"
     static let batteryCareLimit = "batteryCareLimit"
     static let batteryCareSailing = "batteryCareSailing"
@@ -1580,6 +1583,9 @@ enum Defaults {
         DefaultsKey.keySoundsVariation: 0.5,
         DefaultsKey.keySoundsRelease: false,
         DefaultsKey.keySoundsModifiers: false,
+        DefaultsKey.keySoundsStereo: true,
+        DefaultsKey.keySoundsDynamics: true,
+        DefaultsKey.keySoundsQuietInCalls: true,
         DefaultsKey.batteryCareEnabled: false,
         DefaultsKey.batteryCareLimit: 80,
         DefaultsKey.batteryCareSailing: 5,

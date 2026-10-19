@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import AVFoundation
+import CoreAudio
 import CoreGraphics
 
 /// Mechanical keyboard sounds while you type: every key
@@ -112,12 +113,14 @@ final class KeySoundService: ObservableObject {
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
         case .keyDown:
             guard event.getIntegerValueField(.keyboardEventAutorepeat) == 0 else { return }
-            let group = KeySoundGroup.of(keyCode: event.getIntegerValueField(.keyboardEventKeycode))
-            audioQueue.async { [weak self] in self?.play(group, release: false) }
+            let code = event.getIntegerValueField(.keyboardEventKeycode)
+            let group = KeySoundGroup.of(keyCode: code)
+            audioQueue.async { [weak self] in self?.play(group, release: false, keyCode: code) }
         case .keyUp:
             guard UserDefaults.standard.bool(forKey: DefaultsKey.keySoundsRelease) else { return }
-            let group = KeySoundGroup.of(keyCode: event.getIntegerValueField(.keyboardEventKeycode))
-            audioQueue.async { [weak self] in self?.play(group, release: true) }
+            let code = event.getIntegerValueField(.keyboardEventKeycode)
+            let group = KeySoundGroup.of(keyCode: code)
+            audioQueue.async { [weak self] in self?.play(group, release: true, keyCode: code) }
         case .flagsChanged:
             guard UserDefaults.standard.bool(forKey: DefaultsKey.keySoundsModifiers) else { return }
             audioQueue.async { [weak self] in self?.play(.modifier, release: false) }
@@ -128,7 +131,9 @@ final class KeySoundService: ObservableObject {
 
     // MARK: - Audio (audio queue only)
 
-    private func play(_ group: KeySoundGroup, release: Bool) {
+    private func play(_ group: KeySoundGroup, release: Bool, keyCode: Int64? = nil) {
+        let defaults = UserDefaults.standard
+        if keyCode != nil, defaults.bool(forKey: DefaultsKey.keySoundsQuietInCalls), microphoneInUse() { return }
         let pack = self.pack
         let folder = UserDefaults.standard.string(forKey: DefaultsKey.keySoundsCustomFolder)
         if builtPack != pack || (pack == .custom && builtFolder != folder) {
@@ -143,11 +148,19 @@ final class KeySoundService: ObservableObject {
             do { try engine.start() } catch { return }
             scheduleIdleCheck()
         }
-        lastKeyAt = Date()
+        let now = Date()
+        let gap = now.timeIntervalSince(lastKeyAt)
+        lastKeyAt = now
         let player = players[nextPlayer]
         nextPlayer = (nextPlayer + 1) % players.count
-        let variation = UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVariation)
-        player.volume = Float(release ? 0.35 : 1 - variation * Double.random(in: 0...0.35))
+        let variation = defaults.double(forKey: DefaultsKey.keySoundsVariation)
+        var volume = release ? 0.35 : 1 - variation * Double.random(in: 0...0.35)
+        // A fast run is lighter than a deliberate press, as on a real board.
+        if !release, defaults.bool(forKey: DefaultsKey.keySoundsDynamics) {
+            volume *= 0.72 + 0.28 * min(1, max(0, (gap - 0.06) / 0.24))
+        }
+        player.volume = Float(volume)
+        player.pan = defaults.bool(forKey: DefaultsKey.keySoundsStereo) ? Float(KeySoundGroup.position(of: keyCode) * 0.55) : 0
         player.scheduleBuffer(buffer, at: nil, options: .interrupts)
         if !player.isPlaying { player.play() }
     }
@@ -164,6 +177,31 @@ final class KeySoundService: ObservableObject {
         }
         timer.resume()
         idleTimer = timer
+    }
+
+    // MARK: - Calls
+
+    private var micCheckedAt = Date.distantPast
+    private var micBusy = false
+
+    /// Whether any app is recording from the default input: a call, a
+    /// voice memo, a dictation. Asked at most every two seconds.
+    private func microphoneInUse() -> Bool {
+        guard Date().timeIntervalSince(micCheckedAt) > 2 else { return micBusy }
+        micCheckedAt = Date()
+        var device = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr,
+              device != kAudioObjectUnknown else { micBusy = false; return false }
+        var running = UInt32(0)
+        size = UInt32(MemoryLayout<UInt32>.size)
+        address.mSelector = kAudioDevicePropertyDeviceIsRunningSomewhere
+        AudioObjectGetPropertyData(device, &address, 0, nil, &size, &running)
+        micBusy = running != 0
+        return micBusy
     }
 
     private func sleepEngine() {

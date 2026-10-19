@@ -12,6 +12,9 @@ struct KeySoundSettings: View {
     @AppStorage(DefaultsKey.keySoundsRelease) private var release = false
     @AppStorage(DefaultsKey.keySoundsModifiers) private var modifiers = false
     @AppStorage(DefaultsKey.keySoundsCustomFolder) private var customFolder = ""
+    @AppStorage(DefaultsKey.keySoundsStereo) private var stereo = true
+    @AppStorage(DefaultsKey.keySoundsDynamics) private var dynamics = true
+    @AppStorage(DefaultsKey.keySoundsQuietInCalls) private var quietInCalls = true
 
     var body: some View {
         NexSettingsPage(title: "Typing Sounds", subtitle: "A mechanical keyboard's sound on every key you press") {
@@ -58,6 +61,12 @@ struct KeySoundSettings: View {
                              subtitle: "A softer sound as each key comes back up", isOn: $release)
                 NexToggleRow(title: "Modifier keys", icon: "command",
                              subtitle: "Shift, Control, Option and Command make a sound too", isOn: $modifiers)
+                NexToggleRow(title: "Stereo", icon: "headphones",
+                             subtitle: "Each key from where it sits: Q on the left, P on the right", isOn: $stereo)
+                NexToggleRow(title: "Typing speed", icon: "speedometer",
+                             subtitle: "Fast runs play lighter than single, deliberate presses", isOn: $dynamics)
+                NexToggleRow(title: "Quiet during calls", icon: "phone.down",
+                             subtitle: "Silent while any app uses the microphone", isOn: $quietInCalls)
             }
         }
         .onChange(of: enabled) { _, _ in KeySoundService.shared.syncWithPreferences() }

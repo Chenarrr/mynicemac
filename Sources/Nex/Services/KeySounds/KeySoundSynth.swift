@@ -15,6 +15,24 @@ enum KeySoundGroup: CaseIterable {
         default: .key
         }
     }
+
+    /// Where a key sits across the board, -1 at the left edge to 1 at the
+    /// right, for an ANSI layout; keys not listed sit in the middle.
+    static func position(of keyCode: Int64?) -> Double {
+        guard let keyCode else { return 0 }
+        let rows: [[Int64]] = [
+            [50, 18, 19, 20, 21, 23, 22, 26, 28, 25, 29, 27, 24, 51],
+            [48, 12, 13, 14, 15, 17, 16, 32, 34, 31, 35, 33, 30, 42],
+            [57, 0, 1, 2, 3, 5, 4, 38, 40, 37, 41, 39, 36],
+            [56, 6, 7, 8, 9, 11, 45, 46, 43, 47, 44, 60],
+        ]
+        for row in rows {
+            if let index = row.firstIndex(of: keyCode) {
+                return Double(index) / Double(row.count - 1) * 2 - 1
+            }
+        }
+        return 0
+    }
 }
 
 /// A switch type, synthesized: a sharp click on top of a short resonant
