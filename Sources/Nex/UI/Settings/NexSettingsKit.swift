@@ -283,7 +283,6 @@ struct NexSegmented<Value: Hashable>: View {
                                 Capsule()
                                     .fill(Theme.accent)
                                     .matchedGeometryEffect(id: "pill", in: pill)
-                                    .shadow(color: Theme.accent.opacity(0.35), radius: 6, y: 2)
                             }
                         }
                         .contentShape(Capsule())

@@ -156,7 +156,7 @@ private struct PanelGlassSurface: View {
         ZStack {
             surface.ignoresSafeArea()
             // The same soft accent glow the Settings window has.
-            RadialGradient(colors: [Theme.accent.opacity(colorScheme == .dark ? 0.2 : 0.1), .clear],
+            RadialGradient(colors: [Theme.accent.opacity(colorScheme == .dark ? 0.07 : 0.04), .clear],
                            center: .topTrailing, startRadius: 0, endRadius: 420)
                 .ignoresSafeArea()
         }

@@ -449,7 +449,7 @@ struct NotchDropActionsBar: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(hovered == action ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.white.opacity(0.07)))
+                        .fill(hovered == action ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.white.opacity(0.07)))
                 )
                 .scaleEffect(hovered == action ? 1.04 : 1)
                 .animation(AppAppearanceController.shared.motion.spring, value: hovered)
@@ -636,7 +636,7 @@ struct NotchBluetoothModule: View {
         let battery = monitor.snapshot.peripheralBatteries.first { $0.name == device.name }?.percent
         return VStack(spacing: 6) {
             ZStack {
-                Circle().fill(device.connected ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.white.opacity(0.1)))
+                Circle().fill(device.connected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.white.opacity(0.1)))
                 if bluetooth.busy.contains(device.id) {
                     ProgressView().controlSize(.small)
                 } else {

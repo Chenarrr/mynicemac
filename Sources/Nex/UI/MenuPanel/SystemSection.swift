@@ -588,7 +588,6 @@ struct PressureIndicator: View {
             Circle()
                 .fill(color)
                 .frame(width: 7, height: 7)
-                .shadow(color: color.opacity(0.6), radius: 2)
             Text(label)
                 .font(.nex(size: 11, weight: .medium))
                 .foregroundStyle(color)

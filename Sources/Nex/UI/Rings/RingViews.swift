@@ -25,7 +25,6 @@ struct RingView: View {
                         .trim(from: 0, to: fraction)
                         .stroke(tint, style: StrokeStyle(lineWidth: thickness, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .shadow(color: tint.opacity(highlighted ? 0.7 : 0.35), radius: highlighted ? 5 : 2)
                 }
                 Image(systemName: gauge.symbol)
                     .font(.system(size: diameter * 0.36, weight: .semibold))

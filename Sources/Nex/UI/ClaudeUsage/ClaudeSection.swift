@@ -150,7 +150,7 @@ struct ClaudeSection: View {
                         .stroke(Color.primary.opacity(0.1), lineWidth: 7)
                     Circle()
                         .trim(from: 0, to: max(0.001, min(1, percent / 100)))
-                        .stroke(color(for: percent).gradient,
+                        .stroke(color(for: percent),
                                 style: StrokeStyle(lineWidth: 7, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text("\(Int(percent.rounded()))%")
@@ -241,7 +241,7 @@ struct ClaudeSection: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.1))
                     Capsule()
-                        .fill(color(for: percent).gradient)
+                        .fill(color(for: percent))
                         .frame(width: max(0, min(1, percent / 100)) * geometry.size.width)
                 }
             }

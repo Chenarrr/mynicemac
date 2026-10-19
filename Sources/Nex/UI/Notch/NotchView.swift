@@ -179,7 +179,9 @@ private struct NotchActivityView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                 .overlay(NexRimLight(shape: RoundedRectangle(cornerRadius: 5, style: .continuous), strength: 0.7))
         } else {
-            NexIconTile(symbol: "music.note", size: 20)
+            Image(systemName: "music.note")
+                .font(.nex(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
         }
     }
 
@@ -978,9 +980,8 @@ private struct NotchFocusModule: View {
                         ZStack {
                             Circle().stroke(.white.opacity(0.08), lineWidth: 9)
                             Circle().trim(from: 0, to: total > 0 ? left / total : 0)
-                                .stroke(Theme.accent.gradient, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                                .shadow(color: Theme.accent.opacity(running ? 0.6 : 0.25), radius: running ? 8 : 4)
                                 .animation(.linear(duration: 1), value: left)
                             VStack(spacing: 2) {
                                 Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
@@ -1061,7 +1062,7 @@ struct NotchChip: View {
             .frame(height: 28)
             .foregroundStyle(prominent || selected ? .white : .white.opacity(0.8))
             .background {
-                Capsule().fill(prominent ? AnyShapeStyle(Theme.accent.gradient)
+                Capsule().fill(prominent ? AnyShapeStyle(Theme.accent)
                                : selected ? AnyShapeStyle(Theme.accent.opacity(0.35))
                                : AnyShapeStyle(Color.white.opacity(hovering ? 0.16 : 0.1)))
             }

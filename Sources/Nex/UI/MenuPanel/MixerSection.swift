@@ -1185,7 +1185,6 @@ private struct LiquidGlassMixerSlider: View {
                 Capsule()
                     .fill(tint)
                     .frame(width: max(trackHeight, width * amount), height: trackHeight)
-                    .shadow(color: tint.opacity(0.18), radius: 3)
 
                 knob
                     .frame(width: knobWidth, height: knobHeight)
@@ -1235,7 +1234,6 @@ private struct LiquidGlassMixerSlider: View {
                 .blendMode(.screen)
                 .padding(1)
         }
-        .shadow(color: tint.opacity(isBoosting ? 0.24 : 0.16), radius: 3, x: 0, y: 0)
         .shadow(color: Color.black.opacity(colorScheme == .light ? 0.08 : 0.18), radius: 2, x: 0, y: 1)
     }
 

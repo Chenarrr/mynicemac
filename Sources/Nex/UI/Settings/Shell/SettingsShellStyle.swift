@@ -71,7 +71,7 @@ struct SettingsShellBackground: View {
             case .glow:
                 SettingsShellStyle.windowBackground
                     .overlay {
-                        RadialGradient(colors: [Theme.accent.opacity(colorScheme == .dark ? 0.22 : 0.12), .clear],
+                        RadialGradient(colors: [Theme.accent.opacity(colorScheme == .dark ? 0.07 : 0.04), .clear],
                                        center: .topTrailing, startRadius: 0, endRadius: 560)
                     }
             case .black:
@@ -80,7 +80,7 @@ struct SettingsShellBackground: View {
                 ShellGlass()
                     .overlay(Color.black.opacity(colorScheme == .dark ? 0.25 : 0))
                     .overlay {
-                        RadialGradient(colors: [Theme.accent.opacity(0.14), .clear],
+                        RadialGradient(colors: [Theme.accent.opacity(0.05), .clear],
                                        center: .topTrailing, startRadius: 0, endRadius: 560)
                     }
             }

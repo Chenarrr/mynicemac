@@ -217,7 +217,6 @@ struct QuickSwitchView: View {
                                 Circle()
                                     .fill(Theme.accent.opacity(0.35))
                                     .overlay(Circle().strokeBorder(Theme.accent, lineWidth: 2))
-                                    .shadow(color: Theme.accent.opacity(0.7), radius: 10)
                                     .matchedGeometryEffect(id: "wheelSelection", in: highlight)
                             }
                         }

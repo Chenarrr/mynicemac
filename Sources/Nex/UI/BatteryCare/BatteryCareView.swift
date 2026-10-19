@@ -259,7 +259,7 @@ private struct ModeTile: View {
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
-                .fill(isOn ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.primary.opacity(0.045))))
+                .fill(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.045))))
         }
         .buttonStyle(.nexPress)
     }

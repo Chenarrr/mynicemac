@@ -159,7 +159,7 @@ struct BrightnessOSDView: View {
                 ForEach(0..<16, id: \.self) { index in
                     RoundedRectangle(cornerRadius: 1.5, style: .continuous)
                         .fill(index < filledSegments
-                              ? AnyShapeStyle(Theme.accent.gradient)
+                              ? AnyShapeStyle(Theme.accent)
                               : AnyShapeStyle(Color.white.opacity(0.12)))
                 }
             }

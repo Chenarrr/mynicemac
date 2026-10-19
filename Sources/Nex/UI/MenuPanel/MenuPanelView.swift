@@ -366,7 +366,6 @@ struct MenuPanelView: View {
                             .fill(navigationActiveFill)
                             .overlay(NexRimLight(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous),
                                                  strength: 0.5))
-                            .shadow(color: Theme.accent.opacity(0.35), radius: 6)
                             .matchedGeometryEffect(id: "tab", in: tabIndicator)
                     }
                 }
@@ -2142,7 +2141,7 @@ struct PanelIconBadge: View {
             .frame(width: 30, height: 30)
             .background(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(filled ? AnyShapeStyle(color.gradient) : AnyShapeStyle(color.opacity(0.14)))
+                    .fill(filled ? AnyShapeStyle(color) : AnyShapeStyle(color.opacity(0.14)))
             )
             .animation(AppAppearanceController.shared.motion.spring, value: filled)
     }
@@ -2534,7 +2533,7 @@ struct KeepAwakeCard: View {
                             .frame(width: 46, height: 46)
                             .background(
                                 Circle().fill(awake.isActive
-                                              ? AnyShapeStyle(Theme.accent.gradient)
+                                              ? AnyShapeStyle(Theme.accent)
                                               : AnyShapeStyle(Color.primary.opacity(0.08)))
                             )
                             .contentShape(Circle())
