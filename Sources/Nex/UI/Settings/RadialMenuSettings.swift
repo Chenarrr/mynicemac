@@ -714,7 +714,7 @@ private struct RadialItemDropDelegate: DropDelegate {
 
 // MARK: - Editor sheet
 
-private struct RadialItemEditor: View {
+struct RadialItemEditor: View {
     let text: RadialMenuFeatureStrings
     @State var item: RadialMenuItem
     let isNew: Bool

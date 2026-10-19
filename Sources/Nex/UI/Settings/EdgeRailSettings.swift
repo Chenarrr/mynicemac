@@ -53,7 +53,7 @@ struct EdgeRailSettings: View {
                 }
             }
             NexSettingsGroup("Rings") {
-                NexSettingsNote("Turn rings on and off and put them in order.")
+                NexSettingsNote("Drag a ring to move it. Click one for what it does and how it looks.")
                 RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
             }
         }

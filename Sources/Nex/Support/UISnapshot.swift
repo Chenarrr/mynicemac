@@ -50,6 +50,8 @@ enum UISnapshot {
                        to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
                 render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
                        to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
+                render(AccentTinted { EdgeRailSettings() }, size: NSSize(width: 760, height: 1100), dark: dark,
+                       to: folder.appendingPathComponent("settings-edgerail-\(name).png"))
                 let pages: [(String, SettingsPage)] = [
                     ("general", .general), ("features", .features), ("energy", .energy), ("monitor", .monitor),
                     ("displays", .displays), ("mouse", .mouse), ("switcher", .switcher), ("keyDebounce", .keyDebounce),

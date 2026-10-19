@@ -14,25 +14,38 @@ struct RingView: View {
         let reading = store.readings[gauge]
         let tint = store.color(gauge)
         let fraction = reading?.fraction ?? 0
+        let style = gauge.isShortcut ? .ring : store.style(gauge)
         VStack(spacing: diameter * 0.11) {
             ZStack {
                 if gauge.isShortcut {
                     Circle().fill(tint.opacity(highlighted ? 0.35 : 0.2))
                     Circle().stroke(tint.opacity(0.6), lineWidth: thickness * 0.5)
-                } else {
+                } else if style == .ring {
                     Circle().stroke(Color.white.opacity(0.12), lineWidth: thickness)
                     Circle()
                         .trim(from: 0, to: fraction)
                         .stroke(tint, style: StrokeStyle(lineWidth: thickness, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                } else {
+                    Circle().fill(Color.white.opacity(highlighted ? 0.16 : 0.08))
                 }
-                Image(systemName: gauge.symbol)
-                    .font(.system(size: diameter * 0.36, weight: .semibold))
-                    .foregroundStyle(.white)
+                if style == .value {
+                    Text(reading?.shortText ?? "–")
+                        .font(.system(size: diameter * 0.3, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(diameter * 0.1)
+                        .contentTransition(.numericText())
+                } else {
+                    Image(systemName: gauge.symbol)
+                        .font(.system(size: diameter * 0.36, weight: .semibold))
+                        .foregroundStyle(style == .icon ? tint : .white)
+                }
             }
             .frame(width: diameter, height: diameter)
             .scaleEffect(highlighted ? 1.08 : 1)
-            if showsValue, !gauge.isShortcut {
+            if showsValue, !gauge.isShortcut, style != .value {
                 Text(reading?.shortText ?? "–")
                     .font(.system(size: diameter * 0.3, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.85))
@@ -84,8 +97,8 @@ struct RingCard: View {
     }
 }
 
-/// Settings: which rings a surface shows, in what order, in what colour.
-/// The colours are shared, so a ring looks the same wherever it is.
+/// Settings: which rings a surface shows and in what order, with a live
+/// look at them; click a ring for what it does, its look and its colour.
 struct RingListEditor: View {
     let key: String
     let fallback: String
@@ -93,6 +106,17 @@ struct RingListEditor: View {
     @AppStorage private var raw: String
     @AppStorage(DefaultsKey.ringColors) private var colorsRaw = ""
     @AppStorage(DefaultsKey.ringColorMode) private var colorMode = RingColorMode.mono.rawValue
+    @AppStorage(DefaultsKey.ringPrefs) private var prefsRaw = ""
+    @ObservedObject private var l10n = L10n.shared
+    @State private var editing: ActionEdit?
+
+    /// The action being picked in the sheet: which ring, which click.
+    private struct ActionEdit: Identifiable {
+        let gauge: RingGauge
+        let alternate: Bool
+        var item: RadialMenuItem
+        var id: String { gauge.rawValue + (alternate ? ".alt" : "") }
+    }
 
     init(key: String, fallback: String, limit: Int? = nil) {
         self.key = key
@@ -101,47 +125,101 @@ struct RingListEditor: View {
         _raw = AppStorage(wrappedValue: fallback, key)
     }
 
-    private var chosen: [RingGauge] { RingGauge.parse(raw, fallback: fallback) }
-
-    var body: some View {
-        let chosen = chosen
-        let rest = RingGauge.allCases.filter { !chosen.contains($0) }
-        ForEach(chosen + rest) { gauge in
-            let index = chosen.firstIndex(of: gauge)
-            NexSettingsRow(gauge.title, icon: gauge.symbol,
-                           subtitle: gauge.isShortcut ? "Opens its part of the menu panel" : nil) {
-                HStack(spacing: 8) {
-                    if let index {
-                        Button { move(gauge, by: -1) } label: { Image(systemName: "chevron.up") }
-                            .buttonStyle(.borderless).disabled(index == 0)
-                        Button { move(gauge, by: 1) } label: { Image(systemName: "chevron.down") }
-                            .buttonStyle(.borderless).disabled(index == chosen.count - 1)
-                    }
-                    if colorMode == RingColorMode.custom.rawValue {
-                        ColorPicker("", selection: color(gauge), supportsOpacity: false)
-                            .labelsHidden()
-                            .frame(width: 34)
-                    }
-                    Toggle("", isOn: Binding(get: { index != nil }, set: { toggle(gauge, on: $0) }))
-                        .labelsHidden()
-                        .toggleStyle(.nexSwitch)
-                        .disabled(index == nil && limit.map { chosen.count >= $0 } == true)
-                }
-            }
+    private var chosen: Binding<[RingGauge]> {
+        Binding {
+            RingGauge.parse(raw, fallback: fallback)
+        } set: { list in
+            raw = RingGauge.serialize(list)
         }
     }
 
-    private func toggle(_ gauge: RingGauge, on: Bool) {
-        var list = chosen
-        if on { list.append(gauge) } else { list.removeAll { $0 == gauge } }
-        withAnimation(AppAppearanceController.shared.motion.spring) { raw = RingGauge.serialize(list) }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            preview
+            NexChipEditor(shown: chosen, all: RingGauge.allCases, limit: limit,
+                          title: \.title, symbol: \.symbol) { gauge in
+                options(gauge)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .onAppear { RingStore.shared.setClient("settings.\(key)", gauges: Set(chosen.wrappedValue)) }
+        .onDisappear { RingStore.shared.setClient("settings.\(key)", gauges: []) }
+        .onChange(of: raw) { _, _ in
+            RingStore.shared.setClient("settings.\(key)", gauges: Set(chosen.wrappedValue))
+        }
+        .sheet(item: $editing) { edit in
+            RadialItemEditor(text: FeatureStrings.radialMenu(l10n.language), item: edit.item, isNew: false,
+                             allowsSubmenu: false,
+                             save: { item in update(edit.gauge) { pref in
+                                 if edit.alternate { pref.altClick = item } else { pref.click = item }
+                             } },
+                             delete: nil)
+        }
     }
 
-    private func move(_ gauge: RingGauge, by offset: Int) {
-        var list = chosen
-        guard let index = list.firstIndex(of: gauge), list.indices.contains(index + offset) else { return }
-        list.swapAt(index, index + offset)
-        withAnimation(AppAppearanceController.shared.motion.spring) { raw = RingGauge.serialize(list) }
+    /// The rings as they look on screen, live.
+    private var preview: some View {
+        HStack(spacing: 10) {
+            ForEach(chosen.wrappedValue) { gauge in
+                RingView(gauge: gauge, diameter: 30)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
+        .environment(\.colorScheme, .dark)
+    }
+
+    @ViewBuilder
+    private func options(_ gauge: RingGauge) -> some View {
+        let pref = RingPrefs.decode(prefsRaw)[gauge] ?? RingPref()
+        if !gauge.isShortcut {
+            Picker("Look", selection: Binding(get: { pref.style ?? .ring },
+                                              set: { style in update(gauge) { $0.style = style == .ring ? nil : style } })) {
+                ForEach(RingStyle.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+        }
+        actionMenu("Click", gauge: gauge, item: pref.click, alternate: false)
+        actionMenu("⌥-click", gauge: gauge, item: pref.altClick, alternate: true)
+        if colorMode == RingColorMode.custom.rawValue {
+            ColorPicker("Colour", selection: color(gauge), supportsOpacity: false)
+        }
+    }
+
+    private func actionMenu(_ label: String, gauge: RingGauge, item: RadialMenuItem?, alternate: Bool) -> some View {
+        LabeledContent(label) {
+            Menu(item.map { $0.displayName(FeatureStrings.radialMenu(l10n.language)) }
+                 ?? (alternate ? "Same as click" : "What it stands for")) {
+                Button(alternate ? "Same as click" : "What it stands for") {
+                    update(gauge) { if alternate { $0.altClick = nil } else { $0.click = nil } }
+                }
+                Divider()
+                ForEach(NexCommand.allCases) { command in
+                    Button {
+                        let picked = RadialMenuItem(kind: .nex, payload: command.rawValue)
+                        update(gauge) { if alternate { $0.altClick = picked } else { $0.click = picked } }
+                    } label: {
+                        Label(command.title, systemImage: command.symbolName)
+                    }
+                }
+                Divider()
+                Button("App, file, link or shortcut…") {
+                    editing = ActionEdit(gauge: gauge, alternate: alternate, item: item ?? RadialMenuItem(kind: .app))
+                }
+            }
+            .fixedSize()
+        }
+    }
+
+    private func update(_ gauge: RingGauge, _ change: (inout RingPref) -> Void) {
+        var prefs = RingPrefs.decode(prefsRaw)
+        var pref = prefs[gauge] ?? RingPref()
+        change(&pref)
+        prefs[gauge] = pref
+        prefsRaw = RingPrefs.encode(prefs)
     }
 
     private func color(_ gauge: RingGauge) -> Binding<Color> {
