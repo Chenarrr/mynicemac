@@ -26,7 +26,7 @@ struct UpdatePreviewView: View {
         VStack(spacing: 0) {
             HStack {
                 Text(l10n.s.tabReleaseNotes)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.nex(size: 22, weight: .bold))
                 Spacer()
             }
             .padding(.horizontal, 28)
@@ -84,10 +84,10 @@ struct UpdateShowcaseIntroView: View {
                     BrandMark(width: 34, tint: .primary, animated: true)
                         .padding(.bottom, 6)
                     Text(l10n.s.updateShowcaseTitle)
-                        .font(.system(size: 24, weight: .bold))
+                        .font(.nex(size: 24, weight: .bold))
                         .multilineTextAlignment(.center)
                     Text(l10n.s.updateShowcaseMessage)
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -149,7 +149,7 @@ struct ReleaseNotesContent: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("v\(release.version)")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.nex(size: 16, weight: .bold))
                     .foregroundStyle(isLatest ? Theme.accent : .primary)
                 if let date = release.date {
                     Text(date)
@@ -171,11 +171,11 @@ struct ReleaseNotesContent: View {
     private var fallbackNote: some View {
         HStack(alignment: .top, spacing: 9) {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.nex(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 18, alignment: .center)
             Text(l10n.s.obWhatsNewFallback)
-                .font(.system(size: 13))
+                .font(.nex(size: 13))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -185,7 +185,7 @@ struct ReleaseNotesContent: View {
         VStack(alignment: .leading, spacing: 9) {
             if !section.title.isEmpty {
                 Text(section.title.uppercased())
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
                     .tracking(1.2)
             }
@@ -200,17 +200,17 @@ struct ReleaseNotesContent: View {
         switch item {
         case let .paragraph(text):
             Text(text)
-                .font(.system(size: 12.8))
+                .font(.nex(size: 12.8))
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
         case let .bullet(text):
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: iconName(for: sectionTitle))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 18, alignment: .center)
                 Text(text)
-                    .font(.system(size: 13))
+                    .font(.nex(size: 13))
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -278,7 +278,7 @@ private struct UpdateShowcaseMediaSurface: View {
                         ProgressView()
                             .controlSize(.small)
                         Text(l10n.s.homebrewLoading)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.nex(size: 13, weight: .medium))
                             .foregroundStyle(.secondary)
                     }
                 case let .ready(url):
@@ -295,10 +295,10 @@ private struct UpdateShowcaseMediaSurface: View {
                 case .failed:
                     VStack(spacing: 10) {
                         Image(systemName: "play.rectangle")
-                            .font(.system(size: 30, weight: .semibold))
+                            .font(.nex(size: 30, weight: .semibold))
                             .foregroundStyle(.secondary)
                         Text(l10n.s.updateShowcaseUnavailable)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.nex(size: 13, weight: .medium))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: 360)

@@ -145,10 +145,10 @@ private struct WelcomeStep: View {
                 VStack(spacing: 10) {
                     BrandMark(width: 130, animated: true)
                     Text(AppInfo.name)
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.nex(size: 26, weight: .bold))
                         .foregroundStyle(.white)
                     Text(l10n.s.obStepWelcomeBody)
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .foregroundStyle(.white.opacity(0.85))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
@@ -188,14 +188,14 @@ private struct WelcomeStep: View {
                     .fill(Theme.spaceGradient)
                     .frame(width: 30, height: 30)
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                     .foregroundStyle(.white)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                 Text(text)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -230,7 +230,7 @@ private struct PurposeStep: View {
 
             HStack {
                 Text(hub.tabFeatures.uppercased())
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
                     .tracking(1)
                 Spacer()
@@ -295,16 +295,16 @@ private struct PurposeStep: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: preset.symbolName)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.nex(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 26)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name(preset))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(caption(preset))
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -357,13 +357,13 @@ private struct PurposeStep: View {
                     .frame(width: 32, height: 32)
                     .overlay {
                         Image(systemName: feature.symbolName)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.nex(size: 13, weight: .semibold))
                             .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                             .accessibilityHidden(true)
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(feature.hubTitle(l10n.s, hub: hub))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(feature.hubDescription(hub))
                         .font(.caption)
@@ -373,7 +373,7 @@ private struct PurposeStep: View {
                 }
                 Spacer(minLength: 8)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.nex(size: 16, weight: .semibold))
                     .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.45))
                     .accessibilityHidden(true)
             }
@@ -517,10 +517,10 @@ private struct DoneStep: View {
                 VStack(spacing: 14) {
                     BrandMark(width: 150, animated: true)
                     Text(l10n.s.obStepDoneTitle)
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.nex(size: 26, weight: .bold))
                         .foregroundStyle(.white)
                     Text(l10n.s.obStepDoneBody)
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(.white.opacity(0.85))
                 }
             }
@@ -528,10 +528,10 @@ private struct DoneStep: View {
 
             VStack(spacing: 10) {
                 Image(systemName: "menubar.arrow.up.rectangle")
-                    .font(.system(size: 26))
+                    .font(.nex(size: 26))
                     .foregroundStyle(.secondary)
                 Text(l10n.s.obDoneHint)
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 60)
@@ -557,13 +557,13 @@ private struct StepHeader: View {
                     .fill(Theme.spaceGradient)
                     .frame(width: 56, height: 56)
                 Image(systemName: icon)
-                    .font(.system(size: 24, weight: .semibold))
+                    .font(.nex(size: 24, weight: .semibold))
                     .foregroundStyle(.white)
             }
             Text(title)
-                .font(.system(size: 19, weight: .bold))
+                .font(.nex(size: 19, weight: .bold))
             Text(subtitle)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
