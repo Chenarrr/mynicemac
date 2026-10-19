@@ -76,7 +76,7 @@ struct QuickSwitchView: View {
                 .foregroundStyle(.secondary)
             Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
                 .font(.system(size: service.query.isEmpty ? 13 : 17, weight: .bold, design: .rounded))
-                .foregroundStyle(service.query.isEmpty ? Color.secondary : Theme.accent)
+                .foregroundStyle(service.query.isEmpty ? Color.secondary : Color.primary)
                 .contentTransition(.numericText())
             Spacer()
         }
@@ -104,6 +104,9 @@ struct QuickSwitchView: View {
                             .font(.nex(size: 14, weight: index == service.selection ? .semibold : .regular))
                             .lineLimit(1)
                         Spacer(minLength: 8)
+                        Text(service.badge(for: candidate))
+                            .font(.nex(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.secondary)
                         if candidate.running == nil {
                             Text("Open")
                                 .font(.nex(size: 10, weight: .semibold))
@@ -131,6 +134,7 @@ struct QuickSwitchView: View {
                     Button { service.activate(at: index) } label: {
                         VStack(spacing: 4) {
                             Image(nsImage: candidate.icon).resizable().frame(width: 56, height: 56)
+                                .overlay(alignment: .bottomTrailing) { letterBadge(service.badge(for: candidate)) }
                                 .scaleEffect(index == service.selection ? 1.08 : 1)
                             Text(candidate.name)
                                 .font(.nex(size: 10, weight: .medium))
@@ -160,6 +164,7 @@ struct QuickSwitchView: View {
                 let radians = angle * .pi / 180
                 Button { service.activate(at: index) } label: {
                     Image(nsImage: candidate.icon).resizable().frame(width: 48, height: 48)
+                        .overlay(alignment: .bottomTrailing) { letterBadge(service.badge(for: candidate)) }
                         .padding(4)
                         .background { selectionBackground(index) }
                         .scaleEffect(index == service.selection ? 1.15 : 1)
@@ -184,7 +189,7 @@ struct QuickSwitchView: View {
     private func selectionBackground(_ index: Int) -> some View {
         if index == service.selection {
             RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
-                .fill(Theme.accent.opacity(0.22))
+                .fill(Color.primary.opacity(0.12))
                 .matchedGeometryEffect(id: "selection", in: highlight)
         }
     }
@@ -196,7 +201,8 @@ struct QuickSwitchView: View {
     private var wheel: some View {
         let items = Array(service.candidates.prefix(10).enumerated())
         let count = max(items.count, 1)
-        let radius: CGFloat = 112
+        // The wheel is as big as its apps need: two sit close, ten spread out.
+        let radius = min(112, max(70, 56 + 14 * CGFloat(count)))
         return ZStack {
             NexInk(shape: Circle())
                 .frame(width: radius * 2 + 84, height: radius * 2 + 84)
@@ -215,11 +221,12 @@ struct QuickSwitchView: View {
                         .background {
                             if selected {
                                 Circle()
-                                    .fill(Theme.accent.opacity(0.35))
-                                    .overlay(Circle().strokeBorder(Theme.accent, lineWidth: 2))
+                                    .fill(Color.white.opacity(0.12))
+                                    .overlay(Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 2))
                                     .matchedGeometryEffect(id: "wheelSelection", in: highlight)
                             }
                         }
+                        .overlay(alignment: .bottomTrailing) { letterBadge(service.badge(for: candidate)) }
                         .scaleEffect(selected ? 1.18 : 1)
                         .opacity(candidate.running == nil ? 0.6 : 1)
                 }
@@ -231,7 +238,7 @@ struct QuickSwitchView: View {
             VStack(spacing: 4) {
                 Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
                     .font(.system(size: service.query.isEmpty ? 11 : 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(service.query.isEmpty ? Color.secondary : Theme.accent)
+                    .foregroundStyle(service.query.isEmpty ? Color.secondary : Color.white)
                     .contentTransition(.numericText())
                 Text(service.candidates.indices.contains(service.selection)
                      ? service.candidates[service.selection].name : " ")
@@ -245,5 +252,15 @@ struct QuickSwitchView: View {
             }
         }
         .frame(width: radius * 2 + 100, height: radius * 2 + 100)
+    }
+
+    /// The letter that picks this app, on a small dark disc.
+    private func letterBadge(_ letter: String) -> some View {
+        Text(letter)
+            .font(.nex(size: 10, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .frame(width: 18, height: 18)
+            .background(Circle().fill(Color.black.opacity(0.78)))
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5))
     }
 }

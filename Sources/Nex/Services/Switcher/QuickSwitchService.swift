@@ -72,6 +72,11 @@ final class QuickSwitchService: ObservableObject {
         UserDefaults.standard.dictionary(forKey: DefaultsKey.quickSwitchLetters) as? [String: String] ?? [:]
     }
 
+    /// The letter on an app's badge: the one pinned to it, else its first.
+    func badge(for candidate: Candidate) -> String {
+        (candidate.bundleID.flatMap { letters[$0] } ?? String(candidate.name.prefix(1))).uppercased()
+    }
+
     func syncWithPreferences() {
         let wanted = isEnabled && AXIsProcessTrusted()
         if wanted {
