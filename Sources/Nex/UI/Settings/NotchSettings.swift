@@ -17,6 +17,10 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
     @AppStorage(DefaultsKey.notchHaptics) private var haptics = true
     @AppStorage(DefaultsKey.notchGestures) private var gestures = true
+    @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
+    @AppStorage(DefaultsKey.pipOnDesktop) private var pipOnDesktop = false
+    @AppStorage(DefaultsKey.pipSounds) private var pipSounds = true
+    @AppStorage(DefaultsKey.pipVolume) private var pipVolume = 0.5
     @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.solid.rawValue
     @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
@@ -57,6 +61,7 @@ struct NotchSettings: View {
             ringsGroup
             headerGroup
             appearanceGroup
+            pipGroup
             liveActivitiesGroup
             momentsGroup
             weatherGroup
@@ -173,6 +178,38 @@ struct NotchSettings: View {
                                     subtitle: "Extra darkness inside the glass itself", value: $depth)
             }
         }
+    }
+
+    private var pipGroup: some View {
+        NexSettingsGroup("Pip") {
+            HStack {
+                Spacer()
+                ForEach([PipMood.idle, .happy, .dancing, .sleepy], id: \.self) { mood in
+                    PipView(size: 34, mood: mood)
+                }
+                Spacer()
+            }
+            .padding(.vertical, 8)
+            NexToggleRow(title: "Pip", icon: "face.smiling",
+                         subtitle: "Nex's little friend in the notch: waves, dances to music, reacts to moments",
+                         isOn: $pipEnabled)
+            NexToggleRow(title: "On the desktop", icon: "macwindow",
+                         subtitle: "Pip floats over your desktop; drag it anywhere, or pull it down out of the notch",
+                         isOn: $pipOnDesktop)
+            NexToggleRow(title: "Sounds", icon: "speaker.wave.2", isOn: $pipSounds)
+            NexPercentSliderRow(title: "Volume", icon: "speaker.wave.1", value: $pipVolume)
+            NexSettingsRow("Your own sounds", icon: "folder",
+                           subtitle: "hello, happy, alert, poke or dizzy as .wav, .m4a or .mp3 replace Pip's") {
+                HStack(spacing: 6) {
+                    Button("Hear Pip") { PipBrain.shared.react(.happy, for: 1.5, sound: .happy) }
+                    Button("Open folder") {
+                        try? FileManager.default.createDirectory(at: PipVoice.folder, withIntermediateDirectories: true)
+                        NSWorkspace.shared.open(PipVoice.folder)
+                    }
+                }
+            }
+        }
+        .onChange(of: "\(pipEnabled)\(pipOnDesktop)") { _, _ in PipDesktop.shared.syncWithPreferences() }
     }
 
     private var momentsGroup: some View {
