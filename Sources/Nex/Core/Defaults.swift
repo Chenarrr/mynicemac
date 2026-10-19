@@ -392,6 +392,11 @@ enum DefaultsKey {
     static let notchGestures = "notchGestures"                // swipe the closed notch: sideways skips, down opens
     static let edgeRailHideInFullScreen = "edgeRailHideInFullScreen"
     static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
+    static let pipEnabled = "pipEnabled"                      // Pip, Nex's character, in the notch
+    static let pipSounds = "pipSounds"
+    static let pipVolume = "pipVolume"
+    static let pipOnDesktop = "pipOnDesktop"
+    static let pipDesktopOrigin = "pipDesktopOrigin"          // "x,y" where Pip was left on the desktop
     static let notchClosedClick = "notchClosedClick"          // NotchClosedClick raw value
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
@@ -1544,6 +1549,10 @@ enum Defaults {
         DefaultsKey.notchMomentClaude: true,
         DefaultsKey.notchMomentShelf: true,
         DefaultsKey.notchMomentMic: true,
+        DefaultsKey.pipEnabled: true,
+        DefaultsKey.pipSounds: true,
+        DefaultsKey.pipVolume: 0.5,
+        DefaultsKey.pipOnDesktop: false,
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",

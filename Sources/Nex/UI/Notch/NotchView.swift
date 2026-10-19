@@ -161,6 +161,7 @@ private struct NotchActivityView: View {
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
     @ObservedObject private var recorder = ScreenRecorderService.shared
+    @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
     @ObservedObject private var rings = RingStore.shared
     @ObservedObject private var keepAwake = KeepAwakeManager.shared
 
@@ -169,12 +170,16 @@ private struct NotchActivityView: View {
         switch notch.closedActivity {
         case .hud:
             if let hud = notch.hud {
-                Image(systemName: hud.symbol)
-                    .font(.nex(size: 13, weight: .semibold))
-                    .foregroundStyle(hudTint(hud))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.trailing, 10)
+                HStack(spacing: 6) {
+                    // A moment gets Pip's reaction beside its symbol.
+                    if case .note = hud.kind, pipEnabled { NotchPip(size: 15, greets: false) }
+                    Image(systemName: hud.symbol)
+                        .font(.nex(size: 13, weight: .semibold))
+                        .foregroundStyle(hudTint(hud))
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, 10)
             }
         case .focus:
             if let endsAt = notch.focus.endsAt {
@@ -333,6 +338,28 @@ private func hudTint(_ hud: NotchHUD) -> Color {
     }
 }
 
+/// Pip as the notch carries it: says hello as the notch opens, feels what
+/// the Mac is doing, and can be poked.
+struct NotchPip: View {
+    var size: CGFloat
+    /// The header's Pip waves hello; the one beside a moment shows the
+    /// moment's own reaction instead.
+    var greets = true
+    @ObservedObject private var brain = PipBrain.shared
+
+    var body: some View {
+        PipView(size: size, mood: brain.mood)
+            .contentShape(Rectangle())
+            .onTapGesture { brain.poke() }
+            .help("Pip")
+            .onAppear {
+                brain.appeared()
+                if greets { brain.greet() }
+            }
+            .onDisappear { brain.disappeared() }
+    }
+}
+
 /// Four bars that dance while music plays and settle when it stops.
 struct NotchWaveform: View {
     let playing: Bool
@@ -361,6 +388,7 @@ private struct NotchExpandedView: View {
     @AppStorage(DefaultsKey.notchShowBattery) private var showBattery = true
     @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
     @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
+    @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
     let barHeight: CGFloat
     let cameraWidth: CGFloat
     @Namespace private var tabs
@@ -388,6 +416,10 @@ private struct NotchExpandedView: View {
         let modules = notch.modules
         let split = (modules.count + 1) / 2
         return HStack(spacing: 0) {
+            if pipEnabled {
+                NotchPip(size: 17)
+                    .padding(.trailing, 4)
+            }
             tabStrip(Array(modules.prefix(split)))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: cameraWidth)

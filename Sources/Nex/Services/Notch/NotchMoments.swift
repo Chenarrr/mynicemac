@@ -186,6 +186,12 @@ final class NotchMoments: NSObject {
     private func flash(_ moment: Moment, symbol: String? = nil, text: String, until: Date? = nil,
                        warn: Bool = false, duration: TimeInterval) {
         guard moment.isOn else { return }
+        switch moment {
+        case .claude: PipBrain.shared.react(.alert, for: duration, sound: .alert)
+        case .events: PipBrain.shared.react(.alert, for: duration, sound: .alert)
+        case .mic: PipBrain.shared.react(warn ? .sleepy : .idle, for: duration)
+        case .focusDone, .charging, .devices, .shelf: PipBrain.shared.react(.happy, for: duration, sound: .happy)
+        }
         NotchService.shared.flash(NotchHUD(kind: .note(symbol: symbol ?? moment.symbol, warn: warn), text: text, until: until),
                                   duration: duration)
     }
