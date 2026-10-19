@@ -31,7 +31,7 @@ struct SuperKeySettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.superKey), subtitle: SettingsPageSubtitles.pageSubtitle(.superKey)) {
             NexSettingsGroup(text.pageTitle) {
-                NexToggleRow(title: text.enableToggle, icon: "text.alignleft", isOn: $enabled)
+                NexToggleRow(title: text.enableToggle, icon: "command", isOn: $enabled)
                     .onChange(of: enabled) { _, value in
                         SuperKeyService.shared.syncWithPreferences()
                         guard value, !permissions.accessibility else { return }
@@ -71,14 +71,14 @@ struct SuperKeySettings: View {
             // No remapping behind this one: the key is only listened to, so
             // Command stays Command for clicks and every shortcut.
             NexSettingsGroup(text.bothCommandsKey) {
-                NexToggleRow(title: text.soloMissionControl, icon: "text.alignleft", isOn: $commandTapMissionControl)
+                NexToggleRow(title: text.soloMissionControl, icon: "rectangle.3.group", isOn: $commandTapMissionControl)
                     .onChange(of: commandTapMissionControl) { _, _ in
                         CommandTapService.shared.syncWithPreferences()
                     }
             }
 
             NexSettingsGroup(text.soloSection) {
-                NexSettingsRow(text.soloSection, icon: "text.alignleft", subtitle: text.soloCaption) {
+                NexSettingsRow(text.soloSection, icon: "hand.tap", subtitle: text.soloCaption) {
                     Picker("", selection: soloBinding) {
                         Text(text.soloNothing).tag(SuperKeySoloAction.none)
                         Text(text.soloCapsLock).tag(SuperKeySoloAction.capsLock)

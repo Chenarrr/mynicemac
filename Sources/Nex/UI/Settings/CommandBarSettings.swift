@@ -74,7 +74,7 @@ struct CommandBarSettings: View {
                 // No callback: the bar reads this on every open, and opening
                 // Settings has already hidden it, so the two can never be on
                 // screen with a stale value between them.
-                NexToggleRow(title: text.compactModeToggle, icon: "text.alignleft", subtitle: text.compactModeCaption, isOn: $compactMode)
+                NexToggleRow(title: text.compactModeToggle, icon: "rectangle.compress.vertical", subtitle: text.compactModeCaption, isOn: $compactMode)
                 // Not the shared "Global shortcut" label the other feature
                 // pages use: this page already has an "open the bar" button at
                 // the top, so the toggle has to say which of the two it arms.

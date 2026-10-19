@@ -33,7 +33,7 @@ struct ClipboardSettings: View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.clipboard), subtitle: SettingsPageSubtitles.pageSubtitle(.clipboard)) {
             if AppFeature.clipboardHistory.isAvailable {
                 NexSettingsGroup {
-                    NexToggleRow(title: text.enable, icon: "text.alignleft", subtitle: text.caption, isOn: $enabled)
+                    NexToggleRow(title: text.enable, icon: "doc.on.clipboard", subtitle: text.caption, isOn: $enabled)
                         .onChange(of: enabled) { _, _ in
                             ClipboardHistoryService.shared.syncWithPreferences()
                         }
@@ -68,7 +68,7 @@ struct ClipboardSettings: View {
                         .onChange(of: saveScreenshots) { _, _ in ScreenshotHistoryWatcher.shared.syncWithPreferences() }
                     ClipboardIgnoredAppsList()
                         .disabled(!enabled)
-                    NexSettingsRow(text.limit, icon: "text.alignleft") {
+                    NexSettingsRow(text.limit, icon: "number") {
                         Picker("", selection: $limit) {
                             ForEach(Defaults.allowedClipboardHistoryLimits, id: \.self) { value in
                                 Text(value == 0 ? text.limitUnlimited : "\(value)").tag(value)

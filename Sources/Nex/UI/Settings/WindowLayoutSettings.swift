@@ -54,7 +54,7 @@ struct WindowLayoutSettings: View {
             }
 
             NexSettingsGroup(text.gestureSection) {
-                NexToggleRow(title: text.edgeSnapEnable, icon: "text.alignleft", subtitle: text.edgeSnapCaption, isOn: $edgeSnapEnabled)
+                NexToggleRow(title: text.edgeSnapEnable, icon: "rectangle.split.2x1", subtitle: text.edgeSnapCaption, isOn: $edgeSnapEnabled)
                     .onChange(of: edgeSnapEnabled) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()
                     }
@@ -89,7 +89,7 @@ struct WindowLayoutSettings: View {
                     .controlSize(.small)
                 }
                 Divider()
-                NexToggleRow(title: text.gestureEnable, icon: "text.alignleft", subtitle: text.gestureCaption, isOn: $gestureEnabled)
+                NexToggleRow(title: text.gestureEnable, icon: "hand.draw", subtitle: text.gestureCaption, isOn: $gestureEnabled)
                     .onChange(of: gestureEnabled) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()
                     }

@@ -24,7 +24,7 @@ struct AppUpdatesSettings: View {
             }
 
             NexSettingsGroup(text.frequencyLabel) {
-                NexSettingsRow(text.frequencyLabel, icon: "text.alignleft") {
+                NexSettingsRow(text.frequencyLabel, icon: "clock.arrow.circlepath") {
                     Picker("", selection: frequencyBinding) {
                         Text(text.frequencyOff).tag(AppUpdatesSupport.CheckFrequency.off)
                         Text(text.frequencyDaily).tag(AppUpdatesSupport.CheckFrequency.daily)
@@ -46,17 +46,17 @@ struct AppUpdatesSettings: View {
             }
 
             NexSettingsGroup(text.sourcesTitle) {
-                NexToggleRow(title: text.includeHomebrewToggle, icon: "text.alignleft", isOn: $includeHomebrewApps)
+                NexToggleRow(title: text.includeHomebrewToggle, icon: "mug", isOn: $includeHomebrewApps)
                     .disabled(includeHomebrewApps && enabledSourceCount == 1)
                     .onChange(of: includeHomebrewApps) { _, _ in
                         updates.sourceSelectionDidChange()
                     }
-                NexToggleRow(title: text.includeStoreToggle, icon: "text.alignleft", subtitle: text.includeStoreCaption, isOn: $includeAppStore)
+                NexToggleRow(title: text.includeStoreToggle, icon: "bag", subtitle: text.includeStoreCaption, isOn: $includeAppStore)
                     .disabled(includeAppStore && enabledSourceCount == 1)
                     .onChange(of: includeAppStore) { _, _ in
                         updates.sourceSelectionDidChange()
                     }
-                NexToggleRow(title: text.includeOnlineToggle, icon: "text.alignleft", subtitle: text.includeOnlineCaption, isOn: $includeOnlineCatalog)
+                NexToggleRow(title: text.includeOnlineToggle, icon: "globe", subtitle: text.includeOnlineCaption, isOn: $includeOnlineCatalog)
                     .disabled(includeOnlineCatalog && enabledSourceCount == 1)
                     .onChange(of: includeOnlineCatalog) { _, _ in
                         updates.sourceSelectionDidChange()

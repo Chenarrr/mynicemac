@@ -57,7 +57,7 @@ struct CutPasteSettings: View {
 
             if AppFeature.finderRename.isAvailable {
                 NexSettingsGroup {
-                    NexToggleRow(title: renameText.enableLabel, icon: "text.alignleft", subtitle: renameText.caption, isOn: $renameEnabled)
+                    NexToggleRow(title: renameText.enableLabel, icon: "pencil.line", subtitle: renameText.caption, isOn: $renameEnabled)
                         .onChange(of: renameEnabled) { _, _ in
                             FinderRenameService.shared.syncWithPreferences()
                         }

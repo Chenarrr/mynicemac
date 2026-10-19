@@ -59,11 +59,11 @@ struct RadialMenuSettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.radialMenu), subtitle: SettingsPageSubtitles.pageSubtitle(.radialMenu)) {
             NexSettingsGroup {
-                NexToggleRow(title: text.enableLabel, icon: "text.alignleft", subtitle: text.hubDescription, isOn: $enabled)
+                NexToggleRow(title: text.enableLabel, icon: "circle.circle", subtitle: text.hubDescription, isOn: $enabled)
                 if service.registrationFailed {
                     NexSettingsNote(l10n.s.shortcutInvalid, color: .orange)
                 }
-                NexSettingsRow(text.activationModeLabel, icon: "text.alignleft", subtitle: text.activationModeCaption) {
+                NexSettingsRow(text.activationModeLabel, icon: "hand.point.up.left", subtitle: text.activationModeCaption) {
                     Picker("", selection: $activationModeRaw) {
                         Text(text.activationModePressOrHold)
                             .tag(RadialMenuActivationMode.pressOrHold.rawValue)
@@ -76,7 +76,7 @@ struct RadialMenuSettings: View {
                         .frame(width: 200)
                     .disabled(!enabled)
                 }
-                NexSettingsRow(text.positionLabel, icon: "text.alignleft") {
+                NexSettingsRow(text.positionLabel, icon: "scope") {
                     Picker("", selection: $atPointer) {
                         Text(text.positionPointer).tag(true)
                         Text(text.positionCenter).tag(false)

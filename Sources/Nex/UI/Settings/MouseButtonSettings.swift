@@ -35,7 +35,7 @@ struct MouseButtonShortcutsSection: View {
 
     var body: some View {
         NexSettingsGroup(text.pageTitle) {
-            NexToggleRow(title: text.enableLabel, icon: "text.alignleft", subtitle: text.enableCaption, isOn: $enabled)
+            NexToggleRow(title: text.enableLabel, icon: "computermouse", subtitle: text.enableCaption, isOn: $enabled)
                 .onChange(of: enabled) { _, on in
                     if !on { stopCapture() }
                     MouseButtonShortcutService.shared.syncWithPreferences()

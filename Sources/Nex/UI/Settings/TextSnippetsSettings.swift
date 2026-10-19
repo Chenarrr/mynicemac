@@ -22,7 +22,7 @@ struct TextSnippetsSettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.textSnippets), subtitle: SettingsPageSubtitles.pageSubtitle(.textSnippets)) {
             NexSettingsGroup {
-                NexToggleRow(title: text.enable, icon: "text.alignleft", subtitle: text.enableCaption, isOn: $enabled)
+                NexToggleRow(title: text.enable, icon: "text.badge.plus", subtitle: text.enableCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, _ in
                         TextSnippetService.shared.syncWithPreferences()
                     }
@@ -32,7 +32,7 @@ struct TextSnippetsSettings: View {
             }
 
             NexSettingsGroup {
-                NexToggleRow(title: text.libraryToggle, icon: "text.alignleft", subtitle: text.libraryCaption, isOn: $libraryEnabled)
+                NexToggleRow(title: text.libraryToggle, icon: "books.vertical", subtitle: text.libraryCaption, isOn: $libraryEnabled)
                     .onChange(of: libraryEnabled) { _, _ in
                         SnippetLibraryService.shared.syncWithPreferences()
                     }
