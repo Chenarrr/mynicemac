@@ -14,6 +14,7 @@ final class RingStore: ObservableObject {
     @Published private(set) var readings: [RingGauge: RingReading] = [:]
     /// Bumped when a colour changes, so every ring repaints.
     @Published private(set) var colorsRaw = UserDefaults.standard.string(forKey: DefaultsKey.ringColors) ?? ""
+    @Published private(set) var colorMode = RingStore.storedColorMode
 
     private var clients: [String: Set<RingGauge>] = [:]
     private var tick: Timer?
@@ -30,13 +31,25 @@ final class RingStore: ObservableObject {
                 MainActor.assumeIsolated {
                     let raw = UserDefaults.standard.string(forKey: DefaultsKey.ringColors) ?? ""
                     if self?.colorsRaw != raw { self?.colorsRaw = raw }
+                    let mode = RingStore.storedColorMode
+                    if self?.colorMode != mode { self?.colorMode = mode }
                 }
             }
             .store(in: &cancellables)
     }
 
+    private static var storedColorMode: RingColorMode {
+        RingColorMode(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.ringColorMode) ?? "") ?? .mono
+    }
+
+    /// A ring's colour right now: its state colour near a limit, else the mode's.
     func color(_ gauge: RingGauge) -> Color {
-        Color(hex: RingColors.hex(for: gauge, raw: colorsRaw))
+        if let state = NexTone.state(readings[gauge]?.fraction, rule: gauge.toneRule) { return state }
+        switch colorMode {
+        case .mono: return Color.white.opacity(0.92)
+        case .accent: return Theme.accent
+        case .custom: return Color(hex: RingColors.hex(for: gauge, raw: colorsRaw))
+        }
     }
 
     private var wanted: Set<RingGauge> { clients.values.reduce(into: []) { $0.formUnion($1) } }

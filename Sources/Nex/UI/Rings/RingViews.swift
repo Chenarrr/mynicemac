@@ -92,6 +92,7 @@ struct RingListEditor: View {
     var limit: Int?
     @AppStorage private var raw: String
     @AppStorage(DefaultsKey.ringColors) private var colorsRaw = ""
+    @AppStorage(DefaultsKey.ringColorMode) private var colorMode = RingColorMode.mono.rawValue
 
     init(key: String, fallback: String, limit: Int? = nil) {
         self.key = key
@@ -116,9 +117,11 @@ struct RingListEditor: View {
                         Button { move(gauge, by: 1) } label: { Image(systemName: "chevron.down") }
                             .buttonStyle(.borderless).disabled(index == chosen.count - 1)
                     }
-                    ColorPicker("", selection: color(gauge), supportsOpacity: false)
-                        .labelsHidden()
-                        .frame(width: 34)
+                    if colorMode == RingColorMode.custom.rawValue {
+                        ColorPicker("", selection: color(gauge), supportsOpacity: false)
+                            .labelsHidden()
+                            .frame(width: 34)
+                    }
                     Toggle("", isOn: Binding(get: { index != nil }, set: { toggle(gauge, on: $0) }))
                         .labelsHidden()
                         .toggleStyle(.nexSwitch)

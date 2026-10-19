@@ -12,6 +12,7 @@ struct EdgeRailSettings: View {
     @AppStorage(DefaultsKey.edgeRailScale) private var scale = 1.0
     @AppStorage(DefaultsKey.ringThickness) private var thickness = 3.5
     @AppStorage(DefaultsKey.edgeRailShowValues) private var showValues = true
+    @AppStorage(DefaultsKey.ringColorMode) private var colorMode = RingColorMode.mono.rawValue
     @AppStorage(DefaultsKey.edgeRailItems) private var itemsRaw = RingGauge.railDefault
 
     var body: some View {
@@ -46,9 +47,13 @@ struct EdgeRailSettings: View {
                     Slider(value: $thickness, in: 2...7).frame(width: 200)
                 }
                 NexToggleRow(title: "Values under the rings", icon: "textformat.123", isOn: $showValues)
+                NexSettingsRow("Colour", icon: "paintpalette",
+                               subtitle: "Near a limit a ring turns orange, then red") {
+                    NexSegmented(options: RingColorMode.allCases.map { ($0.rawValue, $0.title) }, selection: $colorMode)
+                }
             }
             NexSettingsGroup("Rings") {
-                NexSettingsNote("Turn rings on and off, put them in order, pick each one's colour.")
+                NexSettingsNote("Turn rings on and off and put them in order.")
                 RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
             }
         }

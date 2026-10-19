@@ -95,7 +95,16 @@ enum RingGauge: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Default ring colours, each its own so a glance tells them apart.
+    /// Which end of the reading turns orange, then red.
+    var toneRule: NexTone.Rule {
+        switch self {
+        case .claude, .codex, .cpu, .gpu, .memory, .disk, .cpuTemp, .fan: .high
+        case .battery: .low
+        default: .none
+        }
+    }
+
+    /// Colours for the custom mode, each its own so a glance tells them apart.
     var defaultHex: UInt32 {
         switch self {
         case .claude: 0xE8743B
@@ -129,6 +138,21 @@ enum RingGauge: String, CaseIterable, Identifiable {
 
     static func serialize(_ gauges: [RingGauge]) -> String {
         gauges.map(\.rawValue).joined(separator: ",")
+    }
+}
+
+/// How rings are coloured: plain white (the default), all in the accent, or
+/// each in a colour the person picked. Near a limit every mode turns orange,
+/// then red.
+enum RingColorMode: String, CaseIterable, Identifiable {
+    case mono, accent, custom
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .mono: "Plain"
+        case .accent: "Accent"
+        case .custom: "Each its own"
+        }
     }
 }
 

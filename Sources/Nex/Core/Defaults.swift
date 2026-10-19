@@ -334,6 +334,7 @@ enum DefaultsKey {
     static let edgeRailShowValues = "edgeRailShowValues"
     static let notchRingItems = "notchRingItems"             // comma list of RingGauge
     static let ringColors = "ringColors"                     // "cpu:3B82F6,claude:E8743B"
+    static let ringColorMode = "ringColorMode"               // mono, accent or custom
     static let ringThickness = "ringThickness"
     static let notchScreen = "notchScreen"
     static let notchHoverDelay = "notchHoverDelay"
@@ -1495,6 +1496,7 @@ enum Defaults {
         DefaultsKey.edgeRailShowValues: true,
         DefaultsKey.notchRingItems: "claude,cpu,memory,battery,volume",
         DefaultsKey.ringColors: "",
+        DefaultsKey.ringColorMode: "mono",
         DefaultsKey.ringThickness: 3.5,
         DefaultsKey.notchScreen: "builtIn",
         DefaultsKey.notchHoverDelay: 0.0,
