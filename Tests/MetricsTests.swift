@@ -1842,16 +1842,20 @@ struct MetricsTests {
         ).isEmpty, "running-apps stays off when none of the selected apps are open")
         // Claude Code hooks: Nex's entries come and go, the person's stay.
         let mine: [String: Any] = ["model": "opus", "hooks": ["Stop": [["matcher": "*", "hooks": [["type": "command", "command": "say done"]]]]]]
-        let installed = AgentHookSupport.installing(into: mine, port: 47811, token: "t")
+        let installed = AgentHookSupport.installing(into: mine, socket: "/tmp/s.sock", token: "t")
         expect(AgentHookSupport.isInstalled(in: installed), "Nex's hooks are found once installed")
         expect(((installed["hooks"] as? [String: Any])?["Stop"] as? [Any])?.count == 2, "the person's Stop hook stays beside Nex's")
-        let twice = AgentHookSupport.installing(into: installed, port: 47811, token: "t")
+        let twice = AgentHookSupport.installing(into: installed, socket: "/tmp/s.sock", token: "t")
         expect(((twice["hooks"] as? [String: Any])?["PreToolUse"] as? [Any])?.count == 1, "installing again does not add a second copy")
         let removed = AgentHookSupport.removing(from: installed)
         expect(!AgentHookSupport.isInstalled(in: removed), "removing takes Nex's hooks out")
         expect(((removed["hooks"] as? [String: Any])?["Stop"] as? [Any])?.count == 1, "removing keeps the person's hook")
         expect((removed["hooks"] as? [String: Any])?["PreToolUse"] == nil, "an event left empty is dropped")
         expect(removed["model"] as? String == "opus", "other settings are untouched")
+        let legacy: [String: Any] = ["hooks": ["Stop": [["hooks": [["type": "http", "url": "http://127.0.0.1:47811/nex-hook"]]]]]]
+        expect(!AgentHookSupport.isInstalled(in: AgentHookSupport.removing(from: legacy)), "the old loopback hooks are removed too")
+        expect(AgentHookSupport.rules(in: [["type": "addRules", "rules": [["toolName": "Bash", "ruleContent": "npm test"]]]]) == ["Bash(npm test)"],
+               "Always shows the exact rule it adds")
         expect(AgentHookSupport.summary(tool: "Edit", input: ["file_path": "/a/b/View.swift"]) == "Edit View.swift",
                "a file tool reads as its file name")
         let week = BatteryHistory.appending(80, at: 10_000_000, to: "1:50,9999700:79")
