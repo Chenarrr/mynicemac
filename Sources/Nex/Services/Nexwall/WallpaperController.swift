@@ -39,6 +39,10 @@ final class WallpaperController {
     private var workspaceObservers: [NSObjectProtocol] = []
     private var isRunning = false
     private var debounce: Task<Void, Never>?
+    private var evaluateDebounce: Task<Void, Never>?
+    /// Whether each display was last told to play; a decision that does not
+    /// change is not applied again.
+    private var playing: [UInt32: Bool] = [:]
 
     // MARK: - Display enumeration
 
@@ -183,6 +187,7 @@ final class WallpaperController {
         wall.window.playerView.clear()
         wall.window.orderOut(nil)
         walls[id] = nil
+        playing[id] = nil
         statusByDisplay[id] = nil
     }
 
@@ -245,12 +250,16 @@ final class WallpaperController {
                                     isCovered: covered,
                                     thermal: ProcessInfo.processInfo.thermalState) {
         case .play:
+            guard playing[id] != true || player.rate == 0 else { return }
+            playing[id] = true
             player.play()
             Self.debug("play \(id): rate=\(player.rate) status=\(player.status.rawValue) "
                        + "items=\(player.items().count) "
                        + "err=\(String(describing: player.currentItem?.error))")
             statusByDisplay[id] = "Playing"
         case .pause(let reason):
+            guard playing[id] != false else { return }
+            playing[id] = false
             player.pause()
             Self.debug("pause \(id): \(reason)")
             statusByDisplay[id] = "Paused — \(reason)"
@@ -309,11 +318,15 @@ final class WallpaperController {
             MainActor.assumeIsolated { self?.scheduleSync() }
         })
 
+        // Only the wallpaper windows' own occlusion matters. Listening to every
+        // window (the notch, the rail, the panel) flipped play and pause many
+        // times a second, which is what made the video stutter.
         observers.append(center.addObserver(
             forName: NSWindow.didChangeOcclusionStateNotification,
             object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.evaluateAll() }
+        ) { [weak self] note in
+            guard note.object is PlayerWindow else { return }
+            MainActor.assumeIsolated { self?.scheduleEvaluate() }
         })
 
         observers.append(center.addObserver(
@@ -343,6 +356,17 @@ final class WallpaperController {
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.scheduleSync() }
             })
+        }
+    }
+
+    /// Coalesces occlusion changes: a window passing over the desktop must
+    /// not pause and resume the wallpaper on every frame it moves.
+    private func scheduleEvaluate() {
+        evaluateDebounce?.cancel()
+        evaluateDebounce = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            self?.evaluateAll()
         }
     }
 
