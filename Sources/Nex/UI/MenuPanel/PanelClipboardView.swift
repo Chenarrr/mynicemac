@@ -38,11 +38,11 @@ struct PanelClipboardView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Label(text.title, systemImage: "doc.on.clipboard")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
             Spacer()
             Button(action: onClose) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
@@ -55,30 +55,30 @@ struct PanelClipboardView: View {
         VStack(alignment: .leading, spacing: 7) {
             Toggle(text.enable, isOn: $enabled)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nex(size: 12, weight: .medium))
                 .onChange(of: enabled) { _, _ in
                     ClipboardHistoryService.shared.syncWithPreferences()
                 }
             Text(enabled ? text.caption : text.disabled)
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if enabled, shortcutEnabled {
                 Text("\(text.shortcut): \(shortcut.displayString)")
-                    .font(.system(size: 10, weight: .medium, design: .rounded))
+                    .font(.nex(size: 10, weight: .medium, design: .rounded))
                     .foregroundStyle(.tertiary)
             }
             HStack(spacing: 6) {
                 TextField(text.search, text: $query)
                     .textFieldStyle(.roundedBorder)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .disabled(history.entries.isEmpty)
                 Button {
                     history.clearRecent()
                     copiedID = nil
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 22)
                 }
                 .buttonStyle(.bordered)
@@ -89,7 +89,7 @@ struct PanelClipboardView: View {
                     withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
                 } label: {
                     Image(systemName: isAddingNote ? "minus" : "plus")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 22)
                 }
                 .buttonStyle(.bordered)
@@ -99,7 +99,7 @@ struct PanelClipboardView: View {
                     history.showHistoryWindow()
                 } label: {
                     Image(systemName: "arrow.up.forward.app")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 22)
                 }
                 .buttonStyle(.bordered)
@@ -110,7 +110,7 @@ struct PanelClipboardView: View {
                 HStack(spacing: 6) {
                     TextField("Type a note and press Return", text: $noteDraft)
                         .textFieldStyle(.roundedBorder)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .onSubmit {
                             if history.addNote(noteDraft) { noteDraft = ""; isAddingNote = false }
                         }
@@ -147,7 +147,7 @@ struct PanelClipboardView: View {
 
     private func emptyState(_ message: String) -> some View {
         Text(message)
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .frame(height: 72)
@@ -168,7 +168,7 @@ struct PanelClipboardView: View {
             // ignores the line limit, so a long entry paints over the rows
             // below it. The history window shows the full, selectable text.
             Text(entry.preview)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .lineLimit(3)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,7 +183,7 @@ struct PanelClipboardView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                 }
                 Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
             }
         case .files:
@@ -198,7 +198,7 @@ struct PanelClipboardView: View {
                         .frame(maxWidth: 110, maxHeight: 40)
                         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                     Text(entry.fileNames.first ?? entry.preview)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .lineLimit(2)
                         .truncationMode(.middle)
                 }
@@ -206,12 +206,12 @@ struct PanelClipboardView: View {
             } else {
                 HStack(alignment: .center, spacing: 7) {
                     Image(systemName: "folder")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text(entry.filePaths.count == 1
                          ? (entry.fileNames.first ?? entry.preview)
                          : String(format: text.fileCountFormat, entry.filePaths.count))
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .lineLimit(2)
                         .truncationMode(.middle)
                 }
@@ -224,12 +224,12 @@ struct PanelClipboardView: View {
         VStack(alignment: .leading, spacing: 7) {
             if entry.isPinned {
                 Label(text.pinned, systemImage: "pin.fill")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.nex(size: 10, weight: .bold))
                     .foregroundStyle(Theme.accent)
             }
             if entry.remote == true {
                 Label("Universal Clipboard", systemImage: "iphone.and.arrow.forward")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.nex(size: 10, weight: .bold))
                     .foregroundStyle(.secondary)
             }
             entryPreview(entry)
@@ -238,7 +238,7 @@ struct PanelClipboardView: View {
                     history.move(entry, .up)
                 } label: {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.mini)
@@ -248,7 +248,7 @@ struct PanelClipboardView: View {
                     history.move(entry, .down)
                 } label: {
                     Image(systemName: "arrow.down")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.mini)
@@ -258,7 +258,7 @@ struct PanelClipboardView: View {
                     history.togglePin(entry)
                 } label: {
                     Image(systemName: entry.isPinned ? "pin.slash" : "pin")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.mini)
@@ -273,7 +273,7 @@ struct PanelClipboardView: View {
                 } label: {
                     Label(copiedID == entry.id ? text.copied : text.copy,
                           systemImage: copiedID == entry.id ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.mini)
@@ -281,14 +281,14 @@ struct PanelClipboardView: View {
                     history.remove(entry)
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.mini)
                 .help(text.delete)
                 Spacer()
                 Text(entry.copiedAt, style: .time)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
             }
         }

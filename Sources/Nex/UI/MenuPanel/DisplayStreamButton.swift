@@ -13,7 +13,7 @@ struct DisplayStreamButton: View {
             service.toggle(displayID, name: name)
         } label: {
             Image(systemName: service.isShowing(displayID) ? "pip.exit" : "pip.enter")
-                .font(.system(size: 10, weight: .medium))
+                .font(.nex(size: 10, weight: .medium))
                 .foregroundStyle(service.isShowing(displayID) ? Theme.accent : .secondary)
         }
         .buttonStyle(.nexPress)

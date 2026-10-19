@@ -206,7 +206,7 @@ struct SystemSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 if breakdownRows.isEmpty {
                     Text(breakdownIsLoading ? l10n.s.breakdownMeasuring : emptyBreakdownText(for: kind))
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.tertiary)
                         .padding(.leading, 38)
                 } else {
@@ -260,7 +260,7 @@ struct SystemSection: View {
                 if monitor.snapshot.cpuTemperature == nil,
                    monitor.snapshot.gpuTemperature == nil {
                     Text(l10n.s.monitorUnavailable)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.tertiary)
                 }
             }
@@ -271,14 +271,14 @@ struct SystemSection: View {
         VStack(spacing: 3) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 9))
+                    .font(.nex(size: 9))
                     .foregroundStyle(.secondary)
                 Text(label)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
             }
             Text(value.map { MetricFormat.temperature($0, unit: displayTemperatureUnit) } ?? "-")
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(.nex(size: 15, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
         }
@@ -345,10 +345,10 @@ struct SystemSection: View {
         } else {
             HStack(spacing: 6) {
                 Image(systemName: "clock")
-                    .font(.system(size: 9))
+                    .font(.nex(size: 9))
                     .foregroundStyle(.secondary)
                 Text("\(l10n.s.systemUptime) \(Self.uptimeString())")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                 Spacer()
                 if editing {
@@ -395,12 +395,12 @@ struct SystemSection: View {
                                                  @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "chevron.right")
-                .font(.system(size: 8, weight: .semibold))
+                .font(.nex(size: 8, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(expanded == kind ? 90 : 0))
                 .opacity(isInteractive ? 1 : 0.35)
             Text(label)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -408,7 +408,7 @@ struct SystemSection: View {
             UsageBar(fraction: fraction ?? 0)
                 .nexSkeleton(fraction == nil)
             Text(fraction.map { String(format: "%.0f%%", locale: MetricFormat.locale, $0 * 100) } ?? "00%")
-                .font(.system(size: 11, weight: .medium))
+                .font(.nex(size: 11, weight: .medium))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .nexSkeleton(fraction == nil)
@@ -466,11 +466,11 @@ struct SystemSection: View {
         if let bytes {
             HStack(spacing: 8) {
                 Text(title)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text(formatMemory(bytes))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
@@ -482,19 +482,19 @@ struct SystemSection: View {
     private func memoryRowContent(isInteractive: Bool) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "chevron.right")
-                .font(.system(size: 8, weight: .semibold))
+                .font(.nex(size: 8, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .rotationEffect(.degrees(expanded == .memory ? 90 : 0))
                 .opacity(isInteractive ? 1 : 0.35)
             Text(l10n.s.memoryPressure)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
             PressureIndicator(pressure: monitor.snapshot.memoryPressure)
             Spacer()
             let memoryValue = MonitorMemoryMetric.current.value(in: monitor.snapshot)
             if let used = memoryValue, let total = monitor.snapshot.memoryTotal {
                 Text("\(formatMemory(used)) / \(formatMemory(total))")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
@@ -504,7 +504,7 @@ struct SystemSection: View {
 
     private func subsectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 11, weight: .semibold))
+            .font(.nex(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)
     }
 
@@ -523,7 +523,7 @@ struct SystemSection: View {
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 8, weight: .semibold))
+                                .font(.nex(size: 8, weight: .semibold))
                                 .foregroundStyle(.secondary)
                                 .rotationEffect(.degrees(alertsExpanded ? 90 : 0))
                             subsectionLabel(text.section)
@@ -590,7 +590,7 @@ struct PressureIndicator: View {
                 .frame(width: 7, height: 7)
                 .shadow(color: color.opacity(0.6), radius: 2)
             Text(label)
-                .font(.system(size: 11, weight: .medium))
+                .font(.nex(size: 11, weight: .medium))
                 .foregroundStyle(color)
         }
         .padding(.horizontal, 8)

@@ -30,7 +30,7 @@ struct PowerSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 if blocks(editing: editing).isEmpty {
                     Text(l10n.s.powerUnavailable)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.tertiary)
                 }
                 ForEach(Array(blocks(editing: editing).enumerated()), id: \.element) { index, block in
@@ -207,7 +207,7 @@ struct PowerSection: View {
     }
 
     private func subsectionLabel(_ text: String) -> some View {
-        Text(text).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+        Text(text).font(.nex(size: 11, weight: .semibold)).foregroundStyle(.secondary)
     }
 
     @ViewBuilder
@@ -216,18 +216,18 @@ struct PowerSection: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
                     Image(systemName: (monitor.snapshot.power?.isCharging ?? false) ? "bolt.fill" : "battery.100")
-                        .font(.system(size: 9))
+                        .font(.nex(size: 9))
                         .foregroundStyle(.secondary)
                         .frame(width: 10)
                     Text(l10n.s.batteryLabel)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(width: 52, alignment: .leading)
                     UsageBar(fraction: Double(charge) / 100, tint: chargeTint(charge))
                     Text("\(charge)%")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .frame(width: 38, alignment: .trailing)
@@ -253,17 +253,17 @@ struct PowerSection: View {
             ForEach(PeripheralBatterySupport.sorted(monitor.snapshot.peripheralBatteries).prefix(5)) { device in
                 HStack(spacing: 8) {
                     Image(systemName: peripheralIcon(for: device.kind))
-                        .font(.system(size: 9))
+                        .font(.nex(size: 9))
                         .foregroundStyle(.secondary)
                         .frame(width: 10)
                     Text(device.name)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 8)
                     Text("\(device.percent)%")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
@@ -271,7 +271,7 @@ struct PowerSection: View {
             let extra = max(0, monitor.snapshot.peripheralBatteries.count - 5)
             if extra > 0 {
                 Text("+\(extra)")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -316,22 +316,22 @@ struct PowerSection: View {
                      visible: Binding<Bool>, editing: Bool) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(color)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(Color.primary.opacity(0.74))
                 if let caption {
                     Text(caption)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.nex(size: 13, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .frame(minWidth: 44, alignment: .trailing)
@@ -366,7 +366,7 @@ private struct EnergyAppsBreakdown: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 8, weight: .semibold))
+                        .font(.nex(size: 8, weight: .semibold))
                         .rotationEffect(.degrees(expanded ? 90 : 0))
                     Text(l10n.s.energyAppsTitle)
                     Spacer()
@@ -387,7 +387,7 @@ private struct EnergyAppsBreakdown: View {
                 }
             }
         }
-        .font(.system(size: 11))
+        .font(.nex(size: 11))
         .foregroundStyle(.secondary)
         .onReceive(monitor.$snapshot) { _ in
             guard expanded, !loading,

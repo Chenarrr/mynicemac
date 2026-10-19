@@ -21,7 +21,7 @@ struct BrightnessSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 if service.displays.isEmpty {
                     Text(strings.noDisplays)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(service.displays) { display in
@@ -30,7 +30,7 @@ struct BrightnessSection: View {
                 }
                 if let failure = service.displayControlFailure {
                     Text(displayControlFailureText(failure, strings: strings))
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.red)
                 }
                 DisplayArrangementView()
@@ -41,7 +41,7 @@ struct BrightnessSection: View {
                 if service.brightnessOSDSupported {
                     Divider()
                     Toggle(strings.osdToggle, isOn: $brightnessOSDEnabled)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .toggleStyle(.nexSwitch)
                         .controlSize(.mini)
                         .help(strings.osdCaption)
@@ -68,21 +68,21 @@ struct BrightnessSection: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: display.isBuiltIn ? "laptopcomputer" : "display")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 16)
                 Text(display.name)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nex(size: 12, weight: .medium))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 4)
                 if display.isActive, display.method != nil {
                     Text("\(Int((display.brightness * 100).rounded()))%")
-                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                 } else if !display.isActive {
                     Text(strings.displayOff)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
                 DisplayStreamButton(displayID: display.id, name: display.name)
@@ -106,7 +106,7 @@ struct BrightnessSection: View {
                 ))
                 .toggleStyle(.nexSwitch)
                 .controlSize(.mini)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .help("The display follows the ambient light sensor, the way System Settings' own switch does.")
             }
             if display.isActive, service.supportsDDCControls(display.id) {
@@ -128,13 +128,13 @@ struct BrightnessSection: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.down.left.and.arrow.up.right")
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.secondary)
                         .frame(width: 16)
-                    Text("Resolution").font(.system(size: 11))
+                    Text("Resolution").font(.nex(size: 11))
                     Spacer()
                     Text(list.indices.contains(index) ? list[index].label : "—")
-                        .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                        .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
                 Slider(value: Binding(
@@ -148,7 +148,7 @@ struct BrightnessSection: View {
                 .controlSize(.small)
                 if list.indices.contains(index), !list[index].isHiDPI {
                     Text("Not HiDPI — text will look soft")
-                        .font(.system(size: 9))
+                        .font(.nex(size: 9))
                         .foregroundStyle(.orange)
                 }
                 hiDPIControls(display)
@@ -169,13 +169,13 @@ struct BrightnessSection: View {
         ))
         .toggleStyle(.nexSwitch)
         .controlSize(.mini)
-        .font(.system(size: 10))
+        .font(.nex(size: 10))
         .help("Includes the modes macOS marks unusable for the desktop. Some of them are sharp; some show nothing at all.")
 
         if resolutions.canForceHiDPI(display.id) {
             if resolutions.hasHiDPIOverride(display.id) {
                 Text("HiDPI override in place — restart to use it.")
-                    .font(.system(size: 9))
+                    .font(.nex(size: 9))
                     .foregroundStyle(.secondary)
             } else {
                 Button("Force HiDPI on this display…") {
@@ -185,13 +185,13 @@ struct BrightnessSection: View {
                         hiDPINotice = "The override was not written."
                     }
                 }
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .buttonStyle(.nexPress)
                 .foregroundStyle(Theme.accent)
                 .help("Writes a display override under /Library/Displays. Needs your password, and a restart.")
             }
             if let hiDPINotice {
-                Text(hiDPINotice).font(.system(size: 9)).foregroundStyle(.secondary)
+                Text(hiDPINotice).font(.nex(size: 9)).foregroundStyle(.secondary)
             }
         }
     }
@@ -220,13 +220,13 @@ struct BrightnessSection: View {
                                format: { "\(Int($0))K" })
                 if !current.isNeutral {
                     Button("Reset picture") { adjustments.reset(display.id) }
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .controlSize(.small)
                 }
             }
             .padding(.top, 4)
         } label: {
-            Text("Image adjustments").font(.system(size: 11, weight: .medium))
+            Text("Image adjustments").font(.nex(size: 11, weight: .medium))
         }
     }
 
@@ -261,7 +261,7 @@ struct BrightnessSection: View {
                                value: ddcBinding(display, code: BrightnessSupport.audioVolumeCode,
                                                  defaultValue: 25))
                 HStack(spacing: 6) {
-                    Text("Input").font(.system(size: 11))
+                    Text("Input").font(.nex(size: 11))
                     Spacer()
                     ForEach(BrightnessSupport.InputSource.allCases, id: \.rawValue) { source in
                         Button(source.label) {
@@ -270,7 +270,7 @@ struct BrightnessSection: View {
                                                   for: display.id)
                         }
                         .buttonStyle(.nexPress)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(Color.primary.opacity(0.08), in: Capsule())
@@ -280,7 +280,7 @@ struct BrightnessSection: View {
             }
             .padding(.top, 4)
         } label: {
-            Text("Monitor controls").font(.system(size: 11, weight: .medium))
+            Text("Monitor controls").font(.nex(size: 11, weight: .medium))
         }
         .disclosureGroupStyle(.automatic)
     }
@@ -290,10 +290,10 @@ struct BrightnessSection: View {
                                 range: ClosedRange<Double> = 0...100,
                                 format: @escaping (Double) -> String = { "\(Int($0.rounded()))" }) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(.system(size: 11)).frame(width: 56, alignment: .leading)
+            Text(title).font(.nex(size: 11)).frame(width: 56, alignment: .leading)
             Slider(value: value, in: range).controlSize(.small)
             Text(format(value.wrappedValue))
-                .font(.system(size: 10).monospacedDigit())
+                .font(.nex(size: 10).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(width: 38, alignment: .trailing)
         }
@@ -330,7 +330,7 @@ private struct ExtraBrightnessPanelToggle: View {
 
     var body: some View {
         Toggle(l10n.s.extraBrightnessName, isOn: $enabled)
-            .font(.system(size: 11, weight: .medium))
+            .font(.nex(size: 11, weight: .medium))
             .toggleStyle(.nexSwitch)
             .controlSize(.mini)
             .disabled(!service.supported && !enabled)

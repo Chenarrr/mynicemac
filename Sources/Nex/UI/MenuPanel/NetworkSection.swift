@@ -135,7 +135,7 @@ struct NetworkSection: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Text(l10n.s.networkApps)
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.nex(size: 10, weight: .medium))
                         .foregroundStyle(.tertiary)
                     Spacer(minLength: 0)
                     if editing {
@@ -144,7 +144,7 @@ struct NetworkSection: View {
                 }
                 if appRows.isEmpty {
                     Text(appRowsLoading ? l10n.s.breakdownMeasuring : l10n.s.networkAppsIdle)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.tertiary)
                 } else {
                     ForEach(appRows) { row in
@@ -192,15 +192,15 @@ struct NetworkSection: View {
     private func rateColumn(icon: String, label: String, value: Double?, color: Color) -> some View {
         HStack(spacing: 7) {
             Image(systemName: icon)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(color)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value.map { MetricFormat.bytesPerSec($0) } ?? l10n.s.networkMeasuring)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 14, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text(label)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -232,12 +232,12 @@ struct NetworkSection: View {
         } else {
             HStack(spacing: 6) {
                 Text(l10n.s.networkThisSession)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
                 Spacer()
                 if let down = monitor.snapshot.netTotalDown, let up = monitor.snapshot.netTotalUp {
                     Text("↓\(MetricFormat.bytes(down))  ↑\(MetricFormat.bytes(up))")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .foregroundStyle(.secondary)
@@ -262,7 +262,7 @@ struct NetworkSection: View {
                     if speed.isRunning {
                         ProgressView().controlSize(.small)
                         Text(l10n.s.speedTestTesting)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(.secondary)
                     } else {
                         Button {
@@ -270,7 +270,7 @@ struct NetworkSection: View {
                         } label: {
                             Label(speed.downloadMbps == nil ? l10n.s.speedTestRun : l10n.s.speedTestAgain,
                                   systemImage: "gauge.with.dots.needle.67percent")
-                                .font(.system(size: 11))
+                                .font(.nex(size: 11))
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
@@ -278,7 +278,7 @@ struct NetworkSection: View {
                     Spacer()
                     if let down = speed.downloadMbps, let up = speed.uploadMbps {
                         Text("↓\(mbps(down)) ↑\(mbps(up)) Mbps")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.nex(size: 11, weight: .semibold))
                             .monospacedDigit()
                             .contentTransition(.numericText())
                     }
@@ -288,11 +288,11 @@ struct NetworkSection: View {
                 }
                 if case .failed = speed.phase {
                     Text(l10n.s.speedTestFailed)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(PanelMetricColor.orange(for: colorScheme))
                 } else if let latency = speed.latencyMs {
                     Text("\(l10n.s.speedTestLatency): \(Int(latency.rounded())) ms")
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.tertiary)
                 }
             }

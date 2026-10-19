@@ -43,12 +43,12 @@ struct ClipboardEntryPreviewSidebar: View {
     private var sidebarHeader: some View {
         HStack(spacing: 8) {
             Label(text.previewLabel, systemImage: "doc.text.magnifyingglass")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
             Spacer()
             Button(action: onClose) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 20, height: 20)
             }
@@ -71,7 +71,7 @@ struct ClipboardEntryPreviewSidebar: View {
 
     private func textEditor(_ entry: ClipboardHistoryEntry) -> some View {
         TextEditor(text: $draft)
-            .font(.system(size: 12))
+            .font(.nex(size: 12))
             .lineSpacing(2)
             .scrollContentBackground(.hidden)
             .padding(8)
@@ -96,7 +96,7 @@ struct ClipboardEntryPreviewSidebar: View {
             // Standard text selection lets someone copy only the fragment
             // they need; the window monitor leaves ⌘C with this view.
             Text(entry.text)
-                .font(.system(size: 12))
+                .font(.nex(size: 12))
                 .textSelection(.enabled)
                 .lineSpacing(2)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -119,7 +119,7 @@ struct ClipboardEntryPreviewSidebar: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -152,7 +152,7 @@ struct ClipboardEntryPreviewSidebar: View {
                 let size = ClipboardImageStore.fileSizeString(atPath: path)
                 let parts = [text.imageEntryLabel, dim, size].compactMap { $0 }
                 Text(parts.joined(separator: " · "))
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
             } else {
                 HStack(spacing: 8) {
@@ -161,11 +161,11 @@ struct ClipboardEntryPreviewSidebar: View {
                         .frame(width: 32, height: 32)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(fileName)
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.nex(size: 12, weight: .medium))
                             .lineLimit(2)
                         if let size = ClipboardImageStore.fileSizeString(atPath: path) {
                             Text(size)
-                                .font(.system(size: 10))
+                                .font(.nex(size: 10))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -174,7 +174,7 @@ struct ClipboardEntryPreviewSidebar: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(path)
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.nex(size: 11, design: .monospaced))
                     .textSelection(.enabled)
                     .lineSpacing(2)
                     .foregroundStyle(.secondary)
@@ -193,7 +193,7 @@ struct ClipboardEntryPreviewSidebar: View {
     private func multipleFilesPreview(_ entry: ClipboardHistoryEntry) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(format: text.fileCountFormat, entry.filePaths.count))
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 6) {
@@ -212,7 +212,7 @@ struct ClipboardEntryPreviewSidebar: View {
                                 .frame(width: 18, height: 18)
                         }
                         Text((path as NSString).lastPathComponent)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()
@@ -226,7 +226,7 @@ struct ClipboardEntryPreviewSidebar: View {
             )
 
             Text(entry.filePaths.joined(separator: "\n"))
-                .font(.system(size: 11, design: .monospaced))
+                .font(.nex(size: 11, design: .monospaced))
                 .textSelection(.enabled)
                 .lineSpacing(2)
                 .foregroundStyle(.secondary)
@@ -242,7 +242,7 @@ struct ClipboardEntryPreviewSidebar: View {
 
     private var emptyState: some View {
         Image(systemName: "doc.on.clipboard")
-            .font(.system(size: 22, weight: .light))
+            .font(.nex(size: 22, weight: .light))
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -253,7 +253,7 @@ struct ClipboardEntryPreviewSidebar: View {
                 ClipboardHistoryService.shared.togglePin(entry)
             } label: {
                 Image(systemName: entry.isPinned ? "pin.fill" : "pin")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                     .frame(width: 16, height: 16)
                     .contentShape(Rectangle())
@@ -261,7 +261,7 @@ struct ClipboardEntryPreviewSidebar: View {
             .buttonStyle(.nexPress)
             .help(entry.isPinned ? text.unpin : text.pin)
             Text(entry.copiedAt, style: .time)
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.tertiary)
             Spacer()
             if editingEntryID == entry.id {

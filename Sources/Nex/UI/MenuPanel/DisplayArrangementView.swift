@@ -26,7 +26,7 @@ struct DisplayArrangementView: View {
                     ))
                     .toggleStyle(.nexSwitch)
                     .controlSize(.mini)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
 
                     Picker("Main display", selection: Binding(
                         get: { service.displays.first(where: \.isMain)?.id ?? 0 },
@@ -37,7 +37,7 @@ struct DisplayArrangementView: View {
                         }
                     }
                     .controlSize(.mini)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .help("The menu bar moves to this display.")
                 }
 
@@ -52,11 +52,11 @@ struct DisplayArrangementView: View {
                         }
                     }
                     .controlSize(.mini)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                 }
 
                 if let error = service.lastError {
-                    Text(error).font(.system(size: 9)).foregroundStyle(.orange)
+                    Text(error).font(.nex(size: 9)).foregroundStyle(.orange)
                 }
             }
             .onAppear { service.refresh() }

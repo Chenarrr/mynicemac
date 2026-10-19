@@ -67,11 +67,11 @@ struct PanelUninstallerView: View {
         HStack(spacing: 8) {
             BrandMark(width: 13, tint: .primary)
             Label(l10n.s.uninstallerName, systemImage: "trash")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
             Spacer()
             Button(action: onClose) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
@@ -88,13 +88,13 @@ struct PanelUninstallerView: View {
                 choose()
             } label: {
                 Label(l10n.s.uninstallerChoose, systemImage: "plus.app")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.nex(size: 12, weight: .medium))
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
 
             Text(l10n.s.uninstallerEmptyNote)
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -128,12 +128,12 @@ struct PanelUninstallerView: View {
             .overlay(
                 VStack(spacing: 6) {
                     Image(systemName: "arrow.down.app")
-                        .font(.system(size: 28, weight: .light))
+                        .font(.nex(size: 28, weight: .light))
                         .foregroundStyle(dropTargeted ? Theme.accent : .secondary)
                     Text(l10n.s.uninstallerDropTitle)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                     Text(l10n.s.uninstallerDropSubtitle)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
@@ -147,7 +147,7 @@ struct PanelUninstallerView: View {
             ProgressView()
                 .controlSize(.small)
             Text(message)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
             if let target = uninstaller.target {
                 HStack(spacing: 7) {
@@ -155,7 +155,7 @@ struct PanelUninstallerView: View {
                         .resizable()
                         .frame(width: 18, height: 18)
                     Text(target.name)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.nex(size: 12, weight: .medium))
                         .lineLimit(1)
                 }
             }
@@ -185,10 +185,10 @@ struct PanelUninstallerView: View {
                     .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(target.name)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .lineLimit(1)
                     Text(target.bundleID ?? target.url.path)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -197,16 +197,16 @@ struct PanelUninstallerView: View {
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 1) {
                 Text(Self.byteString(uninstaller.totalSize))
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 12, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text(l10n.s.uninstallerFoundTitle)
-                    .font(.system(size: 9))
+                    .font(.nex(size: 9))
                     .foregroundStyle(.secondary)
             }
             Button { uninstaller.reset() } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.nexPress)
@@ -229,7 +229,7 @@ struct PanelUninstallerView: View {
                                category: AppUninstaller.Category) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label(for: category).uppercased())
-                .font(.system(size: 9, weight: .semibold))
+                .font(.nex(size: 9, weight: .semibold))
                 .foregroundStyle(.tertiary)
             ForEach(group) { item in
                 row(item)
@@ -247,7 +247,7 @@ struct PanelUninstallerView: View {
                 .frame(width: 17, height: 17)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.name)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 HStack(spacing: 4) {
@@ -262,7 +262,7 @@ struct PanelUninstallerView: View {
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
             }
             Spacer(minLength: 0)
             Button {
@@ -274,7 +274,7 @@ struct PanelUninstallerView: View {
             .help(l10n.s.cleanerRevealInFinder)
             .accessibilityLabel(l10n.s.cleanerRevealInFinder)
             Text(Self.byteString(item.size))
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .foregroundStyle(.secondary)
@@ -287,10 +287,10 @@ struct PanelUninstallerView: View {
             HStack {
                 Text(String(format: l10n.s.uninstallerSelectedFormat,
                             uninstaller.items.filter(\.include).count, uninstaller.items.count))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                 Spacer()
                 Text(Self.byteString(uninstaller.selectedSize))
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
@@ -310,7 +310,7 @@ struct PanelUninstallerView: View {
                     }
                 } label: {
                     Label(removeButtonTitle, systemImage: "trash")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .lineLimit(1)
                 }
                 .buttonStyle(.borderedProminent)
@@ -363,14 +363,14 @@ struct PanelUninstallerView: View {
                 }
                 if let error = homebrew.errorMessage, !error.isEmpty {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 Label(String(format: l10n.s.uninstallerHomebrewPackageFormat, package.displayName),
                       systemImage: "shippingbox")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -381,12 +381,12 @@ struct PanelUninstallerView: View {
     private func doneState(freed: Int64, failed: [AppUninstaller.Leftover]) -> some View {
         VStack(spacing: 10) {
             Image(systemName: UninstallerSupport.doneSymbol(hasLeftovers: !failed.isEmpty))
-                .font(.system(size: 32))
+                .font(.nex(size: 32))
                 .foregroundStyle(failed.isEmpty ? .green : .orange)
             Text(l10n.s.uninstallerDoneTitle)
-                .font(.system(size: 14, weight: .bold))
+                .font(.nex(size: 14, weight: .bold))
             Text(String(format: l10n.s.uninstallerFreedFormat, Self.byteString(freed)))
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
             if !failed.isEmpty {
                 UninstallFailureNote(items: failed, compact: true)

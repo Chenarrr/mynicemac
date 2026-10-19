@@ -87,7 +87,7 @@ struct FanControlCardContent: View {
 
             if let message = stateMessage {
                 Text(message)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(messageIsError ? Color.red : Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -107,7 +107,7 @@ struct FanControlCardContent: View {
                                           disabled: isWorking)
                     if !curveCanRun {
                         Text(strings.curveUnavailable)
-                            .font(.system(size: 10))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -118,7 +118,7 @@ struct FanControlCardContent: View {
 
             if controlsCanAppear {
                 Text(strings.safetyCaption)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(Color.secondary.opacity(0.84))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -140,11 +140,11 @@ struct FanControlCardContent: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(strings.coolingIntensity)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Text("\(selectedCoolingLevel)%")
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .font(.nex(size: 11, weight: .semibold).monospacedDigit())
             }
             Slider(value: coolingLevelBinding,
                    in: Double(FanControlPolicy.minimumCoolingLevel)...Double(FanControlPolicy.maximumCoolingLevel),
@@ -157,7 +157,7 @@ struct FanControlCardContent: View {
     private var statusHeader: some View {
         HStack(spacing: 8) {
             Image(systemName: snapshot.isCooling ? "fanblades.fill" : "fanblades")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.nex(size: 17, weight: .semibold))
                 .foregroundStyle(snapshot.isCooling ? AnyShapeStyle(Color.cyan)
                                                      : AnyShapeStyle(Color.secondary))
                 .symbolEffect(.variableColor.iterative, options: .repeating,
@@ -167,16 +167,16 @@ struct FanControlCardContent: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
                     Text(strings.title)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                     Text(betaLabel)
-                        .font(.system(size: 7.5, weight: .bold))
+                        .font(.nex(size: 7.5, weight: .bold))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 4)
                         .padding(.vertical, 1)
                         .background(Capsule().fill(Theme.accent))
                 }
                 Text(statusText)
-                    .font(.system(size: 10).monospacedDigit())
+                    .font(.nex(size: 10).monospacedDigit())
                     .foregroundStyle(snapshot.isCooling ? Color.cyan : Color.secondary)
             }
             Spacer()
@@ -189,17 +189,17 @@ struct FanControlCardContent: View {
             ForEach(snapshot.fans) { fan in
                 HStack(spacing: 6) {
                     Text(String(format: strings.fanNameFormat, fan.index + 1))
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                     Spacer()
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(String(format: strings.currentRPMFormat,
                                     Int(fan.actualRPM.rounded())))
-                            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                            .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                         if fan.isManuallyControlled {
                             Text(String(format: strings.targetRPMFormat,
                                         Int(fan.targetRPM.rounded())))
-                                .font(.system(size: 10).monospacedDigit())
+                                .font(.nex(size: 10).monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
                     }

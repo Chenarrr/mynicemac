@@ -12,7 +12,7 @@ struct DisplayColorProfilePicker: View {
         if !service.profiles.isEmpty {
             HStack(spacing: 6) {
                 Image(systemName: "swatchpalette")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
                     .frame(width: 16)
                 Picker("Colour profile", selection: Binding(
@@ -36,7 +36,7 @@ struct DisplayColorProfilePicker: View {
                 }
                 .labelsHidden()
                 .controlSize(.mini)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
             }
             .onAppear { service.refresh() }
         }

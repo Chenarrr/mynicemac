@@ -24,30 +24,30 @@ struct VirtualDisplaysView: View {
         if VirtualDisplayService.isSupported {
             VStack(alignment: .leading, spacing: 6) {
                 Text("VIRTUAL DISPLAYS")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.nex(size: 9, weight: .semibold))
                     .foregroundStyle(.secondary)
 
                 ForEach(service.specs) { spec in
                     HStack(spacing: 6) {
                         Image(systemName: "rectangle.on.rectangle")
-                            .font(.system(size: 10))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.secondary)
                             .frame(width: 16)
-                        Text(spec.name).font(.system(size: 11))
+                        Text(spec.name).font(.nex(size: 11))
                         Text("\(spec.width)×\(spec.height)\(spec.hiDPI ? " HiDPI" : "")")
-                            .font(.system(size: 9))
+                            .font(.nex(size: 9))
                             .foregroundStyle(.secondary)
                         Spacer()
                         if let id = service.liveDisplayIDs[spec.id] {
                             DisplayStreamButton(displayID: id, name: spec.name)
                         }
                         if !service.isLive(spec) {
-                            Text("off").font(.system(size: 9)).foregroundStyle(.orange)
+                            Text("off").font(.nex(size: 9)).foregroundStyle(.orange)
                         }
                         Button {
                             service.remove(spec)
                         } label: {
-                            Image(systemName: "trash").font(.system(size: 9))
+                            Image(systemName: "trash").font(.nex(size: 9))
                         }
                         .buttonStyle(.nexPress)
                         .help("Remove this display")
@@ -64,10 +64,10 @@ struct VirtualDisplaysView: View {
                             }
                         }
                         .controlSize(.mini)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         Toggle("HiDPI", isOn: $newHiDPI)
                             .toggleStyle(.nexSwitch).controlSize(.mini)
-                            .font(.system(size: 10))
+                            .font(.nex(size: 10))
                         HStack {
                             Button("Add") { add() }.controlSize(.small)
                             Button("Cancel") { isAdding = false }.controlSize(.small)
@@ -78,13 +78,13 @@ struct VirtualDisplaysView: View {
                         newName = "Virtual \(service.specs.count + 1)"
                         isAdding = true
                     }
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .buttonStyle(.nexPress)
                     .foregroundStyle(Theme.accent)
                 }
 
                 if let error = service.lastError {
-                    Text(error).font(.system(size: 9)).foregroundStyle(.orange)
+                    Text(error).font(.nex(size: 9)).foregroundStyle(.orange)
                 }
             }
         }

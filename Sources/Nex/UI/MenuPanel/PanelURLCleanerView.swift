@@ -26,11 +26,11 @@ struct PanelURLCleanerView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Label(l10n.s.urlCleanerName, systemImage: "link")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
             Spacer()
             Button(action: onClose) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
@@ -43,17 +43,17 @@ struct PanelURLCleanerView: View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle(l10n.s.urlCleanerEnable, isOn: $autoClean)
                 .toggleStyle(.checkbox)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nex(size: 12, weight: .medium))
                 .onChange(of: autoClean) { _, _ in
                     URLCleanerService.shared.syncWithPreferences()
                 }
             Text(l10n.s.urlCleanerEnableCaption)
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if autoClean, cleaner.isRunning {
                 Label(l10n.s.urlCleanerActiveNow, systemImage: "checkmark.circle.fill")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.green)
             }
         }
@@ -63,17 +63,17 @@ struct PanelURLCleanerView: View {
     private var manualCleaner: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(l10n.s.urlCleanerManualTitle)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.nex(size: 10, weight: .semibold))
                 .foregroundStyle(.tertiary)
             HStack(spacing: 6) {
                 TextField(l10n.s.urlCleanerInputPlaceholder, text: $input)
                     .textFieldStyle(.roundedBorder)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                 Button {
                     clearInput()
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(Color.secondary.opacity(canClearInput ? 1 : 0.35))
                         .frame(width: 20, height: 20)
                 }
@@ -107,19 +107,19 @@ struct PanelURLCleanerView: View {
     private var resultView: some View {
         if output.isEmpty {
             Text(message ?? l10n.s.urlCleanerOutputPlaceholder)
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.tertiary)
                 .lineLimit(2)
         } else {
             VStack(alignment: .leading, spacing: 5) {
                 Text(output)
-                    .font(.system(size: 11, design: .monospaced))
+                    .font(.nex(size: 11, design: .monospaced))
                     .lineLimit(3)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
                 if let message {
                     Text(message)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.secondary)
                 }
             }

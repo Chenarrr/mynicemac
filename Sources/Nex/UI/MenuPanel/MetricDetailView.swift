@@ -122,7 +122,7 @@ struct ActivityMonitorButton: View {
             NSWorkspace.shared.open(url)
         } label: {
             Image(systemName: "arrow.up.forward.app")
-                .font(.system(size: 10, weight: .medium))
+                .font(.nex(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
                 .frame(width: 18, height: 18)
                 .background(Circle().fill(Color.primary.opacity(isHovered ? 0.1 : 0)))
@@ -189,16 +189,16 @@ struct MetricDetailView: View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: kind.symbolName)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.nex(size: 15, weight: .semibold))
                     .foregroundStyle(summaryColor)
                     .frame(width: 18)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(primaryValue)
-                        .font(.system(size: 28, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 28, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     Text(secondaryValue)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
@@ -295,7 +295,7 @@ struct MetricDetailView: View {
                 if speed.isRunning {
                     ProgressView().controlSize(.small)
                     Text(l10n.s.speedTestTesting)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.secondary)
                 } else {
                     Button {
@@ -303,7 +303,7 @@ struct MetricDetailView: View {
                     } label: {
                         Label(speed.downloadMbps == nil ? l10n.s.speedTestRun : l10n.s.speedTestAgain,
                               systemImage: "gauge.with.dots.needle.67percent")
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
@@ -311,18 +311,18 @@ struct MetricDetailView: View {
                 Spacer()
                 if let down = speed.downloadMbps, let up = speed.uploadMbps {
                     Text("↓\(mbps(down)) ↑\(mbps(up)) Mbps")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
             }
             if case .failed = speed.phase {
                 Text(l10n.s.speedTestFailed)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(PanelMetricColor.orange(for: colorScheme))
             } else if let latency = speed.latencyMs {
                 Text("\(l10n.s.speedTestLatency): \(Int(latency.rounded())) ms")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -333,14 +333,14 @@ struct MetricDetailView: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
                 Text(processTitle)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.nex(size: 10, weight: .medium))
                     .foregroundStyle(.tertiary)
                 Spacer(minLength: 0)
                 ActivityMonitorButton()
             }
             if processRows.isEmpty {
                 Text(processRowsLoading ? l10n.s.breakdownMeasuring : emptyProcessText)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.tertiary)
             } else {
                 ForEach(processRows) { row in
@@ -562,10 +562,10 @@ struct MetricDetailView: View {
         if row.wrapsValue {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                 Text(row.value)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -573,7 +573,7 @@ struct MetricDetailView: View {
         } else {
             HStack(spacing: 8) {
                 Text(row.title)
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -582,7 +582,7 @@ struct MetricDetailView: View {
                     PressureIndicator(pressure: monitor.snapshot.memoryPressure)
                 } else {
                     Text(row.value)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .foregroundStyle(.primary)

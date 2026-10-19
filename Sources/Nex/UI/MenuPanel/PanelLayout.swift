@@ -274,7 +274,7 @@ struct PanelSection<Content: View>: View {
 
     private var collapseIcon: some View {
         Image(systemName: "chevron.right")
-            .font(.system(size: 9, weight: .semibold))
+            .font(.nex(size: 9, weight: .semibold))
             .foregroundStyle(.tertiary)
             .rotationEffect(.degrees(collapsed ? 0 : 90))
     }
@@ -283,14 +283,14 @@ struct PanelSection<Content: View>: View {
         Button(action: toggleEditing) {
             if isEditing {
                 Label("OK", systemImage: "checkmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.nex(size: 11, weight: .bold))
                     .labelStyle(.titleAndIcon)
                     .padding(.horizontal, 8)
                     .frame(height: 24)
                     .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             } else {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .frame(width: 22, height: 18)
                     .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
@@ -309,7 +309,7 @@ struct PanelSection<Content: View>: View {
             action()
         } label: {
             Image(systemName: "arrow.counterclockwise")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .frame(width: 22, height: 22)
                 .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
@@ -341,7 +341,7 @@ struct PanelSection<Content: View>: View {
 struct PanelDragHandle: View {
     var body: some View {
         Image(systemName: "line.3.horizontal")
-            .font(.system(size: 11, weight: .semibold))
+            .font(.nex(size: 11, weight: .semibold))
             .foregroundStyle(.tertiary)
             .frame(width: 16, height: 22)
             .contentShape(Rectangle())
@@ -403,7 +403,7 @@ struct PanelInlineHideButton: View {
             isVisible.toggle()
         } label: {
             Image(systemName: isVisible ? "eye.slash.fill" : "eye.fill")
-                .font(.system(size: 11, weight: .bold))
+                .font(.nex(size: 11, weight: .bold))
                 .foregroundStyle(isVisible ? Color.secondary : Theme.accent)
                 .frame(width: 24, height: 22)
                 .background(
@@ -422,7 +422,7 @@ struct PanelHiddenBadge: View {
 
     var body: some View {
         Label(l10n.s.panelHiddenItem, systemImage: "eye.slash.fill")
-            .font(.system(size: 10, weight: .bold))
+            .font(.nex(size: 10, weight: .bold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -441,11 +441,11 @@ struct PanelHiddenItemRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(.tertiary)
                 .frame(width: 16)
             Text(title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer(minLength: 0)

@@ -28,7 +28,7 @@ struct DiskSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 if disks.isEmpty {
                     Text(l10n.s.diskNoDisks)
-                        .font(.system(size: 11))
+                        .font(.nex(size: 11))
                         .foregroundStyle(.tertiary)
                 } else {
                     diskSelector
@@ -140,7 +140,7 @@ struct DiskSection: View {
     private var diskSelector: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(l10n.s.diskSelect)
-                .font(.system(size: 10, weight: .medium))
+                .font(.nex(size: 10, weight: .medium))
                 .foregroundStyle(.tertiary)
             LazyVGrid(columns: diskSelectorColumns, alignment: .leading, spacing: 6) {
                 ForEach(disks) { disk in
@@ -162,14 +162,14 @@ struct DiskSection: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: disk.isInternal ? "internaldrive" : "externaldrive")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(disk.name)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.nex(size: 11, weight: .semibold))
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text("\(MetricFormat.percent(disk.usedFraction)) \(l10n.s.diskUsed)")
-                            .font(.system(size: 9))
+                            .font(.nex(size: 9))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -218,7 +218,7 @@ struct DiskSection: View {
                         Spacer()
                         Text("\(MetricFormat.diskBytes(disk.freeBytes)) \(l10n.s.diskAvailable)")
                     }
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.nex(size: 11, weight: .medium))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
@@ -229,7 +229,7 @@ struct DiskSection: View {
                             Text("\(MetricFormat.diskBytes(purgeable)) \(l10n.s.diskPurgeable)")
                         }
                     }
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(.tertiary)
@@ -263,11 +263,11 @@ struct DiskSection: View {
                 }
                 HStack(spacing: 6) {
                     Text(l10n.s.networkThisSession)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.tertiary)
                     Spacer()
                     Text("↓ \(MetricFormat.diskBytes(disk.totalReadBytes ?? 0))  ↑ \(MetricFormat.diskBytes(disk.totalWrittenBytes ?? 0))")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .foregroundStyle(.secondary)
@@ -293,15 +293,15 @@ struct DiskSection: View {
     private func rateColumn(icon: String, label: String, value: Double?, color: Color) -> some View {
         HStack(spacing: 7) {
             Image(systemName: icon)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(color)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value.map { MetricFormat.bytesPerSec($0) } ?? l10n.s.networkMeasuring)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 14, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text(label)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -324,7 +324,7 @@ struct DiskSection: View {
                         smartRows(smart)
                     } else {
                         Text(l10n.s.diskSMARTUnavailable)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(.tertiary)
                     }
                 }
@@ -360,11 +360,11 @@ struct DiskSection: View {
     private func smartRow(_ label: String, _ value: String) -> some View {
         HStack(spacing: 8) {
             Text(label)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.secondary)
             Spacer()
             Text(value)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .foregroundStyle(.primary)
@@ -385,7 +385,7 @@ struct DiskSection: View {
                         protection.eject(disk)
                     } label: {
                         Label(l10n.s.diskEject, systemImage: "eject.fill")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nex(size: 11, weight: .medium))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
@@ -395,14 +395,14 @@ struct DiskSection: View {
                         protection.ejectAll(disks)
                     } label: {
                         Label(l10n.s.diskEjectAll, systemImage: "eject.fill")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nex(size: 11, weight: .medium))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
                     .disabled(ejectableDisks.isEmpty)
                 }
                 Text(disk.canEject ? ejectCaption(for: disk) : l10n.s.diskNoExternal)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(disk.canEject ? ejectCaptionColor(for: disk) : .secondary)
                     .lineLimit(2)
             }
@@ -437,7 +437,7 @@ struct DiskSection: View {
                 blockHeader(l10n.s.monitorItemDiskTools, editing: editing, visible: $diskTools)
                 HStack(spacing: 8) {
                     Text(disk.name)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer()
@@ -445,7 +445,7 @@ struct DiskSection: View {
                         NSWorkspace.shared.open(URL(fileURLWithPath: disk.mountPath))
                     } label: {
                         Label(l10n.s.diskOpenInFinder, systemImage: "folder")
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
@@ -456,7 +456,7 @@ struct DiskSection: View {
                     }
                 } label: {
                     Label(l10n.s.diskStorageSettings, systemImage: "gearshape")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -467,10 +467,10 @@ struct DiskSection: View {
     private func diskTitleRow(_ disk: DiskDeviceReading, showsTags: Bool = true) -> some View {
         HStack(spacing: 6) {
             Image(systemName: disk.isInternal ? "internaldrive" : "externaldrive")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.nex(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
             Text(disk.name)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 0)
@@ -485,7 +485,7 @@ struct DiskSection: View {
 
     private func titleTag(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 9, weight: .medium))
+            .font(.nex(size: 9, weight: .medium))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
@@ -495,7 +495,7 @@ struct DiskSection: View {
     private func blockHeader(_ title: String, editing: Bool, visible: Binding<Bool>) -> some View {
         HStack(spacing: 6) {
             Text(title)
-                .font(.system(size: 10, weight: .medium))
+                .font(.nex(size: 10, weight: .medium))
                 .foregroundStyle(.tertiary)
             Spacer(minLength: 0)
             if editing {
@@ -543,15 +543,15 @@ private struct DiskSelectorEjectButton: View {
                 .scaleEffect(0.55)
         case .ready:
             Image(systemName: "checkmark")
-                .font(.system(size: 9, weight: .semibold))
+                .font(.nex(size: 9, weight: .semibold))
                 .foregroundStyle(PanelMetricColor.green(for: colorScheme))
         case .failed:
             Image(systemName: "eject.fill")
-                .font(.system(size: 9, weight: .semibold))
+                .font(.nex(size: 9, weight: .semibold))
                 .foregroundStyle(PanelMetricColor.red(for: colorScheme))
         case .none:
             Image(systemName: "eject.fill")
-                .font(.system(size: 9, weight: .semibold))
+                .font(.nex(size: 9, weight: .semibold))
                 .foregroundStyle(hovering ? .primary : .secondary)
         }
     }

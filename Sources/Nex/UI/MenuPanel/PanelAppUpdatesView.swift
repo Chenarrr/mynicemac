@@ -29,7 +29,7 @@ struct PanelAppUpdatesView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Label(text.pageTitle, systemImage: "arrow.down.app")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
             Spacer()
             // The panel's own footer already has a plain Settings button, so
             // this one is an icon: same row, no second word saying Settings.
@@ -38,7 +38,7 @@ struct PanelAppUpdatesView: View {
                 appDelegate()?.openSettingsWindow()
             } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
@@ -47,7 +47,7 @@ struct PanelAppUpdatesView: View {
             .accessibilityLabel(l10n.s.menuSettings)
             Button(action: onClose) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 14))
+                    .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }

@@ -127,7 +127,7 @@ struct ClipboardQuickPanelView: View {
                 withAnimation(AppAppearanceController.shared.motion.spring) { gridMode.toggle() }
             } label: {
                 Image(systemName: gridMode ? "list.bullet" : "square.grid.2x2")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(gridMode ? Theme.accent : Color.secondary)
                     .frame(width: 22, height: 22)
                     .contentTransition(.symbolEffect(.replace))
@@ -138,7 +138,7 @@ struct ClipboardQuickPanelView: View {
                 withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
             } label: {
                 Image(systemName: isAddingNote ? "minus" : "plus")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(isAddingNote ? Theme.accent : Color.secondary)
                     .frame(width: 22, height: 22)
             }
@@ -149,7 +149,7 @@ struct ClipboardQuickPanelView: View {
                 history.hideHistoryWindow()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: 22, height: 22)
             }
@@ -252,7 +252,7 @@ struct ClipboardQuickPanelView: View {
                     .padding(.vertical, 5)
             }
             Text(title.uppercased())
-                .font(.system(size: 10, weight: .semibold))
+                .font(.nex(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .tracking(0.6)
                 .padding(.horizontal, 8)
@@ -283,10 +283,10 @@ struct ClipboardQuickPanelView: View {
     private func emptyState(_ message: String) -> some View {
         VStack(spacing: 10) {
             Image(systemName: "doc.on.clipboard")
-                .font(.system(size: 27, weight: .light))
+                .font(.nex(size: 27, weight: .light))
                 .foregroundStyle(.tertiary)
             Text(message)
-                .font(.system(size: 12, weight: .medium))
+                .font(.nex(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -322,7 +322,7 @@ struct ClipboardQuickPanelView: View {
                 Image(systemName: "doc.on.clipboard")
                 Text("\(history.entries.count)")
             }
-            .font(.system(size: 11, weight: .medium))
+            .font(.nex(size: 11, weight: .medium))
             .foregroundStyle(.secondary)
         }
         .controlSize(.small)
@@ -365,7 +365,7 @@ struct ClipboardSourceLine: View {
                     .lineLimit(1)
             }
         }
-        .font(.system(size: 10))
+        .font(.nex(size: 10))
         .foregroundStyle(.tertiary)
     }
 }
@@ -384,7 +384,7 @@ struct ClipboardTypeChips: View {
                         withAnimation(AppAppearanceController.shared.motion.spring) { toggle(type, active: active) }
                     } label: {
                         Label(type.title, systemImage: type.symbol)
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nex(size: 11, weight: .medium))
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
                             .background(Capsule().fill(active ? Theme.accent.opacity(0.22) : Color.primary.opacity(0.06)))
@@ -403,7 +403,7 @@ struct ClipboardTypeChips: View {
                         }
                     } label: {
                         Label(name, systemImage: "folder")
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nex(size: 11, weight: .medium))
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
                             .background(Capsule().fill(active ? Theme.accent.opacity(0.22) : Color.primary.opacity(0.06)))
@@ -502,7 +502,7 @@ private struct QuickEntryRow: View, Equatable {
                     history.togglePin(entry)
                 } label: {
                     Image(systemName: entry.isPinned ? "pin.fill" : "pin")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                         .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
@@ -567,7 +567,7 @@ private struct QuickEntryRow: View, Equatable {
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }
                 Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
-                    .font(.system(size: 12))
+                    .font(.nex(size: 12))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -585,12 +585,12 @@ private struct QuickEntryRow: View, Equatable {
                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.fileNames.first ?? entry.preview)
-                            .font(.system(size: 12))
+                            .font(.nex(size: 12))
                             .lineLimit(1)
                             .truncationMode(.middle)
                         if let dim = ClipboardImageStore.imageDimensionsLabel(atPath: path) {
                             Text("\(text.imageEntryLabel) · \(dim)")
-                                .font(.system(size: 12))
+                                .font(.nex(size: 12))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -600,12 +600,12 @@ private struct QuickEntryRow: View, Equatable {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fileTitle(entry))
-                        .font(.system(size: 12))
+                        .font(.nex(size: 12))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if entry.filePaths.count > 1 {
                         Text(entry.preview)
-                            .font(.system(size: 10))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.tertiary)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -627,7 +627,7 @@ private struct QuickEntryRow: View, Equatable {
                     history.copyOnlyQuickEntry(entry)
                 } label: {
                     Image(systemName: "doc.on.doc")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 24)
                         .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
                 }
@@ -637,7 +637,7 @@ private struct QuickEntryRow: View, Equatable {
                     entryActions(entry)
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 24)
                         .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
                 }
@@ -648,11 +648,11 @@ private struct QuickEntryRow: View, Equatable {
         } else {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(entry.copiedAt, style: .time)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
                 if let shortcutIndex {
                     Text("⌘\(shortcutIndex + 1)")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 10, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -746,7 +746,7 @@ private struct QuickEntryRow: View, Equatable {
                   let path = entry.filePaths.first,
                   ClipboardImageStore.isImageFile(atPath: path) {
             Image(systemName: entry.isPinned ? "pin.fill" : "photo")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                 .frame(width: 25, height: 25)
         } else if let icon = fileIcon(for: entry) {
@@ -756,7 +756,7 @@ private struct QuickEntryRow: View, Equatable {
                 .frame(width: 25, height: 25)
         } else {
             Image(systemName: entry.isPinned ? "pin.fill" : kindSymbol(entry.kind))
-                .font(.system(size: 11, weight: .semibold))
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(entry.isPinned ? Theme.accent : Color.secondary)
                 .frame(width: 25, height: 25)
         }
@@ -848,7 +848,7 @@ private struct ClipboardGridCard: View {
                 ClipboardSourceLine(entry: entry)
                 Spacer(minLength: 0)
                 if entry.isPinned {
-                    Image(systemName: "pin.fill").font(.system(size: 9)).foregroundStyle(Theme.accent)
+                    Image(systemName: "pin.fill").font(.nex(size: 9)).foregroundStyle(Theme.accent)
                 }
             }
         }
@@ -874,26 +874,26 @@ private struct ClipboardGridCard: View {
             if let name = entry.imageFile, let image = ClipboardImageStore.thumbnail(named: name) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
-                Image(systemName: "photo").font(.system(size: 24)).foregroundStyle(.secondary)
+                Image(systemName: "photo").font(.nex(size: 24)).foregroundStyle(.secondary)
             }
         case .files:
             HStack(spacing: 8) {
                 if let path = entry.filePaths.first {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable().frame(width: 40, height: 40)
                 }
-                Text(entry.preview).font(.system(size: 11)).lineLimit(3)
+                Text(entry.preview).font(.nex(size: 11)).lineLimit(3)
             }
         case .text:
             if let color = ClipboardContentType.color(from: entry.text) {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Color(red: color.red, green: color.green, blue: color.blue, opacity: color.alpha))
                     .overlay(alignment: .bottomLeading) {
-                        Text(entry.text).font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        Text(entry.text).font(.nex(size: 11, weight: .semibold, design: .monospaced))
                             .padding(6).foregroundStyle(.white).shadow(radius: 2)
                     }
             } else {
                 Text(entry.preview)
-                    .font(.system(size: 11, design: entry.contentType == .code ? .monospaced : .default))
+                    .font(.nex(size: 11, design: entry.contentType == .code ? .monospaced : .default))
                     .lineLimit(5)
             }
         }

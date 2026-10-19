@@ -50,7 +50,7 @@ struct FanControlCurveEditor: View {
 
                 if let temperature = temperature(for: curve.wrappedValue.sensor) {
                     Text(formattedTemperature(temperature))
-                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                        .font(.nex(size: 10, weight: .semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
 
@@ -79,7 +79,7 @@ struct FanControlCurveEditor: View {
                 Text(strings.fanSpeed)
                 Spacer().frame(width: 20)
             }
-            .font(.system(size: 10))
+            .font(.nex(size: 10))
             .foregroundStyle(.secondary)
 
             ForEach(curve.wrappedValue.points.indices, id: \.self) { pointIndex in
@@ -105,7 +105,7 @@ struct FanControlCurveEditor: View {
         let point = curves[curveIndex].points[pointIndex]
         return HStack(spacing: 5) {
             Text(formattedTemperature(Double(point.temperature)))
-                .font(.system(size: 10).monospacedDigit())
+                .font(.nex(size: 10).monospacedDigit())
                 .frame(width: 42, alignment: .trailing)
             Stepper(strings.temperature,
                     value: temperatureBinding(curveIndex: curveIndex,
@@ -119,7 +119,7 @@ struct FanControlCurveEditor: View {
             Spacer(minLength: 4)
 
             Text("\(point.coolingLevel)%")
-                .font(.system(size: 10).monospacedDigit())
+                .font(.nex(size: 10).monospacedDigit())
                 .frame(width: 34, alignment: .trailing)
             Stepper(strings.fanSpeed,
                     value: levelBinding(curveIndex: curveIndex,
@@ -137,7 +137,7 @@ struct FanControlCurveEditor: View {
                 curves[curveIndex].points = points
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 8, weight: .bold))
+                    .font(.nex(size: 8, weight: .bold))
             }
             .buttonStyle(.nexPress)
             .foregroundStyle(.secondary)

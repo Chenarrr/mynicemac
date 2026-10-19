@@ -53,13 +53,13 @@ struct RecentCapturesView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Label(text.title, systemImage: "clock.arrow.circlepath")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.nex(size: 12, weight: .semibold))
             Spacer()
             Button {
                 confirmingClear = true
             } label: {
                 Image(systemName: "trash")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .frame(width: 22, height: 22)
             }
             .buttonStyle(.nexPress)
@@ -69,7 +69,7 @@ struct RecentCapturesView: View {
             if let onClose {
                 Button(action: onClose) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 14))
+                        .font(.nex(size: 14))
                         .foregroundStyle(.secondary)
                         .frame(width: 22, height: 22)
                 }
@@ -84,7 +84,7 @@ struct RecentCapturesView: View {
     private var content: some View {
         if visibleEntries.isEmpty {
             Text(text.empty)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -107,16 +107,16 @@ struct RecentCapturesView: View {
             preview(entry)
             VStack(alignment: .leading, spacing: 5) {
                 Text(entry.kind == .screenshot ? text.screenshot : text.recording)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                 if entry.kind == .recording, let name = entry.recordingURL?.lastPathComponent {
                     Text(name)
-                        .font(.system(size: 10))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 Text(entry.createdAt, style: .relative)
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
                 HStack(spacing: 6) {
                     Button(entry.kind == .screenshot ? text.restore : text.open) {
@@ -128,7 +128,7 @@ struct RecentCapturesView: View {
                         history.remove(entry)
                     } label: {
                         Image(systemName: "trash")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.nex(size: 10, weight: .semibold))
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.mini)
@@ -154,7 +154,7 @@ struct RecentCapturesView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             } else {
                 Image(systemName: entry.kind == .screenshot ? "photo" : "film")
-                    .font(.system(size: 20, weight: .medium))
+                    .font(.nex(size: 20, weight: .medium))
                     .foregroundStyle(.tertiary)
             }
         }
