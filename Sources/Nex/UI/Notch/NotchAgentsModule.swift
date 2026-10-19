@@ -32,21 +32,31 @@ struct NotchAgentsModule: View {
                             .foregroundStyle(.white.opacity(0.6))
                     }
                 }
-                Text(approval.summary)
-                    .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .lineLimit(3)
-                    .truncationMode(.middle)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.white.opacity(0.06)))
-                Spacer(minLength: 0)
+                // The whole command or path, scrolling if it is long: what
+                // is allowed is exactly what is read here.
+                ScrollView(.vertical) {
+                    Text(approval.detail)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.white.opacity(0.06)))
+                if !approval.rules.isEmpty {
+                    Text("Always adds: " + approval.rules.joined(separator: ", "))
+                        .font(.nex(size: 9))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(2)
+                }
                 HStack(spacing: 6) {
                     NotchChip(title: "Deny") { bridge.answer(approval, allow: false) }
                     NotchChip(title: "Terminal", symbol: "terminal") { bridge.answerInTerminal(approval) }
                     Spacer(minLength: 0)
-                    if !approval.suggestions.isEmpty {
+                    if !approval.rules.isEmpty {
                         NotchChip(title: "Always") { bridge.answer(approval, allow: true, always: true) }
+                            .help("Allow, and add: " + approval.rules.joined(separator: ", "))
                     }
                     NotchChip(title: "Allow", prominent: true) { bridge.answer(approval, allow: true) }
                 }

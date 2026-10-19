@@ -394,7 +394,6 @@ enum DefaultsKey {
     static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
     static let pipEnabled = "pipEnabled"                      // Pip, Nex's character, in the notch
     static let agentBridgeEnabled = "agentBridgeEnabled"      // Claude Code's hooks post to Nex
-    static let agentBridgePort = "agentBridgePort"
     static let agentBridgeToken = "agentBridgeToken"
     static let agentBridgeOpensNotch = "agentBridgeOpensNotch" // a permission request opens the notch on Claude Code
     static let notchMomentAgents = "notchMomentAgents"        // a Claude Code session finishing flashes in the notch

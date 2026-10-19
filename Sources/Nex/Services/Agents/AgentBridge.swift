@@ -5,8 +5,9 @@ import SwiftUI
 /// Claude Code, live: every session on this Mac, what it is doing, and its
 /// permission requests answered from the notch.
 ///
-/// Claude Code posts its hook events to a small server Nex runs on the
-/// loopback interface only, guarded by a token written beside the hooks.
+/// Claude Code's hooks hand each event to a small server Nex runs on a Unix
+/// socket in a folder only this user can open, guarded by a token written
+/// beside the hooks. No other account on the Mac can reach it or pose as it.
 /// A permission request is held open until Allow, Deny or Terminal is
 /// clicked, or until it falls back to the terminal by itself. With Nex
 /// quit, Claude Code asks in the terminal as it always did.
@@ -29,7 +30,11 @@ final class AgentBridge: ObservableObject {
         let project: String
         let tool: String
         let summary: String
+        /// The whole command or path, never cut short.
+        let detail: String
         let suggestions: [Any]
+        /// What "Always" would add, word for word.
+        var rules: [String] { AgentHookSupport.rules(in: suggestions) }
         let respond: (Data) -> Void
     }
 
@@ -50,9 +55,12 @@ final class AgentBridge: ObservableObject {
         AppFeature.notch.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.agentBridgeEnabled)
     }
 
-    static var port: Int {
-        let stored = UserDefaults.standard.integer(forKey: DefaultsKey.agentBridgePort)
-        return stored > 0 ? stored : 47811
+    /// ~/Library/Application Support/Nex/agent.sock, in a folder set to 0700.
+    static var socketPath: String {
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let folder = support.appendingPathComponent(Bundle.main.bundleIdentifier?.hasSuffix(".dev") == true ? "Nex Dev" : "Nex",
+                                                    isDirectory: true)
+        return folder.appendingPathComponent("agent.sock").path
     }
 
     static var token: String {
@@ -69,12 +77,18 @@ final class AgentBridge: ObservableObject {
     }
 
     private func start() {
-        guard listener == nil, let port = NWEndpoint.Port(rawValue: UInt16(Self.port)) else { return }
+        guard listener == nil else { return }
+        let path = Self.socketPath
+        let folder = (path as NSString).deletingLastPathComponent
+        let manager = FileManager.default
+        try? manager.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        try? manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder)
+        // A socket left by a Nex that did not quit cleanly.
+        try? manager.removeItem(atPath: path)
         let parameters = NWParameters.tcp
-        parameters.requiredInterfaceType = .loopback
-        parameters.allowLocalEndpointReuse = true
+        parameters.requiredLocalEndpoint = .unix(path: path)
         do {
-            let listener = try NWListener(using: parameters, on: port)
+            let listener = try NWListener(using: parameters)
             let token = Self.token
             listener.newConnectionHandler = { [weak self] connection in
                 self?.accept(connection, token: token)
@@ -86,7 +100,7 @@ final class AgentBridge: ObservableObject {
                         case .ready: self?.listening = true; self?.problem = nil
                         case .failed(let error):
                             self?.listening = false
-                            self?.problem = "Port \(Self.port) is busy: \(error.localizedDescription)"
+                            self?.problem = "Could not listen for Claude Code: \(error.localizedDescription)"
                             self?.listener = nil
                         case .cancelled: self?.listening = false
                         default: break
@@ -102,6 +116,7 @@ final class AgentBridge: ObservableObject {
     }
 
     private func stop() {
+        if listener != nil { try? FileManager.default.removeItem(atPath: Self.socketPath) }
         listener?.cancel()
         listener = nil
         listening = false
@@ -130,7 +145,7 @@ final class AgentBridge: ObservableObject {
             problem = "~/.claude/settings.json is not valid JSON, so Nex left it alone."
             return
         }
-        write(AgentHookSupport.installing(into: settings, port: Self.port, token: Self.token))
+        write(AgentHookSupport.installing(into: settings, socket: Self.socketPath, token: Self.token))
         UserDefaults.standard.set(true, forKey: DefaultsKey.agentBridgeEnabled)
         syncWithPreferences()
         objectWillChange.send()
@@ -164,7 +179,8 @@ final class AgentBridge: ObservableObject {
     // MARK: - Answers
 
     func answer(_ approval: Approval, allow: Bool, always: Bool = false) {
-        let decision = AgentHookSupport.permissionDecision(allow: allow, always: always ? approval.suggestions : nil)
+        let decision = AgentHookSupport.permissionDecision(allow: allow,
+                                                           always: always ? AgentHookSupport.shown(approval.suggestions) : nil)
         finish(approval, with: (try? JSONSerialization.data(withJSONObject: decision)) ?? Data("{}".utf8))
         NexHaptic.align()
         if allow { PipBrain.shared.react(.happy, for: 1.2) }
@@ -205,6 +221,7 @@ final class AgentBridge: ObservableObject {
         case "PermissionRequest":
             let approval = Approval(session: id, project: project, tool: tool,
                                     summary: AgentHookSupport.summary(tool: tool, input: input),
+                                    detail: AgentHookSupport.detail(tool: tool, input: input),
                                     suggestions: event["permission_suggestions"] as? [Any] ?? [], respond: respond)
             upsert(id, project: project) { $0.state = .needsYou; $0.activity = approval.summary }
             approvals.append(approval)
