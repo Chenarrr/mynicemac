@@ -369,6 +369,10 @@ final class NotchService: ObservableObject {
                 self?.moveFor(screen)
                 self?.closedClick()
             }
+            hit.hitView.onSwipe = { [weak self] direction in
+                self?.moveFor(screen)
+                self?.swiped(direction)
+            }
             hit.setFrame(CGRect(x: geometry.notchRect.minX - 6, y: geometry.notchRect.minY - 4,
                                 width: geometry.notchRect.width + 12, height: geometry.notchRect.height + 4),
                          display: false)
