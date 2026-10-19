@@ -326,6 +326,7 @@ if (( TEST )); then
         Sources/Nex/Services/FanControl/FanControlSupport.swift \
         Sources/Nex/Services/Snippets/TextSnippetSupport.swift \
         Sources/Nex/Services/RadialMenu/RadialMenuSupport.swift \
+        Sources/Nex/Services/Agents/AgentHookSupport.swift \
         Sources/Nex/Services/QuickTools/ScratchpadSupport.swift \
         Sources/Nex/Services/QuickTools/ScratchpadStore.swift \
         Sources/Nex/Services/KillProcess/KillProcessSupport.swift \
