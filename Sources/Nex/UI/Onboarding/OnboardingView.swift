@@ -137,6 +137,7 @@ struct OnboardingView: View {
 
 private struct WelcomeStep: View {
     @ObservedObject private var l10n = L10n.shared
+    private static let rings: [RingGauge] = [.clock, .cpu, .memory, .battery, .weather]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -152,10 +153,17 @@ private struct WelcomeStep: View {
                         .foregroundStyle(.white.opacity(0.85))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
+                    // A taste of what sits on the screen's edge, live.
+                    HStack(spacing: 14) {
+                        ForEach(Self.rings) { RingView(gauge: $0, diameter: 26, thickness: 2.5) }
+                    }
+                    .padding(.top, 6)
                 }
                 .padding(.top, 12)
             }
-            .frame(height: 220)
+            .frame(height: 270)
+            .onAppear { RingStore.shared.setClient("onboarding", gauges: Set(Self.rings)) }
+            .onDisappear { RingStore.shared.setClient("onboarding", gauges: []) }
 
             VStack(alignment: .leading, spacing: 16) {
                 Picker(l10n.s.obLanguageLabel, selection: $l10n.language) {
