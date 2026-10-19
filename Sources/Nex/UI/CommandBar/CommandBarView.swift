@@ -663,7 +663,7 @@ struct CommandBarView: View {
             }
             if entry.isActive {
                 Circle()
-                    .fill(.green)
+                    .fill(Color.primary)
                     .frame(width: 7, height: 7)
                     // A ring keeps the dot legible on top of a colorful icon.
                     .overlay(Circle().strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 1.2))

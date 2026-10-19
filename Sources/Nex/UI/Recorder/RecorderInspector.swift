@@ -141,10 +141,7 @@ struct RecorderInspector: View {
         ZStack {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(look == .studio
-                      ? AnyShapeStyle(LinearGradient(colors: [Color.indigo.opacity(0.9),
-                                                               Color.purple.opacity(0.55)],
-                                                     startPoint: .topLeading,
-                                                     endPoint: .bottomTrailing))
+                      ? AnyShapeStyle(Theme.accent.opacity(0.85))
                       : AnyShapeStyle(Color.black.opacity(look == .raw ? 0.82 : 0.62)))
             RoundedRectangle(cornerRadius: 4, style: .continuous)
                 .fill(Color(white: look == .raw ? 0.55 : 0.78).opacity(0.82))

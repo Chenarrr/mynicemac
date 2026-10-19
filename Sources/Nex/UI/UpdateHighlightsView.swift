@@ -179,12 +179,7 @@ private struct UpdateHighlightArtwork: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Theme.accent.opacity(0.18),
-                         Color.purple.opacity(0.08),
-                         Color.primary.opacity(0.025)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing)
+            Color.primary.opacity(0.04)
 
             if let image = asset(imageName) {
                 Image(nsImage: image)

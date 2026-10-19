@@ -279,9 +279,9 @@ struct RecorderEditorView: View {
                 )
             if let draft = blurDraft {
                 Rectangle()
-                    .fill(Color.teal.opacity(0.22))
+                    .fill(Theme.accent.opacity(0.22))
                     .overlay {
-                        Rectangle().strokeBorder(Color.teal, lineWidth: 1.5)
+                        Rectangle().strokeBorder(Theme.accent, lineWidth: 1.5)
                     }
                     .frame(width: draft.width, height: draft.height)
                     .offset(x: draft.minX, y: draft.minY)
@@ -655,7 +655,7 @@ private struct RecorderAudioLane: View {
 
     private var isKept: Bool { model.keepsAudio(source) }
     private var gain: Double { model.audioGain(source) }
-    private var tint: Color { source == .system ? .blue : .purple }
+    private var tint: Color { source == .system ? Theme.accent : Color.primary.opacity(0.7) }
 
     var body: some View {
         HStack(spacing: 8) {

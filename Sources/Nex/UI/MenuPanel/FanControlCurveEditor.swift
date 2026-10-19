@@ -257,12 +257,12 @@ private struct FanControlCurveGraph: View {
                         index == 0 ? path.move(to: position) : path.addLine(to: position)
                     }
                 }
-                .stroke(Color.cyan,
+                .stroke(Theme.accent,
                         style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
 
                 ForEach(points.indices, id: \.self) { index in
                     Circle()
-                        .fill(Color.cyan)
+                        .fill(Theme.accent)
                         .overlay(Circle().stroke(Color.white.opacity(0.9), lineWidth: 1))
                         .frame(width: draggedPoint == index ? 10 : 8,
                                height: draggedPoint == index ? 10 : 8)

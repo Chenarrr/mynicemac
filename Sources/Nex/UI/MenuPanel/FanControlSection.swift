@@ -158,7 +158,7 @@ struct FanControlCardContent: View {
         HStack(spacing: 8) {
             Image(systemName: snapshot.isCooling ? "fanblades.fill" : "fanblades")
                 .font(.nex(size: 17, weight: .semibold))
-                .foregroundStyle(snapshot.isCooling ? AnyShapeStyle(Color.cyan)
+                .foregroundStyle(snapshot.isCooling ? AnyShapeStyle(Color.primary)
                                                      : AnyShapeStyle(Color.secondary))
                 .symbolEffect(.variableColor.iterative, options: .repeating,
                               isActive: snapshot.isCooling)
@@ -177,7 +177,7 @@ struct FanControlCardContent: View {
                 }
                 Text(statusText)
                     .font(.nex(size: 10).monospacedDigit())
-                    .foregroundStyle(snapshot.isCooling ? Color.cyan : Color.secondary)
+                    .foregroundStyle(snapshot.isCooling ? Color.primary : Color.secondary)
             }
             Spacer()
             if isWorking { ProgressView().controlSize(.small) }

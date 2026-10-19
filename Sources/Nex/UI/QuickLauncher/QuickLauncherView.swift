@@ -245,7 +245,7 @@ struct QuickLauncherView: View {
                     } else {
                         if isActive(item) {
                             Circle()
-                                .fill(Color.green)
+                                .fill(Color.primary)
                                 .frame(width: 8, height: 8)
                                 .offset(x: 3, y: -3)
                         }

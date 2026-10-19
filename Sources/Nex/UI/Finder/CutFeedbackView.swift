@@ -98,7 +98,7 @@ struct CutFeedbackView: View {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.forward.circle")
                     .font(.nex(size: 13, weight: .semibold))
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(.secondary)
                 Text(l10n.s.cutMovingTitle)
                     .font(.nex(size: 13, weight: .semibold))
                 Spacer()
