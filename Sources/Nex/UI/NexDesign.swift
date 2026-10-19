@@ -94,8 +94,9 @@ enum NexMotion: String, CaseIterable, Identifiable {
         if reduceMotion || self == .off {
             transaction.animation = nil
             transaction.disablesAnimations = true
-        } else if self == .fast {
-            transaction.animation = transaction.animation?.speed(1.7)
+        } else {
+            // Snappier than SwiftUI's stock timings everywhere.
+            transaction.animation = transaction.animation?.speed(self == .fast ? 1.8 : 1.3)
         }
     }
 
@@ -105,8 +106,8 @@ enum NexMotion: String, CaseIterable, Identifiable {
         case .off: nil
         // Critically damped: no overshoot on things that only appear or
         // change, the default Apple ships for interface motion.
-        case .fast: .spring(response: 0.25, dampingFraction: 1)
-        case .standard: .spring(response: 0.35, dampingFraction: 1)
+        case .fast: .spring(response: 0.18, dampingFraction: 1)
+        case .standard: .spring(response: 0.26, dampingFraction: 1)
         }
     }
 }
@@ -219,7 +220,7 @@ private struct NexSwitch: View {
             configuration.label
             ZStack(alignment: on ? .trailing : .leading) {
                 Capsule()
-                    .fill(on ? AnyShapeStyle(Theme.accent.gradient) : AnyShapeStyle(Color.primary.opacity(0.16)))
+                    .fill(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.16)))
                     .overlay(Capsule().strokeBorder(Color.primary.opacity(on ? 0 : 0.08)))
                 Capsule()
                     .fill(.white)

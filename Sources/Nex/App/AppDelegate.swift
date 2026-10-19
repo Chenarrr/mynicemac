@@ -28,7 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private var supportIntroCanClose = false
     private var updateShowcaseWindow: NSWindow?
     private var updatePreviewWindow: NSWindow?
-    private let popoverOpenDuration: TimeInterval = 0.18
+    private let popoverOpenDuration: TimeInterval = 0.13
     private let popoverCloseDuration: TimeInterval = 0.14
 
     // MARK: - Lifecycle
