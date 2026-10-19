@@ -135,6 +135,9 @@ extension AppFeature {
         case .batteryCare:
             return .periodic
         // Two small windows; readings run only while the rings are out.
+        // A key tap for right ⌃; the microphone runs only while it is held.
+        case .dictation:
+            return .keyboard
         case .edgeRail:
             return .periodic
         case .windowLayout:

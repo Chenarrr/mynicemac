@@ -15,6 +15,7 @@ enum SettingsPage: Hashable {
     case batteryCare
     case edgeRail
     case layout
+    case dictation
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -214,6 +215,7 @@ extension AppFeature {
         case .keySounds: return FeatureSettingsDestination(.keySounds)
         case .batteryCare: return FeatureSettingsDestination(.batteryCare)
         case .edgeRail: return FeatureSettingsDestination(.edgeRail)
+        case .dictation: return FeatureSettingsDestination(.dictation)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -315,6 +317,7 @@ enum FeatureVisibilitySupport {
         case .keySounds: return [.keySounds]
         case .batteryCare: return [.batteryCare]
         case .edgeRail: return [.edgeRail]
+        case .dictation: return [.dictation]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support, .layout:
             return []

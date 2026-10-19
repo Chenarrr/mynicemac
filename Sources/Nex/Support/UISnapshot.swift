@@ -72,7 +72,7 @@ enum UISnapshot {
                     ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
                     ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop),
                     ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
-                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout),
+                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation),
                 ]
                 let only = ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
                 for (pageName, page) in pages where only?.contains(pageName) ?? (pageName == "general") {

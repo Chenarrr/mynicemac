@@ -694,6 +694,7 @@ extension AppFeature {
         case .keySounds: return "Typing Sounds"
         case .batteryCare: return "Battery Care"
         case .edgeRail: return "Edge Rail"
+        case .dictation: return "Dictation"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -768,6 +769,8 @@ extension AppFeature {
             return "Video and still wallpapers that play on the desktop, chosen per display."
         case .nexfold:
             return "The screen folds over the desktop as you close the lid, tracking the real hinge angle."
+        case .dictation:
+            return "Hold right ⌃, speak, let go: your words are typed where the cursor is. On this Mac, offline when it can be."
         case .edgeRail:
             return "Rings on the side of the screen for Claude and Codex limits, CPU, memory, battery and disk, with details on hover."
         case .batteryCare:

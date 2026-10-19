@@ -394,6 +394,12 @@ enum DefaultsKey {
     static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
     static let pipEnabled = "pipEnabled"                      // Pip, Nex's character, in the notch
     static let agentBridgeEnabled = "agentBridgeEnabled"      // Claude Code's hooks post to Nex
+    static let dictationEnabled = "dictationEnabled"          // hold right ⌃, speak, let go to type
+    static let dictationLanguage = "dictationLanguage"        // a locale identifier; empty follows the Mac
+    static let dictationLast = "dictationLast"
+    static let dictationWords = "dictationWords"
+    static let dictationWordsToday = "dictationWordsToday"
+    static let dictationDay = "dictationDay"
     static let agentBridgeToken = "agentBridgeToken"
     static let agentBridgeOpensNotch = "agentBridgeOpensNotch" // a permission request opens the notch on Claude Code
     static let notchMomentAgents = "notchMomentAgents"        // a Claude Code session finishing flashes in the notch
@@ -1555,6 +1561,7 @@ enum Defaults {
         DefaultsKey.notchMomentMic: true,
         DefaultsKey.pipEnabled: true,
         DefaultsKey.agentBridgeEnabled: false,
+        DefaultsKey.dictationEnabled: false,
         DefaultsKey.agentBridgeOpensNotch: true,
         DefaultsKey.notchMomentAgents: true,
         DefaultsKey.pipSounds: true,

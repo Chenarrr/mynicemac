@@ -7,7 +7,7 @@ PAGES="${2:-general}"
 APP="build/stage/Nex (Developer).app/Contents/MacOS/NexDeveloper"
 [ -x "$APP" ] || APP="/Applications/Nex.app/Contents/MacOS/Nex"
 if [ "$PAGES" = all ]; then
-    PAGES="general,features,energy,monitor,displays,mouse,switcher,keyDebounce,keyRemap,superKey,passwords,cutPaste,autoQuit,quitProtection,cleaner,uninstaller,urlCleaner,homebrew,appUpdates,media,clipboard,windowLayout,shelf,quickTools,textSnippets,screenshot,radialMenu,commandBar,killProcess,shortcuts,advanced,about,support,desktop,notch,quickSwitch,keySounds,batteryCare,edgeRail,layout"
+    PAGES="general,features,energy,monitor,displays,mouse,switcher,keyDebounce,keyRemap,superKey,passwords,cutPaste,autoQuit,quitProtection,cleaner,uninstaller,urlCleaner,homebrew,appUpdates,media,clipboard,windowLayout,shelf,quickTools,textSnippets,screenshot,radialMenu,commandBar,killProcess,shortcuts,advanced,about,support,desktop,notch,quickSwitch,keySounds,batteryCare,edgeRail,layout,dictation"
 fi
 rm -rf "$OUT" && mkdir -p "$OUT"
 NEX_SNAPSHOT_PAGES="$PAGES" "$APP" --snapshot "$OUT" &

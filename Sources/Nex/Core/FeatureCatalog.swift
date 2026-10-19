@@ -48,6 +48,8 @@ enum AppFeature: String, CaseIterable {
     case batteryCare
     // Rings on the side of the screen: AI limits and the Mac's own gauges
     case edgeRail
+    // Hold a key, speak, let go: the words are typed where the cursor is
+    case dictation
 }
 
 /// Hub sections, in display order.
@@ -137,6 +139,9 @@ extension AppFeature {
             return .tools
         case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail:
             return .energyDisplay
+        case .dictation:
+            return .tools
+            return .energyDisplay
         }
     }
 
@@ -151,6 +156,7 @@ extension AppFeature {
         case .keySounds: return "keyboard.fill"
         case .batteryCare: return "battery.75percent"
         case .edgeRail: return "sidebar.right"
+        case .dictation: return "waveform.and.mic"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -243,6 +249,7 @@ extension AppFeature {
         case .keySounds: return [DefaultsKey.keySoundsEnabled]
         case .batteryCare: return [DefaultsKey.batteryCareEnabled]
         case .edgeRail: return [DefaultsKey.edgeRailEnabled]
+        case .dictation: return [DefaultsKey.dictationEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -318,6 +325,8 @@ extension AppFeature {
              .keySounds:
             return [.accessibility]
         case .finderCutPaste: return [.accessibility, .automationFinder]
+        // A key tap for right ⌃ and the paste, the microphone while held.
+        case .dictation: return [.accessibility, .microphone]
         case .finderRename: return [.accessibility]
         // Only emptying the Trash asks the Finder; every other quick toggle
         // (dark mode included) works without a permission.

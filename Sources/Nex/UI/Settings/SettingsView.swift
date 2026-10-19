@@ -352,6 +352,7 @@ struct SettingsView: View {
         case .batteryCare: BatteryCareSettings()
         case .edgeRail: EdgeRailSettings()
         case .layout: LayoutSettings()
+        case .dictation: DictationSettings()
         case .energy: EnergySettings()
         case .monitor: MonitorSettings()
         case .displays: DisplaySettings()

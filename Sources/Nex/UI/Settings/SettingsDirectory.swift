@@ -232,6 +232,8 @@ enum SettingsDirectory {
                                       keywords: ["side bar", "edge", "rings", "gauges", "claude", "codex", "cpu", "limits"]),
                 SettingsDirectoryItem(page: .batteryCare, title: "Battery Care", icon: "battery.75percent",
                                       keywords: ["charge limit", "battery", "80%", "discharge", "top up", "sailing", "heat"]),
+                SettingsDirectoryItem(page: .dictation, title: "Dictation", icon: "waveform.and.mic",
+                                      keywords: ["dictation", "voice", "speech", "speak", "talk", "wispr", "flow", "transcribe"]),
                 SettingsDirectoryItem(page: .keySounds, title: "Typing Sounds", icon: "keyboard.fill",
                                       keywords: ["keyboard sound", "mechanical", "click", "typing", "switch"]),
                 SettingsDirectoryItem(page: .quickSwitch, title: "Quick Switch", icon: "bolt.horizontal.fill",
