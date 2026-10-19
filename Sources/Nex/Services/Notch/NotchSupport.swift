@@ -310,6 +310,19 @@ enum NotchHomeCard: String, CaseIterable, Identifiable {
         }
     }
 
+    var symbol: String {
+        switch self {
+        case .media: "music.note"
+        case .week: "calendar"
+        case .weather: "cloud.sun"
+        case .focus: "timer"
+        case .day: "quote.opening"
+        case .todos: "checklist"
+        case .battery: "battery.75percent"
+        case .rings: "circle.circle"
+        }
+    }
+
     static let standard: [NotchHomeCard] = [.media, .week, .weather]
 
     static func decode(_ raw: String?) -> [NotchHomeCard] {

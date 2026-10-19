@@ -42,7 +42,7 @@ enum UISnapshot {
                 NotchService.shared.loadSnapshotPreview(module: .home, expanded: false)
                 render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
                        dark: true, to: folder.appendingPathComponent("notch-closed-\(name).png"))
-                render(AccentTinted { NotchSettings() }, size: NSSize(width: 820, height: 900), dark: dark,
+                render(AccentTinted { NotchSettings() }, size: NSSize(width: 820, height: 4200), dark: dark,
                        to: folder.appendingPathComponent("settings-notch-\(name).png"))
                 render(AccentTinted { BatteryCareSettings() }, size: NSSize(width: 760, height: 820), dark: dark,
                        to: folder.appendingPathComponent("settings-battery-\(name).png"))

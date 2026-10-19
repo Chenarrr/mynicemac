@@ -136,25 +136,12 @@ struct NotchSettings: View {
 
     private var homeGroup: some View {
         NexSettingsGroup("Home") {
-            NexSettingsNote("Pick up to four cards for Home, in the order you want them.")
-            ForEach(NotchHomeCard.allCases) { card in
-                let cards = NotchHomeCard.decode(homeCardsRaw)
-                let index = cards.firstIndex(of: card)
-                NexSettingsRow(card.title, icon: index.map { "\($0 + 1).circle.fill" } ?? "circle") {
-                    HStack(spacing: 6) {
-                        if let index {
-                            Button { moveHome(card, by: -1) } label: { Image(systemName: "chevron.up") }
-                                .buttonStyle(.borderless).disabled(index == 0)
-                            Button { moveHome(card, by: 1) } label: { Image(systemName: "chevron.down") }
-                                .buttonStyle(.borderless).disabled(index == cards.count - 1)
-                        }
-                        Toggle("", isOn: Binding(get: { index != nil }, set: { toggleHome(card, on: $0) }))
-                            .labelsHidden()
-                            .toggleStyle(.nexSwitch)
-                            .disabled(index == nil && cards.count >= 4)
-                    }
-                }
-            }
+            NexSettingsNote("Up to four cards. Drag one to move it.")
+            NexChipEditor(shown: Binding(get: { NotchHomeCard.decode(homeCardsRaw) },
+                                         set: { homeCardsRaw = NotchHomeCard.encode($0) }),
+                          all: NotchHomeCard.allCases, limit: 4, minimum: 1,
+                          title: \.title, symbol: \.symbol) { _ in EmptyView() }
+                .padding(.horizontal, 14)
         }
     }
 
@@ -274,23 +261,25 @@ struct NotchSettings: View {
     }
 
     private var modulesGroup: some View {
-        NexSettingsGroup("Modules") {
-            ForEach(Array(order.enumerated()), id: \.element) { index, module in
-                NexSettingsRow(module.title, icon: module.symbol,
-                               subtitle: module.isAvailable ? nil : "Install \(module.title) in Features to use it") {
-                    HStack(spacing: 6) {
-                        Button { move(index, by: -1) } label: { Image(systemName: "chevron.up") }
-                            .buttonStyle(.borderless)
-                            .disabled(index == 0)
-                        Button { move(index, by: 1) } label: { Image(systemName: "chevron.down") }
-                            .buttonStyle(.borderless)
-                            .disabled(index == order.count - 1)
-                        Toggle("", isOn: visibility(module))
-                            .labelsHidden()
-                            .toggleStyle(.nexSwitch)
-                    }
-                }
-            }
+        NexSettingsGroup("Tabs") {
+            NexSettingsNote("The notch's tabs, left to right. Drag one to move it.")
+            NexChipEditor(shown: shownModules, all: NotchModule.allCases.filter(\.isAvailable), minimum: 1,
+                          title: \.title, symbol: \.symbol) { _ in EmptyView() }
+                .padding(.horizontal, 14)
+        }
+    }
+
+    /// The tabs shown, in order; the hidden ones keep their place after them.
+    private var shownModules: Binding<[NotchModule]> {
+        Binding {
+            let hidden = NotchModuleOrder.hidden(hiddenRaw)
+            return order.filter { !hidden.contains($0) && $0.isAvailable }
+        } set: { shown in
+            let rest = NotchModule.allCases.filter { !shown.contains($0) }
+            // A tab whose feature is not installed keeps whatever it had.
+            let wasHidden = NotchModuleOrder.hidden(hiddenRaw)
+            orderRaw = NotchModuleOrder.encode(shown + rest)
+            hiddenRaw = NotchModuleOrder.encode(rest.filter { $0.isAvailable || wasHidden.contains($0) })
         }
     }
 
@@ -303,40 +292,6 @@ struct NotchSettings: View {
             Text(label(value.wrappedValue))
                 .font(.nex(size: 13, weight: .medium).monospacedDigit())
                 .frame(width: 56, alignment: .trailing)
-        }
-    }
-
-    private func toggleHome(_ card: NotchHomeCard, on: Bool) {
-        var cards = NotchHomeCard.decode(homeCardsRaw)
-        if on, !cards.contains(card), cards.count < 4 { cards.append(card) }
-        if !on { cards.removeAll { $0 == card } }
-        withAnimation(AppAppearanceController.shared.motion.spring) { homeCardsRaw = NotchHomeCard.encode(cards) }
-    }
-
-    private func moveHome(_ card: NotchHomeCard, by offset: Int) {
-        var cards = NotchHomeCard.decode(homeCardsRaw)
-        guard let index = cards.firstIndex(of: card), cards.indices.contains(index + offset) else { return }
-        cards.swapAt(index, index + offset)
-        withAnimation(AppAppearanceController.shared.motion.spring) { homeCardsRaw = NotchHomeCard.encode(cards) }
-    }
-
-    private func move(_ index: Int, by offset: Int) {
-        var modules = order
-        let target = index + offset
-        guard modules.indices.contains(target) else { return }
-        modules.swapAt(index, target)
-        withAnimation(AppAppearanceController.shared.motion.spring) {
-            orderRaw = NotchModuleOrder.encode(modules)
-        }
-    }
-
-    private func visibility(_ module: NotchModule) -> Binding<Bool> {
-        Binding {
-            !NotchModuleOrder.hidden(hiddenRaw).contains(module)
-        } set: { visible in
-            var hidden = NotchModuleOrder.hidden(hiddenRaw)
-            if visible { hidden.remove(module) } else { hidden.insert(module) }
-            hiddenRaw = NotchModuleOrder.encode(NotchModule.allCases.filter(hidden.contains))
         }
     }
 
