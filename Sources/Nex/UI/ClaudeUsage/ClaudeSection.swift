@@ -43,26 +43,26 @@ struct ClaudeSection: View {
     private func localRows(_ summary: ClaudeLocalUsage.Summary) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "internaldrive")
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.secondary)
                 .frame(width: 16)
             Text("From this Mac's session logs")
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
                 .foregroundStyle(.secondary)
         }
         HStack {
             Text("Last 5 hours")
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
             Spacer()
             Text("\(ClaudeLocalUsage.compact(summary.fiveHourTokens)) tokens")
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
         }
         HStack {
             Text("Last 7 days")
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
             Spacer()
             Text("\(ClaudeLocalUsage.compact(summary.sevenDayTokens)) tokens")
-                .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
         }
     }
 
@@ -76,7 +76,7 @@ struct ClaudeSection: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Text(account.label)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.nex(size: 12, weight: .semibold))
                 Spacer()
                 Menu {
                     Button("Refresh Now") {
@@ -92,7 +92,7 @@ struct ClaudeSection: View {
                     Button("Remove Account", role: .destructive) { store.remove(account) }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 13))
+                        .font(.nex(size: 13))
                         .foregroundStyle(.secondary)
                 }
                 .menuStyle(.borderlessButton)
@@ -115,13 +115,13 @@ struct ClaudeSection: View {
             } else if state?.isLoading == true {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text("Reading usage…").font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text("Reading usage…").font(.nex(size: 11)).foregroundStyle(.secondary)
                 }
             }
 
             if let error = state?.error {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.orange)
             }
 
@@ -134,7 +134,7 @@ struct ClaudeSection: View {
             }
             .toggleStyle(.nexSwitch)
             .controlSize(.mini)
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
         }
         .padding(.vertical, 2)
         .animation(AppAppearanceController.shared.motion.spring, value: store.phases[account.id])
@@ -154,7 +154,7 @@ struct ClaudeSection: View {
                                 style: StrokeStyle(lineWidth: 7, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text("\(Int(percent.rounded()))%")
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 17, weight: .semibold, design: .rounded))
                         .tracking(-0.3)
                         .monospacedDigit()
                         .contentTransition(.numericText(value: percent))
@@ -165,11 +165,11 @@ struct ClaudeSection: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("5-hour session")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                     statusLine(account, snapshot: snapshot, now: context.date)
                     if stale {
                         Text("Showing the last reading")
-                            .font(.system(size: 10))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.tertiary)
                     }
                 }
@@ -189,16 +189,16 @@ struct ClaudeSection: View {
                 ProgressView().controlSize(.mini)
                 Text("Starting a new session…")
             }
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
             .foregroundStyle(Theme.accent)
         case .started(let at) where now.timeIntervalSince(at) < 15 * 60:
             Label("New session started", systemImage: "checkmark.circle.fill")
                 .symbolEffect(.bounce, value: at)
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.green)
         case .failed(let message):
             Label(message, systemImage: "xmark.octagon.fill")
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .foregroundStyle(.red)
         default:
             if let resetsAt = snapshot.session.resetsAt, resetsAt > now {
@@ -207,12 +207,12 @@ struct ClaudeSection: View {
                         ? "Next session starts in \(Self.countdown(to: resetsAt, from: now))"
                         : "Resets in \(Self.countdown(to: resetsAt, from: now))",
                       systemImage: soon ? "clock.badge.exclamationmark" : "clock")
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(soon ? .orange : .secondary)
             } else {
                 Label(account.autoStart ? "Starts with your next reset" : "No session running",
                       systemImage: "moon.zzz")
-                    .font(.system(size: 11))
+                    .font(.nex(size: 11))
                     .foregroundStyle(.secondary)
             }
         }
@@ -229,10 +229,10 @@ struct ClaudeSection: View {
     private func bar(title: String, percent: Double, resetsAt: Date?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Text(title).font(.system(size: 11, weight: .medium))
+                Text(title).font(.nex(size: 11, weight: .medium))
                 Spacer()
                 Text("\(Int(percent.rounded()))%")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(color(for: percent))
                     .monospacedDigit()
                     .contentTransition(.numericText(value: percent))
@@ -248,7 +248,7 @@ struct ClaudeSection: View {
             .frame(height: 5)
             if let resetsAt {
                 Text("Resets \(resetsAt.formatted(.relative(presentation: .named)))")
-                    .font(.system(size: 10))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.tertiary)
             }
         }
@@ -289,7 +289,7 @@ struct ClaudeSection: View {
     private var pollIntervalPicker: some View {
         HStack(spacing: 6) {
             Text("Refresh every")
-                .font(.system(size: 10))
+                .font(.nex(size: 10))
             Picker("", selection: $pollInterval) {
                 Text("1 minute").tag(60.0)
                 Text("5 minutes").tag(300.0)
@@ -297,7 +297,7 @@ struct ClaudeSection: View {
             }
             .labelsHidden()
             .controlSize(.mini)
-            .font(.system(size: 10))
+            .font(.nex(size: 10))
             .frame(maxWidth: 130)
             .onAppear { if pollInterval < 60 { pollInterval = 60 } }
             .onChange(of: pollInterval) { _, _ in
@@ -311,7 +311,7 @@ struct ClaudeSection: View {
 
     private var emptyState: some View {
         Text("No accounts yet. Add the one Claude Code is signed into, or paste a claude.ai session key for another.")
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
             .foregroundStyle(.secondary)
     }
 
@@ -322,7 +322,7 @@ struct ClaudeSection: View {
             Button("Add this Mac's Claude Code account") {
                 store.add(ClaudeAccount(label: "Claude Code", kind: .claudeCode, autoStart: false))
             }
-            .font(.system(size: 11))
+            .font(.nex(size: 11))
             .buttonStyle(.nexPress)
             .foregroundStyle(Theme.accent)
         }
@@ -334,7 +334,7 @@ struct ClaudeSection: View {
                 SecureField("claude.ai sessionKey cookie", text: $pastedKey)
                     .textFieldStyle(.roundedBorder).controlSize(.small)
                 if let addError {
-                    Text(addError).font(.system(size: 9)).foregroundStyle(.red)
+                    Text(addError).font(.nex(size: 9)).foregroundStyle(.red)
                 }
                 HStack {
                     Button(isVerifying ? "Checking…" : "Add") { verifyAndAdd() }
@@ -346,7 +346,7 @@ struct ClaudeSection: View {
             }
         } else {
             Button("Add another account…") { isAddingAccount = true }
-                .font(.system(size: 11))
+                .font(.nex(size: 11))
                 .buttonStyle(.nexPress)
                 .foregroundStyle(Theme.accent)
         }
