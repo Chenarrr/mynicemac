@@ -268,36 +268,18 @@ private struct NotchExpandedView: View {
         .foregroundStyle(.white)
     }
 
-    /// Module tabs to the left of the camera, actions to the right, so
-    /// nothing sits under the housing.
+    /// Module tabs on both sides of the camera, actions at the far right,
+    /// so nothing sits under the housing and no tab is ever cut off.
     private var header: some View {
         let modules = notch.modules
+        let split = (modules.count + 1) / 2
         return HStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 2) {
-                ForEach(modules) { module in
-                    Button {
-                        notch.select(module)
-                    } label: {
-                        Image(systemName: module.symbol)
-                            .font(.system(size: 11, weight: .semibold))
-                            .frame(width: 26, height: 20)
-                            .foregroundStyle(notch.activeModule == module ? .white : .white.opacity(0.5))
-                            .background {
-                                if notch.activeModule == module {
-                                    Capsule().fill(.white.opacity(0.16))
-                                        .matchedGeometryEffect(id: "tab", in: tabs)
-                                }
-                            }
-                    }
-                    .buttonStyle(.nexPress)
-                    .help(module.title)
-                }
-            }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            tabStrip(Array(modules.prefix(split)))
+                .frame(maxWidth: .infinity, alignment: .leading)
             Color.clear.frame(width: cameraWidth)
             HStack(spacing: 10) {
+                tabStrip(Array(modules.dropFirst(split)))
+                Spacer(minLength: 4)
                 if showBattery { NotchBatteryBadge() }
                 if AppFeature.screenOCR.isAvailable, showSearch {
                     Button {
@@ -329,6 +311,38 @@ private struct NotchExpandedView: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
+    }
+
+    /// One run of tabs. It scrolls when even half the modules do not fit,
+    /// and fades at the edges instead of cutting an icon in half.
+    private func tabStrip(_ modules: [NotchModule]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 2) {
+                ForEach(modules) { module in
+                    Button {
+                        notch.select(module)
+                    } label: {
+                        Image(systemName: module.symbol)
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 26, height: 20)
+                            .foregroundStyle(notch.activeModule == module ? .white : .white.opacity(0.5))
+                            .background {
+                                if notch.activeModule == module {
+                                    Capsule().fill(.white.opacity(0.16))
+                                        .matchedGeometryEffect(id: "tab", in: tabs)
+                                }
+                            }
+                    }
+                    .buttonStyle(.nexPress)
+                    .help(module.title)
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .fixedSize(horizontal: false, vertical: true)
+        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.015),
+                                     .init(color: .black, location: 0.97), .init(color: .clear, location: 1)],
+                             startPoint: .leading, endPoint: .trailing))
     }
 
     @ViewBuilder
