@@ -11,6 +11,7 @@ enum DefaultsKey {
     static let designCornerStyle = "designCornerStyle"    // NexCornerStyle raw value
     static let designDensity = "designDensity"            // NexDensity raw value
     static let designTextSize = "designTextSize"          // NexTextSize raw value
+    static let designHaptics = "designHaptics"
     static let designGlassStyle = "designGlassStyle"      // NexGlassStyle raw value
     static let designMotion = "designMotion"              // NexMotion raw value
     static let clamshellPreferred = "clamshellPreferred"  // closed-lid mode: external display attached, or a session running

@@ -2520,7 +2520,7 @@ struct KeepAwakeCard: View {
                 HStack(spacing: 12) {
                     Button {
                         activeBinding.wrappedValue.toggle()
-                        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                        NexHaptic.level()
                     } label: {
                         Image(systemName: awake.isActive ? "cup.and.saucer.fill" : "moon.zzz.fill")
                             .font(.nex(size: 19, weight: .semibold))

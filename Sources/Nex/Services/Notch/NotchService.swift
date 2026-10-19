@@ -361,7 +361,7 @@ final class NotchService: ObservableObject {
         if !modules.contains(activeModule) { activeModule = modules.first ?? .home }
         panel.ignoresMouseEvents = false
         if UserDefaults.standard.bool(forKey: DefaultsKey.notchHaptics) {
-            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            NexHaptic.align()
         }
         withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = true }
         refreshNowPlaying()

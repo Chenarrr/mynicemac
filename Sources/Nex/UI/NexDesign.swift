@@ -164,6 +164,7 @@ enum NexGlass {
 struct NexDesignSettingsRows: View {
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
+    @AppStorage(DefaultsKey.designHaptics) private var haptics = true
 
     var body: some View {
         NexSettingsRow("Corners", icon: "square.on.circle", subtitle: "How round every card and panel is") {
@@ -182,6 +183,9 @@ struct NexDesignSettingsRows: View {
         }
         NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: accent glow, pure black or frosted glass") {
             NexSegmented(options: NexWindowStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $windowStyle)
+        }
+        NexSettingsRow("Haptics", icon: "hand.tap", subtitle: "A light tap on a Force Touch trackpad when a choice lands") {
+            Toggle("", isOn: $haptics).labelsHidden().toggleStyle(.nexSwitch)
         }
         NexSettingsRow("Animations", icon: "wand.and.stars", subtitle: "Reduce Motion always wins") {
             NexSegmented(options: NexMotion.allCases.map { ($0, $0.title) }, selection: $appearance.motion)
@@ -228,7 +232,7 @@ private struct NexSwitch: View {
             .contentShape(Capsule())
             .onTapGesture {
                 withAnimation(appearance.motion.spring ?? .default) { configuration.isOn.toggle() }
-                NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                NexHaptic.align()
             }
             .simultaneousGesture(DragGesture(minimumDistance: 0)
                 .onChanged { _ in withAnimation(.spring(response: 0.2, dampingFraction: 1)) { pressed = true } }

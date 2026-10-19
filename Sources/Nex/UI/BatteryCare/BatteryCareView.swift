@@ -243,7 +243,7 @@ private struct ModeTile: View {
     var body: some View {
         Button {
             withAnimation(AppAppearanceController.shared.motion.spring) { isOn.toggle() }
-            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+            NexHaptic.level()
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: symbol)
