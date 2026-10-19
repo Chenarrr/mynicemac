@@ -689,13 +689,8 @@ private struct NotchCalendarModule: View {
                 .frame(width: 170)
             NotchCard {
                 if notch.calendarAccess != .fullAccess {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("See your next events here.")
-                            .font(.nex(size: 12))
-                            .foregroundStyle(.white.opacity(0.6))
-                        Button("Allow Calendar access") { notch.requestCalendarAccess() }
-                            .buttonStyle(.borderedProminent)
-                    }
+                    NexEmptyState(symbol: "calendar", message: "See your next events here",
+                                  actionTitle: "Allow Calendar") { notch.requestCalendarAccess() }
                 } else if notch.events.isEmpty {
                     Label("Nothing else today or tomorrow", systemImage: "sparkles")
                         .font(.nex(size: 12))
@@ -1076,10 +1071,11 @@ private struct NotchClaudeModule: View {
         HStack(spacing: 10) {
             if store.accounts.isEmpty {
                 NotchCard {
-                    Text("Add a Claude account in Settings")
-                        .font(.nex(size: 12))
-                        .foregroundStyle(.white.opacity(0.55))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    NexEmptyState(symbol: "sparkle", message: "Add a Claude account to see its limits here",
+                                  actionTitle: "Add account") {
+                        NotchService.shared.collapse()
+                        appDelegate()?.showPanel(section: .claude)
+                    }
                 }
             }
             ForEach(store.accounts.prefix(2)) { account in

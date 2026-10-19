@@ -14,12 +14,8 @@ struct NotchTodosModule: View {
     var body: some View {
         NotchCard {
             if reminders.access != .fullAccess {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Your Reminders, ticked off from the notch")
-                        .font(.nex(size: 12)).foregroundStyle(.white.opacity(0.6))
-                    Button("Allow Reminders") { reminders.requestAccess() }.buttonStyle(.borderedProminent)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                NexEmptyState(symbol: "checklist", message: "Your Reminders, ticked off from the notch",
+                              actionTitle: "Allow Reminders") { reminders.requestAccess() }
             } else {
                 HStack(alignment: .top, spacing: 14) {
                     ScrollView(.vertical, showsIndicators: false) {
