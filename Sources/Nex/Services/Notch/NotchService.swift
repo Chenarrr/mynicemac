@@ -107,6 +107,16 @@ final class NotchService: ObservableObject {
         return activityOrder.first(where: isRunning)
     }
 
+    /// Swipes on the closed notch: sideways skips a track, down opens it.
+    private func swiped(_ direction: Int) {
+        guard UserDefaults.standard.object(forKey: DefaultsKey.notchGestures) as? Bool ?? true else { return }
+        NexHaptic.tap()
+        switch direction {
+        case 0: expand()
+        case let step: media(step < 0 ? .previousTrack : .nextTrack)
+        }
+    }
+
     /// A click on the closed notch, as the person set it: any Nex action,
     /// or one of the three it offered before.
     func closedClick() {
@@ -186,6 +196,7 @@ final class NotchService: ObservableObject {
         }
         hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
         hit.hitView.onClick = { [weak self] in self?.closedClick() }
+        hit.hitView.onSwipe = { [weak self] direction in self?.swiped(direction) }
         hit.hitView.onDragEnter = { [weak self] in
             guard let self else { return }
             self.isDropTargeted = true
@@ -728,6 +739,10 @@ final class NotchHitView: NSView {
     var onExit: (() -> Void)?
     var onClick: (() -> Void)?
     var onDragEnter: (() -> Void)?
+    /// A two-finger swipe on the closed notch: sideways is -1 (back) or 1
+    /// (forward), down is 0.
+    var onSwipe: ((Int) -> Void)?
+    private var swipe = CGSize.zero
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -746,6 +761,22 @@ final class NotchHitView: NSView {
     override func mouseEntered(with event: NSEvent) { onEnter?() }
     override func mouseExited(with event: NSEvent) { onExit?() }
     override func mouseDown(with event: NSEvent) { onClick?() }
+
+    override func scrollWheel(with event: NSEvent) {
+        guard event.hasPreciseScrollingDeltas, event.momentumPhase.isEmpty else { return }
+        if event.phase == .began { swipe = .zero }
+        swipe.width += event.scrollingDeltaX
+        swipe.height += event.scrollingDeltaY
+        guard event.phase == .ended else { return }
+        // One gesture, one step; a short or diagonal brush does nothing.
+        if abs(swipe.width) > 40, abs(swipe.width) > abs(swipe.height) * 2 {
+            onSwipe?(swipe.width > 0 ? -1 : 1)
+        } else if swipe.height < -30, abs(swipe.height) > abs(swipe.width) * 2 {
+            onSwipe?(0)
+        }
+        swipe = .zero
+    }
+
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
         onDragEnter?()
         return .copy

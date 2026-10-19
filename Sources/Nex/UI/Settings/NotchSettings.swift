@@ -16,6 +16,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
     @AppStorage(DefaultsKey.notchHaptics) private var haptics = true
+    @AppStorage(DefaultsKey.notchGestures) private var gestures = true
     @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.solid.rawValue
     @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
@@ -106,6 +107,9 @@ struct NotchSettings: View {
                 NexSegmented(options: [(0.0, "Instant"), (0.1, "Short"), (0.25, "Medium"), (0.45, "Long")],
                              selection: $hoverDelay)
             }
+            NexToggleRow(title: "Swipe gestures", icon: "hand.draw",
+                         subtitle: "Two fingers on the closed notch: sideways skips a track, down opens it",
+                         isOn: $gestures)
             NexToggleRow(title: "Haptic feedback", icon: "hand.tap",
                          subtitle: "A light tap on the trackpad as the notch opens", isOn: $haptics)
             NexToggleRow(title: "Hide in screenshots and recordings", icon: "eye.slash",
