@@ -153,6 +153,7 @@ private struct NotchActivityView: View {
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
     @ObservedObject private var recorder = ScreenRecorderService.shared
+    @ObservedObject private var rings = RingStore.shared
     @ObservedObject private var keepAwake = KeepAwakeManager.shared
 
     @ViewBuilder
@@ -217,7 +218,22 @@ private struct NotchActivityView: View {
                 .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
         case nil:
-            EmptyView()
+            if let gauge = notch.idleLeft { idleItem(gauge).frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 6) }
+        }
+    }
+
+    /// A ring's symbol and value, small, for the wings of an idle notch.
+    private func idleItem(_ gauge: RingGauge) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: gauge.symbol)
+                .font(.nex(size: 10, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+            Text(rings.readings[gauge]?.shortText ?? "–")
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(rings.color(gauge))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .contentTransition(.numericText())
         }
     }
 
@@ -295,7 +311,7 @@ private struct NotchActivityView: View {
                 Text("On").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
             }
         case nil:
-            EmptyView()
+            if let gauge = notch.idleRight { idleItem(gauge).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6) }
         }
     }
 }

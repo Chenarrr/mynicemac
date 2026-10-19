@@ -258,6 +258,8 @@ enum NotchMetrics {
     static let hudWing: CGFloat = 64
     /// A moment's words need a little more room than a level bar.
     static let noteWing: CGFloat = 104
+    /// Room for a ring's symbol and value while nothing runs.
+    static let idleWing: CGFloat = 58
     static let closedCornerRadius: CGFloat = 8
     static var expandedCornerRadius: CGFloat {
         let value = UserDefaults.standard.double(forKey: DefaultsKey.notchCornerRadius)

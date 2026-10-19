@@ -386,6 +386,8 @@ enum DefaultsKey {
     static let notchMusicRight = "notchMusicRight"            // NotchMusicRight raw value
     static let notchActivityFirst = "notchActivityFirst"      // NotchActivityFirst raw value; read once, for the order
     static let notchActivityOrder = "notchActivityOrder"      // "focus,music,recording": shown, first wins
+    static let notchIdleLeft = "notchIdleLeft"                // a RingGauge shown left of the camera when nothing runs
+    static let notchIdleRight = "notchIdleRight"
     static let notchClosedClick = "notchClosedClick"          // NotchClosedClick raw value
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"

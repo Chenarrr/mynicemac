@@ -121,12 +121,18 @@ final class NotchService: ObservableObject {
 
     /// The closed notch only grows for an activity when there is one.
     var hasLiveActivity: Bool {
-        closedActivity != nil
+        closedActivity != nil || idleLeft != nil || idleRight != nil
     }
+
+    /// What sits beside the camera while nothing runs, if the person picked
+    /// anything: a clock, the battery, any ring.
+    var idleLeft: RingGauge? { RingGauge(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchIdleLeft) ?? "") }
+    var idleRight: RingGauge? { RingGauge(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchIdleRight) ?? "") }
 
     /// How far each side of the closed notch reaches out.
     var wingWidth: CGFloat {
         guard hasLiveActivity else { return 0 }
+        if closedActivity == nil { return NotchMetrics.idleWing }
         if case .note = hud?.kind { return NotchMetrics.noteWing }
         return hud != nil ? NotchMetrics.hudWing : NotchMetrics.activityWing
     }
@@ -143,6 +149,7 @@ final class NotchService: ObservableObject {
         syncHUDWatchers()
         syncEyeBreak()
         NotchMoments.shared.sync(running: true)
+        RingStore.shared.setClient("notch.idle", gauges: Set([idleLeft, idleRight].compactMap { $0 }))
         NotchDeveloper.shared.syncXcodeWatch()
         NotchScreenTime.shared.sync(enabled: modules.contains(.screenTime))
         hitWindow?.sharingType = panel?.sharingType ?? .readOnly
@@ -312,6 +319,7 @@ final class NotchService: ObservableObject {
         eyeBreakTimer?.invalidate()
         eyeBreakTimer = nil
         NotchMoments.shared.sync(running: false)
+        RingStore.shared.setClient("notch.idle", gauges: [])
         NotchDeveloper.shared.syncXcodeWatch()
         hudWork?.cancel()
         hud = nil

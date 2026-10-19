@@ -10,6 +10,8 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
     @AppStorage(DefaultsKey.notchActivityOrder) private var activityOrderRaw: String?
+    @AppStorage(DefaultsKey.notchIdleLeft) private var idleLeft = ""
+    @AppStorage(DefaultsKey.notchIdleRight) private var idleRight = ""
     @AppStorage(DefaultsKey.notchClosedClick) private var closedClick = NotchClosedClick.open.rawValue
     @AppStorage(DefaultsKey.notchEnabled) private var enabled = true
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
@@ -73,7 +75,7 @@ struct NotchSettings: View {
         let flags = [enabled, hideInCaptures, systemHUD, allScreens,
                      eyeBreak, xcodeActivity, devXcode].map { $0 ? "1" : "0" }.joined()
         let values: [String] = [screenRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw,
-                                activityOrderRaw ?? ""]
+                                activityOrderRaw ?? "", idleLeft, idleRight]
         return flags + "|" + values.joined(separator: "|")
     }
 
@@ -225,6 +227,13 @@ struct NotchSettings: View {
             NexSettingsRow("Music, right", icon: "music.note") {
                 NexSegmented(options: NotchMusicRight.allCases.map { ($0.rawValue, $0.title) }, selection: $musicRight)
             }
+            NexSettingsRow("When idle, left", icon: "rectangle.lefthalf.inset.filled",
+                           subtitle: "Shown while nothing runs; the notch stays a little wider") {
+                idlePicker($idleLeft)
+            }
+            NexSettingsRow("When idle, right", icon: "rectangle.righthalf.inset.filled") {
+                idlePicker($idleRight)
+            }
             NexSettingsRow("Click", icon: "cursorarrow.click", subtitle: "What a click on the closed notch does") {
                 Menu(closedClickTitle) {
                     ForEach(NexCommand.allCases) { command in
@@ -315,6 +324,18 @@ struct NotchSettings: View {
                 .font(.nex(size: 13, weight: .medium).monospacedDigit())
                 .frame(width: 56, alignment: .trailing)
         }
+    }
+
+    private func idlePicker(_ selection: Binding<String>) -> some View {
+        Picker("", selection: selection) {
+            Text("Nothing").tag("")
+            Divider()
+            ForEach(RingGauge.allCases.filter { !$0.isShortcut }) { gauge in
+                Label(gauge.title, systemImage: gauge.symbol).tag(gauge.rawValue)
+            }
+        }
+        .labelsHidden()
+        .frame(width: 190)
     }
 
     private var closedClickTitle: String {
