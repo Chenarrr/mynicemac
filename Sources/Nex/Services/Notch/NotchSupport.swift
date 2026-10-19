@@ -121,11 +121,11 @@ enum NotchMusicRight: String, CaseIterable, Identifiable {
 }
 
 enum NotchActivityKind: String, CaseIterable, Identifiable {
-    case hud, focus, music, recording, keepAwake
+    case hud, focus, music, recording, keepAwake, agents
     var id: String { rawValue }
 
     /// The ones the person puts in order; a level change always comes first.
-    static let orderable: [NotchActivityKind] = [.focus, .music, .recording, .keepAwake]
+    static let orderable: [NotchActivityKind] = [.agents, .focus, .music, .recording, .keepAwake]
 
     var title: String {
         switch self {
@@ -134,6 +134,7 @@ enum NotchActivityKind: String, CaseIterable, Identifiable {
         case .music: "Music"
         case .recording: "Screen recording"
         case .keepAwake: "Keep Awake"
+        case .agents: "Claude Code"
         }
     }
 
@@ -144,6 +145,7 @@ enum NotchActivityKind: String, CaseIterable, Identifiable {
         case .music: "music.note"
         case .recording: "record.circle"
         case .keepAwake: "cup.and.heat.waves"
+        case .agents: "terminal"
         }
     }
 
@@ -160,7 +162,7 @@ enum NotchActivityKind: String, CaseIterable, Identifiable {
             ? [.music, .focus] : [.focus, .music]
         if defaults.object(forKey: DefaultsKey.notchFocusActivity) as? Bool == false { list.removeAll { $0 == .focus } }
         if defaults.object(forKey: DefaultsKey.notchMusicActivity) as? Bool == false { list.removeAll { $0 == .music } }
-        return list + [.recording]
+        return [.agents] + list + [.recording]
     }
 
     static func setOrder(_ list: [NotchActivityKind], _ defaults: UserDefaults = .standard) {

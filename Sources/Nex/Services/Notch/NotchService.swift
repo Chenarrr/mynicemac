@@ -95,6 +95,7 @@ final class NotchService: ObservableObject {
         case .music: isPlaying && nowPlaying != nil
         case .recording: ScreenRecorderService.shared.isRecording
         case .keepAwake: KeepAwakeManager.shared.isActive
+        case .agents: AgentBridge.shared.sessions.contains { $0.state == .working || $0.state == .needsYou }
         }
     }
 
@@ -236,8 +237,9 @@ final class NotchService: ObservableObject {
         }
         syncHUDWatchers()
         syncEyeBreak()
-        activityWatch = Publishers.Merge(ScreenRecorderService.shared.$isRecording.map { _ in () },
-                                         KeepAwakeManager.shared.$isActive.map { _ in () })
+        activityWatch = Publishers.Merge3(ScreenRecorderService.shared.$isRecording.map { _ in () },
+                                          KeepAwakeManager.shared.$isActive.map { _ in () },
+                                          AgentBridge.shared.$sessions.map { _ in () })
             .receive(on: RunLoop.main)
             .sink { [weak self] in
                 MainActor.assumeIsolated {

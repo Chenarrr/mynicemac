@@ -83,7 +83,10 @@ final class PipBrain: ObservableObject {
     /// The mood when nothing just happened.
     private var baseMood: PipMood {
         let notch = NotchService.shared
+        let agents = AgentBridge.shared.sessions
+        if agents.contains(where: { $0.state == .needsYou }) { return .alert }
         if ScreenRecorderService.shared.isRecording { return .alert }
+        if agents.contains(where: { $0.state == .working }) { return .working }
         if notch.isPlaying, notch.nowPlaying != nil { return .dancing }
         if let ends = notch.focus.endsAt, ends > Date() { return .working }
         let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)

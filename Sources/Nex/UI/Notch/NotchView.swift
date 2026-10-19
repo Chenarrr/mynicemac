@@ -164,6 +164,7 @@ private struct NotchActivityView: View {
     @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
     @ObservedObject private var rings = RingStore.shared
     @ObservedObject private var keepAwake = KeepAwakeManager.shared
+    @ObservedObject private var agents = AgentBridge.shared
 
     @ViewBuilder
     private var leading: some View {
@@ -230,6 +231,12 @@ private struct NotchActivityView: View {
             Image(systemName: "cup.and.heat.waves.fill")
                 .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
+        case .agents:
+            if pipEnabled {
+                NotchPip(size: 15, greets: false)
+            } else {
+                Image(systemName: "terminal").font(.nex(size: 12, weight: .semibold)).foregroundStyle(.white)
+            }
         case nil:
             if let gauge = notch.idleLeft { idleItem(gauge).frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 6) }
         }
@@ -313,6 +320,13 @@ private struct NotchActivityView: View {
                 .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
                 .contentTransition(.numericText())
+        case .agents:
+            let waiting = agents.sessions.contains { $0.state == .needsYou }
+            Text(waiting ? "needs you" : "\(agents.working) working")
+                .font(.nex(size: 10, weight: .semibold))
+                .foregroundStyle(waiting ? Color.orange : Color.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         case .keepAwake:
             if let end = keepAwake.endDate {
                 Text(timerInterval: Date()...max(Date(), end), countsDown: true)
