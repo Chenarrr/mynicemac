@@ -28,6 +28,7 @@ struct NotchRootView: View {
                     NotchExpandedView(barHeight: notchSize.height, cameraWidth: notchSize.width)
                         .transition(.asymmetric(
                             insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
+                                .combined(with: .modifier(active: NotchBlur(radius: 8), identity: NotchBlur(radius: 0)))
                                 .animation(appearance.motion.spring?.delay(0.06)),
                             removal: .opacity.animation(.easeOut(duration: 0.1))))
                 } else if notch.hasLiveActivity {
@@ -50,6 +51,13 @@ struct NotchRootView: View {
         .environment(\.colorScheme, .dark)
         .nexDesign()
     }
+}
+
+/// The open notch's content comes into focus as it arrives, the way the
+/// Dynamic Island's does, instead of only fading.
+private struct NotchBlur: ViewModifier {
+    let radius: CGFloat
+    func body(content: Content) -> some View { content.blur(radius: radius) }
 }
 
 /// A notch outline: square top edge flush with the screen, small concave
