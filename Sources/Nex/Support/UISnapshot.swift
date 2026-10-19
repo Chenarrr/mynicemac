@@ -77,7 +77,9 @@ enum UISnapshot {
     /// so lists and forms settle, then copies the window's backing store.
     @MainActor
     private static func render<V: View>(_ view: V, size: NSSize?, dark: Bool, to url: URL) {
-        let host = NSHostingView(rootView: view)
+        // Still frames: a live reading arriving mid-render must not be caught
+        // half way through its transition.
+        let host = NSHostingView(rootView: view.transaction { $0.disablesAnimations = true; $0.animation = nil })
         let fitting = size ?? host.fittingSize
         host.frame = NSRect(origin: .zero, size: NSSize(width: max(fitting.width, 1), height: max(fitting.height, 1)))
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
