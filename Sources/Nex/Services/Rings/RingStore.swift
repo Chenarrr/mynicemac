@@ -85,6 +85,7 @@ final class RingStore: ObservableObject {
     // MARK: - Actions
 
     func activate(_ gauge: RingGauge) {
+        NexHaptic.tap()
         if let section = gauge.panelSection, gauge.isShortcut || gauge == .network {
             return Self.delegate?.showPanel(section: section) ?? ()
         }

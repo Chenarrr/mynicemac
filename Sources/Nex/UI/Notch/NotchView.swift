@@ -1045,7 +1045,10 @@ struct NotchChip: View {
     @State private var hovering = false
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            NexHaptic.tap()
+            action()
+        } label: {
             HStack(spacing: 5) {
                 if let symbol { Image(systemName: symbol).font(.nex(size: 10, weight: .bold)) }
                 Text(title).font(.nex(size: 12, weight: .semibold))

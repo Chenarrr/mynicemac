@@ -8,6 +8,13 @@ struct QuickSwitchView: View {
     @Namespace private var highlight
 
     var body: some View {
+        layoutView.onChange(of: service.selection) { _, _ in
+            if service.isShown { NexHaptic.align() }
+        }
+    }
+
+    @ViewBuilder
+    private var layoutView: some View {
         if service.layout == .wheel {
             wheel
                 .scaleEffect(service.isShown ? 1 : 0.85)

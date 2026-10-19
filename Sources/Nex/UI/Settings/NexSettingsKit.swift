@@ -273,6 +273,7 @@ struct NexSegmented<Value: Hashable>: View {
             ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                 let selected = option.value == selection
                 Button {
+                    if selection != option.value { NexHaptic.tap() }
                     withAnimation(AppAppearanceController.shared.motion.spring) { selection = option.value }
                 } label: {
                     Text(option.title)
