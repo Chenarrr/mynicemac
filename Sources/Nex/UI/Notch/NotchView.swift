@@ -177,14 +177,14 @@ private struct NotchActivityView: View {
                         ZStack {
                             Circle().stroke(.white.opacity(0.15), lineWidth: 2.5)
                             Circle().trim(from: 0, to: left / total)
-                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                                .stroke(Color.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                             Image(systemName: "timer").font(.system(size: 7, weight: .bold))
                         }
                         .frame(width: 16, height: 16)
                     }
                 case .icon:
-                    Image(systemName: "timer").font(.nex(size: 13, weight: .semibold)).foregroundStyle(Theme.accent)
+                    Image(systemName: "timer").font(.nex(size: 13, weight: .semibold)).foregroundStyle(.white)
                 case .none:
                     EmptyView()
                 }
@@ -295,7 +295,7 @@ struct NotchWaveform: View {
                     let phase = t * (4 + Double(index)) + Double(index) * 1.3
                     let level = playing ? 0.35 + 0.65 * abs(sin(phase)) : 0.2
                     Capsule()
-                        .fill(Theme.accent)
+                        .fill(Color.white.opacity(0.9))
                         .frame(width: 2.5)
                         .scaleEffect(y: level, anchor: .center)
                 }
@@ -933,7 +933,8 @@ private struct NotchSystemModule: View {
             ring("Memory", memoryFraction(snapshot), detail: nil)
             if let power = snapshot.power, power.hasBattery, let percent = power.chargePercent {
                 ring("Battery", Double(percent) / 100,
-                     detail: power.isCharging ? "Charging" : power.systemWatts.map { "\(Int($0.rounded())) W" })
+                     detail: power.isCharging ? "Charging" : power.systemWatts.map { "\(Int($0.rounded())) W" },
+                     rule: .low)
             }
             NotchCard {
                 VStack(alignment: .leading, spacing: 6) {
@@ -959,13 +960,13 @@ private struct NotchSystemModule: View {
         return Double(used) / Double(total)
     }
 
-    private func ring(_ title: String, _ value: Double, detail: String?) -> some View {
+    private func ring(_ title: String, _ value: Double, detail: String?, rule: NexTone.Rule = .high) -> some View {
         NotchCard {
             VStack(spacing: 6) {
                 ZStack {
                     Circle().stroke(.white.opacity(0.1), lineWidth: 6)
                     Circle().trim(from: 0, to: min(1, max(0, value)))
-                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .stroke(NexTone.fill(value, rule: rule, base: .white), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text("\(Int(value * 100))%")
                         .font(.nex(size: 12, weight: .bold).monospacedDigit())
@@ -1032,7 +1033,7 @@ private struct NotchFocusModule: View {
                         ZStack {
                             Circle().stroke(.white.opacity(0.08), lineWidth: 9)
                             Circle().trim(from: 0, to: total > 0 ? left / total : 0)
-                                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                                .stroke(Color.white, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                                 .animation(.linear(duration: 1), value: left)
                             VStack(spacing: 2) {
@@ -1148,7 +1149,7 @@ private struct NotchClaudeModule: View {
                         ZStack {
                             Circle().stroke(.white.opacity(0.1), lineWidth: 7)
                             Circle().trim(from: 0, to: min(1, session))
-                                .stroke(session > 0.85 ? Color.red : Theme.accent,
+                                .stroke(NexTone.fill(session, base: .white),
                                         style: StrokeStyle(lineWidth: 7, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                             Text("\(Int(session * 100))%").font(.nex(size: 14, weight: .bold).monospacedDigit())
@@ -1162,7 +1163,7 @@ private struct NotchClaudeModule: View {
                             }
                             let weekly = (snapshot?.weekly.percent(at: Date()) ?? 0) / 100
                             Text("Week \(Int(weekly * 100))%").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))
-                            ProgressView(value: min(1, weekly)).tint(Theme.accent)
+                            ProgressView(value: min(1, weekly)).tint(NexTone.fill(weekly, base: .white))
                         }
                     }
                 }
