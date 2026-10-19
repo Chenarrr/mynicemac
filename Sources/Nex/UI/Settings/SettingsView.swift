@@ -171,7 +171,7 @@ struct SettingsView: View {
                 FeatureVisibilitySupport.isPageVisible($0.page) { $0.isAvailable }
             }
             if !items.isEmpty {
-                SidebarSectionHeader(title: section.title, icon: items.first?.icon ?? "square.grid.2x2")
+                SidebarSectionHeader(title: section.title)
                 ForEach(items) { item in
                     SidebarPageRow(title: item.title, icon: item.icon,
                                    isSelected: router.page == item.page, namespace: sidebarSelection) {
@@ -1998,20 +1998,14 @@ private struct SidebarSearchField: View {
     }
 }
 
-/// A small capital section name with an icon.
+/// A quiet section name, the way Finder and System Settings group a sidebar.
 private struct SidebarSectionHeader: View {
     let title: String
-    let icon: String
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.nex(size: 9, weight: .semibold))
-            Text(title.uppercased())
-                .font(.nex(size: 10.5, weight: .semibold))
-                .tracking(0.8)
-        }
-        .foregroundStyle(.secondary)
+        Text(title)
+            .font(.nex(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
         .padding(.horizontal, 10)
         .padding(.top, 16)
         .padding(.bottom, 4)
