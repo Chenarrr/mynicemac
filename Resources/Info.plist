@@ -59,7 +59,9 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Nex uses Bluetooth only to read the battery level of connected peripherals. Nothing leaves your Mac.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Nex records your microphone only when you turn it on for a screen recording. The audio stays on your Mac unless you choose to create a temporary link.</string>
+	<string>Nex uses your microphone only while you hold the dictation key, and when you turn it on for a screen recording. The audio stays on your Mac unless you choose to create a temporary link.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Nex turns what you say into text while you hold the dictation key. Recognition runs on your Mac whenever your language allows it.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Nex shows your next events in the notch. Nothing leaves your Mac.</string>
 	<key>NSLocationUsageDescription</key>
