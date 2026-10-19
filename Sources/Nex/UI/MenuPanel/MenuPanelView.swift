@@ -342,6 +342,7 @@ struct MenuPanelView: View {
                 Button {
                     let sections = visibleSections
                     slideForward = (sections.firstIndex(of: id) ?? 0) >= (sections.firstIndex(of: activeSection) ?? 0)
+                    if id != activeSection { NexHaptic.tap() }
                     withAnimation(appearance.motion.spring) {
                         selectedSection = id
                     }
@@ -363,6 +364,9 @@ struct MenuPanelView: View {
                     if isActive {
                         RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                             .fill(navigationActiveFill)
+                            .overlay(NexRimLight(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous),
+                                                 strength: 0.5))
+                            .shadow(color: Theme.accent.opacity(0.35), radius: 6)
                             .matchedGeometryEffect(id: "tab", in: tabIndicator)
                     }
                 }
