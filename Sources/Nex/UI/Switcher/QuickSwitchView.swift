@@ -73,14 +73,14 @@ struct QuickSwitchView: View {
                 .contentTransition(.numericText())
             Spacer()
         }
-        .font(.system(size: 13, weight: .medium))
+        .font(.nex(size: 13, weight: .medium))
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
     }
 
     private var empty: some View {
         Text("No app matches")
-            .font(.system(size: 12))
+            .font(.nex(size: 12))
             .foregroundStyle(.secondary)
             .padding(16)
     }
@@ -94,12 +94,12 @@ struct QuickSwitchView: View {
                     HStack(spacing: 10) {
                         Image(nsImage: candidate.icon).resizable().frame(width: 28, height: 28)
                         Text(candidate.name)
-                            .font(.system(size: 14, weight: index == service.selection ? .semibold : .regular))
+                            .font(.nex(size: 14, weight: index == service.selection ? .semibold : .regular))
                             .lineLimit(1)
                         Spacer(minLength: 8)
                         if candidate.running == nil {
                             Text("Open")
-                                .font(.system(size: 10, weight: .semibold))
+                                .font(.nex(size: 10, weight: .semibold))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -126,7 +126,7 @@ struct QuickSwitchView: View {
                             Image(nsImage: candidate.icon).resizable().frame(width: 56, height: 56)
                                 .scaleEffect(index == service.selection ? 1.08 : 1)
                             Text(candidate.name)
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.nex(size: 10, weight: .medium))
                                 .lineLimit(1)
                                 .frame(width: 68)
                                 .opacity(index == service.selection ? 1 : 0.6)
@@ -165,8 +165,8 @@ struct QuickSwitchView: View {
             VStack(spacing: 2) {
                 Text(service.candidates.indices.contains(service.selection)
                      ? service.candidates[service.selection].name : "Type a letter")
-                    .font(.system(size: 13, weight: .semibold))
-                Text(service.query).font(.system(size: 11)).foregroundStyle(.secondary)
+                    .font(.nex(size: 13, weight: .semibold))
+                Text(service.query).font(.nex(size: 11)).foregroundStyle(.secondary)
             }
             .offset(y: radius / 2 + 20)
         }
@@ -231,13 +231,13 @@ struct QuickSwitchView: View {
                     .contentTransition(.numericText())
                 Text(service.candidates.indices.contains(service.selection)
                      ? service.candidates[service.selection].name : " ")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                     .lineLimit(1)
                     .frame(maxWidth: 120)
                     .contentTransition(.opacity)
             }
             if service.candidates.isEmpty {
-                Text("No app matches").font(.system(size: 12)).foregroundStyle(.secondary).offset(y: 30)
+                Text("No app matches").font(.nex(size: 12)).foregroundStyle(.secondary).offset(y: 30)
             }
         }
         .frame(width: radius * 2 + 100, height: radius * 2 + 100)

@@ -225,7 +225,7 @@ private struct DockPreviewPanelContent: View {
                     onTogglePinned()
                 } label: {
                     Image(systemName: "pin.slash.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                         .frame(width: 22, height: 20)
                 }
                 .buttonStyle(.nexPress)
@@ -236,7 +236,7 @@ private struct DockPreviewPanelContent: View {
                     onClosePanel()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.nex(size: 11, weight: .bold))
                         .frame(width: 20, height: 20)
                 }
                 .buttonStyle(.nexPress)
@@ -268,7 +268,7 @@ private struct DockPreviewPanelContent: View {
                             .frame(width: 16, height: 16)
                     }
                     Text(currentAppName ?? "")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -278,9 +278,9 @@ private struct DockPreviewPanelContent: View {
                 ) {
                     HStack(spacing: 3) {
                         Image(systemName: "rectangle.stack")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(.nex(size: 9, weight: .semibold))
                         Text(positionText)
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .font(.nex(size: 10, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                     }
                     .foregroundStyle(.secondary)
@@ -290,7 +290,7 @@ private struct DockPreviewPanelContent: View {
                 }
                 if isPinned {
                     Text(l10n.s.dockPreviewPinned)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -312,7 +312,7 @@ private struct DockPreviewPanelContent: View {
                     onSelectPrevious()
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 18, height: 18)
                 }
                 .help(l10n.s.dockPreviewPreviousWindow)
@@ -322,7 +322,7 @@ private struct DockPreviewPanelContent: View {
                     onSelectNext()
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 18, height: 18)
                 }
                 .help(l10n.s.dockPreviewNextWindow)
@@ -540,7 +540,7 @@ private struct DockPreviewCard: View {
                     .foregroundStyle(.primary)
                 if let subtitle = window.displaySubtitle {
                     Text(subtitle)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.nex(size: 11, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .foregroundStyle(.secondary)
@@ -572,7 +572,7 @@ private struct DockPreviewCard: View {
 
     private func statusBadge(systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 9, weight: .bold))
+            .font(.nex(size: 9, weight: .bold))
             .foregroundStyle(Color.white.opacity(0.9))
             .frame(width: 19, height: 17)
             .background(
@@ -591,7 +591,7 @@ private struct DockPreviewCard: View {
             }
         } label: {
             Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 13, weight: .medium))
+                .font(.nex(size: 13, weight: .medium))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white.opacity(isCloseHovering ? 0.95 : 0.72),
                                  Color(red: 1.0, green: 0.38, blue: 0.33).opacity(isCloseHovering ? 1 : 0.92))
@@ -615,7 +615,7 @@ private struct DockPreviewCard: View {
             }
         } label: {
             Image(systemName: window.isMinimized ? "plus.circle.fill" : "minus.circle.fill")
-                .font(.system(size: 13, weight: .medium))
+                .font(.nex(size: 13, weight: .medium))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white.opacity(isMinimizeHovering ? 0.95 : 0.72),
                                  Color.black.opacity(isMinimizeHovering ? 0.58 : 0.46))

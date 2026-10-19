@@ -85,22 +85,22 @@ struct SwitcherView: View {
     private var emptyState: some View {
         if switcher.searchQuery.isEmpty {
             Text(l10n.s.switcherNoWindows)
-                .font(.system(size: 14))
+                .font(.nex(size: 14))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 24, weight: .medium))
+                    .font(.nex(size: 24, weight: .medium))
                     .foregroundStyle(.secondary)
                 Text(switcher.searchQuery)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nex(size: 14, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .foregroundStyle(.primary)
                     .frame(maxWidth: SwitcherGrid.cardWidth - 36)
                 Text("0/\(switcher.totalWindowCount)")
-                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .font(.nex(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -122,14 +122,14 @@ struct SwitcherView: View {
         if !switcher.searchQuery.isEmpty || switcher.isSearchPinned {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.nex(size: 10, weight: .bold))
                 Text(switcher.searchQuery.isEmpty ? l10n.s.switcherSearchPin : switcher.searchQuery)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.nex(size: 11, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .frame(maxWidth: 180)
                 Text("\(switcher.windows.count)/\(switcher.totalWindowCount)")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .font(.nex(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
             .foregroundStyle(.primary)
@@ -252,10 +252,10 @@ struct SwitcherView: View {
     private func shortcutHint(label: String, value: String) -> some View {
         HStack(spacing: 6) {
             Text(label)
-                .font(.system(size: 10, weight: .semibold))
+                .font(.nex(size: 10, weight: .semibold))
                 .foregroundStyle(SwitcherIconStyle.secondaryText)
             Text(value)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                .font(.nex(size: 11, weight: .bold, design: .monospaced))
                 .foregroundStyle(SwitcherIconStyle.text)
         }
         .lineLimit(1)
@@ -278,14 +278,14 @@ struct SwitcherView: View {
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text(selected.appName)
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.nex(size: 13, weight: .semibold))
                                 .foregroundStyle(SwitcherIconStyle.text)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                             if let detail = selected.windowDetail(
                                 noOpenWindow: l10n.s.switcherNoOpenWindow) {
                                 Text(detail)
-                                    .font(.system(size: 11, weight: .medium))
+                                    .font(.nex(size: 11, weight: .medium))
                                     .foregroundStyle(SwitcherIconStyle.secondaryText)
                                     .lineLimit(1)
                                     .truncationMode(.middle)
@@ -293,7 +293,7 @@ struct SwitcherView: View {
                         }
                         Spacer(minLength: 0)
                         Text("\(appWindows.count)")
-                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .font(.nex(size: 11, weight: .semibold, design: .monospaced))
                             .foregroundStyle(SwitcherIconStyle.secondaryText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -370,11 +370,11 @@ struct SwitcherView: View {
                             .switcherHiddenAppBadge(selected.isAppHidden, size: 9)
                     }
                     Text(selected.appName)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.nex(size: 12, weight: .semibold))
                         .foregroundStyle(SwitcherIconStyle.text)
                         .lineLimit(1)
                     Text("\(appWindows.count)")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .font(.nex(size: 10, weight: .semibold, design: .monospaced))
                         .foregroundStyle(SwitcherIconStyle.secondaryText)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -382,7 +382,7 @@ struct SwitcherView: View {
                     if let detail = selected.windowDetail(
                         noOpenWindow: l10n.s.switcherNoOpenWindow) {
                         Text(detail)
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nex(size: 11, weight: .medium))
                             .foregroundStyle(SwitcherIconStyle.secondaryText)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -591,17 +591,17 @@ private struct SwitcherWindowTitleChip: View {
         HStack(spacing: 4) {
             if window.isMinimized {
                 Image(systemName: "minus.rectangle")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.nex(size: 9, weight: .semibold))
             }
             if window.isOnHiddenSpace {
                 Image(systemName: "rectangle.stack")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.nex(size: 9, weight: .semibold))
             }
             Text(window.windowLabel(noOpenWindow: l10n.s.switcherNoOpenWindow))
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
-        .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+        .font(.nex(size: 11, weight: isSelected ? .semibold : .medium))
         .foregroundStyle(isSelected ? SwitcherIconStyle.text : SwitcherIconStyle.secondaryText)
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
@@ -669,7 +669,7 @@ private struct SwitcherIconTile: View {
                 }
                 if windowCount > 1 {
                     Text("\(windowCount)")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .font(.nex(size: 10, weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
@@ -677,7 +677,7 @@ private struct SwitcherIconTile: View {
                         .offset(x: -2, y: 2)
                 } else if window.isOnHiddenSpace {
                     Image(systemName: "rectangle.stack")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.nex(size: 9, weight: .bold))
                         .foregroundStyle(Color.white)
                         .frame(width: 18, height: 16)
                         .background(RoundedRectangle(cornerRadius: 5).fill(Theme.accent))
@@ -693,7 +693,7 @@ private struct SwitcherIconTile: View {
                    height: SwitcherIconRowLayout.selectedIconSize,
                    alignment: .bottom)
             Text(title)
-                .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                .font(.nex(size: 11, weight: isSelected ? .semibold : .medium))
                 .foregroundStyle(isSelected ? SwitcherIconStyle.text : SwitcherIconStyle.secondaryText)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -794,7 +794,7 @@ private struct SwitcherWindowPreviewTile: View {
             // such windows would say it twice, which tells nobody anything.
             if !minimalPreviews, let detail = window.windowDetail(noOpenWindow: l10n.s.switcherNoOpenWindow) {
                 Text(detail)
-                    .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                    .font(.nex(size: 11, weight: isSelected ? .semibold : .medium))
                     .foregroundStyle(isSelected ? SwitcherIconStyle.text : SwitcherIconStyle.secondaryText)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -836,7 +836,7 @@ private struct SwitcherWindowPreviewTile: View {
                 }
             } label: {
                 Image(systemName: isCloseHovering ? "xmark.circle.fill" : "xmark.circle")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.nex(size: 16, weight: .semibold))
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
@@ -864,7 +864,7 @@ private struct SwitcherWindowPreviewTile: View {
 
     private func statusBadge(systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 9, weight: .bold))
+            .font(.nex(size: 9, weight: .bold))
             .foregroundStyle(Color.white.opacity(0.9))
             .frame(width: 20, height: 18)
             .background(
@@ -982,7 +982,7 @@ private struct WindowCard: View {
                         .foregroundStyle(isSelected ? .primary : .secondary)
                     if let subtitle = window.displaySubtitle {
                         Text(subtitle)
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.nex(size: 11, weight: .medium))
                             .lineLimit(1)
                             .truncationMode(.middle)
                             .foregroundStyle(.tertiary)
@@ -1050,7 +1050,7 @@ private struct WindowCard: View {
 
     private func statusBadge(systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 10, weight: .bold))
+            .font(.nex(size: 10, weight: .bold))
             .foregroundStyle(Color.white.opacity(0.9))
             .frame(width: 22, height: 20)
             .background(
@@ -1069,7 +1069,7 @@ private struct WindowCard: View {
             }
         } label: {
             Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 19, weight: .medium))
+                .font(.nex(size: 19, weight: .medium))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white.opacity(isCloseHovering ? 0.95 : 0.72),
                                  Color(red: 1.0, green: 0.38, blue: 0.33).opacity(isCloseHovering ? 1 : 0.92))
