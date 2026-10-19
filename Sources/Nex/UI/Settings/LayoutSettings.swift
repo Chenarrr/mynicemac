@@ -276,10 +276,31 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
         panel.allowedContentTypes = [.propertyList]
         guard panel.runModal() == .OK, let url = panel.url,
               let values = NSDictionary(contentsOf: url) as? [String: Any] else { return }
-        // Only layout keys are taken from the file, whatever else it holds.
+        // Only layout keys are taken from the file, whatever else it holds,
+        // and only as the plain text or switch each one is.
         let allowed = Set(keys)
-        for (key, value) in values where allowed.contains(key) { UserDefaults.standard.set(value, forKey: key) }
+        for (key, value) in values where allowed.contains(key) {
+            if key == DefaultsKey.ringPrefs, let raw = value as? String {
+                UserDefaults.standard.set(safeRingPrefs(raw), forKey: key)
+            } else if value is String || value is Bool {
+                UserDefaults.standard.set(value, forKey: key)
+            }
+        }
         applied()
+    }
+
+    /// A layout file from someone else must not make a ring open an app, a
+    /// file, a link or press keys: those clicks are dropped, Nex's own
+    /// actions and the looks are kept.
+    static func safeRingPrefs(_ raw: String) -> String {
+        var prefs = RingPrefs.decode(raw)
+        let safe: Set<RadialMenuItem.Kind> = [.nex, .tool, .quickToggle, .media, .windowLayout]
+        for (gauge, var pref) in prefs {
+            if let kind = pref.click?.kind, !safe.contains(kind) { pref.click = nil }
+            if let kind = pref.altClick?.kind, !safe.contains(kind) { pref.altClick = nil }
+            prefs[gauge] = pref
+        }
+        return RingPrefs.encode(prefs)
     }
 
     @MainActor
