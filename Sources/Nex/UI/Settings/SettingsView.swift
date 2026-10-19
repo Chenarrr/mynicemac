@@ -2034,21 +2034,22 @@ private struct SidebarPageRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 11) {
-                // The page in view wears the accent tile; the rest stay quiet.
-                NexIconTile(symbol: icon, size: 24, active: isSelected)
-                    .symbolEffect(.bounce, value: isSelected)
+                Image(systemName: icon)
+                    .font(.nex(size: 14, weight: .medium))
+                    .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                    .frame(width: 20)
                 Text(title)
                     .font(.nex(size: 13.5, weight: isSelected || emphasized ? .semibold : .medium))
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(isSelected ? Theme.accent : Color.primary)
+            .foregroundStyle(Color.primary)
             .padding(.horizontal, 10)
             .padding(.vertical, 7 * AppAppearanceController.shared.density.scale)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)
-                        .fill(Theme.accent.opacity(0.13))
+                        .fill(Color.primary.opacity(0.09))
                         .matchedGeometryEffect(id: "sidebarSelection", in: namespace)
                 } else if hovered {
                     RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)

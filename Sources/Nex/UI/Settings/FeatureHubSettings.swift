@@ -377,7 +377,10 @@ private struct FeatureHubRow: View {
 
     private func rowContent(showsChevron: Bool) -> some View {
         HStack(spacing: 10) {
-            NexIconTile(symbol: symbolName, size: 30, active: installed)
+            Image(systemName: symbolName)
+                .font(.nex(size: 15, weight: .medium))
+                .foregroundStyle(installed ? Color.primary : Color.secondary)
+                .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(feature.hubTitle(l10n.s, hub: hub))
