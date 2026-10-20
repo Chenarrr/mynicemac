@@ -155,6 +155,7 @@ private struct WelcomeStep: View {
                         .padding(.horizontal, 40)
                     // A taste of what sits on the screen's edge, live.
                     HStack(spacing: 14) {
+                        PipView(size: 30, mood: .happy)
                         ForEach(Self.rings) { RingView(gauge: $0, diameter: 26, thickness: 2.5) }
                     }
                     .padding(.top, 6)
