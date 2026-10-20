@@ -68,7 +68,7 @@ enum UISnapshot {
                                 PipView(size: 64, mood: mood, frozenAt: 100 + Double(index) / 20)
                             }
                         }.padding(28), size: nil, dark: true,
-                               to: frames.appendingPathComponent(String(format: "frame-%03d.png", index)))
+                               to: frames.appendingPathComponent(String(format: "frame-%03d.png", locale: Locale(identifier: "en_US_POSIX"), index)))
                     }
                 }
                 render(AccentTinted { EdgeRailSettings() }, size: NSSize(width: 760, height: 1100), dark: dark,
