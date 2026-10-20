@@ -114,3 +114,20 @@ public func nexNowPlayingGet() {
     lock.unlock()
     emit(snapshot)
 }
+
+private typealias SetElapsedFunction = @convention(c) (Double) -> Void
+
+/// Entry point for seeking, called from perl the same way: the target, in
+/// seconds, comes in NEX_SEEK. Prints exactly one line and returns.
+@_cdecl("nex_now_playing_seek")
+public func nexNowPlayingSeek() {
+    let handle = dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote", RTLD_LAZY)
+    guard let seconds = ProcessInfo.processInfo.environment["NEX_SEEK"].flatMap(Double.init),
+          seconds.isFinite, seconds >= 0,
+          let setElapsed = function(handle, "MRMediaRemoteSetElapsedTime", as: SetElapsedFunction.self) else {
+        emit(["error": "seek unavailable"])
+        return
+    }
+    setElapsed(seconds)
+    emit(["seeked": seconds])
+}

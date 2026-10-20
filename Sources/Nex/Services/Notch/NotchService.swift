@@ -569,6 +569,13 @@ final class NotchService: ObservableObject {
         }
     }
 
+    /// Jumps the track to a moment, then reads Now Playing again.
+    func seek(to seconds: Double) {
+        NowPlayingSeek.seek(to: seconds) { [weak self] in
+            MainActor.assumeIsolated { self?.refreshNowPlaying() }
+        }
+    }
+
     func openPlayer() {
         guard let nowPlaying else { return }
         RadialNowPlayingApplication.open(nowPlaying)

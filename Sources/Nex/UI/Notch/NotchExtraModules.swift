@@ -503,6 +503,9 @@ struct NotchTrackProgress: View {
     let snapshot: RadialNowPlayingSnapshot
     let playing: Bool
     @ObservedObject private var lyrics = NotchLyrics.shared
+    /// Where the bar is being dragged to, 0...1, while it is.
+    @State private var scrub: Double?
+    @State private var hovering = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: playing ? 0.5 : 60)) { context in
@@ -518,17 +521,33 @@ struct NotchTrackProgress: View {
                                                 removal: .opacity))
                 }
                 if let position, let duration = snapshot.duration, duration > 0 {
+                    let shown = scrub.map { $0 * duration } ?? position
                     HStack(spacing: 6) {
-                        Text(Self.clock(position)).font(.nex(size: 9).monospacedDigit())
+                        Text(Self.clock(shown)).font(.nex(size: 9).monospacedDigit())
+                        // Drag or click anywhere on the bar to jump there.
                         GeometryReader { geometry in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(.white.opacity(0.15))
                                 Capsule().fill(.white)
-                                    .frame(width: geometry.size.width * min(1, position / duration))
+                                    .frame(width: geometry.size.width * min(1, shown / duration))
                             }
+                            .frame(height: hovering || scrub != nil ? 6 : 3)
+                            .frame(maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                            .gesture(DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    scrub = min(1, max(0, value.location.x / max(1, geometry.size.width)))
+                                }
+                                .onEnded { _ in
+                                    if let scrub { NotchService.shared.seek(to: scrub * duration) }
+                                    NexHaptic.align()
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { scrub = nil }
+                                })
+                            .onHover { hovering = $0 }
                         }
-                        .frame(height: 3)
-                        Text("-" + Self.clock(max(0, duration - position))).font(.nex(size: 9).monospacedDigit())
+                        .frame(height: 14)
+                        .animation(.easeOut(duration: 0.12), value: hovering)
+                        Text("-" + Self.clock(max(0, duration - shown))).font(.nex(size: 9).monospacedDigit())
                     }
                     .foregroundStyle(.white.opacity(0.55))
                 }

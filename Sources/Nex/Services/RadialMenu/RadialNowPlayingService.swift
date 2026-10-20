@@ -340,3 +340,20 @@ private final class MediaRemoteNowPlayingBridge {
         }
     }
 }
+
+/// Jumps the playing track to a moment, through the same perl bridge that
+/// reads Now Playing, so it reaches the player MediaRemote talks to.
+enum NowPlayingSeek {
+    static func seek(to seconds: Double, completion: @escaping () -> Void) {
+        guard seconds.isFinite, seconds >= 0,
+              let script = Bundle.main.url(forResource: "now-playing", withExtension: "pl"),
+              let library = Bundle.main.privateFrameworksURL?.appendingPathComponent("libNexNowPlaying.dylib"),
+              FileManager.default.fileExists(atPath: library.path) else { return completion() }
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = BoundedProcessRunner.run("/usr/bin/env",
+                                         ["NEX_SEEK=\(seconds)", "/usr/bin/perl", script.path, library.path, "seek"],
+                                         timeout: 2, maxOutputBytes: 4096)
+            DispatchQueue.main.async(execute: completion)
+        }
+    }
+}
