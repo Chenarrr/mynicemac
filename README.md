@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.png" width="96" alt="Nex">
+<img src="assets/logo.png" width="96" alt="Nex">
 
 # Nex
 
@@ -11,21 +11,21 @@
 ![No dependencies](https://img.shields.io/badge/dependencies-none-black)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-black)
 
-<img src="docs/images/notch.gif" width="800" alt="The notch">
+<img src="assets/notch.gif" width="800" alt="The notch">
 
 </div>
 
 <table>
 <tr>
-<td align="center"><img src="docs/images/edge-rail.png" height="360" alt="Edge Rail"><br><b>Edge Rail</b></td>
-<td align="center"><img src="docs/images/quick-switch.png" height="360" alt="Quick Switch"><br><b>Quick Switch</b></td>
-<td align="center"><img src="docs/images/panel.png" height="360" alt="Menu bar panel"><br><b>Menu bar</b></td>
+<td align="center"><img src="assets/edge-rail.png" height="360" alt="Edge Rail"><br><b>Edge Rail</b></td>
+<td align="center"><img src="assets/quick-switch.png" height="360" alt="Quick Switch"><br><b>Quick Switch</b></td>
+<td align="center"><img src="assets/panel.png" height="360" alt="Menu bar panel"><br><b>Menu bar</b></td>
 </tr>
 </table>
 
-<div align="center"><img src="docs/images/settings.png" width="800" alt="Layout"><br><b>Layout</b>: every surface, one page</div>
+<div align="center"><img src="assets/settings.png" width="800" alt="Layout"><br><b>Layout</b>: every surface, one page</div>
 
-<div align="center"><img src="docs/images/layout.png" width="760" alt="Rings editor"><br>Drag to arrange. Click for what it does and how it looks.</div>
+<div align="center"><img src="assets/layout.png" width="760" alt="Rings editor"><br>Drag to arrange. Click for what it does and how it looks.</div>
 
 ## Install
 
@@ -54,4 +54,3 @@
 
 68 features. Install only the ones you want.
 
-<sub>[Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY.md) · [Permissions](docs/PERMISSIONS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)</sub>
