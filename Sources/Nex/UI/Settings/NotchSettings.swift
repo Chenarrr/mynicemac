@@ -189,7 +189,7 @@ struct NotchSettings: View {
             HStack {
                 Spacer()
                 ForEach([PipMood.idle, .happy, .dancing, .sleepy], id: \.self) { mood in
-                    PipView(size: 34, mood: mood)
+                    PipView(size: 42, mood: mood)
                 }
                 Spacer()
             }

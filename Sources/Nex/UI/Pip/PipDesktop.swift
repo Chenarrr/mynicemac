@@ -9,7 +9,7 @@ final class PipDesktop {
     static let shared = PipDesktop()
 
     private var panel: NSPanel?
-    private static let side: CGFloat = 92
+    private static let side: CGFloat = 132
 
     var isOn: Bool {
         AppFeature.notch.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.pipOnDesktop)
@@ -94,8 +94,8 @@ private struct PipDesktopView: View {
     @State private var dragging = false
 
     var body: some View {
-        PipView(size: 58, mood: dragging ? .alert : brain.mood)
-            .frame(width: 92, height: 92)
+        PipView(size: 76, mood: dragging ? .alert : brain.mood)
+            .frame(width: 132, height: 132)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 3)
                 .onChanged { _ in

@@ -36,7 +36,7 @@ private struct DictationPillView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            PipView(size: 26, mood: .listening, level: dictation.level)
+            PipView(size: 28, mood: .listening, level: dictation.level)
             VStack(alignment: .leading, spacing: 2) {
                 Text(dictation.text.isEmpty ? "Listening…" : tail(dictation.text))
                     .font(.nex(size: 13, weight: .medium))

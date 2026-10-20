@@ -18,7 +18,7 @@ struct NotchAgentsModule: View {
         NotchCard {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    NotchPip(size: 18, greets: false)
+                    NotchPip(size: 24, greets: false)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("\(approval.project) wants to")
                             .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))

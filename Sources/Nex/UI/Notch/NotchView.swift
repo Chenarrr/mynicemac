@@ -173,7 +173,7 @@ private struct NotchActivityView: View {
             if let hud = notch.hud {
                 HStack(spacing: 6) {
                     // A moment gets Pip's reaction beside its symbol.
-                    if case .note = hud.kind, pipEnabled { NotchPip(size: 15, greets: false) }
+                    if case .note = hud.kind, pipEnabled { NotchPip(size: 17, greets: false) }
                     Image(systemName: hud.symbol)
                         .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(hudTint(hud))
@@ -233,7 +233,7 @@ private struct NotchActivityView: View {
                 .foregroundStyle(.white)
         case .agents:
             if pipEnabled {
-                NotchPip(size: 15, greets: false)
+                NotchPip(size: 17, greets: false)
             } else {
                 Image(systemName: "terminal").font(.nex(size: 12, weight: .semibold)).foregroundStyle(.white)
             }
@@ -437,7 +437,7 @@ private struct NotchExpandedView: View {
         let split = (modules.count + 1) / 2
         return HStack(spacing: 0) {
             if pipEnabled {
-                NotchPip(size: 17)
+                NotchPip(size: 20)
                     .padding(.trailing, 4)
             }
             tabStrip(Array(modules.prefix(split)))
