@@ -445,6 +445,7 @@ private struct NotchExpandedView: View {
             Color.clear.frame(width: cameraWidth)
             HStack(spacing: 10) {
                 tabStrip(Array(modules.dropFirst(split)))
+                    .layoutPriority(1)
                 Spacer(minLength: 4)
                 if showBattery { NotchBatteryBadge() }
                 if AppFeature.screenOCR.isAvailable, showSearch {
@@ -455,8 +456,10 @@ private struct NotchExpandedView: View {
                         }
                     } label: {
                         Image(systemName: "magnifyingglass")
-                            .font(.nex(size: 11, weight: .semibold))
+                            .font(.nex(size: 13, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
+                            .frame(width: 26, height: 26)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.nexPress)
                     .help("Circle to Search: select anything on screen and search its text")
@@ -468,8 +471,10 @@ private struct NotchExpandedView: View {
                         appDelegate()?.openSettingsWindow()
                     } label: {
                         Image(systemName: "gearshape.fill")
-                            .font(.nex(size: 11, weight: .semibold))
+                            .font(.nex(size: 13, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
+                            .frame(width: 26, height: 26)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.nexPress)
                     .help("Notch settings")
@@ -489,8 +494,8 @@ private struct NotchExpandedView: View {
                         notch.select(module)
                     } label: {
                         Image(systemName: module.symbol)
-                            .font(.nex(size: 11, weight: .semibold))
-                            .frame(width: 26, height: 20)
+                            .font(.nex(size: 13, weight: .semibold))
+                            .frame(width: 29, height: 26)
                             .foregroundStyle(notch.activeModule == module ? .white : .white.opacity(0.5))
                             .background {
                                 if notch.activeModule == module {
@@ -506,6 +511,10 @@ private struct NotchExpandedView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .fixedSize(horizontal: false, vertical: true)
+        // As wide as its tabs when there is room; a scroll view alone asks
+        // for no width and loses it to whatever sits beside it.
+        .frame(minWidth: min(CGFloat(modules.count) * 31, 62), idealWidth: CGFloat(modules.count) * 31,
+               maxWidth: CGFloat(modules.count) * 31)
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.015),
                                      .init(color: .black, location: 0.97), .init(color: .clear, location: 1)],
                              startPoint: .leading, endPoint: .trailing))
@@ -561,6 +570,8 @@ private struct NotchBatteryBadge: View {
                     .foregroundStyle(percent <= 20 && !power.isCharging ? .red : .white)
             }
             .foregroundStyle(.white.opacity(0.85))
+            .lineLimit(1)
+            .fixedSize()
         }
     }
 
@@ -762,21 +773,22 @@ private struct NotchMediaModule: View {
     }
 
     private var controls: some View {
-        HStack(spacing: large ? 22 : 16) {
+        HStack(spacing: large ? 14 : 6) {
             mediaButton("backward.fill", .previousTrack)
-            mediaButton(notch.isPlaying ? "pause.fill" : "play.fill", .playPause, size: large ? 22 : 18)
+            mediaButton(notch.isPlaying ? "pause.fill" : "play.fill", .playPause, size: large ? 28 : 24)
             mediaButton("forward.fill", .nextTrack)
         }
     }
 
-    private func mediaButton(_ symbol: String, _ key: RadialMenuMediaKey, size: CGFloat = 15) -> some View {
+    private func mediaButton(_ symbol: String, _ key: RadialMenuMediaKey, size: CGFloat = 19) -> some View {
         Button {
             notch.media(key)
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
-                .frame(width: size + 8, height: size + 6)
+                .frame(width: size + 10, height: size + 12)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.nexPress)
     }
@@ -1214,11 +1226,11 @@ struct NotchChip: View {
             action()
         } label: {
             HStack(spacing: 5) {
-                if let symbol { Image(systemName: symbol).font(.nex(size: 10, weight: .bold)) }
-                Text(title).font(.nex(size: 12, weight: .semibold))
+                if let symbol { Image(systemName: symbol).font(.nex(size: 11, weight: .bold)) }
+                Text(title).font(.nex(size: 13, weight: .semibold))
             }
-            .padding(.horizontal, 12)
-            .frame(height: 28)
+            .padding(.horizontal, 14)
+            .frame(height: 32)
             .foregroundStyle(prominent || selected ? .white : .white.opacity(0.8))
             .background {
                 Capsule().fill(prominent ? AnyShapeStyle(Theme.accent)
