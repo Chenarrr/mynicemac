@@ -976,15 +976,17 @@ private struct NotchClipboardModule: View {
             HStack {
                 Image(systemName: symbol(entry))
                     .font(.nex(size: 10, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(.white.opacity(0.7))
                 Spacer()
                 Text(entry.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
                     .font(.nex(size: 9))
                     .foregroundStyle(.white.opacity(0.4))
             }
             if entry.kind == .image, let name = entry.imageFile, let image = ClipboardImageStore.thumbnail(named: name) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The picture fills its slot and is cut to it; it never
+                // spills over the cards beside it.
+                Color.clear
+                    .overlay { Image(nsImage: image).resizable().aspectRatio(contentMode: .fill) }
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             } else {
                 Text(entry.preview)
@@ -997,6 +999,7 @@ private struct NotchClipboardModule: View {
         .padding(10)
         .frame(width: 128, height: 128)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     /// What a clip drags out as: its text, its image file or its files.
