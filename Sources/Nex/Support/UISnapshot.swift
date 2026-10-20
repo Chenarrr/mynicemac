@@ -58,6 +58,19 @@ enum UISnapshot {
                         }
                     }
                 }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pip-\(name).png"))
+                // Frames of Pip moving, for the README's GIF: NEX_SNAPSHOT_PIP_FRAMES=1.
+                if dark, ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PIP_FRAMES"] != nil {
+                    let frames = folder.appendingPathComponent("pip-frames", isDirectory: true)
+                    try? FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)
+                    for index in 0..<60 {
+                        render(HStack(spacing: 26) {
+                            ForEach([PipMood.idle, .happy, .dancing, .alert, .sleepy, .dizzy]) { mood in
+                                PipView(size: 64, mood: mood, frozenAt: 100 + Double(index) / 20)
+                            }
+                        }.padding(28), size: nil, dark: true,
+                               to: frames.appendingPathComponent(String(format: "frame-%03d.png", index)))
+                    }
+                }
                 render(AccentTinted { EdgeRailSettings() }, size: NSSize(width: 760, height: 1100), dark: dark,
                        to: folder.appendingPathComponent("settings-edgerail-\(name).png"))
                 let pages: [(String, SettingsPage)] = [

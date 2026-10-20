@@ -13,6 +13,10 @@
 
 <img src="assets/notch.gif" width="800" alt="The notch">
 
+<img src="assets/pip.gif" width="760" alt="Pip">
+
+**Meet Pip**, the dot from Nex's mark, come alive.
+
 </div>
 
 <table>
@@ -41,8 +45,11 @@
 
 | | |
 |---|---|
+| 🙂 **Pip** | lives in the notch · reacts to your Mac · loose on the desktop |
+| 🤖 **Claude Code** | every session live · Allow / Deny from the notch |
+| 🎙 **Dictation** | hold right ⌃, speak, let go · on-device |
 | 🧩 **Layout** | what sits where · what a click does · how it looks |
-| 🔲 **Notch** | music · calendar · shelf · focus · weather · moments · swipes |
+| 🔲 **Notch** | music with seek · calendar · shelf · focus · weather · moments · swipes |
 | ⭕️ **Edge Rail** | 29 rings · drag to move · right-click actions |
 | ⚡️ **Quick Switch** | middle click or right ⌥, then a letter · pin letters |
 | 🔋 **Battery Care** | charge limit · discharge · heat · 7-day history |
@@ -52,5 +59,5 @@
 | ⌨️ **Input** | key remap · smooth scroll · stereo typing sounds |
 | 🛠 **Tools** | uninstaller · screenshots · recorder · passwords |
 
-68 features. Install only the ones you want.
+69 features. Install only the ones you want.
 
