@@ -65,17 +65,9 @@ struct ScreenRecordingCaptureSettings: View {
 
             NexSettingsGroup {
                 NexSettingsRow(strings.countdownLabel, icon: "slider.horizontal.3") {
-                    Picker("", selection: $countdown) {
-                        ForEach(ScreenshotSupport.allowedDelays, id: \.self) { seconds in
-                            if seconds == 0 {
-                                Text(strings.countdownOff).tag(0)
-                            } else {
-                                Text(String(format: strings.countdownSecondsFormat, seconds)).tag(seconds)
-                            }
-                        }
-                    }
-                        .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: ScreenshotSupport.allowedDelays.map { seconds in
+                        (seconds, seconds == 0 ? strings.countdownOff : String(format: strings.countdownSecondsFormat, seconds))
+                    }, selection: $countdown)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     NexToggleRow(title: strings.systemAudioToggle, icon: "speaker.wave.2", subtitle: strings.systemAudioCaption, isOn: $systemAudio)
@@ -119,31 +111,13 @@ struct ScreenRecordingCaptureSettings: View {
                             }
                         }
                         NexSettingsRow(strings.frameRateLabel, icon: "slider.horizontal.3") {
-                            Picker("", selection: $frameRate) {
-                                ForEach(RecorderSupport.frameRates, id: \.self) { rate in
-                                    Text(String(format: strings.frameRateFormat, rate)).tag(rate)
-                                }
-                            }
-                                .labelsHidden()
-                            .pickerStyle(.segmented)
+                            NexSegmented(options: RecorderSupport.frameRates.map { ($0, String(format: strings.frameRateFormat, $0)) }, selection: $frameRate)
                         }
                         NexSettingsRow(strings.gifSizeLabel, icon: "arrow.up.left.and.arrow.down.right") {
-                            Picker("", selection: $gifSizeRaw) {
-                                Text(strings.gifSizeSmall).tag(RecorderSupport.GIFSize.small.rawValue)
-                                Text(strings.gifSizeMedium).tag(RecorderSupport.GIFSize.medium.rawValue)
-                                Text(strings.gifSizeLarge).tag(RecorderSupport.GIFSize.large.rawValue)
-                            }
-                                .labelsHidden()
-                            .pickerStyle(.segmented)
+                            NexSegmented(options: [(RecorderSupport.GIFSize.small.rawValue, strings.gifSizeSmall), (RecorderSupport.GIFSize.medium.rawValue, strings.gifSizeMedium), (RecorderSupport.GIFSize.large.rawValue, strings.gifSizeLarge)], selection: $gifSizeRaw)
                         }
                         NexSettingsRow(strings.gifFrameRateLabel, icon: "slider.horizontal.3") {
-                            Picker("", selection: $gifFrameRate) {
-                                ForEach(RecorderSupport.gifFrameRates, id: \.self) { rate in
-                                    Text(String(format: strings.frameRateFormat, rate)).tag(rate)
-                                }
-                            }
-                                .labelsHidden()
-                            .pickerStyle(.segmented)
+                            NexSegmented(options: RecorderSupport.gifFrameRates.map { ($0, String(format: strings.frameRateFormat, $0)) }, selection: $gifFrameRate)
                         }
                     }
                     .disclosureIndent()

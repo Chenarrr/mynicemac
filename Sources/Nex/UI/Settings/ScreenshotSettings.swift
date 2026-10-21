@@ -109,17 +109,9 @@ struct ScreenshotCaptureSettings: View {
                 NexToggleRow(title: strings.freezeToggle, icon: "slider.horizontal.3", subtitle: strings.freezeCaption, isOn: $freeze)
                 NexToggleRow(title: strings.hideNexWindowsToggle, icon: "macwindow", isOn: $hideNexWindows)
                 NexSettingsRow(strings.delayLabel, icon: "slider.horizontal.3") {
-                    Picker("", selection: $delay) {
-                        ForEach(ScreenshotSupport.allowedDelays, id: \.self) { seconds in
-                            if seconds == 0 {
-                                Text(strings.delayOff).tag(0)
-                            } else {
-                                Text(String(format: strings.delaySecondsFormat, seconds)).tag(seconds)
-                            }
-                        }
-                    }
-                        .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: ScreenshotSupport.allowedDelays.map { seconds in
+                        (seconds, seconds == 0 ? strings.delayOff : String(format: strings.delaySecondsFormat, seconds))
+                    }, selection: $delay)
                 }
                 NexToggleRow(title: strings.pointerToggle, icon: "slider.horizontal.3", isOn: $includePointer)
                 NexToggleRow(title: strings.lastRegionToggle, icon: "slider.horizontal.3", isOn: $showLastRegion)
@@ -139,12 +131,10 @@ struct ScreenshotCaptureSettings: View {
                                 .frame(width: 200)
                         }
                     }
-                    Picker(strings.loupeWheelZoomLabel,
-                           selection: $steppedLoupeZoomByDefault) {
-                        Text(strings.loupeZoomFast).tag(false)
-                        Text(strings.loupeZoomStepped).tag(true)
+                    NexSettingsRow(strings.loupeWheelZoomLabel, icon: "magnifyingglass") {
+                        NexSegmented(options: [(false, strings.loupeZoomFast), (true, strings.loupeZoomStepped)],
+                                     selection: $steppedLoupeZoomByDefault)
                     }
-                    .pickerStyle(.segmented)
                     NexSettingsNote(strings.loupeZoomOptionCaption)
                     previewPositionRow
                     previewFocusRow

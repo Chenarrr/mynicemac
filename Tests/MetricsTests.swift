@@ -17996,7 +17996,7 @@ struct MetricsTests {
             contentsOfFile: "Sources/Nex/UI/Settings/ScreenCaptureSettings.swift",
             encoding: .utf8)) ?? ""
         expect(captureSettingsSource.contains("selectedTool")
-                && captureSettingsSource.contains(".pickerStyle(.segmented)")
+                && captureSettingsSource.contains("NexSegmented(options: availableTools")
                 && captureSettingsSource.contains("ToolShortcutRows(tool: currentTool")
                 && captureSettingsSource.contains("RecentCapturesShortcutRows()"),
                "the capture page keeps tool and shared-history shortcuts in the top section")

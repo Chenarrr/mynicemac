@@ -29,17 +29,8 @@ struct ScreenCaptureSettings: View {
                 NexSettingsGroup {
                     if availableTools.count > 1 {
                         NexSettingsRow(strings.screenCaptureTitle, icon: "display") {
-                            Picker("", selection: toolSelection) {
-                                ForEach(availableTools, id: \.self) { tool in
-                                    Label(tool.settingsTitle(l10n.s, language: l10n.language),
-                                          systemImage: tool.systemImageName)
-                                        .tag(tool)
-                                }
-                            }
-                                .labelsHidden()
-                            .pickerStyle(.segmented)
-                            .labelsHidden()
-                            .controlSize(.large)
+                            NexSegmented(options: availableTools.map { ($0, $0.settingsTitle(l10n.s, language: l10n.language)) },
+                                         selection: toolSelection)
                         }
                     }
                     ToolShortcutRows(tool: currentTool, keys: currentTool.dedicatedShortcut)
@@ -208,13 +199,7 @@ private struct ColorCaptureSettings: View {
             }
             NexSettingsNote(l10n.s.colorPickerCaption)
             NexSettingsRow(l10n.s.colorPickerFormatLabel, icon: "eyedropper") {
-                Picker("", selection: $format) {
-                    ForEach(ColorCopyFormat.allCases) { format in
-                        Text(format.label).tag(format.rawValue)
-                    }
-                }
-                    .labelsHidden()
-                .pickerStyle(.segmented)
+                NexSegmented(options: ColorCopyFormat.allCases.map { ($0.rawValue, $0.label) }, selection: $format)
             }
             if format == ColorCopyFormat.hex.rawValue {
                 NexToggleRow(title: l10n.s.colorPickerBareHexToggle, icon: "eyedropper", isOn: $usesBareHex)
