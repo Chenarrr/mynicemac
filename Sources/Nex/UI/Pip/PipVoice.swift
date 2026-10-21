@@ -3,7 +3,7 @@ import AVFoundation
 
 /// Pip's little sounds.
 enum PipSound: String, CaseIterable, Identifiable {
-    case hello, happy, alert, poke, dizzy
+    case hello, happy, alert, poke, dizzy, zap, snap
     var id: String { rawValue }
 
     /// The notes: frequency at the start and end of each, and how long.
@@ -14,6 +14,8 @@ enum PipSound: String, CaseIterable, Identifiable {
         case .alert: [(880, 880, 0.06), (0, 0, 0.05), (880, 880, 0.07)]
         case .poke: [(900, 480, 0.13)]
         case .dizzy: [(820, 380, 0.42)]
+        case .zap: [(2400, 900, 0.05), (1900, 600, 0.07)]
+        case .snap: [(3200, 2600, 0.025), (0, 0, 0.035), (2600, 1500, 0.06)]
         }
     }
 }

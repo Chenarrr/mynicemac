@@ -15,6 +15,8 @@ final class PipBrain: ObservableObject {
     private var pokes: [Date] = []
     private var timer: Timer?
     private var clients = 0
+    private var screenshots: NSMetadataQuery?
+    private var screenshotObserver: NSObjectProtocol?
 
     var isEnabled: Bool { UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true }
 
@@ -22,12 +24,14 @@ final class PipBrain: ObservableObject {
     func appeared() {
         clients += 1
         guard timer == nil else { return }
-        let timer = Timer(timeInterval: 1, repeats: true) { _ in
+        // Often enough that typing shows within a moment of the first key.
+        let timer = Timer(timeInterval: 0.4, repeats: true) { _ in
             MainActor.assumeIsolated { PipBrain.shared.update() }
         }
-        timer.tolerance = 0.3
+        timer.tolerance = 0.1
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
+        watchScreenshots(true)
         update()
     }
 
@@ -36,6 +40,54 @@ final class PipBrain: ObservableObject {
         guard clients == 0 else { return }
         timer?.invalidate()
         timer = nil
+        watchScreenshots(false)
+    }
+
+    enum Event { case screenshot, copy }
+
+    /// Something the person just did. Only while a Pip is on screen, so a
+    /// screenshot taken with the notch shut makes no sound.
+    func noticed(_ event: Event) {
+        guard clients > 0 else { return }
+        switch event {
+        case .screenshot:
+            guard Self.wants(DefaultsKey.pipReactScreenshots) else { return }
+            react(.snap, for: 1.6, sound: .snap)
+        case .copy:
+            // A screenshot also copies; its pose wins over the nod.
+            guard Self.wants(DefaultsKey.pipReactCopy), reaction == nil || reaction!.until < Date() else { return }
+            react(.happy, for: 0.8)
+        }
+    }
+
+    /// Screenshots from anywhere: the system's own, Nex's, any app's. New
+    /// ones only, from the moment a Pip came on screen.
+    private func watchScreenshots(_ on: Bool) {
+        if on, screenshots == nil, Self.wants(DefaultsKey.pipReactScreenshots) {
+            let query = NSMetadataQuery()
+            query.predicate = NSPredicate(format: "kMDItemIsScreenCapture == 1 AND kMDItemFSCreationDate >= %@", Date() as NSDate)
+            query.searchScopes = [NSMetadataQueryUserHomeScope]
+            screenshotObserver = NotificationCenter.default.addObserver(forName: .NSMetadataQueryDidUpdate, object: query,
+                                                                        queue: .main) { note in
+                guard (note.userInfo?[NSMetadataQueryUpdateAddedItemsKey] as? [Any])?.isEmpty == false else { return }
+                MainActor.assumeIsolated { PipBrain.shared.noticed(.screenshot) }
+            }
+            query.start()
+            screenshots = query
+        } else if !on, let query = screenshots {
+            query.stop()
+            screenshotObserver.map(NotificationCenter.default.removeObserver)
+            screenshotObserver = nil
+            screenshots = nil
+        }
+    }
+
+    private static func wants(_ key: String) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+
+    /// A moment's reaction, if the person lets Pip react to moments.
+    func reactToMoment(_ mood: PipMood, for seconds: TimeInterval, sound: PipSound? = nil) {
+        guard Self.wants(DefaultsKey.pipReactMoments) else { return }
+        react(mood, for: seconds, sound: sound)
     }
 
     /// Shows a feeling for a moment, with its sound.
@@ -83,14 +135,18 @@ final class PipBrain: ObservableObject {
     /// The mood when nothing just happened.
     private var baseMood: PipMood {
         let notch = NotchService.shared
-        let agents = AgentBridge.shared.sessions
+        let agents = Self.wants(DefaultsKey.pipReactAgents) ? AgentBridge.shared.sessions : []
         if agents.contains(where: { $0.state == .needsYou }) { return .alert }
         if ScreenRecorderService.shared.isRecording { return .alert }
+        if Self.wants(DefaultsKey.pipReactTyping),
+           CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown) < 1.2 { return .typing }
         if agents.contains(where: { $0.state == .working }) { return .working }
-        if notch.isPlaying, notch.nowPlaying != nil { return .dancing }
-        if let ends = notch.focus.endsAt, ends > Date() { return .working }
-        let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
-        if idle > 300 { return .sleepy }
+        if Self.wants(DefaultsKey.pipReactMusic), notch.isPlaying, notch.nowPlaying != nil { return .dancing }
+        if Self.wants(DefaultsKey.pipReactFocus), let ends = notch.focus.endsAt, ends > Date() { return .working }
+        if Self.wants(DefaultsKey.pipSleeps) {
+            let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+            if idle > 300 { return .sleepy }
+        }
         return .idle
     }
 }

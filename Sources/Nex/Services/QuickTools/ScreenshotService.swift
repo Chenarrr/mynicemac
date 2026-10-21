@@ -373,6 +373,7 @@ final class ScreenshotService: ObservableObject {
     private func route(_ capture: ScreenshotSelectionController.Capture) {
         preview?.close()
         RecentCaptureService.shared.recordScreenshot(capture)
+        Task { @MainActor in PipBrain.shared.noticed(.screenshot) }
         if UserDefaults.standard.bool(
             forKey: DefaultsKey.screenshotLastCaptureShortcutEnabled) {
             ScreenshotLastCaptureStore.save(capture)

@@ -677,6 +677,7 @@ final class ClipboardHistoryService: ObservableObject {
                 case .image(let image): self.promoteImage(image)
                 case .text(let text): self.promote(text)
                 }
+                MainActor.assumeIsolated { PipBrain.shared.noticed(.copy) }
             }
         }
     }
