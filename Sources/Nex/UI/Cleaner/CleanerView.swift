@@ -25,21 +25,13 @@ struct CleanerSettings: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $tool) {
-                Label(l10n.s.cleanerName, systemImage: "sparkles")
-                    .tag(Tool.system)
-                Label(StorageToolsStrings.current.text(.tabDisk), systemImage: "chart.pie").tag(Tool.disk)
-                Label(StorageToolsStrings.current.text(.tabProjects), systemImage: "shippingbox").tag(Tool.projects)
-                Label(StorageToolsStrings.current.text(.tabInstallers), systemImage: "shippingbox.and.arrow.backward").tag(Tool.installers)
-                Label(StorageToolsStrings.current.text(.tabOptimize), systemImage: "wand.and.stars").tag(Tool.optimize)
-                if whatsAppEnabled {
-                    Label(FeatureStrings.whatsAppDownloads(l10n.language).title,
-                          systemImage: "arrow.down.doc")
-                        .tag(Tool.whatsApp)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            NexSegmented(options: [(Tool.system, l10n.s.cleanerName),
+                                   (.disk, StorageToolsStrings.current.text(.tabDisk)),
+                                   (.projects, StorageToolsStrings.current.text(.tabProjects)),
+                                   (.installers, StorageToolsStrings.current.text(.tabInstallers)),
+                                   (.optimize, StorageToolsStrings.current.text(.tabOptimize))]
+                                  + (whatsAppEnabled ? [(.whatsApp, FeatureStrings.whatsAppDownloads(l10n.language).title)] : []),
+                         selection: $tool)
             .frame(maxWidth: 680)
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
@@ -279,13 +271,19 @@ struct CleanerView: View {
     }
 
     private var whatsAppOptInCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Toggle(whatsAppStrings.title, isOn: $whatsAppEnabled)
-                .font(.nex(size: 12, weight: .medium))
-            Text(whatsAppStrings.hubDescription)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(whatsAppStrings.title)
+                    .font(.nex(size: 12, weight: .semibold))
+                Text(whatsAppStrings.hubDescription)
+                    .font(.nex(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Toggle("", isOn: $whatsAppEnabled)
+                .labelsHidden()
+                .toggleStyle(.nexSwitch)
         }
         .padding(11)
         .frame(maxWidth: 380)
