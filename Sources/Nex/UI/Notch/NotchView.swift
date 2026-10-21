@@ -913,6 +913,7 @@ private struct NotchCalendarModule: View {
 private struct NotchShelfModule: View {
     @EnvironmentObject private var notch: NotchService
     @ObservedObject private var shelf = ShelfService.shared
+    @State private var hovered: UUID?
 
     var body: some View {
         if notch.isDropTargeted {
@@ -949,6 +950,28 @@ private struct NotchShelfModule: View {
                                     .font(.nex(size: 10))
                                     .lineLimit(1)
                                     .frame(width: 72)
+                            }
+                            // Hover shows a remove button; right-click has the rest.
+                            .overlay(alignment: .topTrailing) {
+                                if hovered == item.id {
+                                    Button { withAnimation(AppAppearanceController.shared.motion.spring) { shelf.removeItem(item.id) } } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.nex(size: 16))
+                                            .symbolRenderingMode(.palette)
+                                            .foregroundStyle(.black, .white.opacity(0.9))
+                                    }
+                                    .buttonStyle(.nexPress)
+                                    .help("Remove from the shelf")
+                                    .offset(x: -2, y: -4)
+                                    .transition(.scale.combined(with: .opacity))
+                                }
+                            }
+                            .onHover { inside in
+                                withAnimation(.easeOut(duration: 0.12)) { hovered = inside ? item.id : (hovered == item.id ? nil : hovered) }
+                            }
+                            .contextMenu {
+                                Button("Remove from the shelf") { shelf.removeItem(item.id) }
+                                Button("Clear the shelf") { shelf.clear() }
                             }
                             .onDrag { Self.provider(for: item) }
                         }
