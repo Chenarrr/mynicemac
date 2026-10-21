@@ -20,25 +20,17 @@ enum PipSound: String, CaseIterable, Identifiable {
 
 /// Plays Pip's sounds: chirps made in code, so nothing is recorded and
 /// nothing needs a licence. A file in the sounds folder named after a sound
-/// (hello.wav, poke.m4a…) plays instead. The audio engine sleeps between.
+/// (hello.wav, poke.m4a…) plays instead.
 final class PipVoice {
     static let shared = PipVoice()
 
-    private let engine = AVAudioEngine()
-    private let player = AVAudioPlayerNode()
-    private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+    private let mixer = SoundMixer(label: "com.nex.pip-voice", maxVoices: 1, idleSeconds: 5)
     private var buffers: [PipSound: AVAudioPCMBuffer] = [:]
-    private let queue = DispatchQueue(label: "com.nex.pip-voice", qos: .userInitiated)
-    private var sleepWork: DispatchWorkItem?
+    private let lock = NSLock()
 
     static var folder: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return support.appendingPathComponent("Nex/Pip Sounds", isDirectory: true)
-    }
-
-    private init() {
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: format)
     }
 
     func play(_ sound: PipSound) {
@@ -50,17 +42,11 @@ final class PipVoice {
             file.play()
             return
         }
-        queue.async { [self] in
-            let buffer = buffers[sound] ?? synthesize(sound)
-            buffers[sound] = buffer
-            if !engine.isRunning {
-                do { try engine.start() } catch { return }
-            }
-            engine.mainMixerNode.outputVolume = volume
-            player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-            if !player.isPlaying { player.play() }
-            scheduleSleep()
-        }
+        lock.lock()
+        let buffer = buffers[sound] ?? synthesize(sound)
+        buffers[sound] = buffer
+        lock.unlock()
+        mixer.play(buffer, volume: volume, interrupting: true)
     }
 
     private static func customFile(for sound: PipSound) -> URL? {
@@ -76,6 +62,7 @@ final class PipVoice {
     private func synthesize(_ sound: PipSound) -> AVAudioPCMBuffer {
         let rate = format.sampleRate
         let total = sound.notes.reduce(0) { $0 + $1.seconds }
+        let format = mixer.format
         let frames = AVAudioFrameCount(total * rate)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
         buffer.frameLength = frames
@@ -96,16 +83,5 @@ final class PipVoice {
             }
         }
         return buffer
-    }
-
-    private func scheduleSleep() {
-        sleepWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.player.stop()
-            if self.engine.isRunning { self.engine.stop() }
-        }
-        sleepWork = work
-        queue.asyncAfter(deadline: .now() + 5, execute: work)
     }
 }

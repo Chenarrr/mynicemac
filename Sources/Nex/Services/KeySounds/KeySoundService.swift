@@ -16,27 +16,17 @@ final class KeySoundService: ObservableObject {
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
 
-    private let engine = AVAudioEngine()
-    private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
-    private var players: [AVAudioPlayerNode] = []
-    private var nextPlayer = 0
+    /// Six keys can ring at once; the device is let go 15 s after the last.
+    private let mixer = SoundMixer(label: "com.nex.key-sounds.mixer", maxVoices: 6, idleSeconds: 15)
     private var buffers: [KeySoundGroup: [AVAudioPCMBuffer]] = [:]
     private var builtPack: KeySoundPack?
     private var builtFolder: String?
     private var lastKeyAt = Date.distantPast
-    private var idleTimer: DispatchSourceTimer?
     private let audioQueue = DispatchQueue(label: "com.nex.key-sounds", qos: .userInteractive)
 
     private static let pitches = [0.94, 0.97, 1.0, 1.03, 1.06]
 
-    private init() {
-        for _ in 0..<6 {
-            let player = AVAudioPlayerNode()
-            engine.attach(player)
-            engine.connect(player, to: engine.mainMixerNode, format: format)
-            players.append(player)
-        }
-    }
+    private init() {}
 
     var isEnabled: Bool {
         AppFeature.keySounds.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.keySoundsEnabled)
@@ -53,20 +43,14 @@ final class KeySoundService: ObservableObject {
         lock.unlock()
         if wanted, !running { startTap() }
         if !wanted, running { stopTap() }
-        audioQueue.async { [weak self] in
-            guard let self else { return }
-            self.engine.mainMixerNode.outputVolume = Float(UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVolume))
-            if !wanted { self.sleepEngine() }
-        }
+        mixer.setVolume(Float(UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVolume)))
+        if !wanted { mixer.sleep() }
     }
 
     /// Plays one key now, for the pack picker in Settings.
     func preview(_ group: KeySoundGroup = .key) {
-        audioQueue.async { [weak self] in
-            guard let self else { return }
-            self.engine.mainMixerNode.outputVolume = Float(UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVolume))
-            self.play(group, release: false)
-        }
+        mixer.setVolume(Float(UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVolume)))
+        audioQueue.async { [weak self] in self?.play(group, release: false) }
     }
 
     // MARK: - Tap
@@ -139,44 +123,22 @@ final class KeySoundService: ObservableObject {
         if builtPack != pack || (pack == .custom && builtFolder != folder) {
             builtFolder = folder
             buffers = Dictionary(uniqueKeysWithValues: KeySoundGroup.allCases.map { group in
-                (group, Self.pitches.compactMap { pack.buffer(group, pitch: $0, format: format) })
+                (group, Self.pitches.compactMap { pack.buffer(group, pitch: $0, format: mixer.format) })
             })
             builtPack = pack
         }
         guard let choices = buffers[group], let buffer = choices.randomElement() else { return }
-        if !engine.isRunning {
-            do { try engine.start() } catch { return }
-            scheduleIdleCheck()
-        }
         let now = Date()
         let gap = now.timeIntervalSince(lastKeyAt)
         lastKeyAt = now
-        let player = players[nextPlayer]
-        nextPlayer = (nextPlayer + 1) % players.count
         let variation = defaults.double(forKey: DefaultsKey.keySoundsVariation)
         var volume = release ? 0.35 : 1 - variation * Double.random(in: 0...0.35)
         // A fast run is lighter than a deliberate press, as on a real board.
         if !release, defaults.bool(forKey: DefaultsKey.keySoundsDynamics) {
             volume *= 0.72 + 0.28 * min(1, max(0, (gap - 0.06) / 0.24))
         }
-        player.volume = Float(volume)
-        player.pan = defaults.bool(forKey: DefaultsKey.keySoundsStereo) ? Float(KeySoundGroup.position(of: keyCode) * 0.55) : 0
-        player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        if !player.isPlaying { player.play() }
-    }
-
-    /// The engine holds the audio device open while it runs; a few seconds
-    /// after the last key it lets go, so silence costs nothing.
-    private func scheduleIdleCheck() {
-        idleTimer?.cancel()
-        let timer = DispatchSource.makeTimerSource(queue: audioQueue)
-        timer.schedule(deadline: .now() + 10, repeating: 10, leeway: .seconds(2))
-        timer.setEventHandler { [weak self] in
-            guard let self, Date().timeIntervalSince(self.lastKeyAt) > 15 else { return }
-            self.sleepEngine()
-        }
-        timer.resume()
-        idleTimer = timer
+        let pan = defaults.bool(forKey: DefaultsKey.keySoundsStereo) ? Float(KeySoundGroup.position(of: keyCode) * 0.55) : 0
+        mixer.play(buffer, volume: Float(volume), pan: pan)
     }
 
     // MARK: - Calls
@@ -202,12 +164,5 @@ final class KeySoundService: ObservableObject {
         AudioObjectGetPropertyData(device, &address, 0, nil, &size, &running)
         micBusy = running != 0
         return micBusy
-    }
-
-    private func sleepEngine() {
-        idleTimer?.cancel()
-        idleTimer = nil
-        players.forEach { $0.stop() }
-        if engine.isRunning { engine.stop() }
     }
 }
