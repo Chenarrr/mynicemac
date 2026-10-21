@@ -437,7 +437,7 @@ private struct NotchExpandedView: View {
         let split = (modules.count + 1) / 2
         return HStack(spacing: 0) {
             if pipEnabled {
-                NotchPip(size: 20)
+                NotchPip(size: 18)
                     .padding(.trailing, 4)
             }
             tabStrip(Array(modules.prefix(split)))
