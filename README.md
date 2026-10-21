@@ -1,63 +1,129 @@
 <div align="center">
 
-<img src="assets/logo.png" width="96" alt="Nex">
+<img src="assets/logo.png" width="104" alt="Nex"> <img src="assets/logo-pip.png" width="104" alt="Pip">
 
 # Nex
 
-**A dozen Mac utilities. One menu bar app.**
+**Dozens of Mac utilities. One menu bar app.**
 
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
-![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-native-black)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)](#install)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-black)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-black)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-<img src="assets/notch.gif" width="800" alt="The notch">
+[Install](#install) · [Features](#features) · [Shortcuts](#shortcuts) · [Build](#build-from-source) · [FAQ](#faq) · [Contribute](#contributing)
 
-<img src="assets/pip.gif" width="760" alt="Pip">
-
-**Meet Pip**, the dot from Nex's mark, come alive.
+<img src="assets/notch.gif" width="820" alt="The Nex notch">
 
 </div>
 
+## Why
+
+- **One app instead of six.** Notch, menu bar stats, battery limit, clipboard, window snapping, typing sounds.
+- **Install only what you use.** 69 features, each one on or off, each one yours to tune.
+- **Yours alone.** No account, no telemetry, everything on device.
+
+## Features
+
 <table>
 <tr>
-<td align="center"><img src="assets/edge-rail.png" height="360" alt="Edge Rail"><br><b>Edge Rail</b></td>
-<td align="center"><img src="assets/quick-switch.png" height="360" alt="Quick Switch"><br><b>Quick Switch</b></td>
-<td align="center"><img src="assets/panel.png" height="360" alt="Menu bar panel"><br><b>Menu bar</b></td>
+<td width="50%"><img src="assets/notch-claude-code.png" alt="Claude Code"><br><b>Claude Code</b>: every session live; allow or deny from the notch</td>
+<td width="50%" align="center"><img src="assets/panel.png" height="300" alt="Menu bar panel"><br><b>Menu bar panel</b>: Claude usage, keep awake, system, controls</td>
+</tr>
+<tr>
+<td align="center"><img src="assets/edge-rail.png" height="240" alt="Edge Rail"> <img src="assets/quick-switch.png" height="240" alt="Quick Switch"><br><b>Edge Rail</b>: live rings on the screen edge · <b>Quick Switch</b>: middle click, then a letter</td>
+<td><img src="assets/battery-care.png" alt="Battery Care"><br><b>Battery Care</b>: charge limit, sailing, heat, history</td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="assets/dictation.png" width="480" alt="Dictation"><br><b>Dictation</b>: hold right ⌃, speak, let go</td>
 </tr>
 </table>
 
-<div align="center"><img src="assets/settings.png" width="800" alt="Layout"><br><b>Layout</b>: every surface, one page</div>
+| And | |
+|---|---|
+| 📋 **Clipboard** | history · OCR · pins · paste plain |
+| 🪟 **Windows** | layouts · snapping · Dock previews · switcher |
+| ⌨️ **Input** | key remap · super key · smooth scroll · typing sounds |
+| 🛠 **Tools** | screenshots · recorder · cleaner · uninstaller · Homebrew · passwords · Command Bar |
+| 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
 
-<div align="center"><img src="assets/layout.png" width="760" alt="Rings editor"><br>Drag to arrange. Click for what it does and how it looks.</div>
+Right-click a tab, card or ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
+
+## Pip
+
+<div align="center"><img src="assets/pip.gif" width="760" alt="Pip"></div>
+
+A little electric friend in your notch. It watches your pointer, types along with you, poses for screenshots and
+dances to music.
 
 ## Install
 
-[Download the DMG](../../releases), drag to Applications.
+[Download the DMG](../../releases), open it, drag **Nex** to Applications.
 
-## Build
+Or build it yourself:
 
 ```sh
+git clone https://github.com/Chenarrr/mynicemac.git && cd mynicemac
 ./build.sh --install
 ```
 
-## Inside
-
-| | |
+| Needs | |
 |---|---|
-| 🙂 **Pip** | lives in the notch · reacts to your Mac · loose on the desktop |
-| 🤖 **Claude Code** | every session live · Allow / Deny from the notch |
-| 🎙 **Dictation** | hold right ⌃, speak, let go · on-device |
-| 🧩 **Layout** | what sits where · what a click does · how it looks |
-| 🔲 **Notch** | music with seek · calendar · shelf · focus · weather · moments · swipes |
-| ⭕️ **Edge Rail** | 29 rings · drag to move · right-click actions |
-| ⚡️ **Quick Switch** | middle click or right ⌥, then a letter · pin letters |
-| 🔋 **Battery Care** | charge limit · discharge · heat · 7-day history |
-| 📋 **Clipboard** | history · OCR · quick paste · snippets |
-| 🪟 **Windows** | layouts · snapping · Dock previews · switcher |
-| 🖥 **Displays** | DDC brightness · HiDPI · Night Shift |
-| ⌨️ **Input** | key remap · smooth scroll · stereo typing sounds |
-| 🛠 **Tools** | uninstaller · screenshots · recorder · passwords |
+| Run | macOS 14 or later, Apple silicon or Intel |
+| Build | Xcode 26 (macOS 26 SDK) |
 
-69 features. Install only the ones you want.
+## Shortcuts
 
+| Do | Press |
+|---|---|
+| Open the notch | hover over it, or click |
+| Quick Switch | middle click or right ⌥, then a letter |
+| Dictate | hold right ⌃ |
+| Clipboard history | ⌃⌥⌘V |
+| Option circle | ⌃⌥⌘Space (turn on in Settings) |
+| Command Bar | ⌥Space (turn on in Settings) |
+
+Every shortcut can be changed in Settings.
+
+## Build from source
+
+```sh
+./build.sh --dev       # build and run a developer copy beside your own
+./build.sh --test      # run the tests
+./build.sh --install   # build and replace /Applications/Nex.app
+```
+
+```
+Sources/Nex/
+├── App/        start-up, menu bar, windows
+├── Core/       settings keys, feature list, strings
+├── Services/   what each feature does
+└── UI/         what each feature looks like
+```
+
+## Privacy
+
+- No telemetry, no account, no analytics.
+- Clipboard, notes, dictation and passwords never leave your Mac.
+- Online only for what you turn on: weather, lyrics, update checks, your Claude usage.
+- Permissions are asked when a feature first needs them, never at launch.
+
+## FAQ
+
+**Why does it ask for Accessibility?** Window snapping, key remapping, Quick Switch and typing sounds read keys and
+move windows. Nothing else uses it.
+
+**Will it slow my Mac down?** Idle with default settings: about 2% CPU and 90 MB. Features you leave off do not run.
+
+**Can I turn things off?** Every feature, in Settings › Features.
+
+## Contributing
+
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+[Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+[MIT](LICENSE) © 2026 Chenar.
