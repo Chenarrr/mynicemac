@@ -61,6 +61,13 @@ enum UISnapshot {
                     }
                 }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pip-\(name).png"))
                 // Frames of Pip moving, for the README's GIF: NEX_SNAPSHOT_PIP_FRAMES=1.
+                render(HStack(spacing: 22) {
+                    ForEach(AppIconVariant.allCases) { AppIconTile(variant: $0, size: 128) }
+                }.padding(28), size: nil, dark: dark, to: folder.appendingPathComponent("icons-\(name).png"))
+                for variant in [AppIconVariant.standard, .pip] {
+                    render(AppIconTile(variant: variant, size: 256, docked: true), size: nil, dark: dark,
+                           to: folder.appendingPathComponent("icon-\(variant.rawValue)-\(name).png"))
+                }
                 if dark, ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PIP_FRAMES"] != nil {
                     let frames = folder.appendingPathComponent("pip-frames", isDirectory: true)
                     try? FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)

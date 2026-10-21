@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Dock icon choice: four renditions of the same mark, in the accent.
+/// The Dock icon choice: four renditions of the mark and three of Pip.
 struct AppIconPickerRow: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var appearance = AppAppearanceController.shared
@@ -11,7 +11,7 @@ struct AppIconPickerRow: View {
 
     var body: some View {
         NexSettingsRow(strings.appIconLabel, icon: "app.badge", subtitle: strings.appIconCaption) {
-            HStack(spacing: 10) {
+            FlowLayoutLite(spacing: 10) {
                 ForEach(AppIconVariant.allCases) { option in
                     iconButton(option)
                 }
@@ -48,6 +48,10 @@ struct AppIconPickerRow: View {
         case .light: strings.appIconLight
         case .mono: strings.appIconMono
         case .tinted: strings.appIconTinted
+        // ponytail: English only, like the rest of what this fork adds.
+        case .pip: "Pip"
+        case .pipLight: "Pip Light"
+        case .pipColor: "Pip Color"
         }
     }
 }
