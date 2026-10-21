@@ -144,21 +144,30 @@ struct PipDrawing {
         let s = size
         let motion = self.motion
         var context = context
-        // The body's centre, leaving the top for the antenna and the bottom for the feet.
-        context.translateBy(x: canvas.width / 2, y: canvas.height - s * 0.62 + motion.lift)
-        context.rotate(by: .degrees(motion.tilt))
-        context.scaleBy(x: motion.scaleX, y: motion.scaleY)
+        context.translateBy(x: canvas.width / 2, y: base + pose.lift)
+        context.rotate(by: .degrees(pose.tilt))
+        context.scaleBy(x: pose.scaleX, y: pose.scaleY)
 
-        var shadowed = context
-        shadowed.addFilter(.shadow(color: .black.opacity(0.3), radius: s * 0.06, y: s * 0.03))
+        // Depth comes from gradients only: a blur or shadow filter would
+        // render offscreen every frame and cost many times more.
+        if !bust { drawFeet(pose, in: &context) }
+        // The arms grow out from behind the body, so they read as part of it.
+        if !bust { drawArms(pose, in: &context) }
+        drawAntenna(pose, in: &context)
+        let circle = Path(ellipseIn: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
+        context.fill(circle, with: .color(style.body))
+        drawShading(circle, in: &context)
+        if bust { drawPaws(in: &context) }
+        drawSparks(pose, in: &context)
+        drawTip(pose, in: &context)
 
-        drawFeet(in: &shadowed)
-        drawAntenna(in: &shadowed)
-        shadowed.fill(Path(ellipseIn: CGRect(x: -s / 2, y: -s / 2, width: s, height: s)), with: .color(Self.body))
-        drawTip(in: &context)
-        drawEyes(in: &context)
-        drawMouth(in: &context)
-        if mood == .sleepy { drawSleep(in: &context) }
+        if let previous, previous != mood {
+            var fading = context
+            fading.opacity = 1 - blend
+            drawFace(previous, in: &fading)
+            context.opacity = blend
+        }
+        drawFace(mood, in: &context)
     }
 
     // MARK: Motion
@@ -235,9 +244,134 @@ struct PipDrawing {
         if mood == .listening { radius *= 1 + 0.5 * level }
         if mood == .alert { radius *= 1 + 0.25 * abs(sin(t * 6)) }
         if mood == .working, Int(t * 2) % 2 == 0 { radius *= 0.8 }
-        let tip = self.tip
-        context.fill(Path(ellipseIn: CGRect(x: tip.x - radius, y: tip.y - radius, width: radius * 2, height: radius * 2)),
-                     with: .color(accent))
+        if mood == .charging { radius *= 1.15 + 0.2 * abs(sin(t * 8)) }
+        if mood == .typing { radius *= 1 + 0.12 * abs(sin(t * 22)) }
+        let tip = self.tip(pose)
+        // The charge glows around the tip, more the livelier it is set.
+        if style.electricity > 0 {
+            let halo = radius * (2.4 + 0.4 * Double(style.electricity))
+            // The charge flickers rather than pulsing evenly.
+            let strength = 0.3 + 0.1 * Double(style.electricity) + 0.14 * noise(Int(t * 24), 7)
+            context.fill(Path(ellipseIn: CGRect(x: tip.x - halo, y: tip.y - halo, width: halo * 2, height: halo * 2)),
+                         with: .radialGradient(Gradient(colors: [style.spark.opacity(strength), style.spark.opacity(0)]),
+                                               center: tip, startRadius: radius * 0.6, endRadius: halo))
+        }
+        let ball = Path(ellipseIn: CGRect(x: tip.x - radius, y: tip.y - radius, width: radius * 2, height: radius * 2))
+        context.fill(ball, with: .color(style.spark))
+        context.fill(ball, with: .radialGradient(
+            Gradient(colors: [.white.opacity(0.55), .white.opacity(0)]),
+            center: CGPoint(x: tip.x - radius * 0.35, y: tip.y - radius * 0.35), startRadius: 0, endRadius: radius * 1.1))
+    }
+
+    // MARK: Electricity
+
+    /// Arcs of electricity off the antenna's tip, drawn like the real thing:
+    /// thin jagged paths that fork, a white-hot core inside a coloured glow,
+    /// each one alive for a twelfth of a second and gone. A steady crackle
+    /// while charging, bursts when excited, now and then one when calm.
+    private func drawSparks(_ pose: Pose, in context: inout GraphicsContext) {
+        let s = size
+        let electricity = style.electricity
+        guard electricity > 0, mood != .sleepy else { return }
+        var slots: Int
+        var chance: Double
+        switch mood {
+        case .charging, .snap: (slots, chance) = (4, 0.75)
+        case .happy, .dancing, .alert: (slots, chance) = (3, 0.55)
+        case .dizzy, .annoyed, .typing: (slots, chance) = (2, 0.45)
+        default:
+            // Calm: a short burst every few seconds, rarer when set calm.
+            let every = [0, 9.0, 5.3, 2.4][electricity]
+            (slots, chance) = t.truncatingRemainder(dividingBy: every) < 0.3 ? (2, 0.7) : (0, 0)
+        }
+        chance *= [0, 0.55, 1, 1.25][electricity]
+        if electricity == 3 { slots += 2 }
+        guard slots > 0 else { return }
+        let tip = self.tip(pose)
+        // A new shape 24 times a second; each arc lives two of them.
+        let tick = Int(t * 24)
+        let life = tick / 2
+        let bright = tick % 2 == 0 ? 1.0 : 0.65
+        let reach: CGFloat = electricity == 3 ? 1.25 : 1
+        for slot in 0..<slots where noise(life, slot) < chance {
+            // Mostly upward and outward, never back into the body.
+            let angle = -Double.pi / 2 + (noise(life, slot + 100) - 0.5) * 2.8
+            let direction = CGPoint(x: CGFloat(cos(angle)), y: CGFloat(sin(angle)))
+            let length = s * CGFloat(0.16 + 0.22 * noise(life, slot + 200)) * reach
+            let start = CGPoint(x: tip.x + direction.x * s * 0.08, y: tip.y + direction.y * s * 0.08)
+            let end = CGPoint(x: tip.x + direction.x * length, y: tip.y + direction.y * length)
+            let points = arc(from: start, to: end, seed: life &* 7 &+ slot, roughness: 0.34)
+            strokeArc(points, width: 1, opacity: bright, in: &context)
+            // Now and then the arc forks a third of the way along.
+            if noise(life, slot + 300) < 0.6 {
+                let fork = points[points.count / 3]
+                let turn = angle + (noise(life, slot + 400) < 0.5 ? -0.7 : 0.7)
+                let forkEnd = CGPoint(x: fork.x + CGFloat(cos(turn)) * length * 0.45, y: fork.y + CGFloat(sin(turn)) * length * 0.45)
+                strokeArc(arc(from: fork, to: forkEnd, seed: life &* 13 &+ slot, roughness: 0.3), width: 0.6, opacity: bright * 0.8,
+                          in: &context)
+            }
+        }
+        // Charging, or set wild: once in a while a discharge runs down the stalk.
+        if mood == .charging || electricity == 3, noise(life, 999) < 0.22 {
+            strokeArc(arc(from: tip, to: CGPoint(x: s * 0.06, y: -s * 0.32), seed: life &* 17, roughness: 0.16),
+                      width: 0.7, opacity: bright, in: &context)
+        }
+    }
+
+    /// A glow, the colour and a white-hot core, from widest to thinnest.
+    private func strokeArc(_ points: [CGPoint], width: CGFloat, opacity: Double, in context: inout GraphicsContext) {
+        let s = size
+        var path = Path()
+        path.addLines(points)
+        let round = { (w: CGFloat) in StrokeStyle(lineWidth: s * w * width, lineCap: .round, lineJoin: .round) }
+        context.stroke(path, with: .color(style.spark.opacity(0.22 * opacity)), style: round(0.075))
+        context.stroke(path, with: .color(style.spark.opacity(0.9 * opacity)), style: round(0.028))
+        context.stroke(path, with: .color(.white.opacity(0.95 * opacity)), style: round(0.011))
+    }
+
+    /// A jagged line from one point to another: each middle pushed sideways
+    /// by a random amount that halves with every split, as a real arc wanders.
+    private func arc(from a: CGPoint, to b: CGPoint, seed: Int, roughness: CGFloat) -> [CGPoint] {
+        var points = [a, b]
+        var spread = hypot(b.x - a.x, b.y - a.y) * roughness
+        for level in 0..<4 {
+            var next = [points[0]]
+            for index in 1..<points.count {
+                let p = points[index - 1], q = points[index]
+                let dx = q.x - p.x, dy = q.y - p.y
+                let length = max(0.001, hypot(dx, dy))
+                let offset = CGFloat(noise(seed &+ level &* 31, index) - 0.5) * 2 * spread
+                next.append(CGPoint(x: (p.x + q.x) / 2 - dy / length * offset, y: (p.y + q.y) / 2 + dx / length * offset))
+                next.append(q)
+            }
+            points = next
+            spread *= 0.5
+        }
+        return points
+    }
+
+    /// A repeatable random number in 0..<1 for two integers, so a frame
+    /// drawn twice looks the same.
+    private func noise(_ a: Int, _ b: Int) -> Double {
+        var x = UInt64(bitPattern: Int64(a &* 73_856_093 ^ b &* 19_349_663))
+        x ^= x >> 33
+        x &*= 0xFF51_AFD7_ED55_8CCD
+        x ^= x >> 33
+        x &*= 0xC4CE_B9FE_1A85_EC53
+        x ^= x >> 33
+        return Double(x % 10_000) / 10_000
+    }
+
+    /// A lightning bolt on the belly while charging.
+    private func drawBolt(in context: inout GraphicsContext) {
+        let s = size
+        var bolt = Path()
+        let points: [CGPoint] = [(0.03, 0.27), (-0.04, 0.37), (0.0, 0.37), (-0.03, 0.46), (0.05, 0.34), (0.01, 0.34), (0.04, 0.27)]
+            .map { CGPoint(x: s * $0.0, y: s * $0.1) }
+        bolt.addLines(points)
+        bolt.closeSubpath()
+        let flicker = 0.75 + 0.25 * abs(sin(t * 10))
+        context.fill(bolt, with: .color(style.spark.opacity(flicker)))
     }
 
     // MARK: Feet
