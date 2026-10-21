@@ -55,20 +55,12 @@ struct KillProcessView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Form {
-                Section {
-                    Toggle(strings.groupToggle, isOn: groupBinding)
-                    Text(strings.groupCaption)
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Section {
-                    Toggle(strings.commandBarToggle, isOn: $commandBarEnabled)
-                    Text(strings.commandBarCaption)
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+            NexSettingsGroup {
+                NexToggleRow(title: strings.groupToggle, icon: "square.stack.3d.down.right",
+                             subtitle: strings.groupCaption, isOn: groupBinding)
+                NexToggleRow(title: strings.commandBarToggle, icon: "command",
+                             subtitle: strings.commandBarCaption, isOn: $commandBarEnabled)
             }
-            .formStyle(.grouped)
-            .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 16) {
                 Spacer()
