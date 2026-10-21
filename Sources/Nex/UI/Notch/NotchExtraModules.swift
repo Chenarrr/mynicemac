@@ -171,6 +171,10 @@ struct NotchAppsModule: View {
 
     var body: some View {
         NotchCard {
+            if apps.isEmpty {
+                NexEmptyState(symbol: "square.grid.2x2", message: "The apps you use most show up here")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
             HStack(spacing: 6) {
                 ForEach(apps, id: \.url) { app in
                     Button {

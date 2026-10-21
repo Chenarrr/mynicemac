@@ -964,9 +964,7 @@ private struct NotchClipboardModule: View {
         let entries = Array(history.entries.prefix(12))
         if entries.isEmpty {
             NotchCard {
-                Text("Copied items show up here")
-                    .font(.nex(size: 12))
-                    .foregroundStyle(.white.opacity(0.55))
+                NexEmptyState(symbol: "doc.on.clipboard", message: "Copied items show up here, ready to paste or drag")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else {
