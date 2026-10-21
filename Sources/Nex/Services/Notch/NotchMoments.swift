@@ -148,10 +148,14 @@ final class NotchMoments: NSObject {
               text: (now ? "Charging" : "On battery") + percent, duration: 3)
     }
 
-    @objc private func deviceConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+    /// IOBluetooth calls this on a thread of its own; the notch's windows may
+    /// only be touched on the main thread, so the moment is handed over there.
+    @objc nonisolated private func deviceConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         let name = device.name ?? "Device"
         let symbol = name.localizedCaseInsensitiveContains("airpods") ? "airpodspro" : "dot.radiowaves.left.and.right"
-        flash(.devices, symbol: symbol, text: name, duration: 3)
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { NotchMoments.shared.flash(.devices, symbol: symbol, text: name, duration: 3) }
+        }
     }
 
     private func checkEvents() {
