@@ -765,15 +765,16 @@ struct PipAnchorReader: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) { anchor.view = nsView }
 }
 
-/// Pip for the app icon: all of it, standing at rest with its hands by its
-/// sides, antenna up like the mark's slash.
+/// Pip for the app icon: all of it, charged up and happy, arms out and
+/// antenna up like the mark's slash, two arcs forking off its tip. The
+/// moment is picked for that: one pair of arcs, no discharge down the stalk.
 struct PipIconFace: View {
     let tile: CGFloat
     let style: PipStyle
 
     var body: some View {
         Canvas { context, canvas in
-            PipDrawing(size: tile * 0.52, mood: .idle, t: 1.0, look: CGPoint(x: 0.25, y: -0.15), style: style)
+            PipDrawing(size: tile * 0.5, mood: .charging, t: 2.001, style: style)
                 .draw(in: &context, canvas: canvas)
         }
         .frame(width: tile, height: tile)

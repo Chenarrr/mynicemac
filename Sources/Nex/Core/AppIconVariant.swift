@@ -87,6 +87,7 @@ struct AppIconTile: View {
     var animated = false
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.pipColor) private var pipHex = PipStyle.defaultBody
+    @AppStorage(DefaultsKey.pipSparkColor) private var sparkHex = ""
 
     var body: some View {
         let palette = variant.palette(accent: appearance.accentNSColor)
@@ -105,10 +106,12 @@ struct AppIconTile: View {
                     }
                 }
             if variant.isPip {
-                // Pip in its own colour on the coloured tile; white elsewhere.
+                // Pip in its own colour on the coloured tile; white elsewhere,
+                // its sparks in the colour picked for them.
                 PipIconFace(tile: tile, style: PipStyle.make(
                     body: variant == .pipColor ? pipHex : PipStyle.defaultBody,
-                    spark: "", electricity: 2, accent: variant == .pipColor ? .white : appearance.accent))
+                    spark: variant == .pipColor ? "" : sparkHex, electricity: 1,
+                    accent: variant == .pipColor ? .white : appearance.accent))
                     .shadow(color: .black.opacity(variant == .pipLight ? 0.3 : 0.4), radius: tile * 0.05, y: tile * 0.02)
                     .clipShape(shape)
             } else {
