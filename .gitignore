@@ -18,6 +18,9 @@ AGENTS.md
 CLAUDE.md
 E2E/
 docs/
+# Claude Code's local state, and the Linux kit that lives in its own repo later
+.claude/
+linux/
 
 # macOS noise
 .DS_Store
