@@ -321,7 +321,8 @@ final class RingStore: ObservableObject {
             let parts = Calendar.current.dateComponents([.hour, .minute], from: now)
             let fraction = (Double((parts.hour ?? 0) % 12) + Double(parts.minute ?? 0) / 60) / 12
             return RingReading(fraction: fraction, headline: now.formatted(.dateTime.weekday(.wide).day().month(.wide)),
-                               short: now.formatted(.dateTime.hour().minute()),
+                               // No AM or PM: it has to fit a wing of the closed notch.
+                               short: now.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()),
                                rows: [.init(label: "Time", value: now.formatted(.dateTime.hour().minute().second()))])
         case .date:
             let calendar = Calendar.current
