@@ -26,6 +26,7 @@ enum UISnapshot {
                 }
                 render(ClaudePopoverView(), size: nil, dark: dark, to: folder.appendingPathComponent("claude-\(name).png"))
                 for module in NotchModule.allCases {
+                    if module == .agents { AgentBridge.shared.loadSnapshotPreview() }
                     NotchService.shared.loadSnapshotPreview(module: module, expanded: true)
                     render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
                            dark: true, to: folder.appendingPathComponent("notch-\(module.rawValue)-\(name).png"))

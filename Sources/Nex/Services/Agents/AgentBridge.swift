@@ -22,6 +22,14 @@ final class AgentBridge: ObservableObject {
         var state: State
         var activity: String
         var updated: Date
+        /// The last few tools it ran, oldest first; the last one is still
+        /// running while the session works.
+        var steps: [Step] = []
+
+        struct Step: Equatable {
+            var tool: String
+            var done: Bool
+        }
     }
 
     struct Approval: Identifiable {
@@ -215,9 +223,16 @@ final class AgentBridge: ObservableObject {
             upsert(id, project: project) { $0.state = .idle; $0.activity = "Ready" }
         case "UserPromptSubmit":
             let prompt = (event["prompt"] as? String ?? "").prefix(80)
-            upsert(id, project: project) { $0.state = .working; $0.activity = String(prompt) }
+            upsert(id, project: project) { $0.state = .working; $0.activity = String(prompt); $0.steps = [] }
         case "PreToolUse":
-            upsert(id, project: project) { $0.state = .working; $0.activity = AgentHookSupport.summary(tool: tool, input: input) }
+            upsert(id, project: project) {
+                $0.state = .working
+                $0.activity = AgentHookSupport.summary(tool: tool, input: input)
+                // An MCP tool's own name, not its server's prefix.
+                let name = tool.components(separatedBy: "__").last ?? tool
+                $0.steps = Array(($0.steps.map { AgentBridge.Session.Step(tool: $0.tool, done: true) }
+                    + [AgentBridge.Session.Step(tool: name, done: false)]).suffix(6))
+            }
         case "PermissionRequest":
             let approval = Approval(session: id, project: project, tool: tool,
                                     summary: AgentHookSupport.summary(tool: tool, input: input),
@@ -238,7 +253,11 @@ final class AgentBridge: ObservableObject {
             }
         case "Stop":
             guard event["stop_hook_active"] as? Bool != true else { break }
-            upsert(id, project: project) { $0.state = .done; $0.activity = "Finished" }
+            upsert(id, project: project) {
+                $0.state = .done
+                $0.activity = "Finished"
+                $0.steps = $0.steps.map { AgentBridge.Session.Step(tool: $0.tool, done: true) }
+            }
             if UserDefaults.standard.object(forKey: DefaultsKey.notchMomentAgents) as? Bool ?? true {
                 PipBrain.shared.react(.happy, for: 2.5, sound: .happy)
                 NotchService.shared.flash(NotchHUD(kind: .note(symbol: "checkmark.circle.fill", warn: false),
@@ -279,6 +298,25 @@ final class AgentBridge: ObservableObject {
     }
 
     var working: Int { sessions.filter { $0.state == .working }.count }
+
+    /// Three sessions and a waiting request, for `--snapshot` renders only.
+    func loadSnapshotPreview() {
+        let now = Date()
+        typealias Step = Session.Step
+        sessions = [
+            Session(id: "a", project: "nex", state: .needsYou, activity: "./build.sh --dev", updated: now.addingTimeInterval(-40),
+                    steps: [Step(tool: "Read", done: true), Step(tool: "Edit", done: true), Step(tool: "Bash", done: false)]),
+            Session(id: "b", project: "website", state: .working, activity: "Edit Hero.tsx", updated: now.addingTimeInterval(-6),
+                    steps: [Step(tool: "Grep", done: true), Step(tool: "Edit", done: false)]),
+            Session(id: "c", project: "api", state: .done, activity: "Finished", updated: now.addingTimeInterval(-600),
+                    steps: [Step(tool: "Read", done: true), Step(tool: "Bash", done: true)]),
+        ]
+        approvals = [Approval(session: "a", project: "nex", tool: "Bash", summary: "./build.sh --dev",
+                              detail: "./build.sh --dev && open \"build/stage/Nex (Developer).app\"",
+                              suggestions: [["type": "addRules", "behavior": "allow",
+                                             "rules": [["toolName": "Bash", "ruleContent": "./build.sh --dev"]]]],
+                              respond: { _ in })]
+    }
 
     // MARK: - HTTP
 
