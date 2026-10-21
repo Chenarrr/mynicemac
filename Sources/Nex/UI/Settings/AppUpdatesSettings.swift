@@ -25,14 +25,9 @@ struct AppUpdatesSettings: View {
 
             NexSettingsGroup(text.frequencyLabel) {
                 NexSettingsRow(text.frequencyLabel, icon: "clock.arrow.circlepath") {
-                    Picker("", selection: frequencyBinding) {
-                        Text(text.frequencyOff).tag(AppUpdatesSupport.CheckFrequency.off)
-                        Text(text.frequencyDaily).tag(AppUpdatesSupport.CheckFrequency.daily)
-                        Text(text.frequencyWeekly).tag(AppUpdatesSupport.CheckFrequency.weekly)
-                    }
-                        .labelsHidden()
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: [(AppUpdatesSupport.CheckFrequency.off, text.frequencyOff),
+                                           (.daily, text.frequencyDaily), (.weekly, text.frequencyWeekly)],
+                                 selection: frequencyBinding)
                 }
                 if let next = updates.nextCheck {
                     NexSettingsNote(String(format: text.nextCheckFormat, nextCheckText(next)))

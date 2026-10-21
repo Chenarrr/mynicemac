@@ -51,12 +51,7 @@ struct QuickSwitchSettings: View {
             }
             NexSettingsGroup("Look") {
                 NexSettingsRow("Layout", icon: "square.grid.2x2") {
-                    Picker("", selection: $layoutRaw) {
-                        ForEach(QuickSwitchLayout.allCases) { Text($0.title).tag($0.rawValue) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 220)
+                    NexSegmented(options: QuickSwitchLayout.allCases.map { ($0.rawValue, $0.title) }, selection: $layoutRaw)
                 }
             }
             NexSettingsGroup("Behavior") {

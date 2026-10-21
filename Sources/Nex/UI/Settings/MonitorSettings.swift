@@ -53,12 +53,7 @@ struct MonitorSettings: View {
                 MenuBarMetricsPreview()
                     .padding(.vertical, 4)
                 NexSettingsRow(appearanceStrings.label, icon: "app", subtitle: appearanceStrings.caption) {
-                    Picker("", selection: $metricAppearance) {
-                        Text(appearanceStrings.values).tag("values")
-                        Text(appearanceStrings.bars).tag("bars")
-                    }
-                        .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: [("values", appearanceStrings.values), ("bars", appearanceStrings.bars)], selection: $metricAppearance)
                 }
                 if appearance == .bars {
                     MenuBarUsageBarSettings(strings: appearanceStrings)
@@ -66,12 +61,7 @@ struct MonitorSettings: View {
                     NexToggleRow(title: l10n.s.monitorCombineTemperatures, icon: "thermometer.medium", subtitle: l10n.s.monitorCombineTemperaturesCaption, isOn: $combineTemperatures)
                 }
                 NexSettingsRow(l10n.s.menuBarSpacingLabel, icon: "filemenu.and.selection") {
-                    Picker("", selection: $metricSpacing) {
-                        Text(l10n.s.menuBarSpacingStandard).tag("standard")
-                        Text(l10n.s.menuBarSpacingCompact).tag("compact")
-                    }
-                        .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: [("standard", l10n.s.menuBarSpacingStandard), ("compact", l10n.s.menuBarSpacingCompact)], selection: $metricSpacing)
                 }
                 NexSettingsRow(brandIconStrings.menuBarIconLabel, icon: "filemenu.and.selection") {
                     Picker("", selection: $menuBarIconStyle) {
@@ -108,21 +98,11 @@ struct MonitorSettings: View {
                         .frame(width: 200)
                 }
                 NexSettingsRow(l10n.s.temperatures, icon: "thermometer.medium") {
-                    Picker("", selection: $temperatureUnit) {
-                        Text("°C").tag(TemperatureUnit.celsius.rawValue)
-                        Text("°F").tag(TemperatureUnit.fahrenheit.rawValue)
-                    }
-                        .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: [(TemperatureUnit.celsius.rawValue, "°C"), (TemperatureUnit.fahrenheit.rawValue, "°F")], selection: $temperatureUnit)
                 }
                 if AppFeature.monitorMemory.isAvailable {
                     NexSettingsRow(l10n.s.monitorMemoryMetricLabel, icon: "memorychip") {
-                        Picker("", selection: $memoryMetric) {
-                            Text(l10n.s.memoryMetricUsed).tag("used")
-                            Text(l10n.s.memoryMetricApp).tag("app")
-                        }
-                            .labelsHidden()
-                        .pickerStyle(.segmented)
+                        NexSegmented(options: [("used", l10n.s.memoryMetricUsed), ("app", l10n.s.memoryMetricApp)], selection: $memoryMetric)
                     }
                 }
             }

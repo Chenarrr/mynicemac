@@ -115,12 +115,7 @@ struct HomebrewSettings: View {
             }
 
             HStack(spacing: 8) {
-                Picker("", selection: $installedFilter) {
-                    Text("\(l10n.s.homebrewAll) \(homebrew.installed.count)").tag(HomebrewInstalledFilter.all)
-                    Text("\(l10n.s.homebrewCasks) \(installedCaskCount)").tag(HomebrewInstalledFilter.cask)
-                    Text("\(l10n.s.homebrewFormulas) \(installedFormulaCount)").tag(HomebrewInstalledFilter.formula)
-                }
-                .pickerStyle(.segmented)
+                NexSegmented(options: [(HomebrewInstalledFilter.all, "\(l10n.s.homebrewAll) \(homebrew.installed.count)"), (HomebrewInstalledFilter.cask, "\(l10n.s.homebrewCasks) \(installedCaskCount)"), (HomebrewInstalledFilter.formula, "\(l10n.s.homebrewFormulas) \(installedFormulaCount)")], selection: $installedFilter)
                 .frame(width: 300)
                 outdatedSummary
             }

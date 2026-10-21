@@ -40,11 +40,7 @@ struct FeatureHubSettings: View {
     private var content: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.features), subtitle: SettingsPageSubtitles.pageSubtitle(.features)) {
             NexSettingsGroup {
-                Picker("", selection: $tab) {
-                    Text(hub.tabFeatures).tag(Tab.features)
-                    Text(hub.tabPermissions).tag(Tab.permissions)
-                }
-                .pickerStyle(.segmented)
+                NexSegmented(options: [(Tab.features, hub.tabFeatures), (Tab.permissions, hub.tabPermissions)], selection: $tab)
                 .labelsHidden()
                 NexSettingsNote(tab == .features ? hub.intro : hub.permissionsIntro)
                 if tab == .features {

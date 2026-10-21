@@ -1471,14 +1471,7 @@ struct SwitcherSettings: View {
             if AppFeature.switcher.isAvailable || AppFeature.dockPreview.isAvailable {
                 NexSettingsGroup {
                     NexSettingsRow(l10n.s.previewSizeLabel, icon: "eye") {
-                        Picker("", selection: $previewSize) {
-                            Text(l10n.s.previewSizeSmall).tag("small")
-                            Text(l10n.s.previewSizeNormal).tag("normal")
-                            Text(l10n.s.previewSizeLarge).tag("large")
-                            Text(l10n.s.previewSizeXLarge).tag("xlarge")
-                        }
-                            .labelsHidden()
-                        .pickerStyle(.segmented)
+                        NexSegmented(options: [("small", l10n.s.previewSizeSmall), ("normal", l10n.s.previewSizeNormal), ("large", l10n.s.previewSizeLarge), ("xlarge", l10n.s.previewSizeXLarge)], selection: $previewSize)
                         .onChange(of: previewSize) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }

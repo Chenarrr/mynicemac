@@ -77,12 +77,7 @@ struct RadialMenuSettings: View {
                     .disabled(!enabled)
                 }
                 NexSettingsRow(text.positionLabel, icon: "scope") {
-                    Picker("", selection: $atPointer) {
-                        Text(text.positionPointer).tag(true)
-                        Text(text.positionCenter).tag(false)
-                    }
-                        .labelsHidden()
-                    .pickerStyle(.segmented)
+                    NexSegmented(options: [(true, text.positionPointer), (false, text.positionCenter)], selection: $atPointer)
                 }
                 Button(text.tryButton) {
                     RadialMenuService.shared.presentPreview(for: selectedProfile)

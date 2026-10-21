@@ -506,12 +506,7 @@ private struct CommandBarLinkEditor: View {
             Text(text.linksTitle)
                 .font(.nex(size: 15, weight: .semibold))
 
-            Picker("", selection: $draft.kind) {
-                Text(text.linkKindLink).tag(CommandBarLink.Kind.link)
-                Text(text.linkKindPlace).tag(CommandBarLink.Kind.place)
-                Text(text.linkKindScript).tag(CommandBarLink.Kind.script)
-            }
-            .pickerStyle(.segmented)
+            NexSegmented(options: [(CommandBarLink.Kind.link, text.linkKindLink), (CommandBarLink.Kind.place, text.linkKindPlace), (CommandBarLink.Kind.script, text.linkKindScript)], selection: $draft.kind)
             .labelsHidden()
 
             VStack(alignment: .leading, spacing: 5) {
