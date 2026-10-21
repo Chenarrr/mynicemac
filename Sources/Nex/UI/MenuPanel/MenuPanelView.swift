@@ -425,9 +425,6 @@ struct MenuPanelView: View {
         .frame(height: Self.pinnedRingsHeight)
         .background(NexInk(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous), elevation: .flat))
         .environment(\.colorScheme, .dark)
-        .onAppear { RingStore.shared.setClient("panel", gauges: Set(panelRings)) }
-        .onDisappear { RingStore.shared.setClient("panel", gauges: []) }
-        .onChange(of: panelRingsRaw) { _, _ in RingStore.shared.setClient("panel", gauges: Set(panelRings)) }
     }
 
     private var navigationActiveFill: Color {

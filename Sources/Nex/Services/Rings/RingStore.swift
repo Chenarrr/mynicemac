@@ -78,6 +78,12 @@ final class RingStore: ObservableObject {
         update()
     }
 
+    /// Forgets every surface whose name starts with this, for a window that
+    /// closes without its views ever disappearing (Settings, the panel).
+    func dropClients(prefix: String) {
+        for name in clients.keys where name.hasPrefix(prefix) { setClient(name, gauges: []) }
+    }
+
     private func start() {
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }

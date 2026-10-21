@@ -1101,6 +1101,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         if !popoverIsSwitchingAnchor {
             UpdateService.shared.checkIfStale()
         }
+        // The rings pinned over the tabs read only while the panel is open.
+        RingStore.shared.setClient("panel", gauges: Set(RingGauge.parse(
+            UserDefaults.standard.string(forKey: DefaultsKey.panelRingItems), fallback: "")))
     }
 
     func popoverShouldClose(_ popover: NSPopover) -> Bool {
@@ -1113,6 +1116,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
         if !popoverIsSwitchingAnchor {
             SystemMonitor.shared.setMenuPanelNeeds(.none)
+            // The panel's views stay alive while it is closed, so they never
+            // say they are gone; its rings stop here.
+            RingStore.shared.setClient("panel", gauges: [])
         }
         if !popoverIsSwitchingAnchor {
             MenuPanelFocus.shared.clearMetricFocus()
@@ -1856,6 +1862,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         if window === settingsWindow {
+            // The window is kept for next time, so its ring previews never
+            // disappear on their own; their readings stop with it.
+            RingStore.shared.dropClients(prefix: "settings.")
             // Covers size changes that end without a live resize (zoom).
             saveSettingsWindowSize(window)
             if settingsKeepsAppRegular {
@@ -1865,6 +1874,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             return
         }
         if window === onboardingWindow {
+            RingStore.shared.dropClients(prefix: "onboarding")
             onboardingWindow = nil
             // First run has no close action; it reaches here after completion.
             // A system relaunch while granting access must not mark the flow
