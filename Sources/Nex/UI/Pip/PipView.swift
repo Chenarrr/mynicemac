@@ -74,11 +74,12 @@ struct PipStyle {
     }
 }
 
-/// Pip, Nex's own little friend, drawn from the mark "/.": a round dot of
-/// a body with the slash for an antenna and the accent dot at its tip. Dot
-/// eyes, a small mouth and two feet. It breathes, blinks, its eyes follow
-/// the pointer and its antenna sways; each mood changes the face, the
-/// antenna and how it moves.
+/// Pip, Nex's own little friend: a small electric creature drawn from the
+/// mark "/.", a round dot of a body with the slash for an antenna and the
+/// accent dot at its charged tip. Dot eyes, a mouth, stubby arms and feet.
+/// It breathes, blinks, glances around, follows the pointer, waves, and
+/// crackles with sparks when it is excited or charging. A new mood eases in
+/// rather than snapping.
 ///
 /// Everything is drawn in one Canvas from the clock, so a frame costs a few
 /// paths, and nothing runs while Pip is off screen or Reduce Motion is on.
@@ -92,16 +93,18 @@ struct PipView: View {
     var frozenAt: TimeInterval?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var anchor = PipAnchor()
     @AppStorage(DefaultsKey.pipColor) private var bodyHex = PipStyle.defaultBody
     @AppStorage(DefaultsKey.pipSparkColor) private var sparkHex = ""
     @AppStorage(DefaultsKey.pipElectricity) private var electricity = 2
     @AppStorage(DefaultsKey.pipFollowsPointer) private var followsPointer = true
+    @State private var anchor = PipAnchor()
+    @State private var previous: PipMood?
+    @State private var changedAt: TimeInterval = 0
 
     var body: some View {
         Group {
             if let frozenAt {
-                face(t: frozenAt, look: .zero)
+                face(t: frozenAt, look: .zero, near: 0, style: style)
             } else {
                 // Quick moods get every frame; calm ones half, which looks the
                 // same and costs half.
@@ -119,9 +122,13 @@ struct PipView: View {
         .accessibilityLabel("Pip, \(mood.rawValue)")
     }
 
-    private func face(t: TimeInterval, look: CGPoint) -> some View {
-        Canvas { context, canvas in
-            PipDrawing(size: size, mood: mood, level: level, t: t, look: look, accent: Theme.accent)
+    private func face(t: TimeInterval, look: CGPoint, near: CGFloat, style: PipStyle) -> some View {
+        // A new mood eases in over 0.4 s.
+        let x = reduceMotion || frozenAt != nil ? 1 : min(1, max(0, (t - changedAt) / 0.4))
+        let blend = x * x * (3 - 2 * x)
+        return Canvas { context, canvas in
+            PipDrawing(size: size, mood: mood, previous: blend < 1 ? previous : nil, blend: blend, level: level,
+                       t: t, look: look, near: near, style: style)
                 .draw(in: &context, canvas: canvas)
         }
     }
@@ -176,7 +183,14 @@ struct PipDrawing {
 
     // MARK: Motion
 
-    private struct Motion { var lift: CGFloat = 0; var tilt: Double = 0; var scaleX: CGFloat = 1; var scaleY: CGFloat = 1 }
+    private var pose: Pose {
+        var pose = previous.map { posture($0).mixed(into: posture(mood), blend) } ?? posture(mood)
+        // The whole body turns a little toward the pointer, the antenna more.
+        let turn = Double(look.x) * pose.follow
+        pose.tilt += turn * 4
+        pose.lean = pose.lean * (1 - 0.4 * Double(near)) + turn * 8
+        return pose
+    }
 
     private var motion: Motion {
         let s = size
@@ -481,7 +495,9 @@ struct PipDrawing {
         return max(closed(0), double ? closed(0.24) : 0)
     }
 
-    private var gaze: CGPoint {
+    /// Where the eyes look: the pointer, eased in and out of a glance
+    /// somewhere else every few seconds, or what the mood is busy with.
+    private func gaze(_ mood: PipMood) -> CGPoint {
         let s = size
         switch mood {
         case .working: return CGPoint(x: sin(t * 1.6) * s * 0.07, y: 0)
@@ -491,13 +507,13 @@ struct PipDrawing {
         }
     }
 
-    private func drawEyes(in context: inout GraphicsContext) {
+    private func drawEyes(_ mood: PipMood, gaze: CGPoint, in context: inout GraphicsContext) {
         let s = size
-        let gaze = self.gaze
+        let ink = style.ink
         let line = StrokeStyle(lineWidth: s * 0.055, lineCap: .round)
         for side in [-1.0, 1.0] {
-            let x = CGFloat(side) * s * 0.18 + gaze.x
-            let y = s * 0.02 + gaze.y
+            let x = CGFloat(side) * s * 0.17 + gaze.x
+            let y = s * 0.04 + gaze.y
             switch mood {
             case .happy, .dancing:
                 var arc = Path()
@@ -524,10 +540,12 @@ struct PipDrawing {
                 var eye = Path()
                 eye.addArc(center: CGPoint(x: x, y: y), radius: r, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
                 eye.closeSubpath()
-                context.fill(eye, with: .color(Self.ink))
+                context.fill(eye, with: .color(ink))
             default:
-                let r = s * (mood == .alert ? 0.08 : 0.065)
-                let height = r * 2 * max(0.12, 1 - blink)
+                // Big round eyes, a touch taller than wide; wider still when
+                // the pointer comes close, as if curious.
+                let r = s * (mood == .alert ? 0.09 : 0.078) * (1 + 0.18 * near)
+                let height = r * 2.2 * max(0.1, 1 - blink)
                 let rect = CGRect(x: x - r, y: y - height / 2, width: r * 2, height: height)
                 context.fill(Path(ellipseIn: rect), with: .color(Self.ink))
                 if blink < 0.5 {
@@ -543,10 +561,11 @@ struct PipDrawing {
         }
     }
 
-    private func drawMouth(in context: inout GraphicsContext) {
+    private func drawMouth(_ mood: PipMood, gaze: CGPoint, in context: inout GraphicsContext) {
         let s = size
-        let y = s * 0.2 + gaze.y * 0.5
-        let x = gaze.x * 0.5
+        let ink = style.ink
+        let y = s * 0.2 + gaze.y * 0.6
+        let x = gaze.x * 0.6
         let line = StrokeStyle(lineWidth: s * 0.045, lineCap: .round, lineJoin: .round)
         var mouth = Path()
         switch mood {
@@ -555,7 +574,7 @@ struct PipDrawing {
             mouth.move(to: CGPoint(x: x - s * 0.09, y: y - s * 0.02))
             mouth.addQuadCurve(to: CGPoint(x: x + s * 0.09, y: y - s * 0.02), control: CGPoint(x: x, y: y + s * 0.13))
             mouth.closeSubpath()
-            context.fill(mouth, with: .color(Self.ink))
+            context.fill(mouth, with: .color(ink))
             return
         case .alert, .listening:
             let r = s * (mood == .alert ? 0.045 : 0.03 + 0.03 * level)
@@ -576,12 +595,23 @@ struct PipDrawing {
             mouth.move(to: CGPoint(x: x - s * 0.05, y: y))
             mouth.addLine(to: CGPoint(x: x + s * 0.05, y: y))
         case .idle:
-            mouth.move(to: CGPoint(x: x - s * 0.05, y: y - s * 0.01))
-            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.05, y: y - s * 0.01), control: CGPoint(x: x, y: y + s * 0.05))
+            // A soft smile that opens a little when the pointer comes close.
+            let open = s * (0.065 + 0.035 * near)
+            mouth.move(to: CGPoint(x: x - s * 0.065, y: y - s * 0.015))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.065, y: y - s * 0.015), control: CGPoint(x: x, y: y + open))
         }
-        context.stroke(mouth, with: .color(Self.ink), style: line)
+        context.stroke(mouth, with: .color(ink), style: line)
     }
 
+        return pointer
+    }
+
+    private func drawFace(_ mood: PipMood, in context: inout GraphicsContext) {
+        let gaze = self.gaze(mood)
+        drawEyes(mood, gaze: gaze, in: &context)
+        drawMouth(mood, gaze: gaze, in: &context)
+        if mood == .charging { drawBolt(in: &context) }
+        if mood == .sleepy { drawSleep(in: &context) }
     private func drawSleep(in context: inout GraphicsContext) {
         let s = size
         let rise = CGFloat((t * 0.5).truncatingRemainder(dividingBy: 1))
@@ -592,19 +622,29 @@ struct PipDrawing {
 }
 
 /// Where Pip is on screen, so its eyes can find the pointer. Read straight
-/// from the hosting view each frame; nothing is stored in SwiftUI state.
+/// from the hosting view each frame and eased, so the eyes glide after the
+/// pointer instead of jumping; nothing is stored in SwiftUI state.
 final class PipAnchor {
     weak var view: NSView?
 
-    func look() -> CGPoint {
-        guard let view, let window = view.window else { return .zero }
+    func look(t: TimeInterval, size: CGFloat) -> (direction: CGPoint, near: CGFloat) {
+        guard let view, let window = view.window else { return (.zero, 0) }
         let frame = window.convertToScreen(view.convert(view.bounds, to: nil))
         let mouse = NSEvent.mouseLocation
-        let dx = mouse.x - frame.midX, dy = frame.midY - mouse.y
+        // The body's centre sits low in the frame, under the antenna.
+        let dx = mouse.x - frame.midX, dy = (frame.minY + size * 0.62) - mouse.y
         let length = max(1, hypot(dx, dy))
         // Full turn of the eyes once the pointer is 300 points away.
         let reach = min(1, length / 300)
-        return CGPoint(x: dx / length * reach, y: dy / length * reach)
+        let target = CGPoint(x: dx / length * reach, y: dy / length * reach)
+        let targetNear = min(1, max(0, (size * 2.2 - length) / (size * 1.4)))
+        // About a tenth of a second to catch up, whatever the frame rate.
+        let step = lastT == 0 ? 1 : CGFloat(1 - exp(-min(0.25, max(0, t - lastT)) * 11))
+        lastT = t
+        direction.x += (target.x - direction.x) * step
+        direction.y += (target.y - direction.y) * step
+        near += (targetNear - near) * step
+        return (direction, near)
     }
 }
 
@@ -632,3 +672,22 @@ struct PipIconFace: View {
         .frame(width: tile, height: tile)
     }
 }
+        case .typing:
+            // Concentrating, the tip of the tongue out of a small smile.
+            mouth.move(to: CGPoint(x: x - s * 0.05, y: y - s * 0.005))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.05, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.045))
+            let r = s * 0.026
+            context.fill(Path(ellipseIn: CGRect(x: x + s * 0.008, y: y + s * 0.005, width: r * 1.6, height: r * 1.5)),
+                         with: .color(Color(red: 1, green: 0.5, blue: 0.58)))
+            context.stroke(mouth, with: .color(ink), style: line)
+            return
+        case .charging:
+            mouth.move(to: CGPoint(x: x - s * 0.06, y: y - s * 0.01))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.06, y: y - s * 0.01), control: CGPoint(x: x, y: y + s * 0.06))
+        case .working:
+            // Busy, but content.
+            mouth.move(to: CGPoint(x: x - s * 0.045, y: y - s * 0.005))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.045, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.04))
+    private var direction = CGPoint.zero
+    private var near: CGFloat = 0
+    private var lastT: TimeInterval = 0
