@@ -9,7 +9,11 @@ final class PipDesktop {
     static let shared = PipDesktop()
 
     private var panel: NSPanel?
-    private static let side: CGFloat = 132
+    static var scale: CGFloat {
+        CGFloat(min(1.5, max(0.6, UserDefaults.standard.object(forKey: DefaultsKey.pipDesktopSize) as? Double ?? 1)))
+    }
+
+    private static var side: CGFloat { 132 * scale }
 
     var isOn: Bool {
         AppFeature.notch.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.pipOnDesktop)
@@ -17,6 +21,8 @@ final class PipDesktop {
     }
 
     func syncWithPreferences() {
+        // A new size rebuilds the window around it.
+        if let panel, abs(panel.frame.width - Self.side) > 1 { hide() }
         isOn ? show() : hide()
     }
 
@@ -44,7 +50,11 @@ final class PipDesktop {
             panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
             panel.hidesOnDeactivate = false
             panel.isReleasedWhenClosed = false
-            panel.contentView = NotchHostingView(rootView: AnyView(PipDesktopView()))
+            let host = NotchHostingView(rootView: AnyView(PipDesktopView()))
+            // The panel's size is fixed; without this every frame of Pip
+            // would also run an Auto Layout pass over the window.
+            host.sizingOptions = []
+            panel.contentView = host
             self.panel = panel
         }
         panel?.orderFrontRegardless()
@@ -94,8 +104,8 @@ private struct PipDesktopView: View {
     @State private var dragging = false
 
     var body: some View {
-        PipView(size: 76, mood: dragging ? .alert : brain.mood)
-            .frame(width: 132, height: 132)
+        PipView(size: 76 * PipDesktop.scale, mood: dragging ? .alert : brain.mood)
+            .frame(width: 132 * PipDesktop.scale, height: 132 * PipDesktop.scale)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 3)
                 .onChanged { _ in
@@ -111,7 +121,7 @@ private struct PipDesktopView: View {
             .contextMenu {
                 Button("Back to the notch") { PipDesktop.shared.sendHome() }
                 Button("Pip settings…") {
-                    SettingsRouter.shared.page = .notch
+                    SettingsRouter.shared.page = .pip
                     (NSApp.delegate as? AppDelegate)?.openSettingsWindow()
                 }
             }
