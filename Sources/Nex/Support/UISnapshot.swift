@@ -49,9 +49,9 @@ enum UISnapshot {
                        to: folder.appendingPathComponent("settings-battery-\(name).png"))
                 render(AccentTinted { QuickSwitchSettings() }, size: NSSize(width: 760, height: 900), dark: dark,
                        to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
-                render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
                 render(AccentTinted { PipSettings() }, size: NSSize(width: 760, height: 1900), dark: dark,
                        to: folder.appendingPathComponent("settings-pip-\(name).png"))
+                render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
                        to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
                 render(HStack(spacing: 18) {
                     ForEach(PipMood.allCases) { mood in
@@ -61,7 +61,6 @@ enum UISnapshot {
                         }
                     }
                 }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pip-\(name).png"))
-                // Frames of Pip moving, for the README's GIF: NEX_SNAPSHOT_PIP_FRAMES=1.
                 render(HStack(spacing: 22) {
                     ForEach(AppIconVariant.allCases) { AppIconTile(variant: $0, size: 128) }
                 }.padding(28), size: nil, dark: dark, to: folder.appendingPathComponent("icons-\(name).png"))
@@ -69,12 +68,13 @@ enum UISnapshot {
                     render(AppIconTile(variant: variant, size: 256, docked: true), size: nil, dark: dark,
                            to: folder.appendingPathComponent("icon-\(variant.rawValue)-\(name).png"))
                 }
+                // Frames of Pip moving, for the README's GIF: NEX_SNAPSHOT_PIP_FRAMES=1.
                 if dark, ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PIP_FRAMES"] != nil {
                     let frames = folder.appendingPathComponent("pip-frames", isDirectory: true)
                     try? FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)
                     for index in 0..<60 {
                         render(HStack(spacing: 26) {
-                            ForEach([PipMood.idle, .happy, .dancing, .alert, .sleepy, .dizzy]) { mood in
+                            ForEach([PipMood.idle, .happy, .typing, .dancing, .charging, .snap, .sleepy]) { mood in
                                 PipView(size: 64, mood: mood, frozenAt: 100 + Double(index) / 20)
                             }
                         }.padding(28), size: nil, dark: true,
