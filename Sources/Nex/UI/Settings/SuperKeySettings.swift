@@ -86,10 +86,9 @@ struct SuperKeySettings: View {
                         Text(text.soloEscape).tag(SuperKeySoloAction.escape)
                         Text(text.soloMissionControl).tag(SuperKeySoloAction.missionControl)
                     }
-                        .labelsHidden()
-                        .frame(width: 200)
+                    // A menu: hidden labels would also hide every radio button's name.
                     .labelsHidden()
-                    .pickerStyle(.radioGroup)
+                    .frame(width: 200)
                 }
             }
             .disabled(!enabled)
