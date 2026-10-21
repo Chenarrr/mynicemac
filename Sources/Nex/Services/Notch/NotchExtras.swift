@@ -42,6 +42,13 @@ final class NotchWeather: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     var usesFahrenheit: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.notchWeatherFahrenheit) }
 
+    /// A made-up sky for `--snapshot` renders, so they never show where this Mac is.
+    func loadSnapshotPreview() {
+        reading = Reading(temperature: 21, high: 24, low: 14, code: 2, wind: 9, humidity: 48, place: "Cupertino", isDay: true)
+        status = nil
+        lastFetch = Date()
+    }
+
     func refreshIfStale() {
         guard !fetching, Date().timeIntervalSince(lastFetch) > 20 * 60 || reading == nil else { return }
         refresh()

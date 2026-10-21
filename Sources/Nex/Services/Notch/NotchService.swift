@@ -679,7 +679,8 @@ final class NotchService: ObservableObject {
                                          safeAreaTop: 32,
                                          leftArea: CGRect(x: 0, y: 950, width: 660, height: 32),
                                          rightArea: CGRect(x: 852, y: 950, width: 660, height: 32))
-        nowPlaying = RadialNowPlayingSnapshot(title: "How to Get Cracked at Programming", artist: "The Coding Gopher",
+        NotchWeather.shared.loadSnapshotPreview()
+        nowPlaying = RadialNowPlayingSnapshot(title: "Late Night Drive", artist: "Nex Radio",
                                               album: nil, artworkData: nil, appBundleIdentifier: nil, appPID: nil)
         isPlaying = true
         activeModule = module
