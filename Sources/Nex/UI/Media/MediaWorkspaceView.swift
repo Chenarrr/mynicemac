@@ -205,13 +205,7 @@ struct MediaWorkspaceView: View {
     }
 
     private var toolPicker: some View {
-        Picker("", selection: selectedToolBinding) {
-            ForEach(MediaTool.allCases) { tool in
-                Text(title(for: tool)).tag(tool)
-            }
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        NexSegmented(options: MediaTool.allCases.map { ($0, title(for: $0)) }, selection: selectedToolBinding)
     }
 
     private var content: some View {
@@ -750,13 +744,7 @@ struct MediaWorkspaceView: View {
                     stepperInt(l10n.s.mediaWidth, value: $imageResizeWidth, range: 1...20_000, step: 64, suffix: "px")
                     stepperInt(imageText.height, value: $imageResizeHeight, range: 1...20_000, step: 64, suffix: "px")
                 }
-                Picker("", selection: $imageExactResizeModeRaw) {
-                    Text(imageText.exactStretch).tag(MediaImageExactResizeMode.stretch.rawValue)
-                    Text(imageText.exactFit).tag(MediaImageExactResizeMode.fit.rawValue)
-                    Text(imageText.exactFill).tag(MediaImageExactResizeMode.fill.rawValue)
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
+                NexSegmented(options: [(MediaImageExactResizeMode.stretch.rawValue, imageText.exactStretch), (MediaImageExactResizeMode.fit.rawValue, imageText.exactFit), (MediaImageExactResizeMode.fill.rawValue, imageText.exactFill)], selection: $imageExactResizeModeRaw)
             }
         }
     }
