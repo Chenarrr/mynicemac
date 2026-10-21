@@ -156,14 +156,12 @@ struct PipDrawing {
     /// 1 when the pointer is right by Pip.
     var near: CGFloat = 0
     let style: PipStyle
-    /// Head and shoulders only, rising from the bottom edge: the app icon.
-    var bust = false
 
     func draw(in context: inout GraphicsContext, canvas: CGSize) {
         let s = size
         let pose = self.pose
-        let base = canvas.height - s * (bust ? 0.42 : 0.62)
-        if !bust { drawGround(in: &context, at: CGPoint(x: canvas.width / 2, y: base), lift: pose.lift) }
+        let base = canvas.height - s * 0.62
+        drawGround(in: &context, at: CGPoint(x: canvas.width / 2, y: base), lift: pose.lift)
 
         var context = context
         context.translateBy(x: canvas.width / 2, y: base + pose.lift)
@@ -172,22 +170,13 @@ struct PipDrawing {
 
         // Depth comes from gradients only: a blur or shadow filter would
         // render offscreen every frame and cost many times more.
-        if !bust { drawFeet(pose, in: &context) }
+        drawFeet(pose, in: &context)
         // The arms grow out from behind the body, so they read as part of it.
-        if bust {
-            // The icon: one hand up in a wave, the other hidden behind.
-            var wave = pose
-            wave.right = 145
-            wave.left = 0
-            drawArms(wave, in: &context)
-        } else {
-            drawArms(pose, in: &context)
-        }
+        drawArms(pose, in: &context)
         drawAntenna(pose, in: &context)
         let circle = Path(ellipseIn: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
         context.fill(circle, with: .color(style.body))
         drawShading(circle, in: &context)
-        if bust { drawPaws(in: &context) }
         drawSparks(pose, in: &context)
         drawTip(pose, in: &context)
 
@@ -544,18 +533,6 @@ struct PipDrawing {
         }
     }
 
-    /// The icon's other hand, resting on the tile's bottom edge in front,
-    /// as if Pip were peeking over it.
-    private func drawPaws(in context: inout GraphicsContext) {
-        let s = size
-        let rect = CGRect(x: -s * 0.4, y: s * 0.17, width: s * 0.28, height: s * 0.2)
-        let paw = Path(ellipseIn: rect)
-        context.stroke(paw, with: .color(.black.opacity(style.dark ? 0.4 : 0.12)), lineWidth: s * 0.02)
-        context.fill(paw, with: .color(style.body))
-        context.fill(paw, with: .linearGradient(Gradient(colors: [.white.opacity(style.dark ? 0.1 : 0.7), .black.opacity(0.03)]),
-                                                startPoint: CGPoint(x: 0, y: rect.minY), endPoint: CGPoint(x: 0, y: rect.maxY)))
-    }
-
     private func drawFeet(_ pose: Pose, in context: inout GraphicsContext) {
         let s = size
         for (side, lift) in [(-1.0, pose.leftFoot), (1.0, pose.rightFoot)] {
@@ -788,15 +765,15 @@ struct PipAnchorReader: NSViewRepresentable {
     func updateNSView(_ nsView: NSView, context: Context) { anchor.view = nsView }
 }
 
-/// Pip's face for the app icon: head and shoulders rising from the bottom
-/// of the tile, antenna up like the mark's slash.
+/// Pip for the app icon: all of it, standing at rest with its hands by its
+/// sides, antenna up like the mark's slash.
 struct PipIconFace: View {
     let tile: CGFloat
     let style: PipStyle
 
     var body: some View {
         Canvas { context, canvas in
-            PipDrawing(size: tile * 0.64, mood: .idle, t: 1.0, look: CGPoint(x: 0.25, y: -0.15), style: style, bust: true)
+            PipDrawing(size: tile * 0.52, mood: .idle, t: 1.0, look: CGPoint(x: 0.25, y: -0.15), style: style)
                 .draw(in: &context, canvas: canvas)
         }
         .frame(width: tile, height: tile)
