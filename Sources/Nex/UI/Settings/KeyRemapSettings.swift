@@ -33,19 +33,11 @@ struct KeyRemapSettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.keyRemap), subtitle: SettingsPageSubtitles.pageSubtitle(.keyRemap)) {
             NexSettingsGroup {
-                HStack(spacing: 10) {
-                    BrandMark(width: 22, tint: .primary)
-                    Text(strings.pageTitle)
-                        .font(.nex(size: 15, weight: .semibold))
-                    Spacer()
-                    NexToggleRow(title: "", icon: "slider.horizontal.3", isOn: $enabled)
-                        .labelsHidden()
-                        .toggleStyle(.nexSwitch)
-                        .onChange(of: enabled) { _, _ in
-                            KeyRemapService.shared.syncWithPreferences()
-                        }
-                }
-                caption(strings.enableCaption)
+                NexToggleRow(title: strings.pageTitle, icon: "keyboard.badge.ellipsis",
+                             subtitle: strings.enableCaption, isOn: $enabled)
+                    .onChange(of: enabled) { _, _ in
+                        KeyRemapService.shared.syncWithPreferences()
+                    }
                 if service.actionsWaiting {
                     NexSettingsNote(actionStrings.needsAccessibility, color: .orange)
                 }

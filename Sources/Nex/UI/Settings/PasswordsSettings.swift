@@ -25,16 +25,9 @@ struct PasswordsSettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.passwords), subtitle: SettingsPageSubtitles.pageSubtitle(.passwords)) {
             NexSettingsGroup {
-                HStack(spacing: 10) {
-                    BrandMark(width: 22, tint: .primary)
-                    Text(strings.pageTitle).font(.nex(size: 15, weight: .semibold))
-                    Spacer()
-                    NexToggleRow(title: "", icon: "slider.horizontal.3", isOn: $enabled)
-                        .labelsHidden()
-                        .toggleStyle(.nexSwitch)
-                        .onChange(of: enabled) { _, _ in service.syncWithPreferences() }
-                }
-                caption(strings.enableCaption)
+                NexToggleRow(title: strings.pageTitle, icon: "key.fill",
+                             subtitle: strings.enableCaption, isOn: $enabled)
+                    .onChange(of: enabled) { _, _ in service.syncWithPreferences() }
             }
             if enabled {
                 sourceSection
