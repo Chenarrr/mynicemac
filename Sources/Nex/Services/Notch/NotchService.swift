@@ -494,6 +494,18 @@ final class NotchService: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + min(1.5, max(0.05, delay)), execute: work)
     }
 
+    /// Takes a page out of the notch, from a tab's right-click menu. The
+    /// last page stays.
+    func hide(_ module: NotchModule) {
+        guard modules.count > 1 else { return }
+        let defaults = UserDefaults.standard
+        var hidden = NotchModuleOrder.hidden(defaults.string(forKey: DefaultsKey.notchHiddenModules))
+        hidden.insert(module)
+        defaults.set(NotchModuleOrder.encode(NotchModuleOrder.standard.filter(hidden.contains)), forKey: DefaultsKey.notchHiddenModules)
+        objectWillChange.send()
+        if activeModule == module, let first = modules.first { select(first) }
+    }
+
     func select(_ module: NotchModule) {
         withAnimation(AppAppearanceController.shared.motion.spring) { activeModule = module }
         updateMonitorNeeds()

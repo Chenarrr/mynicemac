@@ -165,6 +165,12 @@ enum RingGauge: String, CaseIterable, Identifiable {
     static func serialize(_ gauges: [RingGauge]) -> String {
         gauges.map(\.rawValue).joined(separator: ",")
     }
+
+    /// Takes one ring out of a saved list, for Remove in a right-click menu.
+    static func remove(_ gauge: RingGauge, from key: String, fallback: String) {
+        let defaults = UserDefaults.standard
+        defaults.set(serialize(parse(defaults.string(forKey: key), fallback: fallback).filter { $0 != gauge }), forKey: key)
+    }
 }
 
 /// How rings are coloured: plain white (the default), all in the accent, or

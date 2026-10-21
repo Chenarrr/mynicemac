@@ -163,6 +163,10 @@ struct EdgeRailMenu: View {
             EmptyView()
         }
         Divider()
+        Button("Remove \(gauge.title) from the rail") {
+            RingGauge.remove(gauge, from: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
+            EdgeRailService.shared.syncWithPreferences()
+        }
         Button("Arrange rings…") {
             SettingsRouter.shared.page = .layout
             UserDefaults.standard.set(LayoutSettings.Surface.rail.rawValue, forKey: "layoutSettingsSurface")

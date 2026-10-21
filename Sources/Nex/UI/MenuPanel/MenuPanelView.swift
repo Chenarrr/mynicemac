@@ -420,6 +420,13 @@ struct MenuPanelView: View {
                     .contentShape(Rectangle())
                     .onTapGesture { RingStore.shared.activate(gauge) }
                     .help(gauge.title)
+                    .contextMenu {
+                        Button("Remove \(gauge.title) from the panel") {
+                            withAnimation(appearance.motion.spring) {
+                                RingGauge.remove(gauge, from: DefaultsKey.panelRingItems, fallback: "")
+                            }
+                        }
+                    }
             }
         }
         .frame(height: Self.pinnedRingsHeight)

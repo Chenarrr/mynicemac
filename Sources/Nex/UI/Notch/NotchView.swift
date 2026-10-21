@@ -506,6 +506,10 @@ private struct NotchExpandedView: View {
                     }
                     .buttonStyle(.nexPress)
                     .help(module.title)
+                    .contextMenu {
+                        Button("Hide \(module.title) from the notch") { notch.hide(module) }
+                            .disabled(notch.modules.count <= 1)
+                    }
                 }
             }
         }
@@ -594,17 +598,26 @@ private struct NotchHomeModule: View {
     @AppStorage(DefaultsKey.notchHomeCards) private var cardsRaw = NotchHomeCard.encode(NotchHomeCard.standard)
 
     var body: some View {
+        let cards = NotchHomeCard.decode(cardsRaw)
         HStack(spacing: 10) {
-            ForEach(NotchHomeCard.decode(cardsRaw)) { card in
-                switch card {
-                case .media: NotchMediaModule(large: false).frame(minWidth: 230)
-                case .week: NotchWeekCard()
-                case .weather: NotchWeatherModule(compact: true)
-                case .focus: NotchFocusMini()
-                case .day: NotchDayCard()
-                case .todos: NotchTodosMini()
-                case .battery: NotchBatteryCard()
-                case .rings: NotchRingsCard()
+            ForEach(cards) { card in
+                Group {
+                    switch card {
+                    case .media: NotchMediaModule(large: false).frame(minWidth: 230)
+                    case .week: NotchWeekCard()
+                    case .weather: NotchWeatherModule(compact: true)
+                    case .focus: NotchFocusMini()
+                    case .day: NotchDayCard()
+                    case .todos: NotchTodosMini()
+                    case .battery: NotchBatteryCard()
+                    case .rings: NotchRingsCard()
+                    }
+                }
+                .contextMenu {
+                    Button("Remove \(card.title) from Home") {
+                        cardsRaw = NotchHomeCard.encode(cards.filter { $0 != card })
+                    }
+                    .disabled(cards.count <= 1)
                 }
             }
         }
@@ -632,6 +645,11 @@ private struct NotchRingsCard: View {
                                 if inside { hovered = gauge } else if hovered == gauge { hovered = nil }
                             }
                             .onTapGesture { store.activate(gauge) }
+                            .contextMenu {
+                                Button("Remove \(gauge.title) from the notch") {
+                                    RingGauge.remove(gauge, from: DefaultsKey.notchRingItems, fallback: RingGauge.notchDefault)
+                                }
+                            }
                     }
                 }
                 Text(caption)
