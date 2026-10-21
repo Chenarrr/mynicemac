@@ -102,6 +102,7 @@ struct PipView: View {
     @State private var changedAt: TimeInterval = 0
 
     var body: some View {
+        let style = PipStyle.make(body: bodyHex, spark: sparkHex, electricity: electricity, accent: Theme.accent)
         Group {
             if let frozenAt {
                 face(t: frozenAt, look: .zero, near: 0, style: style)
@@ -116,8 +117,15 @@ struct PipView: View {
                 }
             }
         }
-        .frame(width: size * 1.45, height: size * 1.7)
+        // Drawn on a larger canvas than the space Pip takes, so the glow and
+        // the sparks are never cut off by the frame.
+        .frame(width: size * 2, height: size * 2.1)
+        .frame(width: size * 1.45, height: size * 1.7, alignment: .bottom)
         .background(PipAnchorReader(anchor: anchor))
+        .onChange(of: mood) { old, _ in
+            previous = old
+            changedAt = Date.timeIntervalSinceReferenceDate
+        }
         .accessibilityElement()
         .accessibilityLabel("Pip, \(mood.rawValue)")
     }
@@ -138,7 +146,10 @@ struct PipView: View {
 struct PipDrawing {
     let size: CGFloat
     let mood: PipMood
-    let level: Double
+    /// The mood easing out, and how far the new one has come in.
+    var previous: PipMood?
+    var blend: Double = 1
+    var level: Double = 0
     let t: TimeInterval
     /// Where the pointer is, as a direction of length 0...1.
     var look: CGPoint = .zero
@@ -181,7 +192,31 @@ struct PipDrawing {
         drawFace(mood, in: &context)
     }
 
-    // MARK: Motion
+    // MARK: Pose, blended between the old mood and the new
+
+    private struct Pose {
+        var lift: CGFloat = 0
+        var tilt = 0.0
+        var scaleX: CGFloat = 1
+        var scaleY: CGFloat = 1
+        /// The antenna's lean in degrees from upright, rightwards.
+        var lean = 22.0
+        /// Degrees from hanging straight down; more is further out and up.
+        var left = 26.0
+        var right = 26.0
+        var leftFoot: CGFloat = 0
+        var rightFoot: CGFloat = 0
+        var follow = 1.0
+
+        func mixed(into other: Pose, _ f: Double) -> Pose {
+            func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * f }
+            func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * CGFloat(f) }
+            return Pose(lift: mix(lift, other.lift), tilt: mix(tilt, other.tilt), scaleX: mix(scaleX, other.scaleX),
+                        scaleY: mix(scaleY, other.scaleY), lean: mix(lean, other.lean), left: mix(left, other.left),
+                        right: mix(right, other.right), leftFoot: mix(leftFoot, other.leftFoot),
+                        rightFoot: mix(rightFoot, other.rightFoot), follow: mix(follow, other.follow))
+        }
+    }
 
     private var pose: Pose {
         var pose = previous.map { posture($0).mixed(into: posture(mood), blend) } ?? posture(mood)
@@ -192,34 +227,86 @@ struct PipDrawing {
         return pose
     }
 
-    private var motion: Motion {
+    private func posture(_ mood: PipMood) -> Pose {
         let s = size
         var p = Pose()
         p.follow = mood.follows
         let breathe = sin(t * 2 * .pi / (mood == .sleepy ? 4.5 : 3))
-        m.scaleY = 1 + 0.03 * breathe
-        m.scaleX = 1 - 0.015 * breathe
+        p.scaleY = 1 + 0.03 * breathe
+        p.scaleX = 1 - 0.015 * breathe
+        p.lean = 22 + sin(t * 1.4) * 5
+        p.left = 34 + sin(t * 1.4 - 1) * 4
+        p.right = 34 + sin(t * 1.4 + 1) * 4
         switch mood {
         case .happy:
-            // Little hops, squashing as it lands.
+            // Little hops, squashing as it lands, one arm waving.
             let hop = abs(sin(t * .pi * 2.2))
-            m.lift = -hop * s * 0.16
-            m.scaleY *= 0.93 + 0.07 * hop
-            m.scaleX *= 1.05 - 0.05 * hop
+            p.lift = -hop * s * 0.16
+            p.scaleY *= 0.93 + 0.07 * hop
+            p.scaleX *= 1.05 - 0.05 * hop
+            p.lean = 20 + sin(t * .pi * 4.4) * 14
+            p.right = 135 + sin(t * 14) * 28
+            p.left = 40
         case .dancing:
-            m.lift = -abs(sin(t * .pi * 2)) * s * 0.07
-            m.tilt = sin(t * .pi * 2) * 8
+            p.lift = -abs(sin(t * .pi * 2)) * s * 0.07
+            p.tilt = sin(t * .pi * 2) * 8
+            p.lean = 22 + sin(t * .pi * 2) * 18
+            p.left = 85 + sin(t * .pi * 2 - .pi / 2) * 50
+            p.right = 85 + sin(t * .pi * 2 + .pi / 2) * 50
+            p.leftFoot = max(0, CGFloat(sin(t * .pi * 4))) * s * 0.06
+            p.rightFoot = max(0, CGFloat(sin(t * .pi * 4 + .pi))) * s * 0.06
         case .dizzy:
-            m.tilt = sin(t * 7) * 12
+            p.tilt = sin(t * 7) * 12
+            p.lean = sin(t * 5) * 40
+            p.left = 70 + sin(t * 8 - 1.7) * 55
+            p.right = 70 + sin(t * 8 + 1.7) * 55
         case .alert:
-            m.lift = -abs(sin(t * .pi * 3)) * s * 0.05
+            p.lift = -abs(sin(t * .pi * 3)) * s * 0.05
+            p.lean = 8 + sin(t * 9) * 3
+            p.left = 125 + sin(t * 9) * 6
+            p.right = 125 + sin(t * 9 + 0.5) * 6
         case .listening:
             let pulse = 1 + 0.06 * level
-            m.scaleX *= pulse
-            m.scaleY *= pulse
+            p.scaleX *= pulse
+            p.scaleY *= pulse
+            p.lean = 14 + level * 10
+            p.right = 150
+            p.left = 28
         case .annoyed:
-            m.lift = sin(t * 40) * s * 0.012
-        case .idle, .sleepy, .working:
+            p.lift = sin(t * 40) * s * 0.012
+            p.left = 28
+            p.right = 28
+        case .charging:
+            // A fine buzz, the current running through it.
+            p.lift = sin(t * 55) * s * 0.008
+            p.scaleX *= 1 + 0.02 * abs(sin(t * 3))
+            p.lean = 4 + sin(t * 30) * 2
+            p.left = 70 + sin(t * 24 - 1) * 5
+            p.right = 70 + sin(t * 24 + 1) * 5
+        case .sleepy:
+            p.lean = 58 + sin(t * 0.9) * 3
+            p.left = 24
+            p.right = 24
+        case .working:
+            p.lean = 22 + sin(t * 2.6) * 8
+            p.left = 55 + sin(t * 16) * 12
+            p.right = 55 + sin(t * 16 + .pi) * 12
+        case .typing:
+            // Quick taps, hands taking turns, a small nod with each.
+            p.lift = -abs(sin(t * 22)) * s * 0.012
+            p.tilt = -2
+            p.lean = 18 + sin(t * 22) * 4
+            p.left = 60 + max(0, sin(t * 22)) * 20
+            p.right = 60 + max(0, sin(t * 22 + .pi)) * 20
+        case .snap:
+            // Both arms up for the camera, a pop and a crackle.
+            let pop = abs(sin(t * 9))
+            p.scaleX *= 1 + 0.04 * pop
+            p.scaleY *= 1 + 0.04 * pop
+            p.lean = 10 + sin(t * 12) * 10
+            p.left = 150 + sin(t * 10) * 8
+            p.right = 150 + sin(t * 10 + 1) * 8
+        case .idle:
             break
         }
         return p
@@ -273,34 +360,25 @@ struct PipDrawing {
 
     /// Where the antenna's tip is: leaning right like the mark's slash,
     /// swaying with Pip's mood.
-    private var tip: CGPoint {
+    private func tip(_ pose: Pose) -> CGPoint {
         let s = size
-        var lean = 22.0 + sin(t * 1.4) * 5
-        switch mood {
-        case .sleepy: lean = 58 + sin(t * 0.9) * 3
-        case .alert: lean = 8 + sin(t * 9) * 3
-        case .happy: lean = 20 + sin(t * .pi * 4.4) * 14
-        case .dancing: lean = 22 + sin(t * .pi * 2) * 18
-        case .dizzy: lean = sin(t * 5) * 40
-        case .listening: lean = 14 + level * 10
-        case .working: lean = 22 + sin(t * 2.6) * 8
-        default: break
-        }
-        let angle = (lean - 90) * .pi / 180
+        let angle = (pose.lean - 90) * .pi / 180
         let base = CGPoint(x: s * 0.06, y: -s * 0.44)
         let length = s * 0.42
         return CGPoint(x: base.x + CGFloat(cos(angle)) * length, y: base.y + CGFloat(sin(angle)) * length)
     }
 
-    private func drawAntenna(in context: inout GraphicsContext) {
+    private func drawAntenna(_ pose: Pose, in context: inout GraphicsContext) {
         let s = size
+        let tip = self.tip(pose)
         var stalk = Path()
         stalk.move(to: CGPoint(x: s * 0.06, y: -s * 0.3))
-        stalk.addLine(to: tip)
-        context.stroke(stalk, with: .color(Self.body), style: StrokeStyle(lineWidth: s * 0.11, lineCap: .round))
+        // A slight bend, so it sways like a stalk and not a stick.
+        stalk.addQuadCurve(to: tip, control: CGPoint(x: s * 0.06 + (tip.x - s * 0.06) * 0.35, y: (tip.y - s * 0.3) * 0.55))
+        context.stroke(stalk, with: .color(style.body), style: StrokeStyle(lineWidth: s * 0.11, lineCap: .round))
     }
 
-    private func drawTip(in context: inout GraphicsContext) {
+    private func drawTip(_ pose: Pose, in context: inout GraphicsContext) {
         let s = size
         var radius = s * 0.1
         if mood == .listening { radius *= 1 + 0.5 * level }
@@ -436,7 +514,7 @@ struct PipDrawing {
         context.fill(bolt, with: .color(style.spark.opacity(flicker)))
     }
 
-    // MARK: Feet
+    // MARK: Arms and feet
 
     private func drawArms(_ pose: Pose, in context: inout GraphicsContext) {
         let s = size
@@ -475,7 +553,8 @@ struct PipDrawing {
         let s = size
         for (side, lift) in [(-1.0, pose.leftFoot), (1.0, pose.rightFoot)] {
             let rect = CGRect(x: CGFloat(side) * s * 0.2 - s * 0.12, y: s * 0.38 - lift, width: s * 0.24, height: s * 0.15)
-            context.fill(Path(ellipseIn: rect), with: .color(Self.body))
+            context.fill(Path(ellipseIn: rect), with: .color(style.body))
+            context.fill(Path(ellipseIn: rect), with: .color(.black.opacity(style.dark ? 0.2 : 0.08)))
         }
     }
 
@@ -499,12 +578,35 @@ struct PipDrawing {
     /// somewhere else every few seconds, or what the mood is busy with.
     private func gaze(_ mood: PipMood) -> CGPoint {
         let s = size
+        let follow = CGFloat(mood.follows)
+        var pointer = CGPoint(x: look.x * s * 0.1 * follow, y: look.y * s * 0.075 * follow)
         switch mood {
-        case .working: return CGPoint(x: sin(t * 1.6) * s * 0.07, y: 0)
-        case .listening: return CGPoint(x: 0, y: -s * 0.05)
-        case .dizzy, .sleepy, .happy, .dancing: return .zero
-        default: return CGPoint(x: look.x * s * 0.08, y: look.y * s * 0.06)
+        case .working: pointer = CGPoint(x: pointer.x * 0.5 + CGFloat(sin(t * 0.9)) * s * 0.035, y: s * 0.02)
+        case .typing: pointer = CGPoint(x: pointer.x + CGFloat(sin(t * 3)) * s * 0.04, y: s * 0.025)
+        case .listening: pointer.y = -s * 0.05
+        case .charging: pointer.y = -s * 0.06
+        case .idle, .alert, .annoyed:
+            let period = 4.7
+            let cycle = floor(t / period)
+            let phase = t - cycle * period
+            if phase < 0.9 {
+                let seed = Int(cycle) &* 2_654_435_761
+                let angle = Double(seed & 0xFFFF) / 65_535 * 2 * .pi
+                let weight = CGFloat(sin(phase / 0.9 * .pi))
+                let glance = CGPoint(x: CGFloat(cos(angle)) * s * 0.08, y: CGFloat(sin(angle)) * s * 0.05)
+                pointer = CGPoint(x: pointer.x + (glance.x - pointer.x) * weight, y: pointer.y + (glance.y - pointer.y) * weight)
+            }
+        default: break
         }
+        return pointer
+    }
+
+    private func drawFace(_ mood: PipMood, in context: inout GraphicsContext) {
+        let gaze = self.gaze(mood)
+        drawEyes(mood, gaze: gaze, in: &context)
+        drawMouth(mood, gaze: gaze, in: &context)
+        if mood == .charging { drawBolt(in: &context) }
+        if mood == .sleepy { drawSleep(in: &context) }
     }
 
     private func drawEyes(_ mood: PipMood, gaze: CGPoint, in context: inout GraphicsContext) {
@@ -515,16 +617,24 @@ struct PipDrawing {
             let x = CGFloat(side) * s * 0.17 + gaze.x
             let y = s * 0.04 + gaze.y
             switch mood {
-            case .happy, .dancing:
+            case .happy, .dancing, .charging:
                 var arc = Path()
                 arc.move(to: CGPoint(x: x - s * 0.07, y: y + s * 0.02))
                 arc.addQuadCurve(to: CGPoint(x: x + s * 0.07, y: y + s * 0.02), control: CGPoint(x: x, y: y - s * 0.08))
-                context.stroke(arc, with: .color(Self.ink), style: line)
+                context.stroke(arc, with: .color(ink), style: line)
+            case .snap:
+                // Squeezed shut for the flash: > <
+                var squint = Path()
+                let w = s * 0.065
+                squint.move(to: CGPoint(x: x - w * CGFloat(side), y: y - w))
+                squint.addLine(to: CGPoint(x: x + w * CGFloat(side), y: y))
+                squint.addLine(to: CGPoint(x: x - w * CGFloat(side), y: y + w))
+                context.stroke(squint, with: .color(ink), style: StrokeStyle(lineWidth: s * 0.05, lineCap: .round, lineJoin: .round))
             case .sleepy:
                 var lid = Path()
                 lid.move(to: CGPoint(x: x - s * 0.07, y: y))
                 lid.addLine(to: CGPoint(x: x + s * 0.07, y: y))
-                context.stroke(lid, with: .color(Self.ink), style: line)
+                context.stroke(lid, with: .color(ink), style: line)
             case .dizzy:
                 var spiral = Path()
                 for step in 0...28 {
@@ -533,7 +643,7 @@ struct PipDrawing {
                     let point = CGPoint(x: x + r * CGFloat(cos(a)), y: y + r * CGFloat(sin(a)))
                     step == 0 ? spiral.move(to: point) : spiral.addLine(to: point)
                 }
-                context.stroke(spiral, with: .color(Self.ink), style: StrokeStyle(lineWidth: s * 0.035, lineCap: .round))
+                context.stroke(spiral, with: .color(ink), style: StrokeStyle(lineWidth: s * 0.035, lineCap: .round))
             case .annoyed:
                 // Half lids: a dot cut flat across the top.
                 let r = s * 0.065
@@ -547,7 +657,7 @@ struct PipDrawing {
                 let r = s * (mood == .alert ? 0.09 : 0.078) * (1 + 0.18 * near)
                 let height = r * 2.2 * max(0.1, 1 - blink)
                 let rect = CGRect(x: x - r, y: y - height / 2, width: r * 2, height: height)
-                context.fill(Path(ellipseIn: rect), with: .color(Self.ink))
+                context.fill(Path(ellipseIn: rect), with: .color(ink))
                 if blink < 0.5 {
                     // Two shines inside the eye, moving with it, so it always
                     // looks bright and never like a lid.
@@ -569,7 +679,7 @@ struct PipDrawing {
         let line = StrokeStyle(lineWidth: s * 0.045, lineCap: .round, lineJoin: .round)
         var mouth = Path()
         switch mood {
-        case .happy, .dancing:
+        case .happy, .dancing, .snap:
             // An open smile.
             mouth.move(to: CGPoint(x: x - s * 0.09, y: y - s * 0.02))
             mouth.addQuadCurve(to: CGPoint(x: x + s * 0.09, y: y - s * 0.02), control: CGPoint(x: x, y: y + s * 0.13))
@@ -578,22 +688,41 @@ struct PipDrawing {
             return
         case .alert, .listening:
             let r = s * (mood == .alert ? 0.045 : 0.03 + 0.03 * level)
-            context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2.2)), with: .color(Self.ink))
+            context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2.2)), with: .color(ink))
             return
         case .sleepy:
-            let r = s * (0.025 + 0.012 * sin(t * 2 * .pi / 4.5))
-            context.stroke(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(Self.ink),
+            // A slow breath, and a big yawn now and then.
+            let yawnPhase = t.truncatingRemainder(dividingBy: 7)
+            let yawn = yawnPhase < 1.4 ? sin(yawnPhase / 1.4 * .pi) : 0
+            let r = s * (0.025 + 0.012 * sin(t * 2 * .pi / 4.5) + 0.04 * yawn)
+            context.stroke(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2.2)), with: .color(ink),
                            style: StrokeStyle(lineWidth: s * 0.03))
             return
+        case .typing:
+            // Concentrating, the tip of the tongue out of a small smile.
+            mouth.move(to: CGPoint(x: x - s * 0.05, y: y - s * 0.005))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.05, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.045))
+            let r = s * 0.026
+            context.fill(Path(ellipseIn: CGRect(x: x + s * 0.008, y: y + s * 0.005, width: r * 1.6, height: r * 1.5)),
+                         with: .color(Color(red: 1, green: 0.5, blue: 0.58)))
+            context.stroke(mouth, with: .color(ink), style: line)
+            return
+        case .charging:
+            mouth.move(to: CGPoint(x: x - s * 0.06, y: y - s * 0.01))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.06, y: y - s * 0.01), control: CGPoint(x: x, y: y + s * 0.06))
         case .dizzy:
             mouth.move(to: CGPoint(x: x - s * 0.08, y: y))
             for step in 1...8 {
                 let px = x - s * 0.08 + s * 0.16 * CGFloat(step) / 8
                 mouth.addLine(to: CGPoint(x: px, y: y + CGFloat(sin(Double(step) * .pi / 2)) * s * 0.025))
             }
-        case .annoyed, .working:
+        case .annoyed:
             mouth.move(to: CGPoint(x: x - s * 0.05, y: y))
             mouth.addLine(to: CGPoint(x: x + s * 0.05, y: y))
+        case .working:
+            // Busy, but content.
+            mouth.move(to: CGPoint(x: x - s * 0.045, y: y - s * 0.005))
+            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.045, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.04))
         case .idle:
             // A soft smile that opens a little when the pointer comes close.
             let open = s * (0.065 + 0.035 * near)
@@ -603,15 +732,6 @@ struct PipDrawing {
         context.stroke(mouth, with: .color(ink), style: line)
     }
 
-        return pointer
-    }
-
-    private func drawFace(_ mood: PipMood, in context: inout GraphicsContext) {
-        let gaze = self.gaze(mood)
-        drawEyes(mood, gaze: gaze, in: &context)
-        drawMouth(mood, gaze: gaze, in: &context)
-        if mood == .charging { drawBolt(in: &context) }
-        if mood == .sleepy { drawSleep(in: &context) }
     private func drawSleep(in context: inout GraphicsContext) {
         let s = size
         let rise = CGFloat((t * 0.5).truncatingRemainder(dividingBy: 1))
@@ -626,6 +746,9 @@ struct PipDrawing {
 /// pointer instead of jumping; nothing is stored in SwiftUI state.
 final class PipAnchor {
     weak var view: NSView?
+    private var direction = CGPoint.zero
+    private var near: CGFloat = 0
+    private var lastT: TimeInterval = 0
 
     func look(t: TimeInterval, size: CGFloat) -> (direction: CGPoint, near: CGFloat) {
         guard let view, let window = view.window else { return (.zero, 0) }
@@ -672,22 +795,3 @@ struct PipIconFace: View {
         .frame(width: tile, height: tile)
     }
 }
-        case .typing:
-            // Concentrating, the tip of the tongue out of a small smile.
-            mouth.move(to: CGPoint(x: x - s * 0.05, y: y - s * 0.005))
-            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.05, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.045))
-            let r = s * 0.026
-            context.fill(Path(ellipseIn: CGRect(x: x + s * 0.008, y: y + s * 0.005, width: r * 1.6, height: r * 1.5)),
-                         with: .color(Color(red: 1, green: 0.5, blue: 0.58)))
-            context.stroke(mouth, with: .color(ink), style: line)
-            return
-        case .charging:
-            mouth.move(to: CGPoint(x: x - s * 0.06, y: y - s * 0.01))
-            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.06, y: y - s * 0.01), control: CGPoint(x: x, y: y + s * 0.06))
-        case .working:
-            // Busy, but content.
-            mouth.move(to: CGPoint(x: x - s * 0.045, y: y - s * 0.005))
-            mouth.addQuadCurve(to: CGPoint(x: x + s * 0.045, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.04))
-    private var direction = CGPoint.zero
-    private var near: CGFloat = 0
-    private var lastT: TimeInterval = 0
