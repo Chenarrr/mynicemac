@@ -1225,7 +1225,9 @@ struct NotchChip: View {
         } label: {
             HStack(spacing: 5) {
                 if let symbol { Image(systemName: symbol).font(.nex(size: 11, weight: .bold)) }
-                Text(title).font(.nex(size: 13, weight: .semibold))
+                if !title.isEmpty {
+                    Text(title).font(.nex(size: 13, weight: .semibold)).lineLimit(1).fixedSize()
+                }
             }
             .padding(.horizontal, 14)
             .frame(height: 32)
