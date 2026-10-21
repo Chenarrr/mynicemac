@@ -174,7 +174,15 @@ struct PipDrawing {
         // render offscreen every frame and cost many times more.
         if !bust { drawFeet(pose, in: &context) }
         // The arms grow out from behind the body, so they read as part of it.
-        if !bust { drawArms(pose, in: &context) }
+        if bust {
+            // The icon: one hand up in a wave, the other hidden behind.
+            var wave = pose
+            wave.right = 145
+            wave.left = 0
+            drawArms(wave, in: &context)
+        } else {
+            drawArms(pose, in: &context)
+        }
         drawAntenna(pose, in: &context)
         let circle = Path(ellipseIn: CGRect(x: -s / 2, y: -s / 2, width: s, height: s))
         context.fill(circle, with: .color(style.body))
@@ -536,17 +544,16 @@ struct PipDrawing {
         }
     }
 
-    /// The icon's two hands, resting on the tile's bottom edge as if Pip
-    /// were peeking over it.
+    /// The icon's other hand, resting on the tile's bottom edge in front,
+    /// as if Pip were peeking over it.
     private func drawPaws(in context: inout GraphicsContext) {
         let s = size
-        for side in [-1.0, 1.0] {
-            let paw = Path(ellipseIn: CGRect(x: CGFloat(side) * s * 0.24 - s * 0.11, y: s * 0.27, width: s * 0.22, height: s * 0.15))
-            context.stroke(paw, with: .color(.black.opacity(style.dark ? 0.4 : 0.12)), lineWidth: s * 0.02)
-            context.fill(paw, with: .color(style.body))
-            context.fill(paw, with: .linearGradient(Gradient(colors: [.white.opacity(style.dark ? 0.1 : 0.5), .black.opacity(0.08)]),
-                                                    startPoint: CGPoint(x: 0, y: s * 0.27), endPoint: CGPoint(x: 0, y: s * 0.42)))
-        }
+        let rect = CGRect(x: -s * 0.4, y: s * 0.17, width: s * 0.28, height: s * 0.2)
+        let paw = Path(ellipseIn: rect)
+        context.stroke(paw, with: .color(.black.opacity(style.dark ? 0.4 : 0.12)), lineWidth: s * 0.02)
+        context.fill(paw, with: .color(style.body))
+        context.fill(paw, with: .linearGradient(Gradient(colors: [.white.opacity(style.dark ? 0.1 : 0.7), .black.opacity(0.03)]),
+                                                startPoint: CGPoint(x: 0, y: rect.minY), endPoint: CGPoint(x: 0, y: rect.maxY)))
     }
 
     private func drawFeet(_ pose: Pose, in context: inout GraphicsContext) {
