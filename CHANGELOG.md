@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### New in this round
+
+- **Pip**, Nex's own electric character: shaded depth, moods that ease into each other, eyes that glide after the pointer and perk up when it comes close. It types along while you type, poses for screenshots and hops when you copy. Pick its colour, its spark colour and how much it crackles. Its own Settings page with moods, reactions, desktop size and sounds.
+- **Pip app icons**: three new Dock icons with Pip, beside the four of the mark.
+- **Claude Code live**: Pip large beside the session that matters most and its last steps, every session in the notch, and Allow, Deny, Always or Terminal for each permission.
+- **No more sound crashes**: Pip's chirps and typing sounds play through one mixer that skips a sound instead of crashing when the audio output stalls (sleep, AirPods).
+- **Dictation**: hold right ⌃, speak, let go; on device, with hands-free and Esc to cancel.
+- **Layout page**: every surface arranged with chips, starters, export and import.
+- **Moments, gestures and idle wings** on the closed notch; seek in music.
+- **Edge Rail**: drag to move, hides in full screen, right-click actions; 29 rings.
+- **Typing Sounds** in stereo, lighter fast runs, quiet in calls; **Battery Care** history; **Keep Awake** while downloading.
+- One look everywhere: plain colours, one segmented control, quiet group titles.
+
 ### New features
 
 - **Notch, more modules.** To-dos from Reminders, weather (Open-Meteo, your
@@ -114,11 +127,8 @@
   maintenance tasks and has a Touch ID for sudo switch (asks for your password
   once). Every removal goes to the Trash after a confirm.
 
-### Site and clipboard
+### Clipboard
 
-- `docs/site/index.html` is a static landing page (light/dark, no external
-  assets; media slots are placeholders until real captures exist), deployed by
-  `.github/workflows/pages.yml` once Pages is enabled in repo settings.
 - Clipboard history marks entries that arrived through Universal Clipboard.
 
 ### Shortcuts, Spotlight and Siri
