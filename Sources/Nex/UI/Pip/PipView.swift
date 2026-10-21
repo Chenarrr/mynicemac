@@ -3,8 +3,75 @@ import SwiftUI
 
 /// What Pip is feeling, which decides its eyes and how it moves.
 enum PipMood: String, CaseIterable, Identifiable {
-    case idle, happy, sleepy, alert, dizzy, listening, dancing, working, annoyed
+    case idle, happy, sleepy, alert, dizzy, listening, dancing, working, annoyed, charging, typing, snap
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .idle: "Idle"
+        case .happy: "Happy"
+        case .sleepy: "Sleepy"
+        case .alert: "Alert"
+        case .dizzy: "Dizzy"
+        case .listening: "Listening"
+        case .dancing: "Dancing"
+        case .working: "Working"
+        case .annoyed: "Annoyed"
+        case .charging: "Charging"
+        case .typing: "Typing"
+        case .snap: "Snap"
+        }
+    }
+
+    var isLively: Bool {
+        switch self {
+        case .happy, .dancing, .dizzy, .alert, .annoyed, .listening, .charging, .typing, .snap: true
+        case .idle, .sleepy, .working: false
+        }
+    }
+
+    /// How much the eyes follow the pointer: not at all asleep or dizzy,
+    /// half while busy with something else.
+    fileprivate var follows: Double {
+        switch self {
+        case .sleepy, .dizzy: 0
+        case .working, .typing, .snap: 0.4
+        default: 1
+        }
+    }
+}
+
+/// How Pip looks: the person's colours and how much it crackles.
+struct PipStyle {
+    var body: Color
+    var ink: Color
+    var spark: Color
+    /// 0 none, 1 calm, 2 lively, 3 wild.
+    var electricity: Int
+    /// A dark body gets a softer highlight.
+    var dark = false
+
+    static let defaultBody = "F4F4F6"
+    /// Only colours Pip looks good in; anything else stored falls back.
+    static let bodies: [(name: String, hex: String)] = [
+        ("White", "F4F4F6"), ("Mint", "C9F2DF"), ("Sky", "CBE4FF"), ("Peach", "FFDCC8"), ("Lilac", "E2D7FF"),
+    ]
+    /// Empty means the accent.
+    static let sparks: [(name: String, hex: String)] = [
+        ("Accent", ""), ("Volt", "FFD60A"), ("Cyan", "5CE1FF"), ("Pink", "FF6FB5"),
+    ]
+
+    static func make(body bodyHex: String, spark sparkHex: String, electricity: Int, accent: Color) -> PipStyle {
+        let bodyHex = bodies.contains { $0.hex == bodyHex.uppercased() } ? bodyHex : defaultBody
+        let sparkHex = sparks.contains { $0.hex == sparkHex.uppercased() } ? sparkHex : ""
+        let value = UInt32(bodyHex, radix: 16) ?? 0xF4F4F6
+        let luma = (0.299 * Double((value >> 16) & 0xFF) + 0.587 * Double((value >> 8) & 0xFF)
+            + 0.114 * Double(value & 0xFF)) / 255
+        let dark = luma < 0.5
+        return PipStyle(body: Color(hex: value), ink: dark ? Color(white: 0.96) : Color(white: 0.08),
+                        spark: UInt32(sparkHex, radix: 16).map { Color(hex: $0) } ?? accent,
+                        electricity: min(3, max(0, electricity)), dark: dark)
+    }
 }
 
 /// Pip, Nex's own little friend, drawn from the mark "/.": a round dot of
@@ -26,14 +93,23 @@ struct PipView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var anchor = PipAnchor()
+    @AppStorage(DefaultsKey.pipColor) private var bodyHex = PipStyle.defaultBody
+    @AppStorage(DefaultsKey.pipSparkColor) private var sparkHex = ""
+    @AppStorage(DefaultsKey.pipElectricity) private var electricity = 2
+    @AppStorage(DefaultsKey.pipFollowsPointer) private var followsPointer = true
 
     var body: some View {
         Group {
             if let frozenAt {
                 face(t: frozenAt, look: .zero)
             } else {
-                TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { context in
-                    face(t: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate, look: anchor.look())
+                // Quick moods get every frame; calm ones half, which looks the
+                // same and costs half.
+                TimelineView(.animation(minimumInterval: mood.isLively ? 1 / 60 : 1 / 30,
+                                        paused: reduceMotion)) { context in
+                    let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
+                    let gaze = followsPointer ? anchor.look(t: t, size: size) : (direction: .zero, near: 0)
+                    face(t: t, look: gaze.direction, near: gaze.near, style: style)
                 }
             }
         }
@@ -91,7 +167,8 @@ struct PipDrawing {
 
     private var motion: Motion {
         let s = size
-        var m = Motion()
+        var p = Pose()
+        p.follow = mood.follows
         let breathe = sin(t * 2 * .pi / (mood == .sleepy ? 4.5 : 3))
         m.scaleY = 1 + 0.03 * breathe
         m.scaleX = 1 - 0.015 * breathe
@@ -323,3 +400,5 @@ struct PipAnchorReader: NSViewRepresentable {
     }
     func updateNSView(_ nsView: NSView, context: Context) { anchor.view = nsView }
 }
+        let follow = CGFloat(mood.follows)
+        var pointer = CGPoint(x: look.x * s * 0.1 * follow, y: look.y * s * 0.075 * follow)
