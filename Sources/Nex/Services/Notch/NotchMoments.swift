@@ -191,10 +191,13 @@ final class NotchMoments: NSObject {
                        warn: Bool = false, duration: TimeInterval) {
         guard moment.isOn else { return }
         switch moment {
-        case .claude: PipBrain.shared.react(.alert, for: duration, sound: .alert)
-        case .events: PipBrain.shared.react(.alert, for: duration, sound: .alert)
-        case .mic: PipBrain.shared.react(warn ? .sleepy : .idle, for: duration)
-        case .focusDone, .charging, .devices, .shelf: PipBrain.shared.react(.happy, for: duration, sound: .happy)
+        case .claude: PipBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
+        case .events: PipBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
+        case .mic: PipBrain.shared.reactToMoment(warn ? .sleepy : .idle, for: duration)
+        case .charging:
+            // Plugged in, Pip charges up; unplugged, it just carries on.
+            if symbol == "bolt.fill" { PipBrain.shared.reactToMoment(.charging, for: duration + 1, sound: .zap) }
+        case .focusDone, .devices, .shelf: PipBrain.shared.reactToMoment(.happy, for: duration, sound: .happy)
         }
         NotchService.shared.flash(NotchHUD(kind: .note(symbol: symbol ?? moment.symbol, warn: warn), text: text, until: until),
                                   duration: duration)

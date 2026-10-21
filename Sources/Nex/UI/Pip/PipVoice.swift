@@ -62,9 +62,9 @@ final class PipVoice {
     /// Soft sine chirps: a quick attack, a rounded fall, a touch of a
     /// second harmonic so it sounds like a voice and not a test tone.
     private func synthesize(_ sound: PipSound) -> AVAudioPCMBuffer {
+        let format = mixer.format
         let rate = format.sampleRate
         let total = sound.notes.reduce(0) { $0 + $1.seconds }
-        let format = mixer.format
         let frames = AVAudioFrameCount(total * rate)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
         buffer.frameLength = frames
@@ -76,7 +76,8 @@ final class PipVoice {
             for i in 0..<count {
                 let x = Double(i) / Double(count)
                 let frequency = note.from + (note.to - note.from) * x
-                let wobble = sound == .dizzy ? sin(x * 2 * .pi * 9) * 40 : 0
+                let wobble = sound == .dizzy ? sin(x * 2 * .pi * 9) * 40
+                    : sound == .zap ? sin(x * 2 * .pi * 60) * 260 : 0
                 phase += 2 * .pi * (frequency + wobble) / rate
                 let envelope = min(1, x * 25) * pow(1 - x, 1.6)
                 let sample = frequency == 0 ? 0 : (sin(phase) + 0.18 * sin(2 * phase)) * envelope * 0.32
