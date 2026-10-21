@@ -17,6 +17,8 @@ final class PipBrain: ObservableObject {
     private var clients = 0
     private var screenshots: NSMetadataQuery?
     private var screenshotObserver: NSObjectProtocol?
+    private var shelfWatch: AnyCancellable?
+    private var shelfCount = 0
 
     var isEnabled: Bool { UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true }
 
@@ -32,6 +34,7 @@ final class PipBrain: ObservableObject {
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
         watchScreenshots(true)
+        watchShelf(true)
         update()
     }
 
@@ -41,9 +44,10 @@ final class PipBrain: ObservableObject {
         timer?.invalidate()
         timer = nil
         watchScreenshots(false)
+        watchShelf(false)
     }
 
-    enum Event { case screenshot, copy }
+    enum Event { case screenshot, copy, shelfIn, shelfOut }
 
     /// Something the person just did. Only while a Pip is on screen, so a
     /// screenshot taken with the notch shut makes no sound.
@@ -54,10 +58,31 @@ final class PipBrain: ObservableObject {
             guard Self.wants(DefaultsKey.pipReactScreenshots) else { return }
             react(.snap, for: 1.6, sound: .snap)
         case .copy:
-            // A screenshot also copies; its pose wins over the nod.
+            // A screenshot also copies; its pose wins over carrying.
             guard Self.wants(DefaultsKey.pipReactCopy), reaction == nil || reaction!.until < Date() else { return }
-            react(.happy, for: 0.8)
+            react(.carrying, for: 1.2)
+        case .shelfIn:
+            guard Self.wants(DefaultsKey.pipReactCopy) else { return }
+            react(.carrying, for: 1.6, sound: .happy)
+        case .shelfOut:
+            guard Self.wants(DefaultsKey.pipReactCopy) else { return }
+            react(.tossing, for: 1, sound: .poke)
         }
+    }
+
+    /// Pip carries what lands on the shelf and tosses what leaves it.
+    private func watchShelf(_ on: Bool) {
+        guard on else { shelfWatch = nil; return }
+        shelfCount = ShelfService.shared.items.count
+        shelfWatch = ShelfService.shared.$items.map(\.count).removeDuplicates().dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { count in
+                MainActor.assumeIsolated {
+                    let brain = PipBrain.shared
+                    brain.noticed(count > brain.shelfCount ? .shelfIn : .shelfOut)
+                    brain.shelfCount = count
+                }
+            }
     }
 
     /// Screenshots from anywhere: the system's own, Nex's, any app's. New

@@ -67,8 +67,8 @@ struct PipSettings: View {
                              subtitle: "Types along with you, eyes on the keys", isOn: $reactTyping)
                 NexToggleRow(title: "Screenshots", icon: "camera.viewfinder",
                              subtitle: "Poses for the camera when you take one", isOn: $reactScreenshots)
-                NexToggleRow(title: "Copying", icon: "doc.on.doc",
-                             subtitle: "A small hop when you copy something", isOn: $reactCopy)
+                NexToggleRow(title: "Copying and the shelf", icon: "doc.on.doc",
+                             subtitle: "Carries what you copy or drop on the shelf, tosses what you take off", isOn: $reactCopy)
                 NexToggleRow(title: "Sleeps when you're away", icon: "moon.zzz",
                              subtitle: "Dozes off after five quiet minutes", isOn: $sleeps)
             }

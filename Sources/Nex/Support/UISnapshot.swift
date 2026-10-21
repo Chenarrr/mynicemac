@@ -74,7 +74,7 @@ enum UISnapshot {
                     try? FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)
                     for index in 0..<60 {
                         render(HStack(spacing: 26) {
-                            ForEach([PipMood.idle, .happy, .typing, .dancing, .charging, .snap, .sleepy]) { mood in
+                            ForEach([PipMood.idle, .happy, .typing, .carrying, .charging, .snap, .sleepy]) { mood in
                                 PipView(size: 64, mood: mood, frozenAt: 100 + Double(index) / 20)
                             }
                         }.padding(28), size: nil, dark: true,

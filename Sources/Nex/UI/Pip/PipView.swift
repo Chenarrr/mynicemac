@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What Pip is feeling, which decides its eyes and how it moves.
 enum PipMood: String, CaseIterable, Identifiable {
-    case idle, happy, sleepy, alert, dizzy, listening, dancing, working, annoyed, charging, typing, snap
+    case idle, happy, sleepy, alert, dizzy, listening, dancing, working, annoyed, charging, typing, snap, carrying, tossing
     var id: String { rawValue }
 
     var title: String {
@@ -20,12 +20,14 @@ enum PipMood: String, CaseIterable, Identifiable {
         case .charging: "Charging"
         case .typing: "Typing"
         case .snap: "Snap"
+        case .carrying: "Carrying"
+        case .tossing: "Tossing"
         }
     }
 
     var isLively: Bool {
         switch self {
-        case .happy, .dancing, .dizzy, .alert, .annoyed, .listening, .charging, .typing, .snap: true
+        case .happy, .dancing, .dizzy, .alert, .annoyed, .listening, .charging, .typing, .snap, .carrying, .tossing: true
         case .idle, .sleepy, .working: false
         }
     }
@@ -35,7 +37,7 @@ enum PipMood: String, CaseIterable, Identifiable {
     fileprivate var follows: Double {
         switch self {
         case .sleepy, .dizzy: 0
-        case .working, .typing, .snap: 0.4
+        case .working, .typing, .snap, .carrying, .tossing: 0.4
         default: 1
         }
     }
@@ -303,6 +305,19 @@ struct PipDrawing {
             p.lean = 10 + sin(t * 12) * 10
             p.left = 150 + sin(t * 10) * 8
             p.right = 150 + sin(t * 10 + 1) * 8
+        case .carrying:
+            // Hugging what it was handed, bobbing along with it.
+            p.lift = -abs(sin(t * 6)) * s * 0.03
+            p.lean = 16 + sin(t * 6) * 6
+            p.left = 55
+            p.right = 55
+        case .tossing:
+            // A swing of the right arm and a little hop as it lets go.
+            let swing = min(1, toss * 3)
+            p.lift = -sin(min(1, toss * 2) * .pi) * s * 0.06
+            p.right = 50 + swing * 100
+            p.left = 40
+            p.lean = 22 + swing * 14
         case .idle:
             break
         }
@@ -569,6 +584,7 @@ struct PipDrawing {
         case .typing: pointer = CGPoint(x: pointer.x + CGFloat(sin(t * 3)) * s * 0.04, y: s * 0.025)
         case .listening: pointer.y = -s * 0.05
         case .charging: pointer.y = -s * 0.06
+        case .carrying: pointer = CGPoint(x: pointer.x * 0.3, y: s * 0.035)
         case .idle, .alert, .annoyed:
             let period = 4.7
             let cycle = floor(t / period)
@@ -591,6 +607,56 @@ struct PipDrawing {
         drawMouth(mood, gaze: gaze, in: &context)
         if mood == .charging { drawBolt(in: &context) }
         if mood == .sleepy { drawSleep(in: &context) }
+        if mood == .carrying || mood == .tossing { drawParcel(mood, in: &context) }
+    }
+
+    /// Where a toss is, 0 to 1, over each second it lasts.
+    private var toss: Double { t.truncatingRemainder(dividingBy: 1) }
+
+    /// What Pip carries: a little page held to its belly in both hands,
+    /// or, tossed, flying up and away as it spins and fades.
+    private func drawParcel(_ mood: PipMood, in context: inout GraphicsContext) {
+        let s = size
+        var page = context
+        if mood == .tossing {
+            let p = CGFloat(toss)
+            page.translateBy(x: s * 0.65 * p, y: s * 0.36 - s * 1.2 * p + s * 0.9 * p * p)
+            page.rotate(by: .degrees(Double(p) * 160))
+            page.opacity = Double(1 - p)
+        } else {
+            page.translateBy(x: 0, y: s * 0.37 + CGFloat(sin(t * 6)) * s * 0.01)
+            page.rotate(by: .degrees(-6))
+        }
+        let w = s * 0.27, h = s * 0.27, fold = s * 0.075
+        var sheet = Path()
+        sheet.move(to: CGPoint(x: -w / 2, y: -h / 2))
+        sheet.addLine(to: CGPoint(x: w / 2 - fold, y: -h / 2))
+        sheet.addLine(to: CGPoint(x: w / 2, y: -h / 2 + fold))
+        sheet.addLine(to: CGPoint(x: w / 2, y: h / 2))
+        sheet.addLine(to: CGPoint(x: -w / 2, y: h / 2))
+        sheet.closeSubpath()
+        page.fill(sheet, with: .color(.black.opacity(0.18)))
+        page.fill(sheet.offsetBy(dx: 0, dy: -s * 0.012), with: .color(Color(white: 0.99)))
+        var corner = Path()
+        corner.move(to: CGPoint(x: w / 2 - fold, y: -h / 2 - s * 0.012))
+        corner.addLine(to: CGPoint(x: w / 2 - fold, y: -h / 2 + fold - s * 0.012))
+        corner.addLine(to: CGPoint(x: w / 2, y: -h / 2 + fold - s * 0.012))
+        corner.closeSubpath()
+        page.fill(corner, with: .color(Color(white: 0.82)))
+        for line in 0..<2 {
+            var row = Path()
+            let y = -h / 2 + fold + s * 0.035 + CGFloat(line) * s * 0.065
+            row.move(to: CGPoint(x: -w / 2 + s * 0.05, y: y))
+            row.addLine(to: CGPoint(x: w / 2 - s * (line == 1 ? 0.1 : 0.05), y: y))
+            page.stroke(row, with: .color(Color(white: 0.75)), style: StrokeStyle(lineWidth: s * 0.022, lineCap: .round))
+        }
+        guard mood == .carrying else { return }
+        // Two little hands holding it from the sides.
+        for side in [-1.0, 1.0] {
+            let hand = Path(ellipseIn: CGRect(x: CGFloat(side) * w / 2 - s * 0.06, y: -s * 0.04, width: s * 0.12, height: s * 0.1))
+            page.stroke(hand, with: .color(.black.opacity(style.dark ? 0.4 : 0.14)), lineWidth: s * 0.018)
+            page.fill(hand, with: .color(style.body))
+        }
     }
 
     private func drawEyes(_ mood: PipMood, gaze: CGPoint, in context: inout GraphicsContext) {
@@ -601,7 +667,7 @@ struct PipDrawing {
             let x = CGFloat(side) * s * 0.17 + gaze.x
             let y = s * 0.04 + gaze.y
             switch mood {
-            case .happy, .dancing, .charging:
+            case .happy, .dancing, .charging, .tossing:
                 var arc = Path()
                 arc.move(to: CGPoint(x: x - s * 0.07, y: y + s * 0.02))
                 arc.addQuadCurve(to: CGPoint(x: x + s * 0.07, y: y + s * 0.02), control: CGPoint(x: x, y: y - s * 0.08))
@@ -650,6 +716,10 @@ struct PipDrawing {
                                  with: .color(.white.opacity(0.95)))
                     context.fill(Path(ellipseIn: CGRect(x: x + r * 0.2, y: y + r * 0.3, width: glint * 0.42, height: glint * 0.42)),
                                  with: .color(.white.opacity(0.7)))
+                    // A faint spark of its charge low in each eye.
+                    var spark = Path()
+                    spark.addArc(center: CGPoint(x: x, y: y), radius: r * 0.72, startAngle: .degrees(110), endAngle: .degrees(160), clockwise: false)
+                    context.stroke(spark, with: .color(style.spark.opacity(0.55)), style: StrokeStyle(lineWidth: r * 0.16, lineCap: .round))
                 }
             }
         }
@@ -663,7 +733,7 @@ struct PipDrawing {
         let line = StrokeStyle(lineWidth: s * 0.045, lineCap: .round, lineJoin: .round)
         var mouth = Path()
         switch mood {
-        case .happy, .dancing, .snap:
+        case .happy, .dancing, .snap, .tossing:
             // An open smile.
             mouth.move(to: CGPoint(x: x - s * 0.09, y: y - s * 0.02))
             mouth.addQuadCurve(to: CGPoint(x: x + s * 0.09, y: y - s * 0.02), control: CGPoint(x: x, y: y + s * 0.13))
@@ -703,7 +773,7 @@ struct PipDrawing {
         case .annoyed:
             mouth.move(to: CGPoint(x: x - s * 0.05, y: y))
             mouth.addLine(to: CGPoint(x: x + s * 0.05, y: y))
-        case .working:
+        case .working, .carrying:
             // Busy, but content.
             mouth.move(to: CGPoint(x: x - s * 0.045, y: y - s * 0.005))
             mouth.addQuadCurve(to: CGPoint(x: x + s * 0.045, y: y - s * 0.005), control: CGPoint(x: x, y: y + s * 0.04))
@@ -716,10 +786,6 @@ struct PipDrawing {
         context.stroke(mouth, with: .color(ink), style: line)
     }
 
-                    // A faint spark of its charge low in each eye.
-                    var spark = Path()
-                    spark.addArc(center: CGPoint(x: x, y: y), radius: r * 0.72, startAngle: .degrees(110), endAngle: .degrees(160), clockwise: false)
-                    context.stroke(spark, with: .color(style.spark.opacity(0.55)), style: StrokeStyle(lineWidth: r * 0.16, lineCap: .round))
     private func drawSleep(in context: inout GraphicsContext) {
         let s = size
         let rise = CGFloat((t * 0.5).truncatingRemainder(dividingBy: 1))
