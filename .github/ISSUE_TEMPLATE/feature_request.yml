@@ -1,0 +1,16 @@
+name: Idea
+description: Something Nex could do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you like to do, and where in Nex (notch, rail, panel, Settings)?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What does it save you, or let you do that you cannot today?
