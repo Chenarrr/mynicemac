@@ -716,6 +716,10 @@ struct PipDrawing {
         context.stroke(mouth, with: .color(ink), style: line)
     }
 
+                    // A faint spark of its charge low in each eye.
+                    var spark = Path()
+                    spark.addArc(center: CGPoint(x: x, y: y), radius: r * 0.72, startAngle: .degrees(110), endAngle: .degrees(160), clockwise: false)
+                    context.stroke(spark, with: .color(style.spark.opacity(0.55)), style: StrokeStyle(lineWidth: r * 0.16, lineCap: .round))
     private func drawSleep(in context: inout GraphicsContext) {
         let s = size
         let rise = CGFloat((t * 0.5).truncatingRemainder(dividingBy: 1))
