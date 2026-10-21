@@ -134,15 +134,19 @@ struct PipDrawing {
     let level: Double
     let t: TimeInterval
     /// Where the pointer is, as a direction of length 0...1.
-    let look: CGPoint
-    let accent: Color
-
-    static let body = Color(white: 0.97)
-    static let ink = Color(white: 0.08)
+    var look: CGPoint = .zero
+    /// 1 when the pointer is right by Pip.
+    var near: CGFloat = 0
+    let style: PipStyle
+    /// Head and shoulders only, rising from the bottom edge: the app icon.
+    var bust = false
 
     func draw(in context: inout GraphicsContext, canvas: CGSize) {
         let s = size
-        let motion = self.motion
+        let pose = self.pose
+        let base = canvas.height - s * (bust ? 0.42 : 0.62)
+        if !bust { drawGround(in: &context, at: CGPoint(x: canvas.width / 2, y: base), lift: pose.lift) }
+
         var context = context
         context.translateBy(x: canvas.width / 2, y: base + pose.lift)
         context.rotate(by: .degrees(pose.tilt))
@@ -204,7 +208,51 @@ struct PipDrawing {
         case .idle, .sleepy, .working:
             break
         }
-        return m
+        return p
+    }
+
+    // MARK: Ground and body
+
+    /// A soft shadow on the ground that shrinks as Pip hops away from it.
+    private func drawGround(in context: inout GraphicsContext, at point: CGPoint, lift: CGFloat) {
+        let s = size
+        let height = min(1, max(0, -lift / (s * 0.2)))
+        let radius = s * 0.45 * (1 - 0.35 * height)
+        // A round soft spot, squashed flat.
+        var ground = context
+        ground.translateBy(x: point.x, y: point.y + s * 0.55)
+        ground.scaleBy(x: 1, y: 0.14)
+        ground.fill(Path(ellipseIn: CGRect(x: -radius, y: -radius, width: radius * 2, height: radius * 2)),
+                    with: .radialGradient(Gradient(colors: [.black.opacity(0.32 * (1 - 0.5 * height)), .black.opacity(0)]),
+                                          center: .zero, startRadius: 0, endRadius: radius))
+    }
+
+    /// The round body, lit from the top left: a soft highlight, a shaded
+    /// lower side and a small shine, so it reads as a ball and not a disc.
+    private func drawShading(_ circle: Path, in context: inout GraphicsContext) {
+        let s = size
+        context.fill(circle, with: .radialGradient(
+            Gradient(stops: [
+                .init(color: .white.opacity(style.dark ? 0.16 : 0.45), location: 0),
+                .init(color: .white.opacity(0), location: 0.42),
+                .init(color: .black.opacity(style.dark ? 0.3 : 0.19), location: 1),
+            ]),
+            center: CGPoint(x: -s * 0.16, y: -s * 0.2), startRadius: 0, endRadius: s * 0.78))
+        // A thin rim of the spark's colour on the lower right, as if lit from
+        // behind by its own charge.
+        if style.electricity > 0 {
+            context.stroke(Path(ellipseIn: CGRect(x: -s * 0.48, y: -s * 0.48, width: s * 0.96, height: s * 0.96)),
+                           with: .linearGradient(Gradient(colors: [style.spark.opacity(0), style.spark.opacity(0.45)]),
+                                                 startPoint: CGPoint(x: -s * 0.1, y: -s * 0.1), endPoint: CGPoint(x: s * 0.4, y: s * 0.4)),
+                           lineWidth: s * 0.035)
+        }
+        var shine = context
+        shine.translateBy(x: -s * 0.215, y: -s * 0.31)
+        shine.scaleBy(x: 1, y: 0.6)
+        let r = s * 0.1
+        shine.fill(Path(ellipseIn: CGRect(x: -r, y: -r, width: r * 2, height: r * 2)),
+                   with: .radialGradient(Gradient(colors: [.white.opacity(style.dark ? 0.3 : 0.8), .white.opacity(0)]),
+                                         center: .zero, startRadius: 0, endRadius: r))
     }
 
     // MARK: Antenna, the slash of the mark
@@ -376,11 +424,42 @@ struct PipDrawing {
 
     // MARK: Feet
 
-    private func drawFeet(in context: inout GraphicsContext) {
+    private func drawArms(_ pose: Pose, in context: inout GraphicsContext) {
+        let s = size
+        for (side, angle) in [(-1.0, pose.left), (1.0, pose.right)] {
+            let radians = angle * .pi / 180
+            let root = CGPoint(x: CGFloat(side) * s * 0.34, y: s * 0.1)
+            let length = s * 0.32
+            let hand = CGPoint(x: root.x + CGFloat(side * sin(radians)) * length, y: root.y + CGFloat(cos(radians)) * length)
+            var arm = Path()
+            arm.move(to: root)
+            arm.addLine(to: hand)
+            let width = StrokeStyle(lineWidth: s * 0.14, lineCap: .round)
+            context.stroke(arm, with: .color(style.body), style: width)
+            // A shade darker than the body, lit from above: it sits behind.
+            context.stroke(arm, with: .linearGradient(Gradient(colors: [.white.opacity(style.dark ? 0.05 : 0.2), .black.opacity(0.14)]),
+                                                      startPoint: CGPoint(x: hand.x, y: hand.y - s * 0.08),
+                                                      endPoint: CGPoint(x: hand.x, y: hand.y + s * 0.08)),
+                           style: width)
+        }
+    }
+
+    /// The icon's two hands, resting on the tile's bottom edge as if Pip
+    /// were peeking over it.
+    private func drawPaws(in context: inout GraphicsContext) {
         let s = size
         for side in [-1.0, 1.0] {
-            var lift: CGFloat = 0
-            if mood == .dancing { lift = max(0, CGFloat(sin(t * .pi * 4 + (side < 0 ? 0 : .pi)))) * s * 0.06 }
+            let paw = Path(ellipseIn: CGRect(x: CGFloat(side) * s * 0.24 - s * 0.11, y: s * 0.27, width: s * 0.22, height: s * 0.15))
+            context.stroke(paw, with: .color(.black.opacity(style.dark ? 0.4 : 0.12)), lineWidth: s * 0.02)
+            context.fill(paw, with: .color(style.body))
+            context.fill(paw, with: .linearGradient(Gradient(colors: [.white.opacity(style.dark ? 0.1 : 0.5), .black.opacity(0.08)]),
+                                                    startPoint: CGPoint(x: 0, y: s * 0.27), endPoint: CGPoint(x: 0, y: s * 0.42)))
+        }
+    }
+
+    private func drawFeet(_ pose: Pose, in context: inout GraphicsContext) {
+        let s = size
+        for (side, lift) in [(-1.0, pose.leftFoot), (1.0, pose.rightFoot)] {
             let rect = CGRect(x: CGFloat(side) * s * 0.2 - s * 0.12, y: s * 0.38 - lift, width: s * 0.24, height: s * 0.15)
             context.fill(Path(ellipseIn: rect), with: .color(Self.body))
         }
@@ -452,9 +531,13 @@ struct PipDrawing {
                 let rect = CGRect(x: x - r, y: y - height / 2, width: r * 2, height: height)
                 context.fill(Path(ellipseIn: rect), with: .color(Self.ink))
                 if blink < 0.5 {
-                    let glint = r * 0.7
-                    context.fill(Path(ellipseIn: CGRect(x: x - r * 0.5, y: y - r * 0.75, width: glint, height: glint)),
-                                 with: .color(.white.opacity(0.9)))
+                    // Two shines inside the eye, moving with it, so it always
+                    // looks bright and never like a lid.
+                    let glint = r * 0.62
+                    context.fill(Path(ellipseIn: CGRect(x: x - r * 0.62, y: y - r * 0.82, width: glint, height: glint)),
+                                 with: .color(.white.opacity(0.95)))
+                    context.fill(Path(ellipseIn: CGRect(x: x + r * 0.2, y: y + r * 0.3, width: glint * 0.42, height: glint * 0.42)),
+                                 with: .color(.white.opacity(0.7)))
                 }
             }
         }
@@ -534,5 +617,18 @@ struct PipAnchorReader: NSViewRepresentable {
     }
     func updateNSView(_ nsView: NSView, context: Context) { anchor.view = nsView }
 }
-        let follow = CGFloat(mood.follows)
-        var pointer = CGPoint(x: look.x * s * 0.1 * follow, y: look.y * s * 0.075 * follow)
+
+/// Pip's face for the app icon: head and shoulders rising from the bottom
+/// of the tile, antenna up like the mark's slash.
+struct PipIconFace: View {
+    let tile: CGFloat
+    let style: PipStyle
+
+    var body: some View {
+        Canvas { context, canvas in
+            PipDrawing(size: tile * 0.64, mood: .idle, t: 1.0, look: CGPoint(x: 0.25, y: -0.15), style: style, bust: true)
+                .draw(in: &context, canvas: canvas)
+        }
+        .frame(width: tile, height: tile)
+    }
+}
