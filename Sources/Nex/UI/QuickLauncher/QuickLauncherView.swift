@@ -296,10 +296,9 @@ struct QuickLauncherView: View {
 
     private var hiddenTray: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(l10n.s.launcherAddSection.uppercased())
-                .font(.nex(size: 9, weight: .bold))
+            Text(l10n.s.launcherAddSection)
+                .font(.nex(size: 11, weight: .bold))
                 .foregroundStyle(.secondary)
-                .tracking(0.5)
             FlowLayoutLite(spacing: 6) {
                 ForEach(launcher.hiddenItems) { item in
                     Button {

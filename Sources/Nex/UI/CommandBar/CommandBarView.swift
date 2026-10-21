@@ -242,9 +242,8 @@ struct CommandBarView: View {
     /// shape as the results so there is nothing new to learn.
     private var actionsList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(text.actionsTitle.uppercased())
-                .font(.nex(size: 9, weight: .bold))
-                .tracking(0.5)
+            Text(text.actionsTitle)
+                .font(.nex(size: 11, weight: .bold))
                 .foregroundStyle(.tertiary)
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
@@ -483,9 +482,8 @@ struct CommandBarView: View {
     }
 
     private func sectionHeader(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(.nex(size: 9, weight: .bold))
-            .tracking(0.5)
+        Text(title)
+            .font(.nex(size: 11, weight: .bold))
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)

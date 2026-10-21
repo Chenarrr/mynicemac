@@ -184,10 +184,9 @@ struct ReleaseNotesContent: View {
     private func releaseSection(_ section: ReleaseNoteSection) -> some View {
         VStack(alignment: .leading, spacing: 9) {
             if !section.title.isEmpty {
-                Text(section.title.uppercased())
+                Text(section.title)
                     .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
-                    .tracking(1.2)
             }
             ForEach(Array(section.items.enumerated()), id: \.offset) { _, item in
                 releaseItem(item, sectionTitle: section.title)

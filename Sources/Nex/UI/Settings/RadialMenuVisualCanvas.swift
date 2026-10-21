@@ -74,7 +74,6 @@ struct RadialMenuVisualCanvas: View {
                 Text(text.pageTitle)
                     .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                    .textCase(.uppercase)
             }
 
             Spacer()

@@ -98,7 +98,6 @@ struct PasswordsPanelView: View {
                             Text(title)
                                 .font(.nex(size: 11, weight: .semibold))
                                 .foregroundStyle(.secondary)
-                                .textCase(.uppercase)
                                 .padding(.horizontal, 14)
                                 .padding(.top, 8)
                                 .padding(.bottom, 2)

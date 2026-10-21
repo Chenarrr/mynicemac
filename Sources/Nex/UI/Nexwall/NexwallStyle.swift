@@ -72,9 +72,8 @@ struct Eyebrow: View {
     var tint: Color = NexwallStyle.muted
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
             .font(.nexMono(9, weight: .medium))
-            .tracking(1.3)
             .foregroundStyle(tint)
     }
 }
@@ -85,9 +84,8 @@ struct Tag: View {
     var tint: Color = NexwallStyle.muted
 
     var body: some View {
-        Text(text.uppercased())
+        Text(text)
             .font(.nexMono(9, weight: .medium))
-            .tracking(0.9)
             .foregroundStyle(tint)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

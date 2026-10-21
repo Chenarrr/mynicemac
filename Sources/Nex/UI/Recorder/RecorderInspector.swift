@@ -712,7 +712,6 @@ struct RecorderInspector: View {
         Text(text)
             .font(.nex(size: 11, weight: .semibold))
             .foregroundStyle(Color(white: 0.62))
-            .textCase(.uppercase)
             .kerning(0.4)
     }
 

@@ -238,10 +238,9 @@ private struct PurposeStep: View {
             .padding(.horizontal, 28)
 
             HStack {
-                Text(hub.tabFeatures.uppercased())
+                Text(hub.tabFeatures)
                     .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
-                    .tracking(1)
                 Spacer()
                 Text(String(format: hub.activeCountFormat,
                             selectedFeatures.count, FeatureRuntime.shared.installableCount))

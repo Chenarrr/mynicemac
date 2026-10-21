@@ -228,8 +228,8 @@ struct PanelUninstallerView: View {
     private func categoryGroup(_ group: [AppUninstaller.Leftover],
                                category: AppUninstaller.Category) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label(for: category).uppercased())
-                .font(.nex(size: 9, weight: .semibold))
+            Text(label(for: category))
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
             ForEach(group) { item in
                 row(item)

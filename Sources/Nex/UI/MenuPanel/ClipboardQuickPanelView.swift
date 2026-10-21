@@ -251,10 +251,9 @@ struct ClipboardQuickPanelView: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 5)
             }
-            Text(title.uppercased())
-                .font(.nex(size: 10, weight: .semibold))
+            Text(title)
+                .font(.nex(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
-                .tracking(0.6)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in

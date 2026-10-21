@@ -234,8 +234,8 @@ struct PanelWindowLayoutView: View {
         let shown = editingActions ? actions : actions.filter { !hidden.contains($0) }
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 7) {
-                Text(groupTitle.uppercased())
-                    .font(.nex(size: 10, weight: .bold))
+                Text(groupTitle)
+                    .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 7) {
                     ForEach(shown) { action in

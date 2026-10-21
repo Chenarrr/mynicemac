@@ -100,9 +100,8 @@ enum PanelSurface {
 }
 
 func sectionTitle(_ text: String) -> some View {
-    Text(text.uppercased())
-        .font(.nex(size: 10, weight: .semibold))
-        .kerning(0.5)
+    Text(text)
+        .font(.nex(size: 11, weight: .semibold))
         .foregroundStyle(.secondary)
 }
 
