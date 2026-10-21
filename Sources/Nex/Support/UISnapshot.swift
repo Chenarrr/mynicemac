@@ -49,6 +49,8 @@ enum UISnapshot {
                 render(AccentTinted { QuickSwitchSettings() }, size: NSSize(width: 760, height: 900), dark: dark,
                        to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
                 render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
+                render(AccentTinted { PipSettings() }, size: NSSize(width: 760, height: 1900), dark: dark,
+                       to: folder.appendingPathComponent("settings-pip-\(name).png"))
                        to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
                 render(HStack(spacing: 18) {
                     ForEach(PipMood.allCases) { mood in
@@ -85,7 +87,7 @@ enum UISnapshot {
                     ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
                     ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop),
                     ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
-                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation),
+                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation), ("pip", .pip),
                 ]
                 let only = ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
                 for (pageName, page) in pages where only?.contains(pageName) ?? (pageName == "general") {

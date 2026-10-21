@@ -16,6 +16,7 @@ enum SettingsPage: Hashable {
     case edgeRail
     case layout
     case dictation
+    case pip
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -312,7 +313,7 @@ enum FeatureVisibilitySupport {
         case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
         case .radialMenu: return [.radialMenu]
         case .desktop: return [.nexpad, .nexwall, .nexfold]
-        case .notch: return [.notch]
+        case .notch, .pip: return [.notch]
         case .quickSwitch: return [.quickSwitch]
         case .keySounds: return [.keySounds]
         case .batteryCare: return [.batteryCare]

@@ -407,6 +407,19 @@ enum DefaultsKey {
     static let pipVolume = "pipVolume"
     static let pipOnDesktop = "pipOnDesktop"
     static let pipDesktopOrigin = "pipDesktopOrigin"          // "x,y" where Pip was left on the desktop
+    static let pipDesktopSize = "pipDesktopSize"              // scale of the desktop Pip: 0.75, 1 or 1.35
+    static let pipReactMusic = "pipReactMusic"                // dances while music plays
+    static let pipReactFocus = "pipReactFocus"                // works along with a focus session
+    static let pipReactAgents = "pipReactAgents"              // follows Claude Code sessions
+    static let pipReactMoments = "pipReactMoments"            // reacts to the notch's moments
+    static let pipSleeps = "pipSleeps"                        // dozes off when you step away
+    static let pipReactTyping = "pipReactTyping"              // types along while you type
+    static let pipReactScreenshots = "pipReactScreenshots"    // poses for a screenshot
+    static let pipReactCopy = "pipReactCopy"                  // nods when something is copied
+    static let pipFollowsPointer = "pipFollowsPointer"        // eyes follow the pointer
+    static let pipColor = "pipColor"                          // body colour, six hex digits
+    static let pipSparkColor = "pipSparkColor"                // spark colour, six hex digits; empty is the accent
+    static let pipElectricity = "pipElectricity"              // sparks: 0 none, 1 calm, 2 lively, 3 wild
     static let notchClosedClick = "notchClosedClick"          // NotchClosedClick raw value
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
@@ -1567,6 +1580,19 @@ enum Defaults {
         DefaultsKey.pipSounds: true,
         DefaultsKey.pipVolume: 0.5,
         DefaultsKey.pipOnDesktop: false,
+        DefaultsKey.pipDesktopSize: 1.0,
+        DefaultsKey.pipReactMusic: true,
+        DefaultsKey.pipReactFocus: true,
+        DefaultsKey.pipReactAgents: true,
+        DefaultsKey.pipReactMoments: true,
+        DefaultsKey.pipSleeps: true,
+        DefaultsKey.pipReactTyping: true,
+        DefaultsKey.pipReactScreenshots: true,
+        DefaultsKey.pipReactCopy: true,
+        DefaultsKey.pipFollowsPointer: true,
+        DefaultsKey.pipColor: "F4F4F6",
+        DefaultsKey.pipSparkColor: "",
+        DefaultsKey.pipElectricity: 2,
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",

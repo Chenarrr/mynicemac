@@ -92,7 +92,7 @@ enum SettingsPageSubtitles {
         case .advanced: "Backups, diagnostics and the rest"
         case .support: "Get help and report problems"
         case .desktop: "The app grid, living wallpapers and the lid fold"
-        case .notch, .quickSwitch, .keySounds, .batteryCare, .edgeRail, .layout, .dictation, .about, .releaseNotes: nil
+        case .notch, .quickSwitch, .keySounds, .batteryCare, .edgeRail, .layout, .dictation, .pip, .about, .releaseNotes: nil
         }
     }
 }

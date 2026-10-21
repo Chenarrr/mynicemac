@@ -353,6 +353,7 @@ struct SettingsView: View {
         case .edgeRail: EdgeRailSettings()
         case .layout: LayoutSettings()
         case .dictation: DictationSettings()
+        case .pip: PipSettings()
         case .energy: EnergySettings()
         case .monitor: MonitorSettings()
         case .displays: DisplaySettings()
