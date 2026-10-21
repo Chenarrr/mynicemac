@@ -2793,7 +2793,7 @@ extension Strings {
         permissionRequest: "Grant access",
         permissionRestartNote: "macOS may ask to reopen the app after granting.",
 
-        aboutDescription: "A utility hub for your Mac.\nEnergy, system monitor, scrolling and a window switcher, right in the menu bar.",
+        aboutDescription: "Dozens of Mac utilities in one menu bar app.\nThe notch, the Edge Rail, Quick Switch, Battery Care, dictation, and Pip.",
         versionPrefix: "Version",
         reviewIntro: "Review introduction",
         reviewHighlights: "Review highlights",
