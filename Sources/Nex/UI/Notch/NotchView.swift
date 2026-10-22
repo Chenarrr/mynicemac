@@ -273,30 +273,21 @@ private struct NotchActivityView: View {
                 .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
         case .agents:
-            if pipEnabled {
+            if pipShown {
                 NotchPip(size: 17, greets: false)
             } else {
                 Image(systemName: "terminal").font(.nex(size: 12, weight: .semibold)).foregroundStyle(.white)
             }
         case nil:
-            if let gauge = notch.idleLeft { idleItem(gauge).frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 6) }
+            // At rest, Pip is what the closed notch shows.
+            if pipShown {
+                NotchPip(size: 17, greets: false, resting: true)
+            } else if let gauge = notch.idleLeft {
+                NotchIdleItem(gauge: gauge)
+            }
         }
     }
 
-    /// A ring's symbol and value, small, for the wings of an idle notch.
-    private func idleItem(_ gauge: RingGauge) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: gauge.symbol)
-                .font(.nex(size: 10, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.7))
-            Text(rings.readings[gauge]?.shortText ?? "–")
-                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(rings.color(gauge))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .contentTransition(.numericText())
-        }
-    }
 
     private var musicIcon: some View {
         Image(systemName: "music.note")
@@ -438,19 +429,49 @@ struct NotchPip: View {
     /// The header's Pip waves hello; the one beside a moment shows the
     /// moment's own reaction instead.
     var greets = true
+    /// The closed notch's Pip: it plays its loop whatever the pointer does,
+    /// so a Pip that is always there costs nothing to keep there.
+    var resting = false
     @ObservedObject private var brain = PipBrain.shared
+    @ObservedObject private var notch = NotchService.shared
 
     var body: some View {
-        PipView(size: size, mood: brain.mood)
+        PipView(size: size, mood: brain.mood, still: resting || brain.pointerStill)
+            .overlay(alignment: .topTrailing) {
+                if notch.isPinned, notch.isExpanded {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: max(7, size * 0.36), weight: .bold))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .rotationEffect(.degrees(35))
+                        .transition(.scale.combined(with: .opacity))
+                        .accessibilityLabel("Kept open")
+                }
+            }
             .contentShape(Rectangle())
-            .onTapGesture { brain.poke() }
+            .onTapGesture {
+                withAnimation(AppAppearanceController.shared.motion.spring) { notch.togglePin() }
+                brain.react(notch.isPinned ? .happy : .idle, for: 0.8)
+            }
             // Pulled down out of the notch, Pip moves to the desktop.
             .gesture(DragGesture(minimumDistance: 8).onEnded { value in
                 guard value.translation.height > 40 else { return }
                 NotchService.shared.collapse()
                 PipDesktop.shared.release(at: NSEvent.mouseLocation)
             })
-            .help("Pip: click to poke, drag down to set it loose on the desktop")
+            .help("Click Pip to keep the notch open, again to let it close. Drag Pip down to set it loose on the desktop")
+            .contextMenu {
+                Button("Pip Settings…") {
+                    NotchService.shared.collapse()
+                    SettingsRouter.shared.page = .pip
+                    appDelegate()?.openSettingsWindow()
+                }
+                Button("Hide Pip in the Notch") {
+                    UserDefaults.standard.set(false, forKey: DefaultsKey.pipEnabled)
+                    NotchService.shared.syncWithPreferences()
+                }
+                Divider()
+                Button("Remove Pip") { FeatureRuntime.shared.setAvailable(.pip, false) }
+            }
             .onAppear {
                 brain.appeared()
                 if greets { brain.greet() }
@@ -563,13 +584,16 @@ private struct NotchExpandedView: View {
     }
 
     /// Module tabs on both sides of the camera, actions at the far right,
-    /// so nothing sits under the housing and no tab is ever cut off.
+    /// so nothing sits under the housing and no tab is ever cut off. When
+    /// the tabs float in their own bar, only Pip and the battery stay here.
     private var header: some View {
-        let modules = notch.modules
+        let modules = floatingTabs ? [] : notch.modules
         let split = (modules.count + 1) / 2
         return HStack(spacing: 0) {
-            if pipEnabled {
+            if pipShown, notch.activeModule.showsPip {
+                // Down a little, so its spark never touches the screen's edge.
                 NotchPip(size: 18)
+                    .offset(y: 3)
                     .padding(.trailing, 4)
             }
             tabStrip(Array(modules.prefix(split)))

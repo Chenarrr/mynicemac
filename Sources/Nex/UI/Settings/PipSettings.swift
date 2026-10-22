@@ -30,8 +30,8 @@ struct PipSettings: View {
         NexSettingsPage(title: "Pip", subtitle: "Nex's little electric friend") {
             stage
             NexSettingsGroup("Pip") {
-                NexToggleRow(title: "Pip", icon: "face.smiling",
-                             subtitle: "Lives in the notch, waves as it opens and reacts to what your Mac is doing",
+                NexToggleRow(title: "In the notch", icon: "rectangle.topthird.inset.filled",
+                             subtitle: "Waves as the notch opens and reacts to what your Mac is doing",
                              isOn: $enabled)
                 NexToggleRow(title: "Eyes follow the pointer", icon: "eyes",
                              subtitle: "Pip watches the pointer and perks up when it comes close", isOn: $followsPointer)
@@ -92,7 +92,10 @@ struct PipSettings: View {
                 }
             }
         }
-        .onChange(of: "\(enabled)\(onDesktop)\(desktopSize)") { _, _ in PipDesktop.shared.syncWithPreferences() }
+        .onChange(of: "\(enabled)\(onDesktop)\(desktopSize)") { _, _ in
+            PipDesktop.shared.syncWithPreferences()
+            if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
+        }
         .onAppear { brain.appeared() }
         .onDisappear { brain.disappeared() }
     }
