@@ -1,5 +1,6 @@
 
-// Reads the system Now Playing session and prints it as one JSON line.
+// Reads the system Now Playing session and prints it as one JSON line, or,
+// watching, one line each time it changes.
 //
 // Since macOS 15.4 MediaRemote answers `MRMediaRemoteGetNowPlayingInfo` with
 // nothing unless the calling process carries Apple's own signature, so the
@@ -39,13 +40,13 @@ private func emit(_ reply: [String: Any]) {
     FileHandle.standardOutput.write(Data("\n".utf8))
 }
 
-/// Entry point called from perl. Prints exactly one line and returns.
-@_cdecl("nex_now_playing_get")
-public func nexNowPlayingGet() {
-    let handle = dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote", RTLD_LAZY)
+private let mediaRemotePath = "/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote"
+
+/// Everything MediaRemote says about the session, read once. Nil when the
+/// framework does not answer at all.
+private func readNowPlaying(_ handle: UnsafeMutableRawPointer?) -> [String: Any]? {
     guard let getInfo = function(handle, "MRMediaRemoteGetNowPlayingInfo", as: InfoFunction.self) else {
-        emit(["error": "MRMediaRemoteGetNowPlayingInfo unavailable"])
-        return
+        return nil
     }
     let queue = DispatchQueue(label: "com.nex.now-playing-adapter")
     let group = DispatchGroup()
@@ -110,9 +111,76 @@ public func nexNowPlayingGet() {
     // nothing playing, so a second clock here would only shorten that budget.
     group.wait()
     lock.lock()
-    let snapshot = reply
-    lock.unlock()
-    emit(snapshot)
+    defer { lock.unlock() }
+    return reply
+}
+
+/// Entry point called from perl. Prints exactly one line and returns.
+@_cdecl("nex_now_playing_get")
+public func nexNowPlayingGet() {
+    guard let reply = readNowPlaying(dlopen(mediaRemotePath, RTLD_LAZY)) else {
+        emit(["error": "MRMediaRemoteGetNowPlayingInfo unavailable"])
+        return
+    }
+    emit(reply)
+}
+
+private typealias RegisterFunction = @convention(c) (DispatchQueue) -> Void
+
+/// The string a MediaRemote notification constant holds; its own name when
+/// the symbol cannot be found, which is what it has always held.
+private func notificationName(_ handle: UnsafeMutableRawPointer?, _ symbol: String) -> Notification.Name {
+    guard let handle, let pointer = dlsym(handle, symbol) else { return Notification.Name(symbol) }
+    return Notification.Name(pointer.load(as: Unmanaged<CFString>.self).takeUnretainedValue() as String)
+}
+
+/// Entry point for watching, called from perl the same way: one line now,
+/// then one line each time Now Playing changes (another track, play or
+/// pause, a seek, another player), and nothing in between. A burst of
+/// changes reads once. The app holds this process's input open for as long
+/// as it wants news; closing it, or going away, ends the watch.
+@_cdecl("nex_now_playing_watch")
+public func nexNowPlayingWatch() {
+    let handle = dlopen(mediaRemotePath, RTLD_LAZY)
+    guard let register = function(handle, "MRMediaRemoteRegisterForNowPlayingNotifications",
+                                  as: RegisterFunction.self),
+          readNowPlaying(handle) != nil else {
+        emit(["error": "watch unavailable"])
+        return
+    }
+    let queue = DispatchQueue(label: "com.nex.now-playing-watch")
+    var scheduled = false
+    func report() {
+        scheduled = false
+        if let reply = readNowPlaying(handle) { emit(reply) }
+    }
+    register(queue)
+    for symbol in ["kMRMediaRemoteNowPlayingInfoDidChangeNotification",
+                   "kMRMediaRemoteNowPlayingApplicationIsPlayingDidChangeNotification",
+                   "kMRMediaRemoteNowPlayingApplicationDidChangeNotification"] {
+        NotificationCenter.default.addObserver(forName: notificationName(handle, symbol), object: nil,
+                                               queue: nil) { _ in
+            queue.async {
+                guard !scheduled else { return }
+                scheduled = true
+                queue.asyncAfter(deadline: .now() + 0.15) { report() }
+            }
+        }
+    }
+    queue.async { report() }
+    // A slow read as well, in case a change ever goes unannounced: in this
+    // process it costs one question to MediaRemote, not a new process.
+    let safety = DispatchSource.makeTimerSource(queue: queue)
+    safety.schedule(deadline: .now() + 30, repeating: 30, leeway: .seconds(5))
+    safety.setEventHandler { report() }
+    safety.resume()
+    let input = DispatchSource.makeReadSource(fileDescriptor: STDIN_FILENO, queue: queue)
+    input.setEventHandler {
+        var byte: UInt8 = 0
+        if read(STDIN_FILENO, &byte, 1) <= 0 { exit(0) }
+    }
+    input.resume()
+    CFRunLoopRun()
 }
 
 private typealias SetElapsedFunction = @convention(c) (Double) -> Void
@@ -121,7 +189,7 @@ private typealias SetElapsedFunction = @convention(c) (Double) -> Void
 /// seconds, comes in NEX_SEEK. Prints exactly one line and returns.
 @_cdecl("nex_now_playing_seek")
 public func nexNowPlayingSeek() {
-    let handle = dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote", RTLD_LAZY)
+    let handle = dlopen(mediaRemotePath, RTLD_LAZY)
     guard let seconds = ProcessInfo.processInfo.environment["NEX_SEEK"].flatMap(Double.init),
           seconds.isFinite, seconds >= 0,
           let setElapsed = function(handle, "MRMediaRemoteSetElapsedTime", as: SetElapsedFunction.self) else {

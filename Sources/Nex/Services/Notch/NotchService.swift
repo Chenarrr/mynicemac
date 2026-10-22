@@ -465,6 +465,8 @@ final class NotchService: ObservableObject {
         collapse(animated: false)
         mediaTimer?.invalidate()
         mediaTimer = nil
+        nowPlayingWatch?.stop()
+        nowPlayingWatch = nil
         focusTimer?.invalidate()
         focusTimer = nil
         observers.forEach { NotificationCenter.default.removeObserver($0) }
@@ -691,14 +693,38 @@ final class NotchService: ObservableObject {
 
     /// Fast while open, slow while only the closed activity needs it, and
     /// not at all otherwise.
-    /// ponytail: polls the out-of-process reader; a MediaRemote stream would
-    /// cost less if the 5 s idle poll ever shows up in energy readings.
+    /// The reader that stays and reports each change; nil while nothing needs
+    /// Now Playing, or after it failed and the timer took over.
+    private var nowPlayingWatch: NowPlayingWatch?
+    private var nowPlayingWatchFailed = false
+
+    /// Now Playing is followed while the notch can show it: open, or closed
+    /// with the music activity on. One reader process that sleeps until
+    /// something changes does it; should it fail, a timer asks every few
+    /// seconds instead, a new process each time.
     private func scheduleMediaPolling() {
         mediaTimer?.invalidate()
         mediaTimer = nil
-        guard panel != nil else { return }
-        let interval: TimeInterval? = isExpanded ? 1.5 : (showsMusicActivity ? 5 : nil)
-        guard let interval else { return }
+        guard panel != nil, isExpanded || showsMusicActivity else {
+            nowPlayingWatch?.stop()
+            nowPlayingWatch = nil
+            return
+        }
+        if nowPlayingWatch == nil, !nowPlayingWatchFailed {
+            nowPlayingWatch = NowPlayingWatch { [weak self] snapshot, playing in
+                MainActor.assumeIsolated { self?.apply(snapshot, playing: playing) }
+            }
+            nowPlayingWatch?.onExit = { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.nowPlayingWatch = nil
+                    self.nowPlayingWatchFailed = true
+                    self.scheduleMediaPolling()
+                }
+            }
+        }
+        guard nowPlayingWatch == nil else { return }
+        let interval: TimeInterval = isExpanded ? 1.5 : 5
         let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshNowPlaying() }
         }
@@ -707,7 +733,10 @@ final class NotchService: ObservableObject {
         mediaTimer = timer
     }
 
+    /// One fresh read. The watching reader already hears every change, so
+    /// while it runs this has nothing to add.
     func refreshNowPlaying() {
+        guard nowPlayingWatch == nil else { return }
         RadialNowPlayingService.shared.fetchSession { [weak self] snapshot, playing in
             MainActor.assumeIsolated { self?.apply(snapshot, playing: playing) }
         }

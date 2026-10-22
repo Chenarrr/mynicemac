@@ -341,6 +341,70 @@ private final class MediaRemoteNowPlayingBridge {
     }
 }
 
+/// One perl process that stays and reports each change of Now Playing, so
+/// the notch hears about a new track or a pause without starting a process
+/// every few seconds to ask. It sleeps in between; closing its input, or the
+/// app going away, ends it.
+final class NowPlayingWatch {
+    private let process = Process()
+    private let input = Pipe()
+    private let output = Pipe()
+    private var buffer = Data()
+    /// Called on the main queue if the process ends without being asked to.
+    var onExit: (() -> Void)?
+    private var stopping = false
+
+    init?(onChange: @escaping (RadialNowPlayingSnapshot?, Bool) -> Void) {
+        guard let script = Bundle.main.url(forResource: "now-playing", withExtension: "pl"),
+              let library = Bundle.main.privateFrameworksURL?.appendingPathComponent("libNexNowPlaying.dylib"),
+              FileManager.default.fileExists(atPath: library.path) else { return nil }
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
+        process.arguments = [script.path, library.path, "watch"]
+        process.standardInput = input
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        output.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            guard !data.isEmpty else { return }
+            self?.consume(data, onChange)
+        }
+        process.terminationHandler = { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, !self.stopping else { return }
+                self.onExit?()
+            }
+        }
+        do { try process.run() } catch { return nil }
+    }
+
+    deinit { stop() }
+
+    /// Lines arrive whole or in pieces; each finished one is a reading.
+    private func consume(_ data: Data, _ onChange: @escaping (RadialNowPlayingSnapshot?, Bool) -> Void) {
+        buffer.append(data)
+        if buffer.count > RadialNowPlayingSupport.maximumAdapterReplyBytes { buffer.removeAll() }
+        while let newline = buffer.firstIndex(of: 0x0A) {
+            let line = Data(buffer[buffer.startIndex..<newline])
+            buffer.removeSubrange(buffer.startIndex...newline)
+            guard let reply = RadialNowPlayingSupport.adapterReply(from: line) else { continue }
+            let isPlaying = RadialNowPlayingSupport.playbackIsActive(remoteIsPlaying: reply.isPlaying,
+                                                                     info: reply.info)
+            let snapshot = RadialNowPlayingSupport.snapshot(info: reply.info, isPlaying: true,
+                                                            appBundleIdentifier: reply.displayID,
+                                                            appPID: reply.pid)
+            DispatchQueue.main.async { onChange(snapshot, isPlaying) }
+        }
+    }
+
+    func stop() {
+        guard !stopping else { return }
+        stopping = true
+        output.fileHandleForReading.readabilityHandler = nil
+        try? input.fileHandleForWriting.close()
+        if process.isRunning { process.terminate() }
+    }
+}
+
 /// Jumps the playing track to a moment, through the same perl bridge that
 /// reads Now Playing, so it reaches the player MediaRemote talks to.
 enum NowPlayingSeek {
