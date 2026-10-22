@@ -16,6 +16,10 @@ enum UISnapshot {
         app.setActivationPolicy(.accessory)
         MainActor.assumeIsolated {
             ClaudeUsageStore.shared.loadSnapshotPreview()
+            if ProcessInfo.processInfo.environment["NEX_SNAPSHOT_NOTCH"] != nil {
+                notchAudit(folder)
+                exit(0)
+            }
             for (name, appearance) in [("dark", NSAppearance.Name.darkAqua), ("light", .aqua)] {
                 NSApp.appearance = NSAppearance(named: appearance)
                 let dark = name == "dark"
@@ -41,7 +45,7 @@ enum UISnapshot {
                 render(QuickSwitchView().environmentObject(QuickSwitchService.shared), size: NSSize(width: 380, height: 380),
                        dark: dark, to: folder.appendingPathComponent("quickswitch-\(name).png"))
                 NotchService.shared.loadSnapshotPreview(module: .home, expanded: false)
-                render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
+                render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.panelSize,
                        dark: true, to: folder.appendingPathComponent("notch-closed-\(name).png"))
                 render(AccentTinted { NotchSettings() }, size: NSSize(width: 820, height: 4200), dark: dark,
                        to: folder.appendingPathComponent("settings-notch-\(name).png"))

@@ -111,6 +111,7 @@ final class NotchService: ObservableObject {
     /// one running in the person's order.
     var closedActivity: NotchActivityKind? {
         if hud != nil { return .hud }
+        if let snapshotActivity { return snapshotActivity }
         return activityOrder.first(where: isRunning)
     }
 
@@ -709,11 +710,25 @@ final class NotchService: ObservableObject {
                                          leftArea: CGRect(x: 0, y: 950, width: 660, height: 32),
                                          rightArea: CGRect(x: 852, y: 950, width: 660, height: 32))
         NotchWeather.shared.loadSnapshotPreview()
+        if module == .clipboard { ClipboardHistoryService.shared.loadSnapshotPreview() }
+        snapshotActivity = nil
+        hud = nil
         nowPlaying = RadialNowPlayingSnapshot(title: "Late Night Drive", artist: "Nex Radio",
                                               album: nil, artworkData: nil, appBundleIdentifier: nil, appPID: nil)
         isPlaying = true
         activeModule = module
         isExpanded = expanded
+    }
+
+    /// The closed notch for an offscreen render, showing one activity or
+    /// one moment.
+    func loadSnapshotClosed(_ kind: NotchActivityKind?, hud: NotchHUD? = nil) {
+        loadSnapshotPreview(module: .home, expanded: false)
+        snapshotActivity = kind
+        self.hud = hud
+        // At rest means nothing playing either.
+        if kind == nil, hud == nil { isPlaying = false }
+        focus.endsAt = kind == .focus ? Date().addingTimeInterval(24 * 60 + 59) : nil
     }
 
     // MARK: - Clipboard and shelf

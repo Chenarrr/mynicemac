@@ -24,6 +24,18 @@ final class ClipboardHistoryService: ObservableObject {
     @Published private(set) var entries: [ClipboardHistoryEntry] = [] {
         didSet { entriesStamp &+= 1 }
     }
+
+    /// A few made-up clips for the offscreen renders; never saved.
+    func loadSnapshotPreview() {
+        let now = Date()
+        entries = [
+            ClipboardHistoryEntry(text: "https://github.com/Chenarrr/Nex", copiedAt: now.addingTimeInterval(-40)),
+            ClipboardHistoryEntry(text: "Meet at 6 by the north entrance", copiedAt: now.addingTimeInterval(-300),
+                                  pinnedAt: now),
+            ClipboardHistoryEntry(text: "#7C5CFF", copiedAt: now.addingTimeInterval(-900)),
+            ClipboardHistoryEntry(text: "let total = items.reduce(0, +)", copiedAt: now.addingTimeInterval(-3600)),
+        ]
+    }
     @Published private(set) var isRunning = false
     @Published private(set) var shortcutRegistrationFailed = false
     @Published private(set) var quickBatchEntryIDs: Set<UUID> = []
