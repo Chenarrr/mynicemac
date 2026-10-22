@@ -151,6 +151,33 @@ enum RingGauge: String, CaseIterable, Identifiable {
         }
     }
 
+    /// A ring shows only while what it reads from is installed; reading it
+    /// otherwise would wake a feature someone removed. Lists keep the ring,
+    /// so it is back where it was once the feature returns.
+    var isAvailable: Bool {
+        switch self {
+        case .claude: AppFeature.claudeUsage.isAvailable
+        case .cpu, .cpuTemp, .fan: AppFeature.monitorCPU.isAvailable
+        case .gpu: AppFeature.monitorGPU.isAvailable
+        case .memory: AppFeature.monitorMemory.isAvailable
+        case .battery: AppFeature.monitorPower.isAvailable
+        case .disk: AppFeature.monitorDisk.isAvailable
+        case .network: AppFeature.monitorNetwork.isAvailable
+        case .keepAwake: AppFeature.keepAwake.isAvailable
+        case .media, .focus, .nextEvent: AppFeature.notch.isAvailable
+        case .clipboard: AppFeature.clipboardHistory.isAvailable
+        case .shelf: AppFeature.shelf.isAvailable
+        case .recording: AppFeature.screenRecorder.isAvailable
+        case .display, .mixer, .utilities, .controls, .toggles, .nexwall: panelSection?.isAvailable ?? true
+        case .codex, .volume, .clock, .date, .weather, .devices, .uptime: true
+        }
+    }
+
+    /// The saved list as a surface draws it: only the rings that can show.
+    static func shown(_ raw: String?, fallback: String) -> [RingGauge] {
+        parse(raw, fallback: fallback).filter(\.isAvailable)
+    }
+
     static let railDefault = "claude,codex,cpu,memory,battery"
     static let notchDefault = "claude,cpu,memory,battery,volume"
 

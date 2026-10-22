@@ -125,18 +125,21 @@ struct RingListEditor: View {
         _raw = AppStorage(wrappedValue: fallback, key)
     }
 
+    /// Rings of features that are not installed stay out of the editor but
+    /// keep their place at the end of the list, for when they return.
     private var chosen: Binding<[RingGauge]> {
         Binding {
-            RingGauge.parse(raw, fallback: fallback)
+            RingGauge.shown(raw, fallback: fallback)
         } set: { list in
-            raw = RingGauge.serialize(list)
+            let resting = RingGauge.parse(raw, fallback: fallback).filter { !$0.isAvailable && !list.contains($0) }
+            raw = RingGauge.serialize(list + resting)
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             preview
-            NexChipEditor(shown: chosen, all: RingGauge.allCases, limit: limit,
+            NexChipEditor(shown: chosen, all: RingGauge.allCases.filter(\.isAvailable), limit: limit,
                           title: \.title, symbol: \.symbol) { gauge in
                 options(gauge)
             }

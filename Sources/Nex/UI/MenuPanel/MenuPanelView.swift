@@ -444,7 +444,7 @@ struct MenuPanelView: View {
         withAnimation(appearance.motion.spring) { PanelLayout.setOrder(order) }
     }
 
-    private var panelRings: [RingGauge] { RingGauge.parse(panelRingsRaw, fallback: "") }
+    private var panelRings: [RingGauge] { RingGauge.shown(panelRingsRaw, fallback: "") }
 
     private static let pinnedRingsHeight: CGFloat = 62
 

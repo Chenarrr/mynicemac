@@ -56,7 +56,7 @@ final class EdgeRailService: ObservableObject {
     // MARK: - Lifecycle
 
     func syncWithPreferences() {
-        gauges = RingGauge.parse(UserDefaults.standard.string(forKey: DefaultsKey.edgeRailItems),
+        gauges = RingGauge.shown(UserDefaults.standard.string(forKey: DefaultsKey.edgeRailItems),
                                  fallback: RingGauge.railDefault)
         guard isEnabled, !gauges.isEmpty else { return tearDown() }
         if panel == nil { setUp() }

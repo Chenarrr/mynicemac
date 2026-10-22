@@ -1108,7 +1108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             UpdateService.shared.checkIfStale()
         }
         // The rings pinned over the tabs read only while the panel is open.
-        RingStore.shared.setClient("panel", gauges: Set(RingGauge.parse(
+        RingStore.shared.setClient("panel", gauges: Set(RingGauge.shown(
             UserDefaults.standard.string(forKey: DefaultsKey.panelRingItems), fallback: "")))
     }
 

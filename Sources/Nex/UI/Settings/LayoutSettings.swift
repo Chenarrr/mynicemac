@@ -18,6 +18,16 @@ struct LayoutSettings: View {
             case .wheel: "Wheel"
             }
         }
+
+        /// A surface whose feature is not installed has nothing to arrange.
+        var isAvailable: Bool {
+            switch self {
+            case .panel: true
+            case .notch, .closed: AppFeature.notch.isAvailable
+            case .rail: AppFeature.edgeRail.isAvailable
+            case .wheel: AppFeature.radialMenu.isAvailable
+            }
+        }
     }
 
     @AppStorage("layoutSettingsSurface") private var surfaceRaw = Surface.panel.rawValue
@@ -41,9 +51,14 @@ struct LayoutSettings: View {
                     }
                 }
             }
-            NexSegmented(options: Surface.allCases.map { ($0.rawValue, $0.title) }, selection: $surfaceRaw)
-                .frame(maxWidth: .infinity, alignment: .center)
-            switch Surface(rawValue: surfaceRaw) ?? .panel {
+            let surfaces = Surface.allCases.filter(\.isAvailable)
+            let surface = Surface(rawValue: surfaceRaw).flatMap { surfaces.contains($0) ? $0 : nil } ?? .panel
+            if surfaces.count > 1 {
+                NexSegmented(options: surfaces.map { ($0.rawValue, $0.title) },
+                             selection: Binding { surface.rawValue } set: { surfaceRaw = $0 })
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            switch surface {
             case .panel:
                 NexSettingsGroup("Pinned rings") {
                     NexSettingsNote("Rings over the panel's tabs, live while it is open. Leave empty for none.")
