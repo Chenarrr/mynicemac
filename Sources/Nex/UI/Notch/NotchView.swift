@@ -8,13 +8,19 @@ import UniformTypeIdentifiers
 struct NotchRootView: View {
     @EnvironmentObject private var notch: NotchService
     @ObservedObject private var appearance = AppAppearanceController.shared
+    @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
+    // Shelf, Clipboard and Claude Code pages grow with what they hold.
+    @ObservedObject private var shelf = ShelfService.shared
+    @ObservedObject private var clips = ClipboardHistoryService.shared
+    @ObservedObject private var agents = AgentBridge.shared
 
     var body: some View {
         let geometry = notch.geometry
         let notchSize = geometry?.notchRect.size ?? CGSize(width: 190, height: 32)
-        let wing = notch.wingWidth
+        let panel = NotchMetrics.panelSize
+        let open = notch.openSize
+        let wing = notch.drawnWing
         let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height)
-        let open = NotchMetrics.expandedSize
         let size = notch.isExpanded ? open : closed
         let radius = notch.isExpanded ? NotchMetrics.expandedCornerRadius : NotchMetrics.closedCornerRadius
 
@@ -37,19 +43,51 @@ struct NotchRootView: View {
                 }
             }
             .frame(width: size.width, height: size.height)
+            .background(NotchVisibleFrame())
             .shadow(color: .black.opacity(notch.isExpanded && UserDefaults.standard.bool(forKey: DefaultsKey.notchShadow) ? 0.35 : 0),
                     radius: 18, y: 8)
             .animation(appearance.motion.spring, value: notch.isExpanded)
             .animation(appearance.motion.spring, value: notch.hasLiveActivity)
             .animation(appearance.motion.spring, value: wing)
+            .animation(appearance.motion.spring, value: open)
             .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
                 notch.acceptDrop(providers)
             }
+            if notch.isExpanded, floatingTabs {
+                NotchTabBar(maxWidth: panel.width - 24)
+                    .background(NotchVisibleFrame())
+                    .padding(.top, NotchMetrics.tabBarGap)
+                    .transition(.asymmetric(
+                        insertion: .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.94, anchor: .top))
+                            .animation(appearance.motion.spring?.delay(0.08)),
+                        removal: .opacity.animation(.easeOut(duration: 0.08))))
+            }
             Spacer(minLength: 0)
         }
-        .frame(width: open.width, height: open.height)
+        .frame(width: panel.width, height: panel.height)
+        .coordinateSpace(name: NotchVisibleFrame.space)
+        .onPreferenceChange(NotchVisibleFrame.Key.self) { frame in
+            MainActor.assumeIsolated { notch.setVisibleFrame(frame) }
+        }
         .environment(\.colorScheme, .dark)
         .nexDesign()
+    }
+}
+
+/// Reports where the notch and its tab bar sit in the panel, so only that
+/// part counts as inside: the rest of the panel is see-through.
+private struct NotchVisibleFrame: View {
+    static let space = "notchPanel"
+
+    struct Key: PreferenceKey {
+        static let defaultValue = CGRect.null
+        static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = value.union(nextValue()) }
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            Color.clear.preference(key: Key.self, value: proxy.frame(in: .named(Self.space)))
+        }
     }
 }
 
@@ -448,36 +486,9 @@ private struct NotchExpandedView: View {
                     .layoutPriority(1)
                 Spacer(minLength: 4)
                 if showBattery { NotchBatteryBadge() }
-                if AppFeature.screenOCR.isAvailable, showSearch {
-                    Button {
-                        notch.collapse()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                            ScreenTextService.shared.captureAndSearch()
-                        }
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .font(.nex(size: 13, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.6))
-                            .frame(width: 26, height: 26)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.nexPress)
-                    .help("Circle to Search: select anything on screen and search its text")
-                }
-                if showGear {
-                    Button {
-                        notch.collapse()
-                        SettingsRouter.shared.page = .notch
-                        appDelegate()?.openSettingsWindow()
-                    } label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.nex(size: 13, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.6))
-                            .frame(width: 26, height: 26)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.nexPress)
-                    .help("Notch settings")
+                if !floatingTabs {
+                    if showSearch { NotchSearchButton(size: 26) }
+                    if showGear { NotchGearButton(size: 26) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -548,15 +559,132 @@ private struct NotchExpandedView: View {
     }
 }
 
-/// A card the modules sit on: a faint lift off the notch background.
+/// The tabs in a capsule of their own under the open notch: every module,
+/// then Circle to Search and Settings past a divider. It scrolls when the
+/// modules outgrow the notch's width.
+private struct NotchTabBar: View {
+    @EnvironmentObject private var notch: NotchService
+    @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
+    @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
+    @AppStorage(DefaultsKey.notchShadow) private var shadow = true
+    let maxWidth: CGFloat
+    @Namespace private var tabs
+
+    private static let tab: CGFloat = 34
+
+    var body: some View {
+        let modules = notch.modules
+        let search = showSearch && AppFeature.screenOCR.isAvailable
+        let actions = (search ? 1 : 0) + (showGear ? 1 : 0)
+        let actionsWidth = actions == 0 ? 0 : CGFloat(actions) * (Self.tab + 2) + 17
+        let stripWidth = min(CGFloat(modules.count) * (Self.tab + 2), maxWidth - 12 - actionsWidth)
+        HStack(spacing: 2) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 2) {
+                    ForEach(modules) { tab($0) }
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(width: stripWidth)
+            if actions > 0 {
+                Capsule().fill(.white.opacity(0.14)).frame(width: 1, height: 18).padding(.horizontal, 8)
+                if search { NotchSearchButton(size: Self.tab) }
+                if showGear { NotchGearButton(size: Self.tab) }
+            }
+        }
+        .padding(.horizontal, 5)
+        .frame(height: NotchMetrics.tabBarHeight)
+        .background {
+            NotchBackgroundView(expanded: true, revision: notch.preferencesRevision)
+                .clipShape(Capsule())
+        }
+        .overlay(Capsule().strokeBorder(.white.opacity(0.09), lineWidth: 0.5))
+        .shadow(color: .black.opacity(shadow ? 0.3 : 0), radius: 10, y: 4)
+        .environment(\.colorScheme, .dark)
+    }
+
+    private func tab(_ module: NotchModule) -> some View {
+        let active = notch.activeModule == module
+        return Button {
+            notch.select(module)
+        } label: {
+            Image(systemName: module.symbol)
+                .font(.nex(size: 14, weight: .semibold))
+                .foregroundStyle(active ? .white : .white.opacity(0.5))
+                .frame(width: Self.tab, height: Self.tab)
+                .background {
+                    if active {
+                        Circle().fill(.white.opacity(0.17))
+                            .matchedGeometryEffect(id: "tab", in: tabs)
+                    }
+                }
+                .contentShape(Circle())
+        }
+        .buttonStyle(.nexPress)
+        .help(module.title)
+        .contextMenu {
+            Button("Hide \(module.title) from the notch") { notch.hide(module) }
+                .disabled(notch.modules.count <= 1)
+        }
+    }
+}
+
+/// Circle to Search, from the open notch.
+private struct NotchSearchButton: View {
+    let size: CGFloat
+
+    var body: some View {
+        Button {
+            NotchService.shared.collapse()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                ScreenTextService.shared.captureAndSearch()
+            }
+        } label: {
+            Image(systemName: "magnifyingglass")
+                .font(.nex(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(width: size, height: size)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.nexPress)
+        .help("Circle to Search: select anything on screen and search its text")
+    }
+}
+
+/// The notch's own settings page.
+private struct NotchGearButton: View {
+    let size: CGFloat
+
+    var body: some View {
+        Button {
+            NotchService.shared.collapse()
+            SettingsRouter.shared.page = .notch
+            appDelegate()?.openSettingsWindow()
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.nex(size: 13, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(width: size, height: size)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.nexPress)
+        .help("Notch settings")
+    }
+}
+
+/// A module's slot, laid straight on the notch's black: no box around it,
+/// only room.
 struct NotchCard<Content: View>: View {
+    /// Centred in the height it is given; a page that lists things starts
+    /// at the top.
+    var alignment: Alignment = .leading
     @ViewBuilder var content: Content
 
     var body: some View {
         content
-            .padding(12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .nexInkCard(radius: NexRadius.scaled(16))
+            .padding(.horizontal, 4)
+            .padding(.vertical, 2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
     }
 }
 

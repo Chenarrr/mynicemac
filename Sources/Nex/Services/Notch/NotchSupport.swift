@@ -54,6 +54,38 @@ enum NotchModule: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The size a page opens at for what it holds: small for one control,
+    /// wide for a row of things, tall for a list. Shelf, Clipboard, Home and
+    /// Claude Code then grow or shrink with their contents, and the size
+    /// set in Settings is the most any page reaches.
+    var naturalSize: CGSize {
+        switch self {
+        case .home: CGSize(width: 680, height: 200)
+        case .media: CGSize(width: 500, height: 186)
+        case .calendar: CGSize(width: 680, height: 196)
+        case .shelf: CGSize(width: 520, height: 186)
+        case .clipboard: CGSize(width: 660, height: 236)
+        case .system: CGSize(width: 600, height: 186)
+        case .timer: CGSize(width: 560, height: 196)
+        case .claude: CGSize(width: 540, height: 176)
+        case .todos: CGSize(width: 600, height: 230)
+        case .weather: CGSize(width: 480, height: 176)
+        case .notes: CGSize(width: 560, height: 236)
+        case .apps: CGSize(width: 680, height: 176)
+        case .developer: CGSize(width: 700, height: 236)
+        case .translate: CGSize(width: 640, height: 220)
+        case .screenTime: CGSize(width: 560, height: 196)
+        case .bluetooth: CGSize(width: 540, height: 176)
+        case .agents: CGSize(width: 700, height: 236)
+        }
+    }
+
+    /// Pip rides in the header of the pages it has something to do on:
+    /// music to dance to, a session to watch, files to carry.
+    /// Pip sits small in the header of every page, except Claude Code's,
+    /// where it is the page's big Pip instead.
+    var showsPip: Bool { self != .agents }
+
     /// Modules that only make sense while the feature behind them is
     /// installed in the hub.
     var isAvailable: Bool {
@@ -262,11 +294,23 @@ enum NotchMetrics {
     }
     static let activityWing: CGFloat = 34
     static let hudWing: CGFloat = 64
-    /// A moment's words need a little more room than a level bar.
+    /// A song's title beside the camera.
     static let noteWing: CGFloat = 104
     /// Room for a ring's symbol and value while nothing runs.
     static let idleWing: CGFloat = 58
+    /// A countdown or a clock reading, such as 24:59 or 1:02:33.
+    static let timeWing: CGFloat = 56
     static let closedCornerRadius: CGFloat = 8
+    /// The tab bar that floats under the open notch, and the gap above it.
+    static let tabBarHeight: CGFloat = 44
+    static let tabBarGap: CGFloat = 8
+    static var floatingTabs: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.notchFloatingTabs) }
+    /// The panel the notch draws in: the open notch, plus the floating tab
+    /// bar beneath it when the tabs float.
+    static var panelSize: CGSize {
+        let size = expandedSize
+        return CGSize(width: size.width, height: size.height + (floatingTabs ? tabBarHeight + tabBarGap : 0))
+    }
     static var expandedCornerRadius: CGFloat {
         let value = UserDefaults.standard.double(forKey: DefaultsKey.notchCornerRadius)
         return value > 0 ? min(value, 48) : 26

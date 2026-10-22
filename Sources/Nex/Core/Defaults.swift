@@ -379,6 +379,8 @@ enum DefaultsKey {
     static let notchShowBattery = "notchShowBattery"
     static let notchShowSearch = "notchShowSearch"
     static let notchShowGear = "notchShowGear"
+    static let notchFloatingTabs = "notchFloatingTabs"
+    static let notchFitPages = "notchFitPages"
     static let notchShadow = "notchShadow"
     static let notchFocusActivity = "notchFocusActivity"
     static let notchFocusLeft = "notchFocusLeft"              // NotchFocusLeft raw value
@@ -1607,6 +1609,8 @@ enum Defaults {
         DefaultsKey.notchShowBattery: true,
         DefaultsKey.notchShowSearch: true,
         DefaultsKey.notchShowGear: true,
+        DefaultsKey.notchFloatingTabs: true,
+        DefaultsKey.notchFitPages: true,
         DefaultsKey.notchShadow: true,
         DefaultsKey.notchFocusActivity: true,
         DefaultsKey.notchFocusLeft: "ring",

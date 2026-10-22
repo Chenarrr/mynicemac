@@ -38,6 +38,8 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchShowBattery) private var showBattery = true
     @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
     @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
+    @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
+    @AppStorage(DefaultsKey.notchFitPages) private var fitPages = true
     @AppStorage(DefaultsKey.notchShadow) private var shadow = true
     @AppStorage(DefaultsKey.notchWeatherCity) private var weatherCity = ""
     @AppStorage(DefaultsKey.notchWeatherFahrenheit) private var fahrenheit = false
@@ -78,7 +80,7 @@ struct NotchSettings: View {
 
     private var syncSignature: String {
         let flags = [enabled, hideInCaptures, systemHUD, allScreens,
-                     eyeBreak, xcodeActivity, devXcode].map { $0 ? "1" : "0" }.joined()
+                     eyeBreak, xcodeActivity, devXcode, floatingTabs, fitPages].map { $0 ? "1" : "0" }.joined()
         let values: [String] = [screenRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw,
                                 activityOrderRaw ?? "", idleLeft, idleRight]
         return flags + "|" + values.joined(separator: "|")
@@ -126,10 +128,13 @@ struct NotchSettings: View {
 
     private var sizeAndShapeGroup: some View {
         NexSettingsGroup("Size and shape") {
-            NexSettingsRow("Width", icon: "arrow.left.and.right") {
+            NexToggleRow(title: "Each page at its own size", icon: "rectangle.3.group",
+                         subtitle: "Music opens small, Clipboard and Shelf grow with what they hold",
+                         isOn: $fitPages)
+            NexSettingsRow(fitPages ? "Largest width" : "Width", icon: "arrow.left.and.right") {
                 valueSlider($width, in: 520...900, step: 10) { "\(Int($0)) pt" }
             }
-            NexSettingsRow("Height", icon: "arrow.up.and.down") {
+            NexSettingsRow(fitPages ? "Largest height" : "Height", icon: "arrow.up.and.down") {
                 valueSlider($height, in: 160...300, step: 4) { "\(Int($0)) pt" }
             }
             NexSettingsRow("Corner roundness", icon: "square.on.circle") {
@@ -155,6 +160,7 @@ struct NotchSettings: View {
 
     private var headerGroup: some View {
         NexSettingsGroup("Header") {
+            NexToggleRow(title: "Tabs in a bar below the notch", icon: "dock.rectangle", isOn: $floatingTabs)
             NexToggleRow(title: "Battery", icon: "battery.75percent", isOn: $showBattery)
             NexToggleRow(title: "Circle to Search button", icon: "magnifyingglass", isOn: $showSearch)
             NexToggleRow(title: "Settings button", icon: "gearshape", isOn: $showGear)

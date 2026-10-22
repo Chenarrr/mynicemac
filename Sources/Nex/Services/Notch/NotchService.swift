@@ -349,7 +349,7 @@ final class NotchService: ObservableObject {
         guard let screen = NotchGeometry.screen(for: choice) else { return }
         let geometry = NotchGeometry.resolve(for: screen)
         self.geometry = geometry
-        let size = NotchMetrics.expandedSize
+        let size = NotchMetrics.panelSize
         let frame = CGRect(x: geometry.screenFrame.midX - size.width / 2,
                            y: geometry.screenFrame.maxY - size.height,
                            width: size.width, height: size.height)
@@ -394,7 +394,7 @@ final class NotchService: ObservableObject {
     private func moveFor(_ screen: NSScreen) {
         let geometry = NotchGeometry.resolve(for: screen)
         self.geometry = geometry
-        let size = NotchMetrics.expandedSize
+        let size = NotchMetrics.panelSize
         panel?.setFrame(CGRect(x: geometry.screenFrame.midX - size.width / 2,
                                y: geometry.screenFrame.maxY - size.height,
                                width: size.width, height: size.height), display: true)

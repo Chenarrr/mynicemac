@@ -26494,6 +26494,10 @@ struct MetricsTests {
         var focusState = NotchFocusState(endsAt: nil, minutes: 25, sessionsToday: 2, lastSessionDay: "2000-01-01", streak: 5)
         focusState.completeSession(at: Date())
         expect(focusState.streak == 1 && focusState.sessionsToday == 1, "a gap resets the focus streak")
+        expect(NotchModule.allCases.allSatisfy { (460...900).contains($0.naturalSize.width) && (160...300).contains($0.naturalSize.height) },
+               "every notch page opens inside the sizes Settings allows")
+        expect(NotchModule.media.naturalSize.width < NotchModule.clipboard.naturalSize.width && NotchModule.notes.showsPip && !NotchModule.agents.showsPip,
+               "small pages open small; Pip tops every page but Claude Code's, where it is the big one")
 
         scratchPaths.forEach { try? FileManager.default.removeItem(at: $0) }
 
