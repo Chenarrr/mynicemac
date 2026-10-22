@@ -806,7 +806,7 @@ final class BrightnessService: ObservableObject {
     /// the main thread, before any display work, so a screen is never stranded
     /// between runs. Nothing here belongs to the work queue, and the
     /// reconfiguration itself may not run there (see `configureDisplay`).
-    func restoreDisplaysLeftOff() {
+    static func restoreDisplaysLeftOff() {
         let stored = UserDefaults.standard.array(forKey: DefaultsKey.displaysSwitchedOff) as? [Int] ?? []
         guard !stored.isEmpty else { return }
         guard DisplayConfigurationBridge.configureEnabled != nil else { return }

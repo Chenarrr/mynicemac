@@ -38,7 +38,19 @@ final class KeepAwakeManager: ObservableObject {
         }
     }
 
-    var onSessionEnded: ((EndReason) -> Void)?
+    /// Says so when a session ends on its own: its time ran out, or the
+    /// battery ran low.
+    var onSessionEnded: ((EndReason) -> Void)? = { reason in
+        let strings = L10n.shared.s
+        switch reason {
+        case .timer:
+            Notifier.post(title: strings.notifySessionEndedTitle, body: strings.notifySessionEndedBody)
+        case .battery:
+            Notifier.post(title: strings.notifyBatteryTitle, body: strings.notifyBatteryBody)
+        default:
+            break
+        }
+    }
 
     /// fn+F4 reaches apps as a plain F4 press; this hotkey makes it start
     /// and stop the closed-lid session.
@@ -64,6 +76,7 @@ final class KeepAwakeManager: ObservableObject {
     private var sessionPausedForScreenLock = false
     private var automationSuppressedUntilConditionsClear = false
     private var recoveryCompleted = false
+    private var recoveryStarted = false
     private static let screenLockNotification = Notification.Name("com.apple.screenIsLocked")
     private static let screenUnlockNotification = Notification.Name("com.apple.screenIsUnlocked")
     /// Guards the closed-lid setup against an infinite retry loop: if `pmset
@@ -130,6 +143,12 @@ final class KeepAwakeManager: ObservableObject {
             if isActive { deactivate(reason: .manual) }
             if clamshellActive { disableClamshell(synchronous: false) }
             stopBatteryWatch()
+            return
+        }
+        // Installed after a launch that never woke the manager: recovery
+        // runs first and syncs once it is done.
+        guard recoveryStarted else {
+            recoverIfNeeded()
             return
         }
         syncWithPreferences()
@@ -807,6 +826,7 @@ final class KeepAwakeManager: ObservableObject {
     /// If the app died unexpectedly while sleep was disabled, restores normal
     /// behavior on the next launch.
     func recoverIfNeeded(completion: (() -> Void)? = nil) {
+        recoveryStarted = true
         guard UserDefaults.standard.bool(forKey: DefaultsKey.sleepDisabledFlag) else {
             finishRecovery(completion)
             return

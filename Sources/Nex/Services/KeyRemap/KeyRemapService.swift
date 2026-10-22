@@ -123,6 +123,12 @@ final class KeyRemapService: ObservableObject {
         queue.sync { _ = self.applyNow(rules: []) }
     }
 
+    /// Entries an earlier run wrote and still owes a removal.
+    static var hasAppliedRules: Bool {
+        !KeyRemapSupport.decodeRules(
+            UserDefaults.standard.string(forKey: DefaultsKey.keyRemapAppliedRules) ?? "").isEmpty
+    }
+
     /// The mapping table lives in the driver, so it survives the app but not a
     /// restart. Applying at launch is what carries the rules across a reboot,
     /// and it also writes over whatever a crash left behind.

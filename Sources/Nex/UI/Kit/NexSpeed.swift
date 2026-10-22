@@ -7,6 +7,21 @@ import os
 enum NexSpeed {
     private static let log = Logger(subsystem: "com.nex.speed", category: "open")
 
+    /// When `main` began, for the launch reading.
+    nonisolated(unsafe) static var processStarted: CFTimeInterval = 0
+
+    /// From the process starting to the first frame with the menu bar icon,
+    /// logged against a budget like any surface.
+    static func measureLaunch(budgetMS: Double) {
+        let start = processStarted
+        CATransaction.begin()
+        CATransaction.setCompletionBlock {
+            let ms = (CACurrentMediaTime() - start) * 1000
+            log.notice("launch \(ms, format: .fixed(precision: 1)) ms, budget \(budgetMS, format: .fixed(precision: 0)) ms")
+        }
+        CATransaction.commit()
+    }
+
     /// Call where the surface is asked for; the reading lands once the
     /// frame this run loop builds is committed.
     static func measure(_ name: String, budgetMS: Double) {

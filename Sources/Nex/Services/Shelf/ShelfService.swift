@@ -160,7 +160,8 @@ final class ShelfService: ObservableObject {
     /// Screen frame of the app's menu bar icon, set by the AppDelegate. The
     /// docked shelf hangs right under it, so this service can anchor there
     /// without reaching into the app layer.
-    var statusItemFrameProvider: (() -> NSRect?)?
+    /// Static, so wiring it at launch never loads the shelf itself.
+    static var statusItemFrameProvider: (() -> NSRect?)?
     /// The shelf docked under the menu bar icon (the "keep it in the menu bar"
     /// option). It stays put while the shelf has items and only shrinks to a
     /// pill or grows back to the full card in place, never a second window and
@@ -650,7 +651,7 @@ final class ShelfService: ObservableObject {
     private func updateDockedProximity(at now: TimeInterval) -> Bool {
         var changed = false
         let mouse = NSEvent.mouseLocation
-        let anchor = statusItemFrameProvider?()
+        let anchor = Self.statusItemFrameProvider?()
         let screen = anchor.flatMap { rect in
             NSScreen.screens.first { $0.frame.intersects(rect) }
         }?.frame ?? NSScreen.main?.frame
@@ -965,7 +966,7 @@ final class ShelfService: ObservableObject {
         let view = panel.contentViewController!.view
         view.layoutSubtreeIfNeeded()
         let size = view.fittingSize
-        let anchor = statusItemFrameProvider?()
+        let anchor = Self.statusItemFrameProvider?()
         let visible = (anchor.flatMap { rect in
             NSScreen.screens.first { $0.frame.intersects(rect) }
         } ?? NSScreen.withMouse)?.visibleFrame ?? NSScreen.pointerVisibleFrame

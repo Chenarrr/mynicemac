@@ -76,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // without putting one back leaves a screen dark with no app around to
         // offer it back, so the repair happens before anything else can care
         // about which displays are attached.
-        BrightnessService.shared.restoreDisplaysLeftOff()
+        BrightnessService.restoreDisplaysLeftOff()
 
         // An accessory (LSUIElement) app gets no default main menu, so the standard
         // keyboard shortcuts (Cmd+H/M/W/Q and the Edit shortcuts Cmd+C/V/X/A) have
@@ -102,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             self?.showMetricPanel(for: metric, anchoredTo: button)
         }
         // The shelf drop zone chip anchors itself under the menu bar icon.
-        ShelfService.shared.statusItemFrameProvider = { [weak self] in
+        ShelfService.statusItemFrameProvider = { [weak self] in
             guard let item = self?.statusController.statusItem, item.isVisible,
                   let window = self?.statusController.button?.window else { return nil }
             let frame = window.frame
@@ -111,18 +111,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
 
         setUpPopover()
-        bindManagers()
 
         HotkeyManager.shared.onActivate = { KeepAwakeManager.shared.toggle() }
         HotkeyManager.shared.syncWithPreferences()
 
-        KeepAwakeManager.shared.recoverIfNeeded {
-            KeepAwakeManager.shared.activateOnLaunchIfNeeded()
+        // Keep Awake only comes to life when it is installed, or when a run
+        // that had it left the Mac unable to sleep and that has to be undone.
+        if AppFeature.keepAwake.isAvailable
+            || UserDefaults.standard.bool(forKey: DefaultsKey.sleepDisabledFlag) {
+            KeepAwakeManager.shared.recoverIfNeeded {
+                KeepAwakeManager.shared.activateOnLaunchIfNeeded()
+            }
         }
         FanControlService.recoverIfNeeded()
         // The mapping table does not survive a restart, so the rules are
         // written again here. This is what carries them across a reboot.
-        KeyRemapService.shared.applyAtLaunch()
+        // Without the feature there is nothing to write, unless entries an
+        // earlier run wrote are still owed a removal.
+        if AppFeature.keyRemap.isAvailable || KeyRemapService.hasAppliedRules {
+            KeyRemapService.shared.applyAtLaunch()
+        }
         // A marker from an earlier build may name a hotkey id this build no
         // longer owns; give it back before any feature decides what to hold,
         // except the ids the switcher is about to take over again, which stay
@@ -169,6 +177,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.installMainMenu() }
             .store(in: &cancellables)
+
+        NexSpeed.measureLaunch(budgetMS: 300)
 
         let defaults = UserDefaults.standard
         // Whatever opens a window at startup waits for the next turn of the
@@ -355,20 +365,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
-
-    private func bindManagers() {
-        KeepAwakeManager.shared.onSessionEnded = { reason in
-            let strings = L10n.shared.s
-            switch reason {
-            case .timer:
-                Notifier.post(title: strings.notifySessionEndedTitle, body: strings.notifySessionEndedBody)
-            case .battery:
-                Notifier.post(title: strings.notifyBatteryTitle, body: strings.notifyBatteryBody)
-            default:
-                break
-            }
-        }
-    }
 
     // MARK: - Main panel
 
@@ -1153,11 +1149,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     }
 
     private func presentContextMenu() {
-        let manager = KeepAwakeManager.shared
         let strings = L10n.shared.s
         let menu = NSMenu()
 
         if AppFeature.keepAwake.isAvailable {
+            let manager = KeepAwakeManager.shared
             let toggleItem = NSMenuItem(title: manager.isActive ? strings.menuDisableAwake : strings.menuEnableAwake,
                                         action: #selector(menuToggleAwake),
                                         keyEquivalent: "")
@@ -1165,7 +1161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             menu.addItem(toggleItem)
         }
 
-        if AppFeature.keepAwake.isAvailable, !manager.isActive {
+        if AppFeature.keepAwake.isAvailable, !KeepAwakeManager.shared.isActive {
             let durationsItem = NSMenuItem(title: strings.menuActivateFor, action: nil, keyEquivalent: "")
             let submenu = NSMenu()
             let options: [(String, Int)] = [(strings.minutes15, 15), (strings.minutes30, 30),

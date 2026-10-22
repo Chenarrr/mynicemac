@@ -167,7 +167,14 @@ final class FeatureRuntime: ObservableObject {
     /// just left the hub so a pin cannot linger as a bare id.
     private func finishAvailabilityChange() {
         revision += 1
-        CommandBarService.shared.noteHubChange()
+        // Asked only when installed, so the bar is never loaded just to hear it.
+        if AppFeature.commandBar.isAvailable { CommandBarService.shared.noteHubChange() }
+        // The notch and the rail show other features' pages, activities and
+        // rings; they reread which ones are installed now.
+        MainActor.assumeIsolated {
+            if AppFeature.notch.isAvailable { NotchService.shared.syncWithPreferences() }
+            if AppFeature.edgeRail.isAvailable { EdgeRailService.shared.syncWithPreferences() }
+        }
     }
 
     /// What each feature must re-evaluate when its availability (or a
