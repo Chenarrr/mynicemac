@@ -5,10 +5,16 @@ import Foundation
 /// prison: applying one installs and engages its features and uninstalls the
 /// rest, but nothing is deleted — every feature keeps its settings and comes
 /// back with one click, exactly like any hub install.
+///
+/// The first three are sizes (how much of Nex), the rest are made for a kind
+/// of work. Both lists read in display order.
 enum FeaturePreset: String, CaseIterable, Identifiable {
-    case essential, windows, battery, developer, designer
+    case compact, essential, everything, windows, battery, developer, designer
 
     var id: String { rawValue }
+
+    static let tiers: [FeaturePreset] = [.compact, .essential, .everything]
+    static let purposes: [FeaturePreset] = [.windows, .battery, .developer, .designer]
 
     /// A clean install starts from the small Essential set before any feature
     /// binding runs. Updates keep every existing availability choice, and an
@@ -27,10 +33,18 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
     /// The features the preset keeps installed.
     var features: Set<AppFeature> {
         switch self {
+        // The menu bar and its panel, nothing that moves on screen.
+        case .compact:
+            return [.keepAwake, .monitorCPU, .monitorMemory, .monitorPower]
+        // What Nex is at heart, still without asking for a single permission.
         case .essential:
-            return [.mixer, .keepAwake,
+            return [.notch, .pip, .clipboardHistory, .shelf, .mixer, .keepAwake,
                     .monitorCPU, .monitorGPU, .monitorMemory,
                     .monitorNetwork, .monitorDisk, .monitorPower]
+        // Installed is not switched on: each feature still waits on its own
+        // toggle. Betas stay a choice of their own.
+        case .everything:
+            return Set(AppFeature.allCases.filter { !$0.isBeta })
         case .windows:
             return [.switcher, .windowLayout, .dockPreview, .dockClick, .windowMaximizer]
         case .battery:
@@ -52,7 +66,7 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
     /// Presets whose features are on-demand need none.
     var enableKeys: [String] {
         switch self {
-        case .essential, .battery, .developer, .designer:
+        case .compact, .essential, .everything, .battery, .developer, .designer:
             return []
         case .windows:
             return [DefaultsKey.switcherEnabled,
@@ -64,7 +78,9 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
 
     var symbolName: String {
         switch self {
+        case .compact: return "circle.dotted"
         case .essential: return "star.fill"
+        case .everything: return "square.grid.3x3.fill"
         case .windows: return "macwindow.on.rectangle"
         case .battery: return "battery.75percent"
         case .developer: return "terminal"
@@ -139,6 +155,9 @@ extension AppFeature {
         case .dictation:
             return .keyboard
         case .edgeRail:
+            return .periodic
+        // Drawn while it is on screen, slower whenever it is calm.
+        case .pip:
             return .periodic
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)

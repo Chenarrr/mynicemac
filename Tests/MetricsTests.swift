@@ -15703,8 +15703,27 @@ struct MetricsTests {
 
         // MARK: Hub presets and energy badges
 
-        expect(FeaturePreset.allCases.count == 5,
-               "five starting points, not another wall of decisions")
+        expect(FeaturePreset.allCases.count == 7
+                && FeaturePreset.tiers + FeaturePreset.purposes == FeaturePreset.allCases,
+               "three sizes and four bundles, each shown once, not another wall of decisions")
+        expect(FeaturePreset.compact.features.isSubset(of: FeaturePreset.essential.features)
+                && FeaturePreset.essential.features.isSubset(of: FeaturePreset.everything.features)
+                && FeaturePreset.compact.features.count < FeaturePreset.essential.features.count,
+               "the sizes grow: compact inside essentials inside everything")
+        expect(FeaturePreset.everything.features.allSatisfy { !$0.isBeta }
+                && FeaturePreset.everything.features.count
+                    == AppFeature.allCases.filter { !$0.isBeta }.count,
+               "everything installs every feature but the betas")
+        expect(FeaturePreset.essential.features.contains(.notch)
+                && FeaturePreset.essential.features.contains(.pip)
+                && !FeaturePreset.compact.features.contains(.notch),
+               "essentials bring the notch and Pip; compact keeps to the menu bar")
+        expect(FeaturePreset.compact.features.allSatisfy {
+                   $0.permissions.isEmpty || $0.onboardingPermissions.isEmpty
+               } && FeaturePreset.compact.features.allSatisfy {
+                   $0.energyProfile == .idle || $0.energyProfile == .periodic
+               },
+               "compact asks for nothing and listens to no input")
         expect(FeaturePreset.allCases.allSatisfy { !$0.features.isEmpty },
                "every preset installs something")
         expect(FeaturePreset.essential.features.contains(.mixer)

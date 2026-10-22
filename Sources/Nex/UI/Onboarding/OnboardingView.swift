@@ -230,11 +230,27 @@ private struct PurposeStep: View {
                        title: l10n.s.obPurposeTitle,
                        subtitle: l10n.s.obPurposeBody)
 
-            VStack(spacing: 8) {
-                ForEach(FeaturePreset.allCases) { preset in
-                    bundleCard(preset)
+            // How much of Nex first, then bundles made for a kind of work.
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(FeaturePreset.tiers) { preset in
+                    tierCard(preset)
                 }
             }
+            // One height for all three, the tallest one's.
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 28)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Or made for")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                FlowLayoutLite(spacing: 6) {
+                    ForEach(FeaturePreset.purposes) { preset in
+                        purposeChip(preset)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 28)
 
             HStack {
@@ -274,72 +290,73 @@ private struct PurposeStep: View {
         }
     }
 
-    private func name(_ preset: FeaturePreset) -> String {
-        switch preset {
-        case .essential: return hub.presetEssentialName
-        case .windows: return hub.presetWindowsName
-        case .battery: return hub.presetBatteryName
-        // ponytail: English only, like the rest of what this fork adds.
-        case .developer: return "Developer"
-        case .designer: return "Designer"
-        }
+    private func choose(_ preset: FeaturePreset) {
+        selectedPreset = preset
+        selectedFeatures = preset.installable
     }
 
-    private func caption(_ preset: FeaturePreset) -> String {
-        switch preset {
-        case .essential: return hub.presetEssentialDesc
-        case .windows: return hub.presetWindowsDesc
-        case .battery: return hub.presetBatteryDesc
-        case .developer: return "Window layouts, clipboard history, snippets, command bar, Homebrew."
-        case .designer: return "Window layouts, colour picker, screen text, screenshots, living wallpapers."
-        }
-    }
-
-    private func bundleCard(_ preset: FeaturePreset) -> some View {
+    private func tierCard(_ preset: FeaturePreset) -> some View {
         let selected = selectedPreset == preset
         return Button {
-            selectedPreset = preset
-            selectedFeatures = preset.features
+            choose(preset)
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: preset.symbolName)
-                    .font(.nex(size: 16, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 26)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name(preset))
-                        .font(.nex(size: 13, weight: .semibold))
-                        .foregroundStyle(.primary)
-                    Text(caption(preset))
-                        .font(.nex(size: 11))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Theme.accent)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: preset.symbolName)
+                        .font(.nex(size: 15, weight: .semibold))
+                        .foregroundStyle(selected ? Theme.accent : Color.secondary)
+                        .accessibilityHidden(true)
+                    Spacer()
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.45))
                         .accessibilityHidden(true)
                 }
+                Text(preset.title(hub))
+                    .font(.nex(size: 13, weight: .semibold))
+                    .foregroundStyle(.primary)
+                Text("\(preset.installable.count) features")
+                    .font(.nex(size: 11).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Text(preset.caption(hub))
+                    .font(.nex(size: 10.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(11)
+            .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .fill(selected ? Theme.accent.opacity(0.12) : Color.primary.opacity(0.05))
             )
             .overlay {
                 RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
-                    .strokeBorder(selected ? Theme.accent.opacity(0.45) : .clear,
-                                  lineWidth: 1)
+                    .strokeBorder(selected ? Theme.accent.opacity(0.45) : .clear, lineWidth: 1)
             }
             .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
         }
         .buttonStyle(.nexPress)
-        .accessibilityLabel("\(name(preset)). \(caption(preset))")
+        .accessibilityLabel("\(preset.title(hub)). \(preset.caption(hub))")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .animation(.easeOut(duration: 0.15), value: selectedPreset)
+    }
+
+    private func purposeChip(_ preset: FeaturePreset) -> some View {
+        let selected = selectedPreset == preset
+        return Button {
+            choose(preset)
+        } label: {
+            Label(preset.title(hub), systemImage: preset.symbolName)
+                .font(.caption)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(selected ? Theme.accent.opacity(0.14) : Color.primary.opacity(0.05)))
+                .overlay(Capsule().strokeBorder(selected ? Theme.accent.opacity(0.45) : .clear, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.nexPress)
+        .help(preset.caption(hub))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func featureCard(_ feature: AppFeature) -> some View {

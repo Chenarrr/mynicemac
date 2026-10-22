@@ -104,7 +104,9 @@ final class FeatureRuntime: ObservableObject {
     /// else uninstalls. Nothing is deleted, so any feature returns with one
     /// click, settings intact.
     func apply(_ preset: FeaturePreset) {
-        replaceAvailable(with: preset.features, enabling: preset.enableKeys)
+        // Everything adds every feature; a beta someone chose stays.
+        let keep = preset == .everything ? Set(AppFeature.allCases.filter { $0.isBeta && $0.isAvailable }) : []
+        replaceAvailable(with: preset.features.union(keep), enabling: preset.enableKeys)
     }
 
     /// Replaces the installed set after the first-run picker. It uses the same

@@ -96,7 +96,7 @@ struct FeatureHubSettings: View {
                 }
             }
         }
-        .alert(confirmingPreset.map { presetName($0) } ?? "",
+        .alert(confirmingPreset.map { $0.title(hub) } ?? "",
                isPresented: Binding(get: { confirmingPreset != nil },
                                     set: { if !$0 { confirmingPreset = nil } }),
                presenting: confirmingPreset) { preset in
@@ -107,7 +107,7 @@ struct FeatureHubSettings: View {
             }
             Button(hub.presetConfirmCancel, role: .cancel) {}
         } message: { preset in
-            Text(String(format: hub.presetConfirmFormat, presetName(preset)))
+            Text(String(format: hub.presetConfirmFormat, preset.title(hub)))
         }
     }
 
@@ -157,56 +157,106 @@ struct FeatureHubSettings: View {
         }
     }
 
-    /// Three one-click starting points. Nobody arrives wanting 37 decisions;
-    /// a preset shapes the app in one move and everything else stays one
-    /// click away in the list below.
+    /// How much of Nex, in one move: three sizes, then bundles made for a
+    /// kind of work. Everything else stays one click away in the list below.
     private var presetsSection: some View {
         NexSettingsGroup {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .top)],
                       alignment: .leading, spacing: 8) {
-                ForEach(FeaturePreset.allCases) { preset in
+                ForEach(FeaturePreset.tiers) { preset in
                     PresetCard(preset: preset,
-                               name: presetName(preset),
-                               caption: presetDescription(preset),
+                               name: preset.title(hub),
+                               caption: preset.caption(hub),
+                               count: preset.installable.count,
+                               inUse: preset.isInUse,
                                applyTitle: hub.presetApplyButton) {
                         confirmingPreset = preset
                     }
                 }
             }
             .padding(.vertical, 2)
+            FlowLayoutLite(spacing: 6) {
+                Text("Made for")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 3)
+                ForEach(FeaturePreset.purposes) { preset in
+                    Button {
+                        confirmingPreset = preset
+                    } label: {
+                        Label(preset.title(hub), systemImage: preset.symbolName)
+                            .font(.caption)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .help(preset.caption(hub))
+                }
+            }
         } header: {
-            Text(hub.presetsTitle)
+            Text("Start from")
         } footer: {
             NexSettingsNote(hub.presetsCaption)
         }
     }
 
-    private func presetName(_ preset: FeaturePreset) -> String {
-        switch preset {
-        case .essential: return hub.presetEssentialName
-        case .windows: return hub.presetWindowsName
-        case .battery: return hub.presetBatteryName
-        // ponytail: English only, like the rest of what this fork adds.
-        case .developer: return "Developer"
-        case .designer: return "Designer"
+    /// Search and a filter, so seventy features read like a short list.
+    private var finder: some View {
+        NexSettingsGroup {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                TextField("Find a feature", text: $query)
+                    .textFieldStyle(.plain)
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear")
+                }
+                NexSegmented(options: filterOptions, selection: $filter)
+                    .labelsHidden()
+                    .fixedSize()
+            }
         }
     }
 
-    private func presetDescription(_ preset: FeaturePreset) -> String {
-        switch preset {
-        case .essential: return hub.presetEssentialDesc
-        case .windows: return hub.presetWindowsDesc
-        case .battery: return hub.presetBatteryDesc
-        case .developer: return "Window layouts, clipboard history, snippets, command bar, Homebrew."
-        case .designer: return "Window layouts, colour picker, screen text, screenshots, living wallpapers."
+    private var filterOptions: [(Filter, String)] {
+        var options: [(Filter, String)] = [(.all, "All"), (.installed, "Installed"),
+                                           (.notInstalled, "Not installed")]
+        if AppFeature.hasNew { options.append((.new, "New")) }
+        return options
+    }
+
+    private func shows(_ feature: AppFeature) -> Bool {
+        switch filter {
+        case .all: break
+        case .installed: guard feature.isAvailable else { return false }
+        case .notInstalled: guard !feature.isAvailable else { return false }
+        case .new: guard feature.isNew else { return false }
         }
+        let needle = query.trimmingCharacters(in: .whitespaces)
+        guard !needle.isEmpty else { return true }
+        return feature.hubTitle(l10n.s, hub: hub).localizedCaseInsensitiveContains(needle)
+            || feature.hubDescription(hub).localizedCaseInsensitiveContains(needle)
     }
 
     @ViewBuilder
     private var featureSections: some View {
-        ForEach(FeatureGroup.allCases, id: \.self) { group in
+        let groups = FeatureGroup.allCases.map { group in
+            (group, AppFeature.features(in: group).filter(shows))
+        }.filter { !$0.1.isEmpty }
+        if groups.isEmpty {
             NexSettingsGroup {
-                ForEach(AppFeature.features(in: group), id: \.self) { feature in
+                NexSettingsNote("Nothing matches. Try another word, or show all features.")
+            }
+        }
+        ForEach(groups, id: \.0) { group, features in
+            NexSettingsGroup {
+                ForEach(features, id: \.self) { feature in
                     FeatureHubRow(
                         feature: feature,
                         hub: hub,
@@ -249,6 +299,8 @@ private struct PresetCard: View {
     let preset: FeaturePreset
     let name: String
     let caption: String
+    let count: Int
+    let inUse: Bool
     let applyTitle: String
     let onApply: () -> Void
 
@@ -257,10 +309,14 @@ private struct PresetCard: View {
             HStack(spacing: 6) {
                 Image(systemName: preset.symbolName)
                     .font(.nex(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(.secondary)
                 Text(name)
                     .font(.nex(size: 12, weight: .semibold))
                     .lineLimit(1)
+                Spacer(minLength: 4)
+                Text("\(count)")
+                    .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.tertiary)
             }
             Text(caption)
                 .font(.caption2)
@@ -268,18 +324,25 @@ private struct PresetCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
-            Button(applyTitle, action: onApply)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+            if inUse {
+                Label("In use", systemImage: "checkmark.circle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Button(applyTitle, action: onApply)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            }
         }
         .padding(9)
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.secondary.opacity(0.08))
+                .fill(Color.secondary.opacity(inUse ? 0.14 : 0.08))
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(name). \(caption)")
+        .accessibilityLabel("\(name). \(count) features. \(caption)")
+        .accessibilityAddTraits(inUse ? .isSelected : [])
     }
 }
 
@@ -685,6 +748,42 @@ private struct PermissionPortalRow: View {
 }
 
 // MARK: - Titles, descriptions and permission names
+
+extension FeaturePreset {
+    func title(_ hub: FeatureHubStrings) -> String {
+        switch self {
+        // ponytail: English only, like the rest of what this fork adds.
+        case .compact: return "Compact"
+        case .essential: return hub.presetEssentialName
+        case .everything: return "Everything"
+        case .windows: return hub.presetWindowsName
+        case .battery: return hub.presetBatteryName
+        case .developer: return "Developer"
+        case .designer: return "Designer"
+        }
+    }
+
+    func caption(_ hub: FeatureHubStrings) -> String {
+        switch self {
+        case .compact: return "Keep awake and the Mac's vital signs in the menu bar. Nothing else on screen."
+        case .essential: return "The notch and Pip, clipboard history, the shelf, the mixer, keep awake and the monitor. No permissions."
+        case .everything: return "Every feature installed, each still waiting for its own switch. Betas stay out."
+        case .windows: return hub.presetWindowsDesc
+        case .battery: return hub.presetBatteryDesc
+        case .developer: return "Window layouts, clipboard history, snippets, command bar, Homebrew."
+        case .designer: return "Window layouts, colour picker, screen text, screenshots, living wallpapers."
+        }
+    }
+
+    /// What applying it would actually install on this Mac.
+    var installable: Set<AppFeature> { features.filter { $0.installBlockedReason == nil } }
+
+    /// The installed set is this preset; Everything also allows betas on top.
+    var isInUse: Bool {
+        let installed = Set(AppFeature.allCases.filter(\.isAvailable))
+        return self == .everything ? installable.isSubset(of: installed) : installed == installable
+    }
+}
 
 extension AppFeature {
     /// Titles reuse the strings users already see across the app; only names
