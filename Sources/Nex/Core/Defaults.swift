@@ -17,6 +17,8 @@ enum DefaultsKey {
     static let clamshellPreferred = "clamshellPreferred"  // closed-lid mode: external display attached, or a session running
     static let onboardingStep = "onboardingStep"          // resume point if onboarding is interrupted
     static let featuresOnboardingVersion = "featuresOnboardingVersion" // last feature-tour marker handled
+    static let featureInstallsVersion = "featureInstallsVersion" // 1: every install written down, none registered
+    static let featuresSeen = "featuresSeen"              // comma list of AppFeature raw values; the rest show New
     static let lastUpdateIntroVersion = "lastUpdateIntroVersion"
     static let supportUpdateIntroVersion = "supportUpdateIntroVersion"
     static let updateHighlightsSeenVersion = "updateHighlightsSeenVersion"
@@ -886,8 +888,9 @@ enum DefaultsKey {
     static let simulateBetaUI = "simulateBetaUI"
 
     /// Features hub availability layer, one key per AppFeature raw value.
-    /// Registered true: unavailable features vanish from every surface and
-    /// hold no resources, without ever touching their own enable keys.
+    /// Never registered: a key nobody wrote is not installed. Unavailable
+    /// features vanish from every surface and hold no resources, without
+    /// ever touching their own enable keys.
     static func featureAvailable(_ id: String) -> String { "featureAvailable.\(id)" }
 }
 
@@ -1786,7 +1789,7 @@ enum Defaults {
         migrateWhatsAppDownloadsEnabled(in: defaults)
         migrateBatteryTemperatureVisibility(in: defaults)
         defaults.register(defaults: registeredDefaults)
-        defaults.register(defaults: AppFeature.availabilityDefaults)
+        migrateFeatureInstalls(in: defaults)
         activateBetaChannelIfRunningBeta(in: defaults)
         migrateLegacyMenuBarTemperatureMetric(in: defaults)
         migrateLegacySwitcherWindowShortcut(in: defaults)
@@ -1799,6 +1802,26 @@ enum Defaults {
         migrateOrphanedCaptureShortcut(in: defaults)
         migrateSilentHeadphonesDisconnectVolume(in: defaults)
         migrateSwitcherWindowlessFinder(in: defaults)
+    }
+
+    /// Installs used to be registered defaults, so a feature an update added
+    /// arrived installed for everyone. Each install is now written down once,
+    /// exactly as it read; from then on a key nobody wrote means not
+    /// installed, and a new feature waits in the hub until someone wants it.
+    /// A clean install is left to the first-run set, which writes every key.
+    static func migrateFeatureInstalls(in defaults: UserDefaults) {
+        guard defaults.integer(forKey: DefaultsKey.featureInstallsVersion) < 1 else { return }
+        let cleanInstall = !defaults.bool(forKey: DefaultsKey.hasOnboarded)
+            && defaults.integer(forKey: DefaultsKey.onboardingStep) == 0
+        if !cleanInstall {
+            for feature in AppFeature.allCases where defaults.object(forKey: feature.availabilityKey) == nil {
+                defaults.set(AppFeature.legacyInstalled(feature, in: defaults), forKey: feature.availabilityKey)
+            }
+        }
+        // Nothing is new to someone who has the whole catalog in front of
+        // them already; only what later updates add earns the badge.
+        AppFeature.markAllSeen(in: defaults)
+        defaults.set(1, forKey: DefaultsKey.featureInstallsVersion)
     }
 
     static func migrateBatteryTemperatureVisibility(in defaults: UserDefaults) {

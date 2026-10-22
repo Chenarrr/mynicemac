@@ -15,7 +15,7 @@ enum SettingsBackupSupport {
     /// state that belongs to one machine or one moment.
     static func exportKeys() -> Set<String> {
         var keys = Set(Defaults.registeredDefaults.keys)
-        keys.formUnion(AppFeature.availabilityDefaults.keys)
+        keys.formUnion(AppFeature.availabilityKeys)
         keys.formUnion(unregisteredPreferenceKeys)
         keys.subtract(machineStateKeys)
         return keys

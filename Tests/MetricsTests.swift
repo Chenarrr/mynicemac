@@ -14532,19 +14532,26 @@ struct MetricsTests {
                "mouse acceleration uses linear mode when supported and the legacy fallback otherwise")
         expect(AppFeature.switcher.availabilityKey == "featureAvailable.switcher",
                "availability key derives from the raw value")
-        expect(AppFeature.availabilityDefaults.count == AppFeature.allCases.count
-                && (AppFeature.availabilityDefaults[AppFeature.fanControl.availabilityKey] as? Bool) == false
-                && (AppFeature.availabilityDefaults[AppFeature.diskImageInstaller.availabilityKey] as? Bool) == false
-                && (AppFeature.availabilityDefaults[AppFeature.focusFollowsMouse.availabilityKey] as? Bool) == false
-                && (AppFeature.availabilityDefaults[AppFeature.killProcess.availabilityKey] as? Bool) == false
-                && (AppFeature.availabilityDefaults[AppFeature.passwords.availabilityKey] as? Bool) == false
-                && AppFeature.allCases.filter {
-                    $0 != .focusFollowsMouse && $0 != .fanControl && $0 != .diskImageInstaller
-                        && $0 != .killProcess && $0 != .passwords
-                }.allSatisfy {
-                    (AppFeature.availabilityDefaults[$0.availabilityKey] as? Bool) == true
-                },
-               "new opt-in features ship uninstalled while existing features remain available")
+        let legacySuiteName = "com.nex.tests.legacy-installs.\(UUID().uuidString)"
+        if let legacy = UserDefaults(suiteName: legacySuiteName) {
+            expect(AppFeature.availabilityKeys.count == AppFeature.allCases.count
+                    && !AppFeature.legacyInstalled(.fanControl, in: legacy)
+                    && !AppFeature.legacyInstalled(.diskImageInstaller, in: legacy)
+                    && !AppFeature.legacyInstalled(.focusFollowsMouse, in: legacy)
+                    && !AppFeature.legacyInstalled(.killProcess, in: legacy)
+                    && !AppFeature.legacyInstalled(.passwords, in: legacy)
+                    && AppFeature.allCases.filter {
+                        $0 != .focusFollowsMouse && $0 != .fanControl && $0 != .diskImageInstaller
+                            && $0 != .killProcess && $0 != .passwords
+                    }.allSatisfy { AppFeature.legacyInstalled($0, in: legacy) },
+                   "the old rule kept opt-in features and betas out and everything else in")
+            legacy.set(false, forKey: AppFeature.notch.availabilityKey)
+            expect(!AppFeature.legacyInstalled(.pip, in: legacy),
+                   "Pip, once part of the notch, follows the notch's install")
+            legacy.removePersistentDomain(forName: legacySuiteName)
+        } else {
+            expect(false, "legacy install defaults suite can be created")
+        }
         expect(FeatureGroup.allCases.map { AppFeature.features(in: $0).count }.reduce(0, +)
                 == AppFeature.allCases.count,
                "every feature belongs to exactly one group")
@@ -14637,8 +14644,8 @@ struct MetricsTests {
                 && AppFeature.bluetoothSleep.energyProfile == .idle
                 && !AppFeature.bluetoothSleep.isBeta,
                "Bluetooth on sleep is an energy feature that costs nothing at rest")
-        expect((AppFeature.availabilityDefaults[AppFeature.bluetoothSleep.availabilityKey] as? Bool) == true,
-               "Bluetooth on sleep ships installed, switched off, so its section is findable")
+        expect(AppFeature.legacyInstalled(.bluetoothSleep, in: .standard),
+               "Bluetooth on sleep stays installed for existing setups, switched off, so its section is findable")
         expect(AppFeature.bluetoothSleep.settingsDestination
                 == FeatureSettingsDestination(.energy, sectionAnchor: .bluetoothSleep)
                 && AppFeature.bluetoothSleep.settingsDestination.hasValidSectionAnchor
@@ -15717,7 +15724,11 @@ struct MetricsTests {
                "battery and quiet needs no accessibility permission at all")
         let firstRunSuiteName = "com.nex.tests.first-run.\(UUID().uuidString)"
         if let firstRunDefaults = UserDefaults(suiteName: firstRunSuiteName) {
-            firstRunDefaults.register(defaults: AppFeature.availabilityDefaults)
+            Defaults.migrateFeatureInstalls(in: firstRunDefaults)
+            expect(AppFeature.allCases.allSatisfy { firstRunDefaults.object(forKey: $0.availabilityKey) == nil }
+                    && firstRunDefaults.integer(forKey: DefaultsKey.featureInstallsVersion) == 1
+                    && AppFeature.seen(in: firstRunDefaults) == Set(AppFeature.allCases),
+                   "a clean install is left to the first-run set, with nothing marked new")
             FeaturePreset.prepareFirstRunAvailability(in: firstRunDefaults)
             expect(Set(AppFeature.allCases.filter {
                 firstRunDefaults.bool(forKey: $0.availabilityKey)
@@ -15736,6 +15747,51 @@ struct MetricsTests {
         } else {
             expect(false, "first-run defaults suite can be created")
         }
+        let upgradeSuiteName = "com.nex.tests.feature-installs.\(UUID().uuidString)"
+        if let upgrade = UserDefaults(suiteName: upgradeSuiteName) {
+            // Someone who set up an older build: a few installs written, the
+            // rest read from the old registered defaults.
+            upgrade.set(true, forKey: DefaultsKey.hasOnboarded)
+            upgrade.set(false, forKey: AppFeature.mixer.availabilityKey)
+            upgrade.set(true, forKey: AppFeature.passwords.availabilityKey)
+            Defaults.migrateFeatureInstalls(in: upgrade)
+            expect(!upgrade.bool(forKey: AppFeature.mixer.availabilityKey)
+                    && upgrade.bool(forKey: AppFeature.passwords.availabilityKey),
+                   "installs someone chose survive the migration untouched")
+            expect(upgrade.bool(forKey: AppFeature.notch.availabilityKey)
+                    && upgrade.bool(forKey: AppFeature.pip.availabilityKey)
+                    && !upgrade.bool(forKey: AppFeature.focusFollowsMouse.availabilityKey)
+                    && AppFeature.allCases.allSatisfy { upgrade.object(forKey: $0.availabilityKey) != nil },
+                   "every install is written down exactly as it read before")
+            upgrade.set(false, forKey: AppFeature.notch.availabilityKey)
+            Defaults.migrateFeatureInstalls(in: upgrade)
+            expect(!upgrade.bool(forKey: AppFeature.notch.availabilityKey),
+                   "the migration runs once and never overrides a later choice")
+            // A feature an update adds has no key yet.
+            upgrade.removeObject(forKey: AppFeature.dictation.availabilityKey)
+            upgrade.set(AppFeature.allCases.filter { $0 != .dictation }.map(\.rawValue).joined(separator: ","),
+                        forKey: DefaultsKey.featuresSeen)
+            expect(!upgrade.bool(forKey: AppFeature.dictation.availabilityKey)
+                    && !AppFeature.seen(in: upgrade).contains(.dictation),
+                   "a feature added by an update arrives uninstalled and new")
+            AppFeature.markAllSeen(in: upgrade)
+            expect(AppFeature.seen(in: upgrade) == Set(AppFeature.allCases),
+                   "seeing the hub clears every new badge")
+            upgrade.removePersistentDomain(forName: upgradeSuiteName)
+        } else {
+            expect(false, "feature install migration suite can be created")
+        }
+        expect(AppFeature.pip.group == .energyDisplay
+                && AppFeature.pip.permissions.isEmpty
+                && AppFeature.pip.settingsDestination == FeatureSettingsDestination(.pip)
+                && FeatureVisibilitySupport.features(for: .pip) == [.pip]
+                && FeatureVisibilitySupport.features(for: .notch) == [.notch],
+               "Pip is a feature of its own, with its own page")
+        expect(FeatureVisibilitySupport.soleFeature(for: .notch) == .notch
+                && FeatureVisibilitySupport.soleFeature(for: .pip) == .pip
+                && FeatureVisibilitySupport.soleFeature(for: .energy) == nil
+                && FeatureVisibilitySupport.soleFeature(for: .general) == nil,
+               "only a page that is one feature offers to uninstall it")
         for preset in FeaturePreset.allCases {
             expect(preset.enableKeys.allSatisfy { key in
                        preset.features.contains { $0.enabledKeys.contains(key) }

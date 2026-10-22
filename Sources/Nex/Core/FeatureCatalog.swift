@@ -376,14 +376,21 @@ extension AppFeature {
         allCases.filter { $0.group == group }
     }
 
-    /// Registered defaults preserve existing features on update. New opt-in
-    /// features and explicit betas ship uninstalled.
-    static var availabilityDefaults: [String: Any] {
-        Dictionary(uniqueKeysWithValues: allCases.map {
-            ($0.availabilityKey,
-             $0 != .focusFollowsMouse && $0 != .fanControl && $0 != .diskImageInstaller
-                && $0 != .killProcess && $0 != .passwords)
-        })
+    static var availabilityKeys: [String] { allCases.map(\.availabilityKey) }
+
+    /// What an install read before installs were written down one by one:
+    /// in, except the opt-in features and betas. Only the one-time migration
+    /// in `Defaults` asks, to keep each person's setup exactly as it was.
+    static func legacyInstalled(_ feature: AppFeature, in defaults: UserDefaults) -> Bool {
+        switch feature {
+        case .focusFollowsMouse, .fanControl, .diskImageInstaller, .killProcess, .passwords:
+            return false
+        // Pip lived inside the notch until it became its own feature.
+        case .pip:
+            return defaults.object(forKey: AppFeature.notch.availabilityKey) as? Bool ?? true
+        default:
+            return true
+        }
     }
 
     /// Features that are available, engaged and using `permission` right now.
