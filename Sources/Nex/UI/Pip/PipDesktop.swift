@@ -16,8 +16,7 @@ final class PipDesktop {
     private static var side: CGFloat { 132 * scale }
 
     var isOn: Bool {
-        AppFeature.notch.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.pipOnDesktop)
-            && PipBrain.shared.isEnabled
+        AppFeature.pip.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.pipOnDesktop)
     }
 
     func syncWithPreferences() {

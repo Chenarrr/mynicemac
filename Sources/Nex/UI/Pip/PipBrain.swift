@@ -10,6 +10,8 @@ final class PipBrain: ObservableObject {
     static let shared = PipBrain()
 
     @Published private(set) var mood: PipMood = .idle
+    /// The pointer has rested for a moment: a calm Pip draws less often.
+    @Published private(set) var pointerStill = false
 
     private var reaction: (mood: PipMood, until: Date)?
     private var pokes: [Date] = []
@@ -75,7 +77,7 @@ final class PipBrain: ObservableObject {
 
     /// Pip carries what lands on the shelf and tosses what leaves it.
     private func watchShelf(_ on: Bool) {
-        guard on else { shelfWatch = nil; return }
+        guard on, AppFeature.shelf.isAvailable else { shelfWatch = nil; return }
         shelfCount = ShelfService.shared.items.count
         shelfWatch = ShelfService.shared.$items.map(\.count).removeDuplicates().dropFirst()
             .receive(on: RunLoop.main)
@@ -150,6 +152,8 @@ final class PipBrain: ObservableObject {
     }
 
     private func update() {
+        let still = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .mouseMoved) > 1
+        if still != pointerStill { pointerStill = still }
         let next: PipMood
         if let reaction, reaction.until > Date() {
             next = reaction.mood
@@ -161,16 +165,18 @@ final class PipBrain: ObservableObject {
     }
 
     /// The mood when nothing just happened.
+    /// Reads only what is installed: a feature someone removed is never
+    /// brought to life just so Pip can ask it something.
     private var baseMood: PipMood {
-        let notch = NotchService.shared
-        let agents = Self.wants(DefaultsKey.pipReactAgents) ? AgentBridge.shared.sessions : []
+        let notch = AppFeature.notch.isAvailable ? NotchService.shared : nil
+        let agents = notch != nil && Self.wants(DefaultsKey.pipReactAgents) ? AgentBridge.shared.sessions : []
         if agents.contains(where: { $0.state == .needsYou }) { return .alert }
-        if ScreenRecorderService.shared.isRecording { return .alert }
+        if AppFeature.screenRecorder.isAvailable, ScreenRecorderService.shared.isRecording { return .alert }
         if Self.wants(DefaultsKey.pipReactTyping),
            CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .keyDown) < 1.2 { return .typing }
         if agents.contains(where: { $0.state == .working }) { return .working }
-        if Self.wants(DefaultsKey.pipReactMusic), notch.isPlaying, notch.nowPlaying != nil { return .dancing }
-        if Self.wants(DefaultsKey.pipReactFocus), let ends = notch.focus.endsAt, ends > Date() { return .working }
+        if let notch, Self.wants(DefaultsKey.pipReactMusic), notch.isPlaying, notch.nowPlaying != nil { return .dancing }
+        if let notch, Self.wants(DefaultsKey.pipReactFocus), let ends = notch.focus.endsAt, ends > Date() { return .working }
         if Self.wants(DefaultsKey.pipSleeps) {
             let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
             if idle > 300 { return .sleepy }
