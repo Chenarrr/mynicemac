@@ -104,13 +104,15 @@ final class NotchMoments: NSObject {
         }
 
         cancellables.removeAll()
-        if wants(.claude) {
+        // Each of these follows another feature, read only while it is
+        // installed: a moment never wakes a feature someone removed.
+        if wants(.claude), AppFeature.claudeUsage.isAvailable {
             ClaudeUsageStore.shared.objectWillChange
                 .debounce(for: .seconds(1), scheduler: RunLoop.main)
                 .sink { _ in MainActor.assumeIsolated { NotchMoments.shared.checkClaude() } }
                 .store(in: &cancellables)
         }
-        if wants(.mic) {
+        if wants(.mic), AppFeature.micMute.isAvailable {
             MicMuteService.shared.$isMuted
                 .dropFirst()
                 .removeDuplicates()
@@ -123,7 +125,7 @@ final class NotchMoments: NSObject {
                 }
                 .store(in: &cancellables)
         }
-        if wants(.shelf) {
+        if wants(.shelf), AppFeature.shelf.isAvailable {
             shelfCount = ShelfService.shared.items.count
             ShelfService.shared.$items
                 .map(\.count)

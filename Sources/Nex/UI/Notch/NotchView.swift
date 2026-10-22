@@ -359,29 +359,65 @@ private struct NotchActivityView: View {
                 EmptyView()
             }
         case .recording:
-            Text(Duration.seconds(recorder.elapsedSeconds).formatted(.time(pattern: .minuteSecond)))
-                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
-                .foregroundStyle(.white)
-                .contentTransition(.numericText())
+            NotchRecordingTime()
         case .agents:
-            let waiting = agents.sessions.contains { $0.state == .needsYou }
-            Text(waiting ? "needs you" : "\(agents.working) working")
+            // Pip on the left says it all; no words here.
+            EmptyView()
+        case .keepAwake:
+            NotchKeepAwakeTime()
+        case nil:
+            if let gauge = notch.idleRight { NotchIdleItem(gauge: gauge) }
+        }
+    }
+}
+
+// Each activity's reading lives in a view of its own, built only while that
+// activity shows: drawing the closed notch never wakes a feature that is not
+// installed, and a reading that ticks redraws only itself.
+
+/// A ring's symbol and value, small, for the wings of an idle notch.
+private struct NotchIdleItem: View {
+    let gauge: RingGauge
+    @ObservedObject private var rings = RingStore.shared
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: gauge.symbol)
                 .font(.nex(size: 10, weight: .semibold))
-                .foregroundStyle(waiting ? Color.orange : Color.white)
+                .foregroundStyle(.white.opacity(0.7))
+            Text(rings.readings[gauge]?.shortText ?? "–")
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(rings.color(gauge))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-        case .keepAwake:
-            if let end = keepAwake.endDate {
-                Text(timerInterval: Date()...max(Date(), end), countsDown: true)
-                    .font(.nex(size: 11, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            } else {
-                Text("On").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
-            }
-        case nil:
-            if let gauge = notch.idleRight { idleItem(gauge).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 6) }
+                .contentTransition(.numericText())
+        }
+    }
+}
+
+private struct NotchRecordingTime: View {
+    @ObservedObject private var recorder = ScreenRecorderService.shared
+
+    var body: some View {
+        Text(Duration.seconds(recorder.elapsedSeconds).formatted(.time(pattern: .minuteSecond)))
+            .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+            .foregroundStyle(.white)
+            .contentTransition(.numericText())
+    }
+}
+
+private struct NotchKeepAwakeTime: View {
+    @ObservedObject private var keepAwake = KeepAwakeManager.shared
+
+    var body: some View {
+        if let end = keepAwake.endDate {
+            Text(timerInterval: Date()...max(Date(), end), countsDown: true)
+                .font(.nex(size: 11, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        } else {
+            Text("On").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
         }
     }
 }

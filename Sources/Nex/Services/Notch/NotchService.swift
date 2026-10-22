@@ -99,9 +99,11 @@ final class NotchService: ObservableObject {
         case .hud: hud != nil
         case .focus: focus.endsAt.map { $0 > Date() } ?? false
         case .music: isPlaying && nowPlaying != nil
-        case .recording: ScreenRecorderService.shared.isRecording
-        case .keepAwake: KeepAwakeManager.shared.isActive
-        case .agents: AgentBridge.shared.sessions.contains { $0.state == .working || $0.state == .needsYou }
+        // Only what is installed is asked: a removed feature stays asleep.
+        case .recording: AppFeature.screenRecorder.isAvailable && ScreenRecorderService.shared.isRecording
+        case .keepAwake: AppFeature.keepAwake.isAvailable && KeepAwakeManager.shared.isActive
+        case .agents: AgentBridge.shared.isEnabled
+            && AgentBridge.shared.sessions.contains { $0.state == .working || $0.state == .needsYou }
         }
     }
 
@@ -277,6 +279,7 @@ final class NotchService: ObservableObject {
         panel?.sharingType = UserDefaults.standard.bool(forKey: DefaultsKey.notchHideInCaptures) ? .none : .readOnly
         syncHUDWatchers()
         syncEyeBreak()
+        syncActivityWatch()
         NotchMoments.shared.sync(running: true)
         RingStore.shared.setClient("notch.idle", gauges: Set([idleLeft, idleRight].compactMap { $0 }))
         NotchDeveloper.shared.syncXcodeWatch()
@@ -284,6 +287,38 @@ final class NotchService: ObservableObject {
         hitWindow?.sharingType = panel?.sharingType ?? .readOnly
         scheduleMediaPolling()
         scheduleFocusTick()
+    }
+
+    /// The live activities other features bring, watched only while those
+    /// features are installed, so the notch never wakes one that was removed.
+    private func syncActivityWatch() {
+        // Each source speaks only when what the closed notch shows changes:
+        // a session's every step is the agents page's business, not this one's.
+        var sources: [AnyPublisher<Void, Never>] = []
+        if AppFeature.screenRecorder.isAvailable {
+            sources.append(ScreenRecorderService.shared.$isRecording.removeDuplicates()
+                .map { _ in () }.eraseToAnyPublisher())
+        }
+        if AppFeature.keepAwake.isAvailable {
+            sources.append(KeepAwakeManager.shared.$isActive.removeDuplicates()
+                .map { _ in () }.eraseToAnyPublisher())
+        }
+        if AgentBridge.shared.isEnabled {
+            sources.append(AgentBridge.shared.$sessions
+                .map { sessions in
+                    "\(sessions.filter { $0.state == .working }.count) \(sessions.contains { $0.state == .needsYou })"
+                }
+                .removeDuplicates()
+                .map { _ in () }.eraseToAnyPublisher())
+        }
+        activityWatch = Publishers.MergeMany(sources)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] in
+                MainActor.assumeIsolated {
+                    self?.objectWillChange.send()
+                    self?.updateHitFrame()
+                }
+            }
     }
 
     // MARK: - Windows
@@ -357,16 +392,7 @@ final class NotchService: ObservableObject {
         }
         syncHUDWatchers()
         syncEyeBreak()
-        activityWatch = Publishers.Merge3(ScreenRecorderService.shared.$isRecording.map { _ in () },
-                                          KeepAwakeManager.shared.$isActive.map { _ in () },
-                                          AgentBridge.shared.$sessions.map { _ in () })
-            .receive(on: RunLoop.main)
-            .sink { [weak self] in
-                MainActor.assumeIsolated {
-                    self?.objectWillChange.send()
-                    self?.updateHitFrame()
-                }
-            }
+        syncActivityWatch()
         NotchDeveloper.shared.onBuildFinished = { [weak self] build in self?.showBuild(build) }
         NotchDeveloper.shared.syncXcodeWatch()
         refreshNowPlaying()
@@ -389,9 +415,7 @@ final class NotchService: ObservableObject {
         let systemLevel = next.kind == .volume || next.kind == .brightness
         guard !isExpanded, !systemLevel || showsSystemHUD else { return }
         hudWork?.cancel()
-        let hadActivity = hasLiveActivity
         withAnimation(AppAppearanceController.shared.motion.spring) { hud = next }
-        _ = hadActivity
         updateHitFrame()
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {

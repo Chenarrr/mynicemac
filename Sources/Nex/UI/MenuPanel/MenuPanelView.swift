@@ -521,7 +521,8 @@ struct MenuPanelView: View {
             BrandMark(width: 18, tint: colorScheme == .light ? Color(white: 0.03) : .white)
                 .frame(width: 20, height: 18)
                 .accessibilityHidden(true)
-            Text(selectedMetric.map { $0.title(l10n.s) } ?? activeSection.title(l10n.s))
+            Text(selectedMetric.map { $0.title(l10n.s) }
+                 ?? (visibleSections.isEmpty ? AppInfo.name : activeSection.title(l10n.s)))
                 .font(.nex(size: 15, weight: .semibold))
                 .tracking(-0.2)
                 .lineLimit(1)
@@ -713,7 +714,6 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityCommandBar) private var showCommandBar = true
     @AppStorage(DefaultsKey.panelUtilityNexpad) private var showNexpad = true
     @AppStorage(DefaultsKey.panelUtilityScreenRecorder) private var showScreenRecorder = true
-    @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.clipboardHistoryEnabled) private var clipboardEnabled = false
     @AppStorage(DefaultsKey.panelUtilityOrder) private var utilityOrderRaw = ""
     @State private var draggingItem: UtilityPanelItem?
@@ -1010,27 +1010,31 @@ struct UtilitiesSection: View {
                                     }
                                 })
         case .screenRecorder:
-            UtilityActionButton(title: screenRecorderTitle,
-                                caption: screenRecorderCaption,
-                                systemImage: recorder.isRecording ? "stop.circle" : "record.circle",
-                                isEditing: editing,
-                                showsDragHandle: true,
-                                visibility: $showScreenRecorder,
-                                needsAttention: !permissions.screenRecording,
-                                permissionButtonTitle: l10n.s.permissionRequest,
-                                permissionAction: permissions.screenRecording ? nil : grantScreenRecordingPermission,
-                                shortcutHint: shortcutHint(.screenRecorder),
-                                accessoryTitle: recorder.isRecording
-                                    ? nil
-                                    : FeatureStrings.recentCaptures(l10n.language).title,
-                                accessorySystemImage: "clock.arrow.circlepath",
-                                accessoryAction: recorder.isRecording ? nil : showRecentCaptures,
-                                action: {
-                                    appDelegate()?.closePopover()
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                                        ScreenRecorderService.shared.toggle()
-                                    }
-                                })
+            // The recorder is watched by this tile alone, which exists only
+            // while the recorder is installed.
+            Observing(ScreenRecorderService.shared) { recorder in
+                UtilityActionButton(title: screenRecorderTitle(recorder),
+                                    caption: screenRecorderCaption(recorder),
+                                    systemImage: recorder.isRecording ? "stop.circle" : "record.circle",
+                                    isEditing: editing,
+                                    showsDragHandle: true,
+                                    visibility: $showScreenRecorder,
+                                    needsAttention: !permissions.screenRecording,
+                                    permissionButtonTitle: l10n.s.permissionRequest,
+                                    permissionAction: permissions.screenRecording ? nil : grantScreenRecordingPermission,
+                                    shortcutHint: shortcutHint(.screenRecorder),
+                                    accessoryTitle: recorder.isRecording
+                                        ? nil
+                                        : FeatureStrings.recentCaptures(l10n.language).title,
+                                    accessorySystemImage: "clock.arrow.circlepath",
+                                    accessoryAction: recorder.isRecording ? nil : showRecentCaptures,
+                                    action: {
+                                        appDelegate()?.closePopover()
+                                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                            ScreenRecorderService.shared.toggle()
+                                        }
+                                    })
+            }
         case .colorPicker:
             UtilityActionButton(title: l10n.s.colorPickerName,
                                 caption: l10n.s.colorPickerCaption,
@@ -1143,12 +1147,12 @@ struct UtilitiesSection: View {
 
     /// While a recording runs the tile becomes the way to end it, so the
     /// panel never shows an action the person cannot take.
-    private var screenRecorderTitle: String {
+    private func screenRecorderTitle(_ recorder: ScreenRecorderService) -> String {
         let strings = FeatureStrings.recorder(l10n.language)
         return recorder.isRecording ? strings.stopButton : strings.pageTitle
     }
 
-    private var screenRecorderCaption: String {
+    private func screenRecorderCaption(_ recorder: ScreenRecorderService) -> String {
         guard permissions.screenRecording else {
             return "\(l10n.s.permissionRequired): \(l10n.s.permissionScreenRecording)"
         }
@@ -1262,15 +1266,6 @@ struct QuickControlsSection: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var features = FeatureRuntime.shared
-    @ObservedObject private var inverter = ScrollInverter.shared
-    @ObservedObject private var switcher = AppSwitcher.shared
-    @ObservedObject private var dockPreview = DockPreviewService.shared
-    @ObservedObject private var cutPaste = FinderCutPaste.shared
-    @ObservedObject private var autoQuit = AutoQuitService.shared
-    @ObservedObject private var windowMaximizer = WindowMaximizer.shared
-    @ObservedObject private var keyDebounce = KeyboardDebounceService.shared
-    @ObservedObject private var middleClick = MiddleClickService.shared
-    @ObservedObject private var shelf = ShelfService.shared
     @AppStorage(DefaultsKey.scrollInverterEnabled) private var invertVertical = false
     @AppStorage(DefaultsKey.scrollInverterHorizontalEnabled) private var invertHorizontal = false
     @AppStorage(DefaultsKey.focusFollowsMouseEnabled) private var focusFollowsMouseEnabled = false
@@ -1461,11 +1456,26 @@ struct QuickControlsSection: View {
         return l10n.s.switcherEnableCaption
     }
 
+    // Read only for installed features: showing the controls never wakes a
+    // service that is not installed. What changes while the panel is open
+    // (a permission) redraws the section through `permissions`.
+    private var dockPreviewBlocked: DockPreviewBlockedReason? {
+        AppFeature.dockPreview.isAvailable ? DockPreviewService.shared.blockedReason : nil
+    }
+
+    private var shelfItemCount: Int {
+        AppFeature.shelf.isAvailable ? ShelfService.shared.itemCount : 0
+    }
+
+    private var middleClickDragConflict: Bool {
+        AppFeature.middleClick.isAvailable && MiddleClickService.shared.systemDragGestureConflict
+    }
+
     private var dockPreviewCaption: String {
         guard dockPreviewEnabled else { return l10n.s.dockPreviewEnableCaption }
         if !permissions.accessibility { return missingPermission(l10n.s.permissionAccessibility) }
         if !permissions.screenRecording { return missingPermission(l10n.s.permissionScreenRecording) }
-        switch dockPreview.blockedReason {
+        switch dockPreviewBlocked {
         case .dockUnavailable: return l10n.s.dockPreviewDockUnavailable
         default:
             return l10n.s.dockPreviewEnableCaption
@@ -1475,7 +1485,7 @@ struct QuickControlsSection: View {
     private var dockPreviewNeedsAttention: Bool {
         !permissions.accessibility
             || !permissions.screenRecording
-            || dockPreview.blockedReason != nil
+            || dockPreviewBlocked != nil
     }
 
     private var orderedItems: [ControlPanelItem] {
@@ -1655,8 +1665,8 @@ struct QuickControlsSection: View {
                            isEditing: editing,
                            showsDragHandle: true,
                            visibility: $showShelf,
-                           accessoryTitle: shelfEnabled && shelf.itemCount > 0
-                               ? "\(l10n.s.shelfMenuItem) (\(shelf.itemCount))" : nil,
+                           accessoryTitle: shelfEnabled && shelfItemCount > 0
+                               ? "\(l10n.s.shelfMenuItem) (\(shelfItemCount))" : nil,
                            accessoryAction: {
                                appDelegate()?.closePopover()
                                ShelfService.shared.expandDocked()
@@ -1755,7 +1765,7 @@ struct QuickControlsSection: View {
                            showsDragHandle: true,
                            visibility: $showMiddleClick,
                            needsAttention: middleClickEnabled
-                               && (!permissions.accessibility || middleClick.systemDragGestureConflict),
+                               && (!permissions.accessibility || middleClickDragConflict),
                            permissionButtonTitle: l10n.s.permissionRequest,
                            permissionAction: accessibilityPermissionAction(middleClickEnabled))
                 .onChange(of: middleClickEnabled) { _, enabled in
@@ -1904,7 +1914,7 @@ struct QuickControlsSection: View {
     private var middleClickCaption: String {
         guard middleClickEnabled else { return l10n.s.middleClickEnableCaption }
         if !permissions.accessibility { return missingPermission(l10n.s.permissionAccessibility) }
-        if middleClick.systemDragGestureConflict { return l10n.s.middleClickDragConflict }
+        if middleClickDragConflict { return l10n.s.middleClickDragConflict }
         return l10n.s.middleClickEnableCaption
     }
 
@@ -2069,6 +2079,20 @@ struct QuickControlsSection: View {
 
 // Internal (not private): the quick toggles tab builds its rows from the same
 // component, so every action row in the panel looks and behaves the same.
+/// Watches one shared service for as long as this view exists, so one row
+/// can show a service's live state without the whole section waking it.
+struct Observing<Object: ObservableObject, Content: View>: View {
+    @ObservedObject private var object: Object
+    private let content: (Object) -> Content
+
+    init(_ object: Object, @ViewBuilder content: @escaping (Object) -> Content) {
+        self.object = object
+        self.content = content
+    }
+
+    var body: some View { content(object) }
+}
+
 struct UtilityActionButton: View {
     let title: String
     let caption: String
