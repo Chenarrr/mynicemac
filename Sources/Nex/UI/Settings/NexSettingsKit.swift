@@ -254,8 +254,10 @@ struct NexPercentSliderRow: View {
     }
 }
 
-/// A segmented control: a quiet track with an accent
-/// pill that slides to the chosen option.
+/// A segmented control: a quiet track with an accent pill that slides to
+/// the chosen option. Its words are never squeezed into each other: when
+/// the row is too narrow it tightens, and if even that does not fit it
+/// becomes a menu.
 struct NexSegmented<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
@@ -263,19 +265,26 @@ struct NexSegmented<Value: Hashable>: View {
     @Namespace private var pill
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            track(padding: 14, size: 13).fixedSize()
+            track(padding: 9, size: 12).fixedSize()
+            menu
+        }
+    }
+
+    private func track(padding: CGFloat, size: CGFloat) -> some View {
         HStack(spacing: 2) {
             ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                 let selected = option.value == selection
                 Button {
-                    if selection != option.value { NexHaptic.tap() }
-                    withAnimation(AppAppearanceController.shared.motion.spring) { selection = option.value }
+                    choose(option.value)
                 } label: {
                     Text(option.title)
-                        .font(.nex(size: 13, weight: selected ? .semibold : .medium))
+                        .font(.nex(size: size, weight: selected ? .semibold : .medium))
                         .lineLimit(1)
                         .fixedSize()
                         .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.75))
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, padding)
                         .padding(.vertical, 6)
                         .frame(minWidth: minWidth)
                         .background {
@@ -293,6 +302,33 @@ struct NexSegmented<Value: Hashable>: View {
         }
         .padding(3)
         .background(Capsule().fill(SettingsShellStyle.track))
+    }
+
+    private var menu: some View {
+        Menu {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                Button {
+                    choose(option.value)
+                } label: {
+                    if option.value == selection {
+                        Label(option.title, systemImage: "checkmark")
+                    } else {
+                        Text(option.title)
+                    }
+                }
+            }
+        } label: {
+            Text(options.first { $0.value == selection }?.title ?? "")
+                .font(.nex(size: 13, weight: .medium))
+                .lineLimit(1)
+        }
+        .menuStyle(.button)
+        .fixedSize()
+    }
+
+    private func choose(_ value: Value) {
+        if selection != value { NexHaptic.tap() }
+        withAnimation(AppAppearanceController.shared.motion.spring) { selection = value }
     }
 }
 
