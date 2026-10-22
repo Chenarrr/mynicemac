@@ -28,11 +28,18 @@ enum UISnapshot {
                     render(AccentTinted { MenuPanelView() }, size: nil, dark: dark,
                            to: folder.appendingPathComponent("panel-\(section.rawValue)-\(name).png"))
                 }
+                // The panel with every feature removed, as "Uninstall all" leaves it.
+                UserDefaults.standard.setVolatileDomain(
+                    Dictionary(uniqueKeysWithValues: AppFeature.availabilityKeys.map { ($0, false) }),
+                    forName: UserDefaults.argumentDomain)
+                render(AccentTinted { MenuPanelView() }, size: nil, dark: dark,
+                       to: folder.appendingPathComponent("panel-empty-\(name).png"))
+                UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
                 render(ClaudePopoverView(), size: nil, dark: dark, to: folder.appendingPathComponent("claude-\(name).png"))
                 for module in NotchModule.allCases {
                     if module == .agents { AgentBridge.shared.loadSnapshotPreview() }
                     NotchService.shared.loadSnapshotPreview(module: module, expanded: true)
-                    render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.expandedSize,
+                    render(NotchRootView().environmentObject(NotchService.shared), size: NotchMetrics.panelSize,
                            dark: true, to: folder.appendingPathComponent("notch-\(module.rawValue)-\(name).png"))
                 }
                 EdgeRailService.shared.loadSnapshotPreview()

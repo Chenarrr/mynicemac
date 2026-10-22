@@ -178,26 +178,56 @@ struct MenuPanelView: View {
                 .reportHeight($updateBannerHeight)
             header
             if !panelRings.isEmpty { pinnedRings }
-            sectionNavigation
+            if visibleSections.isEmpty {
+                emptyPanel
+            } else {
+                sectionNavigation
 
-            OverlayScrollView(measuredHeight: $navigableContentHeight) {
-                VStack(alignment: .leading, spacing: 12) {
-                    section(for: activeSection, collapsible: false)
-                        .id(activeSection)
-                        .transition(.asymmetric(
-                            insertion: .offset(x: slideForward ? 24 : -24).combined(with: .opacity),
-                            removal: .opacity))
+                OverlayScrollView(measuredHeight: $navigableContentHeight) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        section(for: activeSection, collapsible: false)
+                            .id(activeSection)
+                            .transition(.asymmetric(
+                                insertion: .offset(x: slideForward ? 24 : -24).combined(with: .opacity),
+                                removal: .opacity))
+                    }
+                    .animation(appearance.motion.spring, value: activeSection)
+                    .frame(width: 308)
                 }
-                .animation(appearance.motion.spring, value: activeSection)
-                .frame(width: 308)
+                .frame(width: 308, height: navigableScrollHeight)
             }
-            .frame(width: 308, height: navigableScrollHeight)
 
         }
         .padding(12)
         .frame(width: 332, height: navigablePanelHeight)
         .panelGlassSurface()
         .nexDesign()
+    }
+
+    /// Every feature with a tab here was removed: the panel says so and shows
+    /// the way back, instead of a section that is not installed.
+    private var emptyPanel: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "square.grid.2x2")
+                .font(.nex(size: 24, weight: .medium))
+                .foregroundStyle(.secondary)
+            // ponytail: English only, like the rest of what this fork adds.
+            Text("Nothing here yet")
+                .font(.nex(size: 13, weight: .semibold))
+            Text("Install what you want and it shows up here.")
+                .font(.nex(size: 11))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button("Add Features…") {
+                SettingsRouter.shared.page = .features
+                appDelegate()?.openSettingsWindow()
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .padding(.top, 4)
+        }
+        .frame(width: 308)
+        .padding(.vertical, 28)
     }
 
     private var metricPanel: some View {
@@ -245,7 +275,8 @@ struct MenuPanelView: View {
     }
 
     private var navigablePanelHeight: CGFloat {
-        min(maxHeight, max(220, navigableScrollHeight + navigableChromeHeight))
+        if visibleSections.isEmpty { return min(maxHeight, navigableChromeHeight + 150) }
+        return min(maxHeight, max(220, navigableScrollHeight + navigableChromeHeight))
     }
 
     private var metricScrollHeight: CGFloat {
