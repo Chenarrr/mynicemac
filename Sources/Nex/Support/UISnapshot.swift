@@ -114,9 +114,90 @@ enum UISnapshot {
                     render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
                            to: folder.appendingPathComponent("page-\(pageName)-\(name).png"))
                 }
+                // Pip drawn live beside Pip played as a loop: they must match.
+                if only?.contains("piploop") == true {
+                    render(HStack(spacing: 24) {
+                        PipView(size: 17, mood: .working, frozenAt: 100)
+                        PipView(size: 17, mood: .working, still: true)
+                        PipView(size: 76, mood: .idle, frozenAt: 100)
+                        PipView(size: 76, mood: .idle, still: true)
+                    }.padding(20).background(Color.black), size: nil, dark: dark,
+                           to: folder.appendingPathComponent("piploop-\(name).png"))
+                }
+                // The first-run choice, as a clean install meets it.
+                if only?.contains("onboarding") == true {
+                    UserDefaults.standard.setVolatileDomain([DefaultsKey.hasOnboarded: false,
+                                                             DefaultsKey.onboardingStep: 1],
+                                                            forName: UserDefaults.argumentDomain)
+                    render(AccentTinted { OnboardingView(onFinish: {}).background(Color(nsColor: .windowBackgroundColor)) },
+                           size: NSSize(width: 540, height: 600),
+                           dark: dark, to: folder.appendingPathComponent("onboarding-purpose-\(name).png"))
+                    UserDefaults.standard.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
+                }
             }
         }
         exit(0)
+    }
+
+    /// Every notch page at the smallest, default and largest sizes, Home with
+    /// every card, and the closed notch with every activity and moment: the
+    /// places words can collide. NEX_SNAPSHOT_NOTCH=1. Settings are swapped in
+    /// a volatile domain, so nothing is saved.
+    @MainActor
+    private static func notchAudit(_ folder: URL) {
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        let notch = NotchService.shared
+        func use(_ values: [String: Any]) {
+            UserDefaults.standard.setVolatileDomain(values, forName: UserDefaults.argumentDomain)
+        }
+        func shot(_ name: String) {
+            render(NotchRootView().environmentObject(notch), size: NotchMetrics.panelSize, dark: true,
+                   to: folder.appendingPathComponent("\(name).png"))
+        }
+        // First, before any preview session makes Claude Code look busy.
+        use([DefaultsKey.notchIdleLeft: RingGauge.battery.rawValue, DefaultsKey.notchIdleRight: RingGauge.cpu.rawValue])
+        notch.loadSnapshotClosed(nil)
+        shot("audit-closed-idle")
+        let homes: [[NotchHomeCard]] = [[.media, .focus, .weather], [.media, .week, .weather, .focus],
+                                        [.day, .todos, .battery, .rings]]
+        for (label, width, height) in [("min", 520.0, 160.0), ("default", 640.0, 196.0), ("max", 900.0, 300.0)] {
+            let base: [String: Any] = [DefaultsKey.notchWidth: width, DefaultsKey.notchHeight: height,
+                                       DefaultsKey.notchHiddenModules: ""]
+            for (index, cards) in homes.enumerated() {
+                use(base.merging([DefaultsKey.notchHomeCards: NotchHomeCard.encode(cards)]) { $1 })
+                notch.loadSnapshotPreview(module: .home, expanded: true)
+                shot("audit-\(label)-home\(index)")
+            }
+            use(base)
+            for module in NotchModule.allCases where module != .home {
+                if module == .agents { AgentBridge.shared.loadSnapshotPreview() }
+                notch.loadSnapshotPreview(module: module, expanded: true)
+                shot("audit-\(label)-\(module.rawValue)")
+            }
+        }
+        use([:])
+        AgentBridge.shared.loadSnapshotPreview()
+        let moments: [(String, NotchHUD)] = [
+            ("volume", NotchHUD(kind: .volume, level: 0.6)),
+            ("brightness", NotchHUD(kind: .brightness, level: 0.3)),
+            ("device", NotchHUD(kind: .note(symbol: "airpodspro", warn: false), text: "HUAWEI FreeBuds Pro 3")),
+            ("event", NotchHUD(kind: .note(symbol: "calendar", warn: false), text: "Quarterly planning with the design team")),
+            ("claude", NotchHUD(kind: .note(symbol: "sparkle", warn: true), text: "Claude 92%")),
+            ("built", NotchHUD(kind: .build(succeeded: false), text: "12 errors")),
+            ("eyebreak", NotchHUD(kind: .eyeBreak, text: "Look away", until: Date().addingTimeInterval(20))),
+        ]
+        for (name, hud) in moments {
+            notch.loadSnapshotClosed(nil, hud: hud)
+            shot("audit-closed-\(name)")
+        }
+        for kind in NotchActivityKind.orderable {
+            notch.loadSnapshotClosed(kind)
+            shot("audit-closed-\(kind.rawValue)")
+        }
+        use([DefaultsKey.notchMusicRight: NotchMusicRight.title.rawValue])
+        notch.loadSnapshotClosed(.music)
+        shot("audit-closed-music-title")
+        use([:])
     }
 
     /// Lays the view out in an off-screen window, lets one run loop turn pass
@@ -146,5 +227,86 @@ enum UISnapshot {
         host.cacheDisplay(in: host.bounds, to: rep)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
         window.orderOut(nil)
+    }
+}
+
+/// `NEX_PIP_BENCH=1 Nex --pip-bench`: what Pip costs to draw, in CPU
+/// milliseconds per second, in each way the app hosts it. A small window at
+/// the bottom left for a few seconds per setup, one line each, then quits.
+/// Nothing is started, nothing is saved.
+enum PipBench {
+    static func runIfRequestedAndExit() {
+        guard CommandLine.arguments.contains("--pip-bench") else { return }
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        let only = ProcessInfo.processInfo.environment["NEX_PIP_ONLY"].flatMap(Int.init)
+        MainActor.assumeIsolated { next(only ?? 0, only: only != nil) }
+        app.run()
+    }
+
+    @MainActor private static var window: NSWindow?
+
+    @MainActor private static let setups: [(name: String, size: NSSize, view: () -> AnyView)] = {
+        func wing<Pip: View>(_ pip: Pip) -> AnyView {
+            AnyView(HStack {
+                pip
+                Spacer()
+                Text("Claude").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white)
+            }
+            .padding(.horizontal, 9)
+            .frame(width: 600, height: 40)
+            .background(Color.black))
+        }
+        return [
+            ("nothing", NSSize(width: 40, height: 40), { AnyView(Color.black) }),
+            ("alone, working, pointer still", NSSize(width: 40, height: 40),
+             { AnyView(PipView(size: 17, mood: .working, still: true)) }),
+            ("alone, working, pointer moving", NSSize(width: 40, height: 40),
+             { AnyView(PipView(size: 17, mood: .working, still: false)) }),
+            ("alone, dancing, pointer moving", NSSize(width: 40, height: 40),
+             { AnyView(PipView(size: 17, mood: .dancing)) }),
+            ("alone, dancing, pointer still", NSSize(width: 40, height: 40),
+             { AnyView(PipView(size: 17, mood: .dancing, still: true)) }),
+            ("desktop size, idle, pointer still", NSSize(width: 140, height: 140),
+             { AnyView(PipView(size: 76, mood: .idle, still: true)) }),
+            ("in a wide surface", NSSize(width: 600, height: 40),
+             { wing(PipView(size: 17, mood: .working, still: true)) }),
+            ("waveform playing", NSSize(width: 40, height: 40),
+             { AnyView(NotchWaveform(playing: true).frame(width: 18, height: 12)) }),
+        ]
+    }()
+
+    @MainActor private static func next(_ index: Int, only: Bool) {
+        window?.orderOut(nil)
+        window = nil
+        guard setups.indices.contains(index) else { exit(0) }
+        let setup = setups[index]
+        let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: 8, y: 8), size: setup.size),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.level = .floating
+        // Fixed size, the way every surface hosts its content.
+        let host = NSHostingView(rootView: setup.view())
+        host.sizingOptions = []
+        window.contentView = host
+        window.orderFrontRegardless()
+        self.window = window
+        // A moment to settle, then six seconds measured.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            let start = cpuSeconds()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+                let perSecond = (cpuSeconds() - start) / 6 * 1000
+                print(String(format: "%6.1f ms/s  %@", locale: Locale(identifier: "en_US_POSIX"), perSecond, setup.name))
+                fflush(stdout)
+                if only { exit(0) }
+                MainActor.assumeIsolated { next(index + 1, only: false) }
+            }
+        }
+    }
+
+    private static func cpuSeconds() -> Double {
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        func seconds(_ time: timeval) -> Double { Double(time.tv_sec) + Double(time.tv_usec) / 1_000_000 }
+        return seconds(usage.ru_utime) + seconds(usage.ru_stime)
     }
 }

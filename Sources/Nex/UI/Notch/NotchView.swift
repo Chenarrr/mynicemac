@@ -459,24 +459,73 @@ struct NotchPip: View {
     }
 }
 
-/// Four bars that dance while music plays and settle when it stops.
-struct NotchWaveform: View {
+/// Four bars that dance while music plays and settle when it stops. The
+/// window server runs the dance: nothing in the app wakes up for it, however
+/// long the music plays.
+struct NotchWaveform: NSViewRepresentable {
     let playing: Bool
 
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 15, paused: !playing)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 2) {
-                ForEach(0..<4, id: \.self) { index in
-                    let phase = t * (4 + Double(index)) + Double(index) * 1.3
-                    let level = playing ? 0.35 + 0.65 * abs(sin(phase)) : 0.2
-                    Capsule()
-                        .fill(Color.white.opacity(0.9))
-                        .frame(width: 2.5)
-                        .scaleEffect(y: level, anchor: .center)
-                }
-            }
+    func makeNSView(context: Context) -> NotchWaveformView { NotchWaveformView() }
+
+    func updateNSView(_ view: NotchWaveformView, context: Context) { view.playing = playing }
+}
+
+final class NotchWaveformView: NSView {
+    private let bars = (0..<4).map { _ in CALayer() }
+
+    var playing = false {
+        didSet { if playing != oldValue { dance() } }
+    }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        for bar in bars {
+            bar.backgroundColor = NSColor.white.withAlphaComponent(0.9).cgColor
+            layer?.addSublayer(bar)
         }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func layout() {
+        super.layout()
+        let width: CGFloat = 2.5, gap: CGFloat = 2
+        var x = (bounds.width - width * 4 - gap * 3) / 2
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for bar in bars {
+            bar.bounds = CGRect(x: 0, y: 0, width: width, height: bounds.height)
+            bar.position = CGPoint(x: x + width / 2, y: bounds.midY)
+            bar.cornerRadius = width / 2
+            x += width + gap
+        }
+        CATransaction.commit()
+        dance()
+    }
+
+    /// Each bar swings between a third and its full height at its own pace,
+    /// so the four never line up; stopped, they rest low and level.
+    private func dance() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (index, bar) in bars.enumerated() {
+            bar.removeAnimation(forKey: "dance")
+            bar.transform = CATransform3DMakeScale(1, playing ? 0.35 : 0.2, 1)
+            guard playing else { continue }
+            let swing = CABasicAnimation(keyPath: "transform.scale.y")
+            swing.fromValue = 0.35
+            swing.toValue = 1
+            swing.duration = .pi / (2 * (4 + Double(index)))
+            swing.autoreverses = true
+            swing.repeatCount = .infinity
+            swing.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            swing.timeOffset = Double(index) * 0.13
+            bar.add(swing, forKey: "dance")
+        }
+        CATransaction.commit()
     }
 }
 

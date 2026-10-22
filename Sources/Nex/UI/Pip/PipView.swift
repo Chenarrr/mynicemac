@@ -32,6 +32,33 @@ enum PipMood: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Moods that can last minutes and repeat themselves: a small Pip in one
+    /// of them, with the pointer at rest, plays a loop instead of drawing.
+    /// Reactions are over in a moment, and listening follows the voice.
+    var loops: Bool {
+        switch self {
+        case .idle, .sleepy, .working, .dancing, .alert, .typing: true
+        default: false
+        }
+    }
+
+    /// Seconds between frames. A lively mood gets every frame. A calm one
+    /// breathes, blinks and sways, which a handful of frames a second carry
+    /// just as well once the pointer rests and the eyes have nothing to
+    /// follow. A small Pip (the closed notch, the header) gets half again: at
+    /// that size more frames are not seen, only paid for.
+    func frameInterval(size: CGFloat, still: Bool) -> TimeInterval {
+        let fps: Double
+        if isLively {
+            fps = size < 30 ? 24 : 60
+        } else if still {
+            fps = self == .sleepy ? (size < 30 ? 3 : 5) : (size < 30 ? 6 : 12)
+        } else {
+            fps = size < 30 ? 12 : 30
+        }
+        return 1 / fps
+    }
+
     /// How much the eyes follow the pointer: not at all asleep or dizzy,
     /// half while busy with something else.
     fileprivate var follows: Double {
@@ -93,6 +120,8 @@ struct PipView: View {
     var level: Double = 0
     /// Draws one fixed moment instead of running, for renders and GIFs.
     var frozenAt: TimeInterval?
+    /// The pointer is resting, so a calm Pip can draw less often.
+    var still = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(DefaultsKey.pipColor) private var bodyHex = PipStyle.defaultBody
@@ -102,20 +131,28 @@ struct PipView: View {
     @State private var anchor = PipAnchor()
     @State private var previous: PipMood?
     @State private var changedAt: TimeInterval = 0
+    /// Calm, still and settled long enough to hand over to a played loop.
+    @State private var looping = false
 
     var body: some View {
         let style = PipStyle.make(body: bodyHex, spark: sparkHex, electricity: electricity, accent: Theme.accent)
         Group {
             if let frozenAt {
                 face(t: frozenAt, look: .zero, near: 0, style: style)
+            } else if reduceMotion {
+                face(t: 0, look: .zero, near: 0, style: style)
+            } else if !still || !mood.loops || Self.benchClock == "animation" {
+                TimelineView(.animation(minimumInterval: mood.frameInterval(size: size, still: still))) { context in
+                    frame(at: context.date, style: style)
+                }
+            } else if looping {
+                PipLoop(key: loopKey, style: style)
             } else {
-                // Quick moods get every frame; calm ones half, which looks the
-                // same and costs half.
-                TimelineView(.animation(minimumInterval: mood.isLively ? 1 / 60 : 1 / 30,
-                                        paused: reduceMotion)) { context in
-                    let t = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
-                    let gaze = followsPointer ? anchor.look(t: t, size: size) : (direction: .zero, near: 0)
-                    face(t: t, look: gaze.direction, near: gaze.near, style: style)
+                // Calm, with the pointer at rest: a plain timer a few times a
+                // second. An animation clock would keep the display link
+                // running between those frames, which costs more than they do.
+                TimelineView(.periodic(from: .now, by: mood.frameInterval(size: size, still: true))) { context in
+                    frame(at: context.date, style: style)
                 }
             }
         }
@@ -128,8 +165,35 @@ struct PipView: View {
             previous = old
             changedAt = Date.timeIntervalSinceReferenceDate
         }
+        // Pip in a steady mood with the pointer at rest settles into a loop
+        // the window server plays, once a new mood has finished easing in.
+        .task(id: "\(mood.rawValue) \(still)") {
+            looping = false
+            guard frozenAt == nil, mood.loops, still, Self.benchClock != "animation" else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            if !Task.isCancelled { looping = true }
+        }
         .accessibilityElement()
         .accessibilityLabel("Pip, \(mood.rawValue)")
+    }
+
+    /// Bench only (`--pip-bench`): forces one kind of clock to compare.
+    static let benchClock = ProcessInfo.processInfo.environment["NEX_PIP_CLOCK"]
+
+    /// What the loop shows: where the eyes rest, rounded so a pointer that
+    /// has barely moved reuses the loop already playing.
+    private var loopKey: PipLoopKey {
+        let gaze = followsPointer
+            ? anchor.look(t: Date.timeIntervalSinceReferenceDate, size: size) : (direction: .zero, near: 0)
+        func step(_ value: CGFloat) -> CGFloat { (value * 4).rounded() / 4 }
+        return PipLoopKey(size: size, mood: mood, look: CGPoint(x: step(gaze.direction.x), y: step(gaze.direction.y)),
+                          near: step(gaze.near), style: "\(bodyHex) \(sparkHex) \(electricity) \(Theme.accent)")
+    }
+
+    private func frame(at date: Date, style: PipStyle) -> some View {
+        let t = date.timeIntervalSinceReferenceDate
+        let gaze = followsPointer ? anchor.look(t: t, size: size) : (direction: .zero, near: 0)
+        return face(t: t, look: gaze.direction, near: gaze.near, style: style)
     }
 
     private func face(t: TimeInterval, look: CGPoint, near: CGFloat, style: PipStyle) -> some View {
@@ -287,9 +351,12 @@ struct PipDrawing {
             p.left = 24
             p.right = 24
         case .working:
+            // A small Pip tinkers slower: it is drawn a few times a second,
+            // and quick hands would only flicker at that rate.
+            let hands = s < 30 ? 7.0 : 16.0
             p.lean = 22 + sin(t * 2.6) * 8
-            p.left = 55 + sin(t * 16) * 12
-            p.right = 55 + sin(t * 16 + .pi) * 12
+            p.left = 55 + sin(t * hands) * 12
+            p.right = 55 + sin(t * hands + .pi) * 12
         case .typing:
             // Quick taps, hands taking turns, a small nod with each.
             p.lift = -abs(sin(t * 22)) * s * 0.012
@@ -833,6 +900,142 @@ struct PipAnchorReader: NSViewRepresentable {
         return view
     }
     func updateNSView(_ nsView: NSView, context: Context) { anchor.view = nsView }
+}
+
+// MARK: - A loop the window server plays
+
+struct PipLoopKey: Equatable {
+    var size: CGFloat
+    var mood: PipMood
+    var look: CGPoint
+    var near: CGFloat
+    /// The colours and electricity, as stored.
+    var style: String
+}
+
+/// Pip, calm and with the pointer at rest, as a few seconds of frames drawn
+/// once and then played forward and back by the window server: between
+/// frames nothing runs in the app at all. A livelier mood or a moving pointer
+/// hands Pip back to live drawing.
+struct PipLoop: NSViewRepresentable {
+    let key: PipLoopKey
+    let style: PipStyle
+
+    func makeNSView(context: Context) -> PipLoopView { PipLoopView() }
+
+    func updateNSView(_ view: PipLoopView, context: Context) { view.play(key, style: style) }
+}
+
+final class PipLoopView: NSView {
+    /// Forward then back, so the loop has no seam to jump at.
+    private static let seconds: TimeInterval = 3
+
+    /// Loops already drawn, newest last: Pip goes back and forth between a
+    /// few moods (idle, typing, working), and each comes back without being
+    /// drawn again. A small Pip's loop is about half a megabyte.
+    @MainActor private static var drawn: [(key: PipLoopKey, scale: CGFloat, frames: [CGImage])] = []
+
+    private let sprite = CALayer()
+    private var playing: (key: PipLoopKey, scale: CGFloat)?
+    private var drawing: Task<Void, Never>?
+    private var style: PipStyle?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.masksToBounds = false
+        sprite.contentsGravity = .resize
+        layer?.addSublayer(sprite)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // Gone from the screen: stop drawing frames nobody will see.
+        if window == nil { drawing?.cancel() }
+    }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        sprite.frame = bounds
+        CATransaction.commit()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        if let playing, let style { play(playing.key, style: style) }
+    }
+
+    func play(_ key: PipLoopKey, style: PipStyle) {
+        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
+        guard playing?.key != key || playing?.scale != scale else { return }
+        playing = (key, scale)
+        self.style = style
+        drawing?.cancel()
+        if let found = Self.drawn.first(where: { $0.key == key && $0.scale == scale }) {
+            show(first: found.frames.first)
+            loop(found.frames)
+            return
+        }
+        let start = Date.timeIntervalSinceReferenceDate
+        // A dance needs more frames than a breath to read as motion; a big
+        // Pip fewer than a small one, each frame being that much larger.
+        let framesPerSecond: Double = key.size < 30 ? (key.mood.isLively ? 12 : 8) : (key.mood.isLively ? 8 : 6)
+        let count = Int(Self.seconds * framesPerSecond)
+        // The first frame at once, so Pip never blinks out; the rest a few
+        // at a time, so drawing them never holds up the surface around it.
+        let first = Self.image(key, style: style, scale: scale, t: start)
+        show(first: first)
+        drawing = Task { @MainActor [weak self] in
+            var frames = first.map { [$0] } ?? []
+            for index in 1..<count {
+                await Task.yield()
+                guard !Task.isCancelled, self != nil else { return }
+                let t = start + Double(index) / framesPerSecond
+                if let image = Self.image(key, style: style, scale: scale, t: t) { frames.append(image) }
+            }
+            Self.drawn.removeAll { $0.key == key && $0.scale == scale }
+            Self.drawn.append((key, scale, frames))
+            // Six small loops, or the one big one being shown.
+            Self.drawn = Array(Self.drawn.suffix(key.size < 30 ? 6 : 1))
+            self?.loop(frames)
+        }
+    }
+
+    private func show(first: CGImage?) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        sprite.removeAllAnimations()
+        sprite.contents = first
+        CATransaction.commit()
+    }
+
+    private func loop(_ frames: [CGImage]) {
+        guard frames.count > 1 else { return }
+        let animation = CAKeyframeAnimation(keyPath: "contents")
+        animation.values = frames
+        animation.calculationMode = .discrete
+        animation.duration = Self.seconds
+        animation.autoreverses = true
+        animation.repeatCount = .infinity
+        sprite.add(animation, forKey: "loop")
+    }
+
+    @MainActor private static func image(_ key: PipLoopKey, style: PipStyle, scale: CGFloat,
+                                         t: TimeInterval) -> CGImage? {
+        let renderer = ImageRenderer(content: Canvas { context, canvas in
+            PipDrawing(size: key.size, mood: key.mood, t: t, look: key.look, near: key.near, style: style)
+                .draw(in: &context, canvas: canvas)
+        }
+        .frame(width: key.size * 2, height: key.size * 2.1))
+        renderer.scale = scale
+        return renderer.cgImage
+    }
 }
 
 /// Pip for the app icon: all of it, charged up and happy, arms out and

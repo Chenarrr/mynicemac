@@ -103,7 +103,7 @@ private struct PipDesktopView: View {
     @State private var dragging = false
 
     var body: some View {
-        PipView(size: 76 * PipDesktop.scale, mood: dragging ? .alert : brain.mood)
+        PipView(size: 76 * PipDesktop.scale, mood: dragging ? .alert : brain.mood, still: brain.pointerStill && !dragging)
             .frame(width: 132 * PipDesktop.scale, height: 132 * PipDesktop.scale)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 3)
