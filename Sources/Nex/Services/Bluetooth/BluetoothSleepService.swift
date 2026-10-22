@@ -68,6 +68,9 @@ final class BluetoothSleepService {
     }
 
     private func macWillSleep() {
+        // Without Bluetooth allowed there is nothing to switch, and asking
+        // the controller would only hold sleep up behind the prompt.
+        guard MainActor.assumeIsolated({ BluetoothPermission.isAllowed }) else { return }
         let defaults = UserDefaults.standard
         let plan = BluetoothSleepSupport.sleepPlan(
             isPoweredOn: Self.isPoweredOn,
@@ -78,9 +81,11 @@ final class BluetoothSleepService {
 
     private func restoreIfOwed() {
         let defaults = UserDefaults.standard
-        let restores = BluetoothSleepSupport.restores(
-            owesRestore: defaults.bool(forKey: DefaultsKey.bluetoothSleepRestorePending),
-            isPoweredOn: Self.isPoweredOn)
+        // Nothing owed, nothing to ask: reading the controller is a Bluetooth
+        // request, and on a Mac that never allowed Bluetooth the first one
+        // holds the app until the prompt is answered.
+        guard defaults.bool(forKey: DefaultsKey.bluetoothSleepRestorePending) else { return }
+        let restores = BluetoothSleepSupport.restores(owesRestore: true, isPoweredOn: Self.isPoweredOn)
         // The debt is settled either way: Bluetooth the user switched on
         // themselves cancels it instead of waiting for the next sleep.
         defaults.set(false, forKey: DefaultsKey.bluetoothSleepRestorePending)

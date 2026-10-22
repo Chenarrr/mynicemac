@@ -63,6 +63,12 @@ final class PeripheralBatterySampler {
             let knownKinds = PeripheralBatterySupport.bluetoothKindsByName(
                 fromSystemProfilerJSON: profilerData
             )
+            // A battery reading is no reason to ask for Bluetooth: until it
+            // is allowed, the system profiler's figures are all there is.
+            guard CBManager.authorization == .allowedAlways else {
+                finishBluetoothRefresh(with: profilerDevices)
+                return
+            }
             let batteryRead = BluetoothBatteryRead(queue: bluetoothQueue) { [weak self] readings in
                 guard let self else { return }
                 let devices = PeripheralBatterySupport.mergingBluetoothReadings(

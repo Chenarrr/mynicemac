@@ -861,7 +861,9 @@ struct EnergySettings: View {
                                                   caption: strings.enableCaption,
                                                   icon: "wave.3.right.circle",
                                                   isOn: $bluetoothSleepEnabled)
-                            .onChange(of: bluetoothSleepEnabled) { _, _ in
+                            .onChange(of: bluetoothSleepEnabled) { _, on in
+                                // Switched on: the one moment to ask for Bluetooth.
+                                if on { BluetoothPermission.shared.ask() }
                                 BluetoothSleepService.shared.syncWithPreferences()
                             }
                         if bluetoothSleepEnabled {

@@ -84,7 +84,10 @@ final class NotchMoments: NSObject {
             powerSource = nil
         }
 
-        if wants(.devices), connectNote == nil {
+        // Only once Bluetooth is allowed: asked for in Notch settings, never
+        // at launch (see `BluetoothPermission`).
+        if wants(.devices), connectNote == nil, BluetoothPermission.isAllowed {
+            connectWatchSince = Date()
             connectNote = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(deviceConnected(_:device:)))
         } else if !wants(.devices) {
             connectNote?.unregister()
@@ -134,6 +137,11 @@ final class NotchMoments: NSObject {
                 .sink { count in MainActor.assumeIsolated { NotchMoments.shared.shelfChanged(count) } }
                 .store(in: &cancellables)
         }
+    }
+
+    /// Asks for Bluetooth, then starts watching devices once it is allowed.
+    func askForBluetooth() {
+        BluetoothPermission.shared.ask { NotchMoments.shared.sync(running: NotchService.shared.isEnabled) }
     }
 
     /// Called by the focus timer as a session ends.

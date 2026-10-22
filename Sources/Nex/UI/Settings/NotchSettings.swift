@@ -221,7 +221,26 @@ struct NotchSettings: View {
             NexSettingsNote("A few seconds beside the camera when something happens.")
             ForEach(NotchMoments.Moment.allCases) { moment in
                 NexToggleRow(title: moment.title, icon: moment.symbol, isOn: momentBinding(moment))
+                if moment == .devices, moment.isOn, !BluetoothPermission.isAllowed {
+                    bluetoothRow
+                }
             }
+        }
+    }
+
+    /// Devices connecting needs Bluetooth, asked for here rather than at launch.
+    @ViewBuilder
+    private var bluetoothRow: some View {
+        if BluetoothPermission.isUndecided {
+            NexSettingsRow("Bluetooth", icon: "dot.radiowaves.left.and.right",
+                           subtitle: "Needed to see AirPods and other devices connect") {
+                Button("Allow Bluetooth") {
+                    NotchMoments.shared.askForBluetooth()
+                    momentsRevision &+= 1
+                }
+            }
+        } else {
+            NexSettingsNote("Bluetooth is off for Nex. Turn it on in System Settings › Privacy & Security › Bluetooth.")
         }
     }
 
