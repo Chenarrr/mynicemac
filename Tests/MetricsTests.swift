@@ -17044,6 +17044,48 @@ struct MetricsTests {
                 && nowPlayingBuildScript.contains("Resources/now-playing.pl")
                 && nowPlayingBuildScript.contains("Contents/Frameworks/$NOW_PLAYING_ADAPTER"),
                "build.sh compiles the Now Playing adapter and stages the library and its perl loader")
+        let nowPlayingAdapterSource = (try? String(contentsOfFile: "Sources/NowPlayingAdapter/NowPlayingAdapter.swift",
+                                                   encoding: .utf8)) ?? ""
+        let nowPlayingLoader = (try? String(contentsOfFile: "Resources/now-playing.pl", encoding: .utf8)) ?? ""
+        expect(nowPlayingAdapterSource.contains(#"@_cdecl("nex_now_playing_watch")"#)
+                && nowPlayingAdapterSource.contains("MRMediaRemoteRegisterForNowPlayingNotifications")
+                && nowPlayingLoader.contains("nex_now_playing_watch"),
+               "the notch follows Now Playing through one watching reader, not a new process every few seconds")
+        // A clean install found these the hard way: the first IOBluetooth call
+        // holds its thread until the Bluetooth prompt is answered, so a launch
+        // that touched it froze behind a dialog nobody asked for.
+        let momentsSource = (try? String(contentsOfFile: "Sources/Nex/Services/Notch/NotchMoments.swift",
+                                         encoding: .utf8)) ?? ""
+        let bluetoothSleepSource = (try? String(contentsOfFile: "Sources/Nex/Services/Bluetooth/BluetoothSleepService.swift",
+                                                encoding: .utf8)) ?? ""
+        let weatherSource = (try? String(contentsOfFile: "Sources/Nex/Services/Notch/NotchExtras.swift",
+                                         encoding: .utf8)) ?? ""
+        // Dragging a display: it lands against the nearest edge, lines up when
+        // close, never overlaps, and the main display keeps the origin.
+        let mainScreen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+        let droppedRight = DisplayArrangementSupport.snap(
+            CGRect(x: 2000, y: 25, width: 1440, height: 900), to: [mainScreen])
+        expect(droppedRight == CGPoint(x: 1920, y: 0),
+               "a display dropped beside another joins its edge and lines up with its top")
+        let droppedOver = DisplayArrangementSupport.snap(
+            CGRect(x: 300, y: 200, width: 1440, height: 900), to: [mainScreen])
+        expect(!CGRect(origin: droppedOver, size: CGSize(width: 1440, height: 900))
+                .insetBy(dx: 1, dy: 1).intersects(mainScreen),
+               "a display dropped on top of another is moved off it")
+        let droppedBelow = DisplayArrangementSupport.snap(
+            CGRect(x: 300, y: 1300, width: 1440, height: 900), to: [mainScreen])
+        expect(droppedBelow == CGPoint(x: 300, y: 1080),
+               "a display dropped under another hangs from its bottom edge where it was let go")
+        let arranged = DisplayArrangementSupport.normalized([1: CGPoint(x: -1440, y: 0), 2: CGPoint(x: -3360, y: 90)],
+                                                           main: 1)
+        expect(arranged[1] == .zero && arranged[2] == CGPoint(x: -1920, y: 90),
+               "moving the main display moves the rest instead, so it stays main")
+        expect(momentsSource.contains("connectNote == nil, BluetoothPermission.isAllowed")
+                && bluetoothSleepSource.contains(
+                    "guard defaults.bool(forKey: DefaultsKey.bluetoothSleepRestorePending) else { return }"),
+               "nothing reaches for Bluetooth at launch before it is allowed")
+        expect(weatherSource.contains("if asking {\n                location.requestWhenInUseAuthorization()"),
+               "the location prompt follows a tap, never the notch opening")
         let radialQuickToggle = RadialMenuItem(kind: .quickToggle,
                                                payload: RadialMenuQuickToggle.darkMode.rawValue)
         expect(RadialMenuSupport.sanitized([radialQuickToggle]) == [radialQuickToggle]

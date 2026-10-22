@@ -112,6 +112,20 @@ final class DisplayArrangementService: ObservableObject {
         }
     }
 
+    // MARK: Position
+
+    /// Puts each display at its new place, all in one change. The main display
+    /// stays main: everything moves so it keeps the origin.
+    @discardableResult
+    func arrange(_ origins: [CGDirectDisplayID: CGPoint]) -> Bool {
+        let placed = DisplayArrangementSupport.normalized(origins, main: CGMainDisplayID())
+        return configure { config in
+            for (id, origin) in placed {
+                CGConfigureDisplayOrigin(config, id, Int32(origin.x), Int32(origin.y))
+            }
+        }
+    }
+
     // MARK: Rotation
 
     /// Whether this display's framebuffer will take a rotation request at all.

@@ -494,6 +494,7 @@ if (( TEST )); then
         Sources/Nex/Services/Nexfold/NexfoldFoldAppearance.swift \
         Sources/Nex/Services/Display/DisplayModesSupport.swift \
         Sources/Nex/Services/Display/DisplayAdjustmentsSupport.swift \
+        Sources/Nex/Services/Display/DisplayArrangementSupport.swift \
         Sources/Nex/Services/Cleaner/StorageToolsSupport.swift \
         Sources/Nex/Core/StorageToolsStrings.swift \
         Tests/MetricsTests.swift \

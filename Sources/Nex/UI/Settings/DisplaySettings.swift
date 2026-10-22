@@ -61,22 +61,29 @@ struct DisplaySettings: View {
                 }
             }
 
-            if arrangement.displays.count > 1 {
+            if !arrangement.displays.isEmpty {
                 NexSettingsGroup("Arrangement") {
-                    Toggle("Mirror displays", isOn: Binding(
-                        get: { arrangement.displays.contains { $0.mirrorsDisplay != nil } },
-                        set: { on in _ = on ? arrangement.mirrorAll() : arrangement.extendAll() }
-                    ))
-                    Picker("Main display", selection: Binding(
-                        get: { arrangement.displays.first(where: \.isMain)?.id ?? 0 },
-                        set: { arrangement.makeMain($0) }
-                    )) {
-                        ForEach(arrangement.displays) { display in
-                            Text(display.name).tag(display.id)
-                        }
-                    }
-                    Text("The menu bar lives on the main display.")
+                    DisplayArrangementCanvas()
+                    Text(arrangement.displays.count > 1
+                         ? "Drag a display to where it sits on your desk. The bar marks the main display, with the menu bar."
+                         : "Connect another display and drag them into place here.")
                         .font(.caption).foregroundStyle(.secondary)
+                    if arrangement.displays.count > 1 {
+                        Toggle("Mirror displays", isOn: Binding(
+                            get: { arrangement.displays.contains { $0.mirrorsDisplay != nil } },
+                            set: { on in _ = on ? arrangement.mirrorAll() : arrangement.extendAll() }
+                        ))
+                        Picker("Main display", selection: Binding(
+                            get: { arrangement.displays.first(where: \.isMain)?.id ?? 0 },
+                            set: { arrangement.makeMain($0) }
+                        )) {
+                            ForEach(arrangement.displays) { display in
+                                Text(display.name).tag(display.id)
+                            }
+                        }
+                        Text("The menu bar lives on the main display.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
 
