@@ -21,7 +21,8 @@
 ## Why
 
 - **One app instead of six.** Notch, menu bar stats, battery limit, clipboard, window snapping, typing sounds.
-- **Install only what you use.** 69 features, each one on or off, each one yours to tune.
+- **Install only what you use.** 70 features, each one on or off, each one yours to tune. Start Compact, with
+  Essentials or with Everything; a feature you remove stops loading.
 - **Yours alone.** No account, no telemetry, everything on device.
 
 ## Features
@@ -48,7 +49,8 @@
 | 🛠 **Tools** | screenshots · recorder · cleaner · uninstaller · Homebrew · passwords · Command Bar |
 | 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
 
-Right-click a tab, card or ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
+Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
+ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
 
 ## Pip
 
@@ -115,9 +117,13 @@ Sources/Nex/
 **Why does it ask for Accessibility?** Window snapping, key remapping, Quick Switch and typing sounds read keys and
 move windows. Nothing else uses it.
 
-**Will it slow my Mac down?** Idle with default settings: about 2% CPU and 90 MB. Features you leave off do not run.
+**Will it slow my Mac down?** Idle: under 0.5% CPU and under 90 MB, even with every feature installed. Features you
+leave off do not run.
 
-**Can I turn things off?** Every feature, in Settings › Features.
+**Can I turn things off?** Every feature, Pip and the notch included: in Settings › Features, or right-click it where
+it shows. Its settings stay for when you install it again.
+
+**Will an update add things I did not ask for?** No. New features arrive uninstalled, marked New in Settings › Features.
 
 ## Contributing
 

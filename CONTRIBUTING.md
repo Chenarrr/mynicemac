@@ -23,11 +23,15 @@ it never touches the settings of the Nex you use every day.
 2. **Nothing leaves the Mac** unless the person turned on a feature that says
    so in its own words. No analytics, no crash reporters, no remote config.
 3. **Every feature is installable.** A new capability gets its own
-   `AppFeature` case. Its service starts only when the feature is installed
-   and switched on, and tears down fully when it is not.
+   `AppFeature` case, added at the end. Its service starts only when the
+   feature is installed and switched on, and tears down fully when it is not.
+   It ships uninstalled: existing setups never change on update. Other code
+   asks `isAvailable` before touching its `shared` instance.
 4. **Ask for a permission only when it is used,** never at launch.
 5. **Fast first.** Nothing is polled while nothing is on screen. A timer
-   needs a reason, a tolerance, and a way to stop.
+   needs a reason, a tolerance, and a way to stop. Something that moves for
+   minutes at a time (Pip, the music bars) is played by Core Animation, not
+   redrawn by SwiftUI; `Nex --pip-bench` prints what each setup costs.
 
 ## The look
 
@@ -53,6 +57,17 @@ snapshot gallery to your pull request.
 - Preferences keys live in `Core/Defaults.swift`; once shipped, a key or a
   stored raw value is never renamed.
 - Strings shown to people are sentence case, with a verb on every button.
+
+## Adding a feature
+
+1. Add a case at the end of `AppFeature` in `Core/FeatureCatalog.swift`. The
+   compiler then asks for everything else it needs: group, symbol, enable keys,
+   permissions, energy label, Settings page and the words in Settings › Features.
+2. Give it a binding in `App/FeatureRuntime.swift` that starts its service when
+   it is installed and switched on, and stops everything when it is not.
+3. Anywhere else, ask `isAvailable` before touching its `shared` instance.
+4. It ships uninstalled and shows as New in Settings › Features. Add it to
+   Essentials only if it needs no permission and costs nothing at rest.
 
 ## Commits and pull requests
 
