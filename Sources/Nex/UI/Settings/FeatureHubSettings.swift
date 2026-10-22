@@ -34,6 +34,9 @@ struct FeatureHubSettings: View {
             content
                 .onAppear { revealPendingFeatureTarget(using: proxy) }
                 .onChange(of: router.requestID) { _, _ in revealPendingFeatureTarget(using: proxy) }
+                // The New badges stay up while the page is read, and go once
+                // it has been seen.
+                .onDisappear { AppFeature.markAllSeen() }
         }
     }
 
@@ -381,6 +384,15 @@ private struct FeatureHubRow: View {
                 HStack(spacing: 6) {
                     Text(feature.hubTitle(l10n.s, hub: hub))
                         .foregroundStyle(installed ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    if feature.isNew {
+                        Text("New")
+                            .font(.nex(size: 8, weight: .bold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.primary.opacity(0.08)))
+                            .accessibilityHidden(true)
+                    }
                     if feature.isBeta {
                         Text(l10n.s.betaBadge)
                             .font(.nex(size: 8, weight: .bold))

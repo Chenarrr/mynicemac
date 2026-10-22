@@ -9,6 +9,8 @@ struct SettingsView: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var router = SettingsRouter.shared
     @ObservedObject private var features = FeatureRuntime.shared
+    /// Read so the sidebar's New badge leaves as soon as the hub is seen.
+    @AppStorage(DefaultsKey.featuresSeen) private var featuresSeen: String?
     @AppStorage(DefaultsKey.superKeySource) private var superKeySourceRaw =
         SuperKeySource.capsLock.rawValue
     @State private var searchQuery = ""
@@ -174,7 +176,9 @@ struct SettingsView: View {
                 SidebarSectionHeader(title: section.title)
                 ForEach(items) { item in
                     SidebarPageRow(title: item.title, icon: item.icon,
-                                   isSelected: router.page == item.page, namespace: sidebarSelection) {
+                                   isSelected: router.page == item.page, namespace: sidebarSelection,
+                                   badge: item.page == .features && featuresSeen != nil && AppFeature.hasNew
+                                       ? "New" : nil) {
                         withAnimation(AppAppearanceController.shared.motion.spring) {
                             router.page = item.page
                         }
@@ -2017,6 +2021,8 @@ private struct SidebarPageRow: View {
     let isSelected: Bool
     let namespace: Namespace.ID
     var emphasized = false
+    /// A word after the title, for something waiting on that page.
+    var badge: String?
     let action: () -> Void
     @State private var hovered = false
 
@@ -2031,6 +2037,14 @@ private struct SidebarPageRow: View {
                     .font(.nex(size: 13.5, weight: isSelected || emphasized ? .semibold : .medium))
                     .lineLimit(1)
                 Spacer(minLength: 0)
+                if let badge {
+                    Text(badge)
+                        .font(.nex(size: 9, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                }
             }
             .foregroundStyle(Color.primary)
             .padding(.horizontal, 10)

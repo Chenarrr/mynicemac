@@ -226,10 +226,34 @@ extension AppFeature {
 
     var isBeta: Bool { self == .fanControl || self == .killProcess }
 
-    /// Availability read straight from defaults. Existing features stay
-    /// available on update; explicit beta opt-ins may start unavailable.
+    /// Availability read straight from defaults. Every install is written
+    /// down, so a key nobody wrote (a feature an update just added) reads as
+    /// not installed: updates never change what someone already set up.
     var isAvailable: Bool {
         UserDefaults.standard.bool(forKey: availabilityKey)
+    }
+
+    /// Not yet seen in the Features hub or the first-run list: added by an
+    /// update since. It waits there, uninstalled, with a New badge.
+    var isNew: Bool { !Self.seen().contains(self) }
+
+    static var hasNew: Bool {
+        let seen = seen()
+        return allCases.contains { !seen.contains($0) }
+    }
+
+    static func seen(in defaults: UserDefaults = .standard) -> Set<AppFeature> {
+        Set((defaults.string(forKey: DefaultsKey.featuresSeen) ?? "")
+            .split(separator: ",").compactMap { AppFeature(rawValue: String($0)) })
+    }
+
+    /// Clears every New badge, once the hub or the first-run list has shown
+    /// the whole catalog.
+    static func markAllSeen(in defaults: UserDefaults = .standard) {
+        let all = allCases.map(\.rawValue).joined(separator: ",")
+        if defaults.string(forKey: DefaultsKey.featuresSeen) != all {
+            defaults.set(all, forKey: DefaultsKey.featuresSeen)
+        }
     }
 
     /// The feature's own enable keys; any one being true means the feature is
