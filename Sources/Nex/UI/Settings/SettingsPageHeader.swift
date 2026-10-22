@@ -9,18 +9,47 @@ import SwiftUI
 struct SettingsHero: View {
     let title: String
     let subtitle: String?
+    @Environment(\.settingsPage) private var page
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.nex(size: 30, weight: .bold))
-                .contentTransition(.opacity)
-            if let subtitle {
-                Text(subtitle)
-                    .font(.nex(size: 14))
-                    .foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.nex(size: 30, weight: .bold))
+                    .contentTransition(.opacity)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.nex(size: 14))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            // A page that is one feature can take that feature out of Nex
+            // right where it is set up. Its settings stay for its return.
+            if let feature = page.flatMap(FeatureVisibilitySupport.soleFeature(for:)) {
+                let hub = FeatureStrings.hub(L10n.shared.language)
+                Spacer(minLength: 0)
+                Button(hub.uninstallButton) {
+                    FeatureRuntime.shared.setAvailable(feature, false)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .padding(.top, 8)
+                .help("Takes \(feature.hubTitle(L10n.shared.s, hub: hub)) out of Nex: it stops running and leaves "
+                      + "every menu. Its settings stay for when you install it again.")
             }
         }
+    }
+}
+
+private struct SettingsPageKey: EnvironmentKey {
+    static let defaultValue: SettingsPage? = nil
+}
+
+extension EnvironmentValues {
+    /// The Settings page on screen; nil anywhere else a page is drawn.
+    var settingsPage: SettingsPage? {
+        get { self[SettingsPageKey.self] }
+        set { self[SettingsPageKey.self] = newValue }
     }
 }
 

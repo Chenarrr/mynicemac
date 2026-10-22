@@ -327,6 +327,12 @@ enum FeatureVisibilitySupport {
         }
     }
 
+    /// The one feature a page belongs to, when it belongs to exactly one.
+    static func soleFeature(for page: SettingsPage) -> AppFeature? {
+        let gate = features(for: page)
+        return gate.count == 1 ? gate[0] : nil
+    }
+
     static func isPageVisible(_ page: SettingsPage,
                               isAvailable: (AppFeature) -> Bool) -> Bool {
         let gate = features(for: page)

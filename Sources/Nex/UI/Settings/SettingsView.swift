@@ -85,6 +85,7 @@ struct SettingsView: View {
                                 // every page sits on the same ground.
                                 .scrollContentBackground(.hidden)
                         }
+                            .environment(\.settingsPage, router.page)
                             .settingsSectionFocus(for: router.page)
                             .id(router.page)
                             .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)),
