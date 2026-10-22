@@ -130,7 +130,9 @@ final class NotchWeather: NSObject, ObservableObject, CLLocationManagerDelegate 
         }
         var name = place ?? ""
         if name.isEmpty, let mark = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: latitude, longitude: longitude)).first {
-            name = mark.locality ?? mark.name ?? ""
+            // The town, else the wider area; never `name`, which can be a
+            // street address or a building number.
+            name = mark.locality ?? mark.subAdministrativeArea ?? mark.administrativeArea ?? mark.country ?? ""
         }
         let next = Reading(
             temperature: current["temperature_2m"] as? Double ?? 0,
@@ -171,6 +173,8 @@ final class NotchReminders: ObservableObject {
     static let shared = NotchReminders()
 
     @Published private(set) var items: [EKReminder] = []
+    /// Every open reminder, not only the few listed.
+    @Published private(set) var openCount = 0
     @Published private(set) var access = EKEventStore.authorizationStatus(for: .reminder)
 
     private let store = EKEventStore()
@@ -198,7 +202,10 @@ final class NotchReminders: ObservableObject {
             }
             Task { @MainActor in
                 guard let self else { return }
-                withAnimation(AppAppearanceController.shared.motion.spring) { self.items = Array(sorted.prefix(8)) }
+                withAnimation(AppAppearanceController.shared.motion.spring) {
+                    self.items = Array(sorted.prefix(8))
+                    self.openCount = sorted.count
+                }
             }
         }
     }
@@ -208,7 +215,10 @@ final class NotchReminders: ObservableObject {
         try? store.save(reminder, commit: true)
         withAnimation(AppAppearanceController.shared.motion.spring) {
             items.removeAll { $0.calendarItemIdentifier == reminder.calendarItemIdentifier }
+            openCount = max(0, openCount - 1)
         }
+        // The next one waiting moves up into the list.
+        refresh()
     }
 
     func add(_ title: String) {
@@ -755,6 +765,8 @@ final class NotchScreenTime: ObservableObject {
     @Published private(set) var today: [String: Double] = [:]
     private var current: (id: String, since: Date)?
     private var observers: [NSObjectProtocol] = []
+    /// Screen lock and unlock come through the distributed centre.
+    private var lockObservers: [NSObjectProtocol] = []
     private var dayKey = ""
 
     var isRunning: Bool { !observers.isEmpty }
@@ -784,19 +796,32 @@ final class NotchScreenTime: ObservableObject {
                 MainActor.assumeIsolated { self?.switchTo(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) }
             })
         }
+        let distributed = DistributedNotificationCenter.default()
+        lockObservers.append(distributed.addObserver(forName: Notification.Name("com.apple.screenIsLocked"),
+                                                     object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.switchTo(nil) }
+        })
+        lockObservers.append(distributed.addObserver(forName: Notification.Name("com.apple.screenIsUnlocked"),
+                                                     object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.switchTo(NSWorkspace.shared.frontmostApplication?.bundleIdentifier) }
+        })
     }
 
     private func stop() {
         switchTo(nil)
         observers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         observers = []
+        lockObservers.forEach { DistributedNotificationCenter.default().removeObserver($0) }
+        lockObservers = []
     }
 
     private func switchTo(_ id: String?) {
         let now = Date()
         rollDayIfNeeded()
         if let current {
-            today[current.id, default: 0] += now.timeIntervalSince(current.since)
+            // A stretch that began yesterday counts only from midnight.
+            let since = max(current.since, Calendar.current.startOfDay(for: now))
+            today[current.id, default: 0] += max(0, now.timeIntervalSince(since))
             save()
         }
         current = id.map { ($0, now) }
@@ -804,8 +829,12 @@ final class NotchScreenTime: ObservableObject {
 
     /// Today's totals, including the app in front right now.
     func totals(at now: Date = Date()) -> [(id: String, seconds: Double)] {
-        var totals = today
-        if let current { totals[current.id, default: 0] += now.timeIntervalSince(current.since) }
+        // Past midnight with no switch yet, yesterday's totals are not today's.
+        var totals = Self.key(for: now) == dayKey ? today : [:]
+        if let current {
+            let since = max(current.since, Calendar.current.startOfDay(for: now))
+            totals[current.id, default: 0] += max(0, now.timeIntervalSince(since))
+        }
         return totals.sorted { $0.value > $1.value }.map { ($0.key, $0.value) }
     }
 

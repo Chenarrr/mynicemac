@@ -48,7 +48,7 @@ struct NotchTodosModule: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("\(reminders.items.count)")
+                        Text("\(reminders.openCount)")
                             .font(.nex(size: 30, weight: .bold).monospacedDigit())
                             .contentTransition(.numericText())
                         Text("open").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.5))

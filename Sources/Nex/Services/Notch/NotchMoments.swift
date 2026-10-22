@@ -57,6 +57,9 @@ final class NotchMoments: NSObject {
     private var powerSource: CFRunLoopSource?
     private var onAC: Bool?
     private var connectNote: IOBluetoothUserNotification?
+    /// Registering reports every device already connected; those are not
+    /// news, so the first moments after it are let pass.
+    private var connectWatchSince = Date.distantPast
     private var eventTimer: Timer?
     private var flashedEvents = Set<String>()
     private var claudeWarned = false
@@ -154,7 +157,11 @@ final class NotchMoments: NSObject {
         let name = device.name ?? "Device"
         let symbol = name.localizedCaseInsensitiveContains("airpods") ? "airpodspro" : "dot.radiowaves.left.and.right"
         DispatchQueue.main.async {
-            MainActor.assumeIsolated { NotchMoments.shared.flash(.devices, symbol: symbol, text: name, duration: 3) }
+            MainActor.assumeIsolated {
+                let moments = NotchMoments.shared
+                guard Date().timeIntervalSince(moments.connectWatchSince) > 3 else { return }
+                moments.flash(.devices, symbol: symbol, text: name, duration: 3)
+            }
         }
     }
 
