@@ -530,6 +530,8 @@ struct NotchDayCard: View {
 // MARK: - Track progress and lyrics
 
 /// A thin bar with elapsed and remaining time, and the lyric being sung.
+/// Lyrics are fetched only while this shows: a song merely playing in the
+/// background never leaves the Mac as a lyrics request.
 struct NotchTrackProgress: View {
     let snapshot: RadialNowPlayingSnapshot
     let playing: Bool
@@ -539,6 +541,13 @@ struct NotchTrackProgress: View {
     @State private var hovering = false
 
     var body: some View {
+        content
+            .task(id: "\(snapshot.title ?? "")\u{1}\(snapshot.artist ?? "")") {
+                lyrics.load(title: snapshot.title, artist: snapshot.artist, duration: snapshot.duration)
+            }
+    }
+
+    private var content: some View {
         TimelineView(.periodic(from: .now, by: playing ? 0.5 : 60)) { context in
             let position = snapshot.position(at: context.date, playing: playing)
             VStack(alignment: .leading, spacing: 4) {

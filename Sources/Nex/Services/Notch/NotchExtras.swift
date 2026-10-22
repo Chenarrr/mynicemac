@@ -635,7 +635,9 @@ final class NotchLyrics: ObservableObject {
     func load(title: String?, artist: String?, duration: Double?) {
         guard UserDefaults.standard.bool(forKey: DefaultsKey.notchLyrics),
               let title, !title.isEmpty else {
-            lines = []
+            // Forget the song too, so it loads again when it comes back.
+            loadedFor = nil
+            if !lines.isEmpty { lines = [] }
             return
         }
         let key = "\(title)\u{1}\(artist ?? "")"
@@ -656,16 +658,17 @@ final class NotchLyrics: ObservableObject {
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("Nex (https://github.com/Chenarrr/mynicemac)", forHTTPHeaderField: "User-Agent")
         Task {
-            let parsed: [Line]
-            if let (data, response) = try? await URLSession.shared.data(for: request),
-               (response as? HTTPURLResponse)?.statusCode == 200,
+            var parsed: [Line] = []
+            let reply = try? await URLSession.shared.data(for: request)
+            let status = (reply?.1 as? HTTPURLResponse)?.statusCode
+            if let data = reply?.0, status == 200,
                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                let synced = json["syncedLyrics"] as? String {
                 parsed = Self.parse(synced)
-            } else {
-                parsed = []
             }
-            cache[key] = parsed
+            // A song without lyrics stays known; a dropped connection is
+            // tried again the next time the song plays.
+            if status == 200 || status == 404 { cache[key] = parsed }
             if loadedFor == key {
                 withAnimation(AppAppearanceController.shared.motion.spring) { lines = parsed }
             }
