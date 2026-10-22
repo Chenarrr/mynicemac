@@ -247,55 +247,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         isTerminating = true
         // Quitting properly means the start worked, whenever it happened.
         endStartupWatch()
+        // Only features that came to life this run can have anything to put
+        // back; waking the others now would only slow the quit down.
+        let loaded = FeatureRuntime.shared.loadedThisSession
         // Never leave the charger switched off behind us.
-        BatteryCareService.shared.restoreBeforeTermination()
-        // Nor a combined output that only Nex knows how to remove.
-        MultiOutputAudio.shared.stop()
-        if AppFeature.brightness.isAvailable {
-            BrightnessService.shared.restoreDisplaysBeforeTermination()
+        if loaded.contains(.batteryCare) { BatteryCareService.shared.restoreBeforeTermination() }
+        if loaded.contains(.mixer) {
+            // Nor a combined output that only Nex knows how to remove.
+            MultiOutputAudio.shared.stop()
+            PreciseVolumeRollerService.shared.stop()
+            AppVolumeMixer.shared.stopAll()
+            // Puts the system input back if a microphone was chosen here: the
+            // app's audio settings must not outlive the app.
+            AudioInputDeviceManager.shared.stop()
         }
-        // A capture with nothing to show it is worth nobody's CPU.
-        DisplayStreamService.shared.closeAll()
-        ExtraBrightnessService.shared.stop()
-        ProcessUsageService.shared.stopNetworkMonitoring(force: true)
-        URLCleanerService.shared.stop()
-        FocusFollowsMouseService.shared.stop()
-        WindowMaximizer.shared.stop()
-        WindowLayoutService.shared.suspend()
-        KeyboardDebounceService.shared.suspend()
+        if loaded.contains(.brightness) {
+            if AppFeature.brightness.isAvailable {
+                BrightnessService.shared.restoreDisplaysBeforeTermination()
+            }
+            // A capture with nothing to show it is worth nobody's CPU.
+            DisplayStreamService.shared.closeAll()
+        }
+        if loaded.contains(.extraBrightness) { ExtraBrightnessService.shared.stop() }
+        if !loaded.isDisjoint(with: [.monitorCPU, .monitorGPU, .monitorMemory, .monitorNetwork,
+                                     .monitorDisk, .monitorPower]) {
+            ProcessUsageService.shared.stopNetworkMonitoring(force: true)
+        }
+        if loaded.contains(.urlCleaner) { URLCleanerService.shared.stop() }
+        if loaded.contains(.focusFollowsMouse) { FocusFollowsMouseService.shared.stop() }
+        if loaded.contains(.windowMaximizer) { WindowMaximizer.shared.stop() }
+        if loaded.contains(.windowLayout) { WindowLayoutService.shared.suspend() }
+        if loaded.contains(.keyboardDebounce) { KeyboardDebounceService.shared.suspend() }
         // Bound keys go back to plain keys; nothing answers spare keys after quit.
-        KeyRemapService.shared.dropActionsNow()
-        MouseClickDebounceService.shared.suspend()
-        TextSnippetService.shared.suspend()
+        if loaded.contains(.keyRemap) { KeyRemapService.shared.dropActionsNow() }
+        if loaded.contains(.mouseClickDebounce) { MouseClickDebounceService.shared.suspend() }
+        if loaded.contains(.textSnippets) { TextSnippetService.shared.suspend() }
         // Takes the Super key mapping back out before the process goes away.
-        SuperKeyService.shared.suspend()
+        if loaded.contains(.superKey) { SuperKeyService.shared.suspend() }
         // Dock's app and window switcher hotkeys persist after quit.
-        AppSwitcher.shared.suspend()
-        MouseButtonShortcutService.shared.suspend()
-        MiddleClickService.shared.suspend()
-        ScrollInverter.shared.suspend()
-        SmoothScrollService.shared.suspend()
+        if loaded.contains(.switcher) { AppSwitcher.shared.suspend() }
+        if loaded.contains(.mouseButtonShortcuts) { MouseButtonShortcutService.shared.suspend() }
+        if loaded.contains(.middleClick) { MiddleClickService.shared.suspend() }
+        if loaded.contains(.scrollInverter) { ScrollInverter.shared.suspend() }
+        if loaded.contains(.smoothScroll) { SmoothScrollService.shared.suspend() }
         if AppFeature.mouseAcceleration.isAvailable
             || MouseAccelerationRecovery.hasPendingEntries() {
             MouseAccelerationService.shared.stop()
         }
-        MouseNavigationService.shared.suspend()
-        DockPreviewService.shared.stop()
-        SoundOutputSwitcher.shared.stop()
-        PreciseVolumeRollerService.shared.stop()
-        AppVolumeMixer.shared.stopAll()
+        if loaded.contains(.mouseNavigation) { MouseNavigationService.shared.suspend() }
+        if loaded.contains(.dockPreview) { DockPreviewService.shared.stop() }
+        if loaded.contains(.soundOutputSwitcher) { SoundOutputSwitcher.shared.stop() }
         FanControlService.restoreBeforeTerminationIfNeeded()
-        // Puts the system input back if a microphone was chosen here: the
-        // app's audio settings must not outlive the app.
-        AudioInputDeviceManager.shared.stop()
         // Flushes any scratchpad edit still inside the save debounce.
-        ScratchpadService.shared.suspend()
+        if loaded.contains(.scratchpad) { ScratchpadService.shared.suspend() }
         // The clipboard history persists through an async pipeline; the last
         // mutation (often a Clear) must land before the process dies.
         if AppFeature.clipboardHistory.isAvailable {
             ClipboardHistoryService.shared.flushBeforeTermination()
         }
-        KeepAwakeManager.shared.deactivate(reason: .quit)
+        if loaded.contains(.keepAwake) { KeepAwakeManager.shared.deactivate(reason: .quit) }
     }
 
     /// The lifeline when the menu bar icon goes missing. Opening the app again

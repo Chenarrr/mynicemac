@@ -133,27 +133,16 @@ final class StatusItemController {
     }
 
     private func bind() {
-        KeepAwakeManager.shared.$isActive
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.updateIconAppearance()
-                self?.refresh()
-            }
-            .store(in: &cancellables)
-
         UpdateService.shared.$state
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.updateIconAppearance() }
             .store(in: &cancellables)
 
-        MicMuteService.shared.$isMuted
+        // What other features show in the icon is followed only while they
+        // are installed, and rewired whenever the installed set changes.
+        FeatureRuntime.shared.$revision
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.updateIconAppearance() }
-            .store(in: &cancellables)
-
-        KeepAwakeManager.shared.$endDate
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.refresh() }
+            .sink { [weak self] _ in self?.bindFeatures() }
             .store(in: &cancellables)
 
         L10n.shared.$language
@@ -179,6 +168,39 @@ final class StatusItemController {
             // loop, and a burst of writes collapses into one.
             self?.scheduleSettingsSync()
         }
+    }
+
+    private var featureCancellables = Set<AnyCancellable>()
+
+    private func bindFeatures() {
+        featureCancellables.removeAll()
+        if AppFeature.keepAwake.isAvailable {
+            let manager = KeepAwakeManager.shared
+            manager.$isActive
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in
+                    self?.updateIconAppearance()
+                    self?.refresh()
+                }
+                .store(in: &featureCancellables)
+            manager.$endDate
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in self?.refresh() }
+                .store(in: &featureCancellables)
+        }
+        if AppFeature.micMute.isAvailable {
+            MicMuteService.shared.$isMuted
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in self?.updateIconAppearance() }
+                .store(in: &featureCancellables)
+        }
+        updateIconAppearance()
+        refresh()
+    }
+
+    /// Keep Awake when installed; nil keeps an uninstalled one asleep.
+    private var keepAwake: KeepAwakeManager? {
+        AppFeature.keepAwake.isAvailable ? KeepAwakeManager.shared : nil
     }
 
     private func scheduleSettingsSync() {
@@ -235,8 +257,9 @@ final class StatusItemController {
     }
 
     private var currentMicBadgeActive: Bool {
-        MicMuteService.shared.isMuted
+        AppFeature.micMute.isAvailable
             && UserDefaults.standard.bool(forKey: DefaultsKey.micMuteMenuBarIndicator)
+            && MicMuteService.shared.isMuted
     }
 
     private var renderedMicBadgeActive: Bool {
@@ -291,7 +314,7 @@ final class StatusItemController {
             metricItemsShown: renderedMetricItemCount,
             renderedTitleLength: button.attributedTitle.length,
             mustShowForSignal: signal)
-        let keepAwakeActive = KeepAwakeManager.shared.isActive
+        let keepAwakeActive = keepAwake?.isActive ?? false
 
         // refresh() runs on every monitor tick and lands here; re-rendering
         // the same image every 2 seconds would be wasted composition, so the
@@ -351,23 +374,24 @@ final class StatusItemController {
 
     private func performRefresh() {
         guard let button = statusItem?.button else { return }
-        let manager = KeepAwakeManager.shared
+        let manager = keepAwake
+        let active = manager?.isActive ?? false
         let strings = L10n.shared.s
         let defaults = UserDefaults.standard
         let snapshot = SystemMonitor.shared.snapshot
         let metrics = MenuBarMetric.enabled(in: defaults)
         let separateMetrics = defaults.bool(forKey: DefaultsKey.menuBarSeparateMetrics)
 
-        syncTitleTimer(keepAwakeActive: manager.isActive,
+        syncTitleTimer(keepAwakeActive: active,
                        showsCountdown: defaults.bool(forKey: DefaultsKey.showCountdown),
-                       endDate: manager.endDate)
+                       endDate: manager?.endDate)
 
         // Compose the title from the keep-awake countdown (when shown) followed by
         // the pinned live metrics. Built attributed so the memory pressure dot can
         // carry its green/yellow/red color; all other runs stay adaptive.
         let title = NSMutableAttributedString()
         var includesCountdown = false
-        if manager.isActive, defaults.bool(forKey: DefaultsKey.showCountdown) {
+        if let manager, active, defaults.bool(forKey: DefaultsKey.showCountdown) {
             let countdown: String
             if let end = manager.endDate {
                 let remaining = max(0, Int(end.timeIntervalSinceNow))
@@ -459,7 +483,7 @@ final class StatusItemController {
         }
 
         let toolTip: String
-        if manager.isActive {
+        if let manager, active {
             if manager.sessionTrigger == .automation {
                 toolTip = FeatureStrings.keepAwakeAutomation(L10n.shared.language)
                     .activeStatus(for: manager.activeAutomationConditions)

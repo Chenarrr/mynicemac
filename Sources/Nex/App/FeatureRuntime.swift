@@ -19,7 +19,7 @@ final class FeatureRuntime: ObservableObject {
     /// stops working immediately, but its (inert) singleton only leaves
     /// memory on the next launch — this set is what the hub's restart banner
     /// keys off, including the install-then-uninstall-again case.
-    private var loadedThisSession = Set(AppFeature.allCases.filter(\.isAvailable))
+    private(set) var loadedThisSession = Set(AppFeature.allCases.filter(\.isAvailable))
 
     private init() {}
 
