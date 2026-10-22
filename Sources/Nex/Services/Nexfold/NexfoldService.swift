@@ -86,6 +86,7 @@ final class NexfoldService: ObservableObject {
         monitor.onSample = { [weak self] tracker, time in self?.handle(tracker: tracker, at: time) }
         monitor.start()
         angle = monitor.tracker.angle
+        syncBuiltInScreen()
         // ScreenCaptureKit's own APIs trigger the system permission prompt
         // the moment they're called — only touch them once permission is
         // already granted, so launching the app never asks on its own.
@@ -106,7 +107,28 @@ final class NexfoldService: ObservableObject {
         observers = []
         isActive = false
         isPreviewing = false
+        parked = false
         decider.forceIdle()
+    }
+
+    /// The built-in screen is the one that folds. With the lid shut and only
+    /// other displays in use there is nothing to fold, so the sensor rests
+    /// until the built-in screen is back.
+    private var parked = false
+
+    private static var builtInScreenIsOn: Bool {
+        NSScreen.screens.contains { screen in
+            let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+            return number.map { CGDisplayIsBuiltin($0.uint32Value) != 0 } ?? false
+        }
+    }
+
+    private func syncBuiltInScreen() {
+        guard running, sensorAvailable, !isSuspended else { return }
+        let park = !Self.builtInScreenIsOn
+        guard park != parked else { return }
+        parked = park
+        if park { monitor?.stop() } else { monitor?.start() }
     }
 
     /// Plays one close-and-reopen without the lid actually moving.
@@ -286,6 +308,7 @@ final class NexfoldService: ObservableObject {
                 guard let self else { return }
                 if self.isActive { self.endFold() }
                 self.capture.invalidateFilter()
+                self.syncBuiltInScreen()
             }
         })
     }
@@ -306,6 +329,7 @@ final class NexfoldService: ObservableObject {
     private func resume() {
         guard isSuspended else { return }
         isSuspended = false
+        guard !parked else { return }
         monitor?.resetBaseline()
         monitor?.setRate(.idle)
     }
