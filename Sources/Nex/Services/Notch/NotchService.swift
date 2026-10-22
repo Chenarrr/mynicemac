@@ -32,8 +32,14 @@ final class NotchService: ObservableObject {
     @Published private(set) var isDropTargeted = false
     /// A volume or brightness change, shown beside the camera for a moment.
     @Published private(set) var hud: NotchHUD?
+    /// Offscreen renders only: the closed notch as if this were running.
+    private var snapshotActivity: NotchActivityKind?
 
     private var panel: NotchPanel?
+    private var tracking: NotchTrackingView?
+    /// When a tab was last picked: the page under it may have just shrunk
+    /// away from the pointer, which should not close the notch.
+    private var selectedAt = Date.distantPast
     private var hitWindow: NotchHitWindow?
     /// One more hover spot per extra display, when the notch is on all of
     /// them; the panel moves to whichever is hovered.
@@ -175,7 +181,7 @@ final class NotchService: ObservableObject {
         let host = NotchHostingView(rootView: AnyView(NotchRootView().environmentObject(self)))
         host.sizingOptions = []
         let container = NotchTrackingView(frame: .zero)
-        container.onExit = { [weak self] in self?.scheduleCollapse() }
+        container.onExit = { [weak self] in self?.pointerLeft() }
         container.onEnter = { [weak self] in self?.collapseWork?.cancel() }
         container.addSubview(host)
         host.translatesAutoresizingMaskIntoConstraints = false
@@ -186,6 +192,7 @@ final class NotchService: ObservableObject {
             host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
         ])
         panel.contentView = container
+        tracking = container
         panel.ignoresMouseEvents = true
         panel.orderFrontRegardless()
         self.panel = panel
@@ -341,6 +348,7 @@ final class NotchService: ObservableObject {
         extraHits.forEach { $0.orderOut(nil) }
         extraHits = []
         panel = nil
+        tracking = nil
         hitWindow = nil
     }
 
@@ -515,6 +523,7 @@ final class NotchService: ObservableObject {
     }
 
     func select(_ module: NotchModule) {
+        selectedAt = Date()
         withAnimation(AppAppearanceController.shared.motion.spring) { activeModule = module }
         updateMonitorNeeds()
         if module == .calendar || module == .home { refreshEvents() }
@@ -933,12 +942,17 @@ final class NotchVolumeWatcher {
 final class NotchTrackingView: NSView {
     var onEnter: (() -> Void)?
     var onExit: (() -> Void)?
+    /// The part the open notch and its tab bar cover; the whole panel until
+    /// the notch reports where it is.
+    var activeRect: NSRect? {
+        didSet { if activeRect != oldValue { updateTrackingAreas() } }
+    }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: bounds,
-                                       options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .assumeInside],
+        addTrackingArea(NSTrackingArea(rect: activeRect ?? bounds,
+                                       options: [.mouseEnteredAndExited, .activeAlways, .assumeInside],
                                        owner: self, userInfo: nil))
     }
 
