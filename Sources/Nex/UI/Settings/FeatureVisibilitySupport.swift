@@ -217,6 +217,7 @@ extension AppFeature {
         case .batteryCare: return FeatureSettingsDestination(.batteryCare)
         case .edgeRail: return FeatureSettingsDestination(.edgeRail)
         case .dictation: return FeatureSettingsDestination(.dictation)
+        case .pip: return FeatureSettingsDestination(.pip)
 
         case .mixer:
             return FeatureSettingsDestination(.general, sectionAnchor: .panelConfiguration)
@@ -313,7 +314,8 @@ enum FeatureVisibilitySupport {
         case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
         case .radialMenu: return [.radialMenu]
         case .desktop: return [.nexpad, .nexwall, .nexfold]
-        case .notch, .pip: return [.notch]
+        case .notch: return [.notch]
+        case .pip: return [.pip]
         case .quickSwitch: return [.quickSwitch]
         case .keySounds: return [.keySounds]
         case .batteryCare: return [.batteryCare]

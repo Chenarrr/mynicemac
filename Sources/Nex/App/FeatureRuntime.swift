@@ -281,9 +281,11 @@ final class FeatureRuntime: ObservableObject {
         .nexfold: { MainActor.assumeIsolated { NexfoldService.shared.syncWithPreferences() } },
         .notch: { MainActor.assumeIsolated {
             NotchService.shared.syncWithPreferences()
-            PipDesktop.shared.syncWithPreferences()
             AgentBridge.shared.syncWithPreferences()
         } },
+        // The notch draws its Pip from the install key itself; only the
+        // desktop one has a window to open or close.
+        .pip: { MainActor.assumeIsolated { PipDesktop.shared.syncWithPreferences() } },
         .quickSwitch: { QuickSwitchService.shared.syncWithPreferences() },
         .keySounds: { KeySoundService.shared.syncWithPreferences() },
         .batteryCare: { BatteryCareService.shared.syncWithPreferences() },

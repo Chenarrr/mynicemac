@@ -16,7 +16,14 @@ struct DictationSettings: View {
         NexSettingsPage(title: "Dictation", subtitle: "Hold a key, speak, let go: your words are typed where the cursor is") {
             NexSettingsGroup {
                 HStack(spacing: 16) {
-                    PipView(size: 44, mood: .listening, level: 0.5)
+                    if AppFeature.pip.isAvailable {
+                        PipView(size: 44, mood: .listening, level: 0.5)
+                    } else {
+                        Image(systemName: "waveform.and.mic")
+                            .font(.nex(size: 30, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 64, height: 64)
+                    }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Hold right ⌃ and talk").font(.nex(size: 15, weight: .semibold))
                         Text("Two quick taps listen hands-free until the next tap. Esc throws it away.")

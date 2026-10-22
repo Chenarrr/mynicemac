@@ -17,7 +17,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
     @AppStorage(DefaultsKey.notchHaptics) private var haptics = true
     @AppStorage(DefaultsKey.notchGestures) private var gestures = true
-    @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
     @AppStorage(DefaultsKey.agentBridgeOpensNotch) private var agentsOpenNotch = true
     @AppStorage(DefaultsKey.notchMomentAgents) private var agentsDoneMoment = true
     @ObservedObject private var agents = AgentBridge.shared

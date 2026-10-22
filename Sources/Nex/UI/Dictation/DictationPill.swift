@@ -36,7 +36,14 @@ private struct DictationPillView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            PipView(size: 28, mood: .listening, level: dictation.level)
+            if AppFeature.pip.isAvailable {
+                PipView(size: 28, mood: .listening, level: dictation.level)
+            } else {
+                Image(systemName: "waveform")
+                    .font(.nex(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(dictation.text.isEmpty ? "Listening…" : tail(dictation.text))
                     .font(.nex(size: 13, weight: .medium))

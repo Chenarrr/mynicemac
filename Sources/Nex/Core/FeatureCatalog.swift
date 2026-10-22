@@ -50,6 +50,8 @@ enum AppFeature: String, CaseIterable {
     case edgeRail
     // Hold a key, speak, let go: the words are typed where the cursor is
     case dictation
+    // Nex's little friend, in the notch and on the desktop
+    case pip
 }
 
 /// Hub sections, in display order.
@@ -137,11 +139,10 @@ extension AppFeature {
             return .monitor
         case .claudeUsage, .nexpad:
             return .tools
-        case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail:
+        case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail, .pip:
             return .energyDisplay
         case .dictation:
             return .tools
-            return .energyDisplay
         }
     }
 
@@ -157,6 +158,7 @@ extension AppFeature {
         case .batteryCare: return "battery.75percent"
         case .edgeRail: return "sidebar.right"
         case .dictation: return "waveform.and.mic"
+        case .pip: return "face.smiling"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -274,6 +276,7 @@ extension AppFeature {
         case .batteryCare: return [DefaultsKey.batteryCareEnabled]
         case .edgeRail: return [DefaultsKey.edgeRailEnabled]
         case .dictation: return [DefaultsKey.dictationEnabled]
+        case .pip: return [DefaultsKey.pipEnabled, DefaultsKey.pipOnDesktop]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -328,7 +331,7 @@ extension AppFeature {
     /// monitor only notifies when an alert is on, and so on).
     var permissions: [AppPermission] {
         switch self {
-        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail,
+        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail, .pip,
              // Remapping goes through the system's own key mapping table, not
              // through an event tap, so it asks for nothing.
              .keyRemap:

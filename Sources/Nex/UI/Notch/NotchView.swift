@@ -452,6 +452,10 @@ private struct NotchExpandedView: View {
     @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
     @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
     @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
+    @AppStorage(AppFeature.pip.availabilityKey) private var pipInstalled = false
+    /// Installed, and wanted in the notch.
+    private var pipShown: Bool { pipInstalled && pipEnabled }
+    @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
     let barHeight: CGFloat
     let cameraWidth: CGFloat
     @Namespace private var tabs

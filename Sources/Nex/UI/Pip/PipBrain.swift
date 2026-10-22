@@ -20,14 +20,17 @@ final class PipBrain: ObservableObject {
     private var shelfWatch: AnyCancellable?
     private var shelfCount = 0
 
-    var isEnabled: Bool { UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true }
+    /// Installed at all. Where Pip shows (the notch, the desktop) is up to
+    /// each place's own switch.
+    var isEnabled: Bool { AppFeature.pip.isAvailable }
 
     /// A Pip came on screen; the mood is worked out only while one is.
     func appeared() {
         clients += 1
         guard timer == nil else { return }
-        // Often enough that typing shows within a moment of the first key.
-        let timer = Timer(timeInterval: 0.4, repeats: true) { _ in
+        // Often enough that typing shows within a moment of the first key,
+        // and the eyes wake up soon after the pointer moves.
+        let timer = Timer(timeInterval: 0.25, repeats: true) { _ in
             MainActor.assumeIsolated { PipBrain.shared.update() }
         }
         timer.tolerance = 0.1
