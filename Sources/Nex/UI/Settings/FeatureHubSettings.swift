@@ -16,6 +16,8 @@ struct FeatureHubSettings: View {
         SuperKeySource.capsLock.rawValue
     @State private var tab: Tab = .features
     @State private var confirmingPreset: FeaturePreset?
+    @State private var query = ""
+    @State private var filter: Filter = .all
     /// Tracks the feature-target request currently being revealed, so a
     /// delayed retry from an older request cannot act after a newer one has
     /// already taken over (same convention as `SettingsSectionFocusModifier`).
@@ -26,6 +28,7 @@ struct FeatureHubSettings: View {
     @State private var highlightedFeature: AppFeature?
 
     private enum Tab { case features, permissions }
+    private enum Filter: Hashable { case all, installed, notInstalled, new }
 
     private var hub: FeatureHubStrings { FeatureStrings.hub(l10n.language) }
 
@@ -87,8 +90,10 @@ struct FeatureHubSettings: View {
                 }
             }
             // Every feature stands on its own and is installed one by one;
-            // there are no bundles.
+            // the sizes and bundles on top only set many of them at once.
             if tab == .features {
+                presetsSection
+                finder
                 featureSections
             } else {
                 NexSettingsGroup {
@@ -121,6 +126,8 @@ struct FeatureHubSettings: View {
         router.consumeFeatureTarget(id: request.id)
         revealID = request.id
         if tab == .permissions { tab = .features }
+        query = ""
+        filter = .all
         DispatchQueue.main.async {
             guard self.revealID == request.id else { return }
             reveal(request.feature, using: proxy)
