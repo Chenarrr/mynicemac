@@ -77,7 +77,8 @@ git clone https://github.com/Chenarrr/mynicemac.git && cd mynicemac
 
 | Do | Press |
 |---|---|
-| Open the notch | hover over it, or click |
+| Open the notch | hover over it; click it to keep it open |
+| Keep it open, or let it close | click Pip in the open notch |
 | Quick Switch | middle click or right ⌥, then a letter |
 | Dictate | hold right ⌃ |
 | Clipboard history | ⌃⌥⌘V |

@@ -202,7 +202,7 @@ struct NotchAgentsModule: View {
         case .working:
             ProgressView().controlSize(.mini).tint(.white)
         case .needsYou:
-            Image(systemName: "hand.raised.fill").font(.nex(size: 10)).foregroundStyle(.orange)
+            Image(systemName: "hand.raised.fill").font(.nex(size: 10)).foregroundStyle(.white.opacity(0.8))
         case .done:
             Image(systemName: "checkmark.circle.fill").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.8))
         case .idle:

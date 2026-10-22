@@ -60,7 +60,7 @@ struct PipSettings: View {
                 NexToggleRow(title: "Music", icon: "music.note", subtitle: "Dances while something plays", isOn: $reactMusic)
                 NexToggleRow(title: "Focus", icon: "timer", subtitle: "Works along with a focus session", isOn: $reactFocus)
                 NexToggleRow(title: "Claude Code", icon: "terminal",
-                             subtitle: "Works while a session runs, perks up when it needs you", isOn: $reactAgents)
+                             subtitle: "Works while a session runs, perks up when it asks for permission", isOn: $reactAgents)
                 NexToggleRow(title: "Moments", icon: "sparkles",
                              subtitle: "Charges up on power, hops when focus ends, frowns at a Claude limit", isOn: $reactMoments)
                 NexToggleRow(title: "Typing", icon: "keyboard",

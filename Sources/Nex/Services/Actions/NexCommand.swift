@@ -94,7 +94,8 @@ enum NexCommand: Hashable, Identifiable {
             let notch = NotchService.shared
             if let ends = notch.focus.endsAt, ends > Date() { notch.stopFocus() } else { notch.startFocus() }
         case .playPause: NotchService.shared.media(.playPause)
-        case .openNotch: NotchService.shared.expand()
+        // Opened from elsewhere: it stays until let go, wherever the pointer is.
+        case .openNotch: NotchService.shared.expand(pinned: true)
         case .nextWallpaper: NexwallService.shared.model?.rotateNow()
         case .toggleNexwall:
             guard let model = NexwallService.shared.model else { return NSSound.beep() }
@@ -107,7 +108,7 @@ enum NexCommand: Hashable, Identifiable {
         case .panel(let section): delegate?.showPanel(section: section)
         case .notch(let module):
             NotchService.shared.select(module)
-            NotchService.shared.expand()
+            NotchService.shared.expand(pinned: true)
         }
     }
 }

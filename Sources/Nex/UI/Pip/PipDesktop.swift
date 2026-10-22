@@ -115,14 +115,20 @@ private struct PipDesktopView: View {
                     dragging = false
                     PipDesktop.shared.drag(ended: true)
                 })
-            .onTapGesture(count: 2) { NotchService.shared.expand() }
+            .onTapGesture(count: 2) {
+                if AppFeature.notch.isAvailable { NotchService.shared.expand(pinned: true) }
+            }
             .onTapGesture { brain.poke() }
             .contextMenu {
-                Button("Back to the notch") { PipDesktop.shared.sendHome() }
+                Button(AppFeature.notch.isAvailable ? "Back to the notch" : "Put Pip away") {
+                    PipDesktop.shared.sendHome()
+                }
                 Button("Pip settings…") {
                     SettingsRouter.shared.page = .pip
                     (NSApp.delegate as? AppDelegate)?.openSettingsWindow()
                 }
+                Divider()
+                Button("Remove Pip") { FeatureRuntime.shared.setAvailable(.pip, false) }
             }
             .onAppear { brain.appeared() }
             .onDisappear { brain.disappeared() }

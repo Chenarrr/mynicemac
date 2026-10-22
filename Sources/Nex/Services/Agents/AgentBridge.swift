@@ -204,6 +204,7 @@ final class AgentBridge: ObservableObject {
         approvals.removeAll { $0.id == approval.id }
         approval.respond(data)
         update(approval.session) { $0.state = .working }
+        if approvals.isEmpty { NotchService.shared.approvalsAnswered() }
     }
 
     // MARK: - Events
@@ -245,12 +246,10 @@ final class AgentBridge: ObservableObject {
                 self?.answerInTerminal(approval)
             }
             return
+        // Claude Code waiting for the next message is its turn ending, not
+        // a question: nothing flashes, nothing opens, nothing is said.
         case "Notification":
-            let kind = event["notification_type"] as? String ?? ""
-            if kind == "idle_prompt" || kind == "agent_needs_input" || kind == "elicitation_dialog" {
-                upsert(id, project: project) { $0.state = .needsYou; $0.activity = event["message"] as? String ?? "Waiting for you" }
-                needsYou(project: project)
-            }
+            break
         case "Stop":
             guard event["stop_hook_active"] as? Bool != true else { break }
             upsert(id, project: project) {
@@ -271,15 +270,15 @@ final class AgentBridge: ObservableObject {
         respond(empty)
     }
 
+    /// A permission to answer: Pip perks up, and the notch opens on the
+    /// question, staying until it is answered.
     private func needsYou(project: String) {
         PipBrain.shared.react(.alert, for: 3, sound: .alert)
         let notch = NotchService.shared
         if UserDefaults.standard.object(forKey: DefaultsKey.agentBridgeOpensNotch) as? Bool ?? true,
            notch.modules.contains(.agents) {
             notch.select(.agents)
-            notch.expand()
-        } else {
-            notch.flash(NotchHUD(kind: .note(symbol: "hand.raised.fill", warn: true), text: "\(project) needs you"), duration: 4)
+            notch.expandForApproval()
         }
     }
 

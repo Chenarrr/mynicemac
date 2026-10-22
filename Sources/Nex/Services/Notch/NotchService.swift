@@ -18,6 +18,12 @@ final class NotchService: ObservableObject {
     static let shared = NotchService()
 
     @Published private(set) var isExpanded = false
+    /// Opened by a click, or kept open with a click on Pip: the pointer
+    /// leaving and clicks elsewhere leave it open. Pip, Esc or the notch's
+    /// own click let it go.
+    @Published private(set) var isPinned = false
+    /// Pinned because Claude Code asked for permission; answering lets go.
+    private var pinnedForApproval = false
     @Published var activeModule: NotchModule = .home
     @Published private(set) var geometry: NotchGeometry?
     @Published private(set) var nowPlaying: RadialNowPlayingSnapshot?
@@ -580,12 +586,18 @@ final class NotchService: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
-    func expand() {
+    func expand(pinned: Bool = false) {
         collapseWork?.cancel()
+        if pinned { isPinned = true }
         guard !isExpanded, let panel else { return }
         NexSpeed.measure("notch", budgetMS: 80)
         if !modules.contains(activeModule) { activeModule = modules.first ?? .home }
         panel.ignoresMouseEvents = false
+        // The closed notch's hover window sits above the open notch's top
+        // edge. Left catching the pointer there, it made the open notch read
+        // the pointer as gone and close under it a second after opening.
+        hitWindow?.ignoresMouseEvents = true
+        extraHits.forEach { $0.ignoresMouseEvents = true }
         if UserDefaults.standard.bool(forKey: DefaultsKey.notchHaptics) {
             NexHaptic.align()
         }
@@ -598,12 +610,15 @@ final class NotchService: ObservableObject {
         // inside; close again if it is not there a moment later.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, self.isExpanded, let frame = self.panel?.frame else { return }
+                guard let self, self.isExpanded, !self.isPinned, let frame = self.visibleScreenFrame else { return }
                 if !frame.contains(NSEvent.mouseLocation) { self.scheduleCollapse() }
             }
         }
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            MainActor.assumeIsolated { self?.collapse() }
+            MainActor.assumeIsolated {
+                guard let self, !self.isPinned else { return }
+                self.collapse()
+            }
         }
         // Esc closes it, wherever the keyboard focus is.
         keyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -615,8 +630,12 @@ final class NotchService: ObservableObject {
     func collapse(animated: Bool = true) {
         collapseWork?.cancel()
         isDropTargeted = false
+        isPinned = false
+        pinnedForApproval = false
         guard isExpanded else { return }
         panel?.ignoresMouseEvents = true
+        hitWindow?.ignoresMouseEvents = false
+        extraHits.forEach { $0.ignoresMouseEvents = false }
         if animated {
             withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = false }
         } else {
@@ -639,10 +658,47 @@ final class NotchService: ObservableObject {
         scheduleMediaPolling()
     }
 
+    /// Pip in the open notch is its pin: one click keeps the notch open
+    /// whatever the pointer does, the next lets it close once the pointer
+    /// leaves, as hovering always does.
+    func togglePin() {
+        isPinned.toggle()
+        pinnedForApproval = false
+        if !isPinned { closeIfPointerAway() }
+    }
+
+    /// Claude Code's question was answered: a notch it opened lets go.
+    func approvalsAnswered() {
+        guard pinnedForApproval else { return }
+        pinnedForApproval = false
+        isPinned = false
+        closeIfPointerAway()
+    }
+
+    /// Opened for a permission Claude Code asks for, and kept open until it
+    /// is answered: the pointer is usually somewhere else when it opens.
+    func expandForApproval() {
+        let wasOpen = isExpanded
+        expand(pinned: true)
+        if !wasOpen || pinnedForApproval { pinnedForApproval = true }
+    }
+
+    private func closeIfPointerAway() {
+        guard isExpanded else { return }
+        if let frame = visibleScreenFrame, frame.contains(NSEvent.mouseLocation) { return }
+        scheduleCollapse()
+    }
+
     private func scheduleCollapse() {
         collapseWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
-            MainActor.assumeIsolated { self?.collapse() }
+            MainActor.assumeIsolated {
+                guard let self, !self.isPinned else { return }
+                // A leave reported while the notch was still growing or a page
+                // was changing size, with the pointer on it all along.
+                if let frame = self.visibleScreenFrame, frame.contains(NSEvent.mouseLocation) { return }
+                self.collapse()
+            }
         }
         collapseWork = work
         let delay = UserDefaults.standard.double(forKey: DefaultsKey.notchCloseDelay)
