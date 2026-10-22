@@ -1,12 +1,15 @@
 
 import AppKit
 
+NexSpeed.processStarted = CACurrentMediaTime()
+DisplayColorProfileService.runIfRequestedAndExit()
 SuperKeyMappingGuard.runIfRequestedAndExit()
 Defaults.register()
 MouseAccelerationGuard.runIfRequestedAndExit()
 MouseAccelerationService.recoverPendingAtLaunch()
 
 UISnapshot.runIfRequestedAndExit()
+PipBench.runIfRequestedAndExit()
 if CommandLine.arguments.contains("--selftest") {
     SelfTest.runAndExit()
 }

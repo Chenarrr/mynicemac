@@ -42,26 +42,63 @@ final class DisplayColorProfileService: ObservableObject {
 
     /// Sets one display's profile for this user. The profile stays after a
     /// restart, the way the same change in System Settings does.
-    @discardableResult
-    func apply(_ profile: DisplayColorProfile, to id: CGDirectDisplayID) -> Bool {
-        guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue() else {
+    ///
+    /// The change is made by a short-lived copy of Nex, not by Nex itself:
+    /// the window server stops the whole process (an assertion, not an error)
+    /// on a profile it cannot use for a display, and that must cost a failed
+    /// change, never the app.
+    func apply(_ profile: DisplayColorProfile, to id: CGDirectDisplayID) {
+        guard let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue(),
+              let uuidString = CFUUIDCreateString(nil, uuid) as String?,
+              let executable = Bundle.main.executablePath else {
             lastError = "That display has no ColorSync identity."
-            return false
+            return
         }
-        let settings: [CFString: Any] = [
-            kColorSyncDeviceDefaultProfileID.takeUnretainedValue(): profile.url as CFURL,
-            kColorSyncProfileUserScope.takeUnretainedValue(): kCFPreferencesCurrentUser as Any,
-        ]
-        let applied = ColorSyncDeviceSetCustomProfiles(kColorSyncDisplayDeviceClass.takeUnretainedValue(),
-                                                       uuid,
-                                                       settings as CFDictionary)
-        if applied {
-            lastError = nil
-            refresh()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = BoundedProcessRunner.run(executable, [Self.childFlag, uuidString, profile.url.path],
+                                                  timeout: 8, maxOutputBytes: 4096)
+            // ColorSync keeps the choice even when the window server then
+            // refuses it, and would offer it again at every login: a failed
+            // change goes back to the display's own profile.
+            if result.status != 0 || result.timedOut {
+                _ = BoundedProcessRunner.run(executable, [Self.resetFlag, uuidString],
+                                             timeout: 8, maxOutputBytes: 4096)
+            }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    let service = DisplayColorProfileService.shared
+                    service.lastError = result.status == 0 && !result.timedOut
+                        ? nil : "macOS would not use \(profile.name) for this display."
+                    service.refresh()
+                }
+            }
+        }
+    }
+
+    private static let childFlag = "--set-display-profile"
+    private static let resetFlag = "--reset-display-profile"
+
+    /// The child's side of `apply`: `Nex --set-display-profile <uuid> <path>`
+    /// sets the profile, `Nex --reset-display-profile <uuid>` puts the
+    /// display's own back; each exits 0 when ColorSync took it.
+    nonisolated static func runIfRequestedAndExit() {
+        let arguments = CommandLine.arguments
+        let setting = arguments.firstIndex(of: childFlag)
+        guard let index = setting ?? arguments.firstIndex(of: resetFlag), arguments.count > index + 1 else { return }
+        guard let uuid = CFUUIDCreateFromString(nil, arguments[index + 1] as CFString) else { exit(2) }
+        // Display colour goes through the window server, which a process
+        // only talks to once it has an application object.
+        _ = NSApplication.shared
+        let display = kColorSyncDisplayDeviceClass.takeUnretainedValue()
+        var settings: [CFString: Any] = [kColorSyncProfileUserScope.takeUnretainedValue(): kCFPreferencesCurrentUser as Any]
+        if setting != nil, arguments.count > index + 2 {
+            settings[kColorSyncDeviceDefaultProfileID.takeUnretainedValue()] = URL(fileURLWithPath: arguments[index + 2]) as CFURL
         } else {
-            lastError = "ColorSync would not take that profile."
+            // Every custom profile set to null: the factory one shows again.
+            let info = ColorSyncDeviceCopyDeviceInfo(display, uuid)?.takeRetainedValue() as? [String: Any]
+            for key in ((info?["CustomProfiles"] as? [String: Any]) ?? [:]).keys { settings[key as CFString] = kCFNull }
         }
-        return applied
+        exit(ColorSyncDeviceSetCustomProfiles(display, uuid, settings as CFDictionary) ? 0 : 1)
     }
 
     // MARK: Reading ColorSync
@@ -89,8 +126,9 @@ final class DisplayColorProfileService: ObservableObject {
         return nil
     }
 
-    /// Every installed profile whose class is "display". A printer or camera
-    /// profile would be offered by no one.
+    /// Every installed profile whose class is "display" and whose colours are
+    /// RGB. A printer or camera profile would be offered by no one, and a
+    /// display profile in grey is one macOS refuses for a screen outright.
     static func installedProfiles() -> [DisplayColorProfile] {
         var found: [DisplayColorProfile] = []
         withUnsafeMutablePointer(to: &found) { pointer in
@@ -101,6 +139,8 @@ final class DisplayColorProfileService: ObservableObject {
                 // profiles carry.
                 guard (info[kColorSyncProfileClass.takeUnretainedValue() as String] as? String)
                         == (kColorSyncSigDisplayClass.takeUnretainedValue() as String),
+                      (info[kColorSyncProfileColorSpace.takeUnretainedValue() as String] as? String)
+                        == (kColorSyncSigRgbData.takeUnretainedValue() as String),
                       let url = info[kColorSyncProfileURL.takeUnretainedValue() as String] as? URL
                 else { return true }
                 let name = (info[kColorSyncProfileDescription.takeUnretainedValue() as String] as? String)
