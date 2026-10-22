@@ -172,9 +172,11 @@ struct EdgeRailMenu: View {
             UserDefaults.standard.set(LayoutSettings.Surface.rail.rawValue, forKey: "layoutSettingsSurface")
             (NSApp.delegate as? AppDelegate)?.openSettingsWindow()
         }
+        Divider()
         Button("Hide the rail") {
             UserDefaults.standard.set(false, forKey: DefaultsKey.edgeRailEnabled)
             EdgeRailService.shared.syncWithPreferences()
         }
+        Button("Remove the Edge Rail") { FeatureRuntime.shared.setAvailable(.edgeRail, false) }
     }
 }

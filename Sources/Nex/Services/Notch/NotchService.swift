@@ -127,32 +127,143 @@ final class NotchService: ObservableObject {
 
     /// A click on the closed notch, as the person set it: any Nex action,
     /// or one of the three it offered before.
+    /// Right-click on the closed notch: the short way to change it, or to
+    /// take it out of Nex altogether.
+    private func closedMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(ClosureMenuItem("Open") { [weak self] in self?.expand(pinned: true) })
+        menu.addItem(ClosureMenuItem("Notch Settings…") {
+            SettingsRouter.shared.page = .notch
+            appDelegate()?.openSettingsWindow()
+        })
+        if AppFeature.pip.isAvailable {
+            let shown = UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true
+            menu.addItem(ClosureMenuItem(shown ? "Hide Pip in the Notch" : "Show Pip in the Notch") { [weak self] in
+                UserDefaults.standard.set(!shown, forKey: DefaultsKey.pipEnabled)
+                self?.syncWithPreferences()
+            })
+        }
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem("Remove the Notch") { FeatureRuntime.shared.setAvailable(.notch, false) })
+        return menu
+    }
+
     func closedClick() {
         let raw = UserDefaults.standard.string(forKey: DefaultsKey.notchClosedClick) ?? ""
         if let command = NexCommand(rawValue: raw) { return command.run() }
         switch NotchClosedClick(rawValue: raw) ?? .open {
-        case .open: expand()
+        // A click means "I want this open": it stays until let go.
+        case .open: expand(pinned: true)
         case .playPause: media(.playPause)
         case .focus: focusRunning ? stopFocus() : startFocus()
         }
     }
 
-    /// The closed notch only grows for an activity when there is one.
+    /// The closed notch only grows for an activity when there is one, or
+    /// for Pip, who rests there whenever it is installed and wanted.
     var hasLiveActivity: Bool {
-        closedActivity != nil || idleLeft != nil || idleRight != nil
+        closedActivity != nil || pipRests || idleLeft != nil || idleRight != nil
+    }
+
+    var pipRests: Bool {
+        AppFeature.pip.isAvailable && (UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true)
     }
 
     /// What sits beside the camera while nothing runs, if the person picked
     /// anything: a clock, the battery, any ring.
-    var idleLeft: RingGauge? { RingGauge(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchIdleLeft) ?? "") }
-    var idleRight: RingGauge? { RingGauge(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchIdleRight) ?? "") }
+    var idleLeft: RingGauge? { Self.idleGauge(DefaultsKey.notchIdleLeft) }
+    var idleRight: RingGauge? { Self.idleGauge(DefaultsKey.notchIdleRight) }
 
-    /// How far each side of the closed notch reaches out.
+    private static func idleGauge(_ key: String) -> RingGauge? {
+        RingGauge(rawValue: UserDefaults.standard.string(forKey: key) ?? "").flatMap { $0.isAvailable ? $0 : nil }
+    }
+
+    /// How far each side of the closed notch reaches out: as far as what it
+    /// shows needs, so words and times are never cut short.
     var wingWidth: CGFloat {
         guard hasLiveActivity else { return 0 }
-        if closedActivity == nil { return NotchMetrics.idleWing }
-        if case .note = hud?.kind { return NotchMetrics.noteWing }
-        return hud != nil ? NotchMetrics.hudWing : NotchMetrics.activityWing
+        switch closedActivity {
+        case nil:
+            let gauges = idleRight != nil || (idleLeft != nil && !pipRests)
+            return gauges ? NotchMetrics.idleWing : NotchMetrics.activityWing
+        case .hud:
+            if let text = hud?.text, hud?.until == nil { return Self.wing(for: text) }
+            return NotchMetrics.hudWing
+        case .agents: return NotchMetrics.activityWing
+        case .music:
+            let title = UserDefaults.standard.string(forKey: DefaultsKey.notchMusicRight) == NotchMusicRight.title.rawValue
+            return title ? NotchMetrics.noteWing : NotchMetrics.activityWing
+        case .focus, .recording, .keepAwake: return NotchMetrics.timeWing
+        }
+    }
+
+    /// The open notch's size for the page on show: the page's own, grown or
+    /// shrunk to what it holds, never past the size set in Settings. With
+    /// pages fitted off, every page is that size.
+    var openSize: CGSize {
+        let limit = NotchMetrics.expandedSize
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.notchFitPages) else { return limit }
+        var size = activeModule.naturalSize
+        switch activeModule {
+        case .home:
+            let cards = NotchHomeCard.decode(UserDefaults.standard.string(forKey: DefaultsKey.notchHomeCards))
+            size.width = cards.reduce(52 + 40) { $0 + $1.minWidth } + CGFloat(max(0, cards.count - 1)) * 22
+        case .shelf:
+            let count = ShelfService.shared.items.count
+            if count > 0 { size.width = 52 + CGFloat(count) * 82 }
+        case .clipboard:
+            // Two clips to a row; up to three rows before it scrolls.
+            let rows = max(1, min(3, (ClipboardHistoryService.shared.entries.count + 1) / 2))
+            size.height = 112 + CGFloat(rows) * 62
+        case .agents:
+            if AgentBridge.shared.approvals.isEmpty { size = CGSize(width: 560, height: 200) }
+        default:
+            break
+        }
+        return CGSize(width: min(max(size.width, 460), limit.width), height: min(max(size.height, 160), limit.height))
+    }
+
+    /// The height a page gets under the camera's row.
+    var contentHeight: CGFloat { openSize.height - 54 }
+
+    /// Where the open notch and its tab bar are, in the panel's own top-down
+    /// points. Only this part counts as inside; the rest of the panel is
+    /// see-through and lets the pointer go.
+    func setVisibleFrame(_ frame: CGRect) {
+        guard let tracking, frame.width > 0 else { return }
+        let height = tracking.bounds.height
+        tracking.activeRect = CGRect(x: frame.minX, y: height - frame.maxY, width: frame.width, height: frame.height)
+            .insetBy(dx: -4, dy: -4)
+    }
+
+    /// The visible notch on screen, for checks against the pointer.
+    private var visibleScreenFrame: CGRect? {
+        guard let panel else { return nil }
+        guard let rect = tracking?.activeRect else { return panel.frame }
+        return rect.offsetBy(dx: panel.frame.minX, dy: panel.frame.minY)
+    }
+
+    /// The pointer left the open notch. Right after a tab is picked the page
+    /// may have shrunk out from under it; look again a moment later instead.
+    private func pointerLeft() {
+        guard !isPinned else { return }
+        let since = Date().timeIntervalSince(selectedAt)
+        guard since < 1.2 else { return scheduleCollapse() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2 - since) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.isExpanded, let frame = self.visibleScreenFrame,
+                      !frame.contains(NSEvent.mouseLocation) else { return }
+                self.scheduleCollapse()
+            }
+        }
+    }
+
+    /// A moment's wing: as wide as its words at the closed notch's type size,
+    /// from a level bar's width up to 180 points.
+    private static func wing(for text: String) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: NexType.snapped(11) * NexType.factor, weight: .semibold)
+        let width = (text as NSString).size(withAttributes: [.font: font]).width
+        return min(max(ceil(width) + 24, NotchMetrics.hudWing), 180)
     }
 
     func syncWithPreferences() {
@@ -205,6 +316,7 @@ final class NotchService: ObservableObject {
         }
         hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
         hit.hitView.onClick = { [weak self] in self?.closedClick() }
+        hit.hitView.onMenu = { [weak self] in self?.closedMenu() ?? NSMenu() }
         hit.hitView.onSwipe = { [weak self] direction in self?.swiped(direction) }
         hit.hitView.onDragEnter = { [weak self] in
             guard let self else { return }
@@ -800,6 +912,8 @@ final class NotchHitView: NSView {
     /// A two-finger swipe on the closed notch: sideways is -1 (back) or 1
     /// (forward), down is 0.
     var onSwipe: ((Int) -> Void)?
+    /// What a right-click on the closed notch offers.
+    var onMenu: (() -> NSMenu)?
     private var swipe = CGSize.zero
 
     override init(frame: NSRect) {
@@ -819,6 +933,7 @@ final class NotchHitView: NSView {
     override func mouseEntered(with event: NSEvent) { onEnter?() }
     override func mouseExited(with event: NSEvent) { onExit?() }
     override func mouseDown(with event: NSEvent) { onClick?() }
+    override func menu(for event: NSEvent) -> NSMenu? { onMenu?() }
 
     override func scrollWheel(with event: NSEvent) {
         guard event.hasPreciseScrollingDeltas, event.momentumPhase.isEmpty else { return }
@@ -839,6 +954,21 @@ final class NotchHitView: NSView {
         onDragEnter?()
         return .copy
     }
+}
+
+/// A menu item that runs a closure, for menus built in code.
+final class ClosureMenuItem: NSMenuItem {
+    private let run: () -> Void
+
+    init(_ title: String, run: @escaping () -> Void) {
+        self.run = run
+        super.init(title: title, action: #selector(fire), keyEquivalent: "")
+        target = self
+    }
+
+    required init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    @objc private func fire() { run() }
 }
 
 /// Takes the first click straight away: the panel never becomes key, and

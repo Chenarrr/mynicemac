@@ -1205,6 +1205,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         settingsItem.target = self
         menu.addItem(settingsItem)
 
+        // ponytail: English only, like the rest of what this fork adds.
+        menu.addItem(ClosureMenuItem("Add or Remove Features…") { [weak self] in
+            SettingsRouter.shared.page = .features
+            self?.openSettingsWindow()
+        })
+
         let aboutItem = NSMenuItem(title: strings.menuAbout, action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)

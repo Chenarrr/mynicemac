@@ -396,6 +396,12 @@ struct MenuPanelView: View {
         Divider()
         Button("Hide \(id.title(l10n.s))") { PanelLayout.setShown(false, for: id) }
             .disabled(sections.count <= 1)
+        // A tab that is one feature can take the feature out of Nex too.
+        if id.featureGate.count == 1, let feature = id.featureGate.first {
+            Button("Uninstall \(feature.hubTitle(l10n.s, hub: FeatureStrings.hub(l10n.language)))") {
+                FeatureRuntime.shared.setAvailable(feature, false)
+            }
+        }
     }
 
     private func moveTab(_ id: PanelSectionID, by offset: Int) {
