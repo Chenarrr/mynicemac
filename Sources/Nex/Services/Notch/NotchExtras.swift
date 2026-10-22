@@ -29,6 +29,9 @@ final class NotchWeather: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     @Published private(set) var reading: Reading?
     @Published private(set) var status: String?
+    /// The location was never asked for; the card offers to, instead of a
+    /// prompt appearing just because the notch opened.
+    @Published private(set) var needsPermission = false
 
     private let location = CLLocationManager()
     private var lastFetch = Date.distantPast
@@ -54,9 +57,12 @@ final class NotchWeather: NSObject, ObservableObject, CLLocationManagerDelegate 
         refresh()
     }
 
-    func refresh() {
+    /// `asking` is true only for the person's own tap: the system's location
+    /// prompt never appears on its own.
+    func refresh(asking: Bool = false) {
         let city = (UserDefaults.standard.string(forKey: DefaultsKey.notchWeatherCity) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        needsPermission = false
         if !city.isEmpty {
             fetching = true
             Task { await geocodeAndFetch(city) }
@@ -64,7 +70,12 @@ final class NotchWeather: NSObject, ObservableObject, CLLocationManagerDelegate 
         }
         switch location.authorizationStatus {
         case .notDetermined:
-            location.requestWhenInUseAuthorization()
+            if asking {
+                location.requestWhenInUseAuthorization()
+            } else {
+                needsPermission = true
+                status = "Use your location, or type a city in Notch settings"
+            }
         case .denied, .restricted:
             status = "Allow Location, or type a city in Notch settings"
         default:
