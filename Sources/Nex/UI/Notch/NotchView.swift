@@ -186,23 +186,28 @@ private struct NotchActivityView: View {
     var body: some View {
         HStack(spacing: 0) {
             leading
-                .frame(width: wing, height: height)
+                .padding(.leading, inset)
+                .frame(width: wing, height: height, alignment: .leading)
             Spacer(minLength: cameraWidth)
             trailing
-                .frame(width: wing, height: height)
+                .padding(.trailing, inset)
+                .frame(width: wing, height: height, alignment: .trailing)
         }
         .padding(.horizontal, 2)
     }
+
+    /// Everything sits at the outer ends of the wings, clear of the rounded
+    /// corners, the way the camera's neighbours do on a phone.
+    private let inset: CGFloat = 9
 
     @AppStorage(DefaultsKey.notchFocusLeft) private var focusLeft = NotchFocusLeft.ring.rawValue
     @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
-    @ObservedObject private var recorder = ScreenRecorderService.shared
     @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
-    @ObservedObject private var rings = RingStore.shared
-    @ObservedObject private var keepAwake = KeepAwakeManager.shared
-    @ObservedObject private var agents = AgentBridge.shared
+    @AppStorage(AppFeature.pip.availabilityKey) private var pipInstalled = false
+    /// Installed, and wanted in the notch.
+    private var pipShown: Bool { pipInstalled && pipEnabled }
 
     @ViewBuilder
     private var leading: some View {
@@ -211,14 +216,12 @@ private struct NotchActivityView: View {
             if let hud = notch.hud {
                 HStack(spacing: 6) {
                     // A moment gets Pip's reaction beside its symbol.
-                    if case .note = hud.kind, pipEnabled { NotchPip(size: 17, greets: false) }
+                    if case .note = hud.kind, pipShown { NotchPip(size: 17, greets: false) }
                     Image(systemName: hud.symbol)
                         .font(.nex(size: 13, weight: .semibold))
                         .foregroundStyle(hudTint(hud))
                         .contentTransition(.symbolEffect(.replace))
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, 10)
             }
         case .focus:
             if let endsAt = notch.focus.endsAt {
@@ -312,11 +315,13 @@ private struct NotchActivityView: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                 } else if let text = hud.text {
+                    // The wing is sized to the words; only a very long title
+                    // is cut, and then at the end, never shrunk.
                     Text(text)
                         .font(.nex(size: 11, weight: .semibold))
                         .foregroundStyle(hudTint(hud))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .truncationMode(.tail)
                 } else {
                     GeometryReader { geometry in
                         ZStack(alignment: .leading) {
@@ -326,7 +331,7 @@ private struct NotchActivityView: View {
                         }
                     }
                     .frame(height: 5)
-                    .padding(.horizontal, 8)
+                    .padding(.leading, 6)
                     .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
                 }
             }

@@ -402,9 +402,17 @@ final class NotchService: ObservableObject {
 
     /// The hit window covers the closed notch, wings included while an
     /// activity shows, plus a little slack below so a flick upward lands.
+    /// The wing as the closed notch draws it: however long a moment's words,
+    /// the closed notch stays inside its panel.
+    var drawnWing: CGFloat {
+        let notchWidth = geometry?.notchRect.width ?? 190
+        return min(wingWidth, max(0, (NotchMetrics.panelSize.width - notchWidth) / 2 - 4))
+    }
+
     private func updateHitFrame() {
         guard let geometry else { return }
-        let rect = geometry.notchRect.insetBy(dx: -wingWidth - 6, dy: 0)
+        // Hover opens the notch only where it is drawn.
+        let rect = geometry.notchRect.insetBy(dx: -drawnWing - 6, dy: 0)
         hitWindow?.setFrame(CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: rect.height + 4),
                             display: false)
     }
