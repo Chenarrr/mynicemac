@@ -726,28 +726,73 @@ private struct NotchHomeModule: View {
     @AppStorage(DefaultsKey.notchHomeCards) private var cardsRaw = NotchHomeCard.encode(NotchHomeCard.standard)
 
     var body: some View {
-        let cards = NotchHomeCard.decode(cardsRaw)
-        HStack(spacing: 10) {
-            ForEach(cards) { card in
-                Group {
-                    switch card {
-                    case .media: NotchMediaModule(large: false).frame(minWidth: 230)
-                    case .week: NotchWeekCard()
-                    case .weather: NotchWeatherModule(compact: true)
-                    case .focus: NotchFocusMini()
-                    case .day: NotchDayCard()
-                    case .todos: NotchTodosMini()
-                    case .battery: NotchBatteryCard()
-                    case .rings: NotchRingsCard()
-                    }
-                }
-                .contextMenu {
-                    Button("Remove \(card.title) from Home") {
-                        cardsRaw = NotchHomeCard.encode(cards.filter { $0 != card })
-                    }
-                    .disabled(cards.count <= 1)
+        let chosen = NotchHomeCard.decode(cardsRaw)
+        GeometryReader { proxy in
+            let cards = Self.fitting(chosen, in: proxy.size.width)
+            HStack(spacing: Self.spacing) {
+                ForEach(cards) { card in
+                    cardView(card, cards: chosen)
                 }
             }
+        }
+    }
+
+    private static let spacing: CGFloat = 22
+
+    /// The chosen cards that fit side by side, in order. One that would not
+    /// fit waits for a wider notch instead of squeezing the rest until their
+    /// words collide.
+    static func fitting(_ cards: [NotchHomeCard], in width: CGFloat) -> [NotchHomeCard] {
+        var used: CGFloat = 0
+        var shown: [NotchHomeCard] = []
+        for card in cards {
+            let need = card.minWidth + (shown.isEmpty ? 0 : spacing)
+            guard used + need <= width else { continue }
+            used += need
+            shown.append(card)
+        }
+        return shown.isEmpty ? Array(cards.prefix(1)) : shown
+    }
+
+    @ViewBuilder
+    private func cardView(_ card: NotchHomeCard, cards: [NotchHomeCard]) -> some View {
+        Group {
+            switch card {
+            case .media: NotchMediaModule(large: false)
+            case .week: NotchWeekCard()
+            case .weather: NotchWeatherModule(compact: true)
+            case .focus: NotchFocusMini()
+            case .day: NotchDayCard()
+            case .todos: NotchTodosMini()
+            case .battery: NotchBatteryCard()
+            case .rings: NotchRingsCard()
+            }
+        }
+        .frame(minWidth: card.minWidth)
+        .contextMenu {
+            Button("Remove \(card.title) from Home") {
+                cardsRaw = NotchHomeCard.encode(cards.filter { $0 != card })
+            }
+            .disabled(cards.count <= 1)
+        }
+    }
+}
+
+extension NotchHomeCard {
+    /// The narrowest a card reads well at, before its words would wrap or
+    /// run into the next card.
+    var minWidth: CGFloat {
+        switch self {
+        case .media: 236
+        case .week: 172
+        case .weather: 150
+        case .focus: 150
+        case .day: 170
+        case .todos: 150
+        case .battery: 110
+        case .rings:
+            CGFloat(RingGauge.shown(UserDefaults.standard.string(forKey: DefaultsKey.notchRingItems) ?? "",
+                                    fallback: RingGauge.notchDefault).count) * 46
         }
     }
 }
@@ -760,7 +805,7 @@ private struct NotchRingsCard: View {
     @State private var hovered: RingGauge?
     @ObservedObject private var store = RingStore.shared
 
-    private var gauges: [RingGauge] { RingGauge.parse(raw, fallback: RingGauge.notchDefault) }
+    private var gauges: [RingGauge] { RingGauge.shown(raw, fallback: RingGauge.notchDefault) }
 
     var body: some View {
         NotchCard {
@@ -809,9 +854,11 @@ private struct NotchTodosMini: View {
             VStack(alignment: .leading, spacing: 6) {
                 Label("To-dos", systemImage: "checklist").font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
                 if reminders.access != .fullAccess {
                     Button("Allow Reminders") { reminders.requestAccess() }
                         .buttonStyle(.nexPress).font(.nex(size: 11)).foregroundStyle(Theme.accent)
+                        .lineLimit(1)
                 } else if reminders.items.isEmpty {
                     Text("All done").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.5))
                 }
@@ -865,35 +912,39 @@ private struct NotchMediaModule: View {
     var body: some View {
         NotchCard {
             if let playing = notch.nowPlaying {
-                HStack(spacing: 12) {
+                HStack(spacing: 14) {
                     artwork
                         .onTapGesture { notch.openPlayer() }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(playing.title ?? "Unknown title")
-                            .font(.system(size: large ? 15 : 13, weight: .semibold))
-                            .lineLimit(1)
-                        Text(playing.artist ?? RadialNowPlayingApplication.name(for: playing) ?? "")
-                            .font(.system(size: large ? 13 : 11))
-                            .foregroundStyle(.white.opacity(0.6))
-                            .lineLimit(1)
-                        Spacer(minLength: 4)
+                    VStack(alignment: .leading, spacing: large ? 8 : 6) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(playing.title ?? "Unknown title")
+                                .font(.nex(size: large ? 16 : 13, weight: .semibold))
+                                .lineLimit(1)
+                            Text(playing.artist ?? RadialNowPlayingApplication.name(for: playing) ?? "")
+                                .font(.nex(size: large ? 13 : 11))
+                                .foregroundStyle(.white.opacity(0.6))
+                                .lineLimit(1)
+                        }
                         if large { NotchTrackProgress(snapshot: playing, playing: notch.isPlaying) }
                         controls
+                            .padding(.leading, -5)
                     }
                     if large {
-                        Spacer()
+                        Spacer(minLength: 8)
                         NotchWaveform(playing: notch.isPlaying)
                             .frame(width: 26, height: 20)
                     }
                 }
             } else {
-                VStack(spacing: 6) {
+                VStack(spacing: 10) {
                     Image(systemName: "music.note")
-                        .font(.nex(size: 20))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .font(.nex(size: large ? 40 : 32, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.85))
                     Text("Nothing playing")
-                        .font(.nex(size: 12))
+                        .font(.nex(size: 12, weight: .medium))
                         .foregroundStyle(.white.opacity(0.5))
+                    NotchChip(title: "Play", symbol: "play.fill") { notch.media(.playPause) }
+                        .help("Resume the last player")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -901,7 +952,10 @@ private struct NotchMediaModule: View {
     }
 
     private var artwork: some View {
-        let side: CGFloat = large ? 104 : 76
+        // As big as the notch's height allows, so a tall notch is not left
+        // with a stamp of a cover in a field of black.
+        let room = NotchService.shared.contentHeight
+        let side = large ? min(150, max(56, (room * 0.82).rounded())) : min(120, max(56, (room * 0.62).rounded()))
         return Group {
             if let image = notch.artwork {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
@@ -949,7 +1003,7 @@ private struct NotchWeekCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(Date(), format: .dateTime.month(.abbreviated))
-                        .font(.nex(size: 20, weight: .bold))
+                        .font(.nex(size: 22, weight: .bold))
                     Spacer()
                 }
                 weekStrip
@@ -959,21 +1013,32 @@ private struct NotchWeekCard: View {
     }
 
     private var weekStrip: some View {
+        ViewThatFits(in: .horizontal) {
+            days(-2...3)
+            days(-1...1)
+            days(0...0)
+        }
+    }
+
+    private func days(_ range: ClosedRange<Int>) -> some View {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        let days = (-2...3).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-        return HStack(spacing: 0) {
+        let days = range.compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+        return HStack(spacing: 4) {
             ForEach(days, id: \.self) { day in
                 let isToday = day == today
-                VStack(spacing: 2) {
-                    Text(day, format: .dateTime.weekday(.narrow))
-                        .font(.nex(size: 9, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.45))
+                VStack(spacing: 4) {
+                    Text(isToday ? day.formatted(.dateTime.weekday(.abbreviated)).uppercased()
+                                 : day.formatted(.dateTime.weekday(.narrow)))
+                        .font(.nex(size: 10, weight: isToday ? .bold : .medium))
+                        .foregroundStyle(isToday ? Theme.accent : .white.opacity(0.45))
+                        .fixedSize()
                     Text(day, format: .dateTime.day())
-                        .font(.nex(size: 14, weight: isToday ? .bold : .medium).monospacedDigit())
-                        .foregroundStyle(isToday ? Theme.accent : .white.opacity(0.8))
+                        .font(.nex(size: 17, weight: isToday ? .bold : .medium).monospacedDigit())
+                        .foregroundStyle(isToday ? Theme.accent : .white.opacity(0.85))
+                        .fixedSize()
                 }
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 24, maxWidth: .infinity)
             }
         }
     }
@@ -1006,30 +1071,40 @@ private struct NotchCalendarModule: View {
     @EnvironmentObject private var notch: NotchService
 
     var body: some View {
-        HStack(spacing: 10) {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 22) {
+                NotchWeekCard().frame(width: 210)
+                NotchDayCard().frame(width: 170)
+                events.frame(minWidth: 180)
+            }
+            HStack(spacing: 22) {
+                NotchWeekCard().frame(width: 210)
+                events.frame(minWidth: 180)
+            }
             NotchWeekCard()
-                .frame(width: 210)
-            NotchDayCard()
-                .frame(width: 170)
-            NotchCard {
-                if notch.calendarAccess != .fullAccess {
-                    NexEmptyState(symbol: "calendar", message: "See your next events here",
-                                  actionTitle: "Allow Calendar") { notch.requestCalendarAccess() }
-                } else if notch.events.isEmpty {
-                    Label("Nothing else today or tomorrow", systemImage: "sparkles")
-                        .font(.nex(size: 12))
-                        .foregroundStyle(.white.opacity(0.6))
-                } else {
-                    VStack(alignment: .leading, spacing: 7) {
-                        ForEach(notch.events, id: \.eventIdentifier) { event in
-                            HStack(spacing: 8) {
-                                Capsule().fill(Color(nsColor: event.calendar.color)).frame(width: 3, height: 20)
-                                Text(event.title ?? "Event").font(.nex(size: 12, weight: .medium)).lineLimit(1)
-                                Spacer()
-                                Text(event.startDate, format: .dateTime.hour().minute())
-                                    .font(.nex(size: 11).monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.55))
-                            }
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    private var events: some View {
+        NotchCard {
+            if notch.calendarAccess != .fullAccess {
+                NexEmptyState(symbol: "calendar", message: "See your next events here",
+                              actionTitle: "Allow Calendar") { notch.requestCalendarAccess() }
+            } else if notch.events.isEmpty {
+                Label("Nothing else today or tomorrow", systemImage: "sparkles")
+                    .font(.nex(size: 12))
+                    .foregroundStyle(.white.opacity(0.6))
+            } else {
+                VStack(alignment: .leading, spacing: 7) {
+                    ForEach(notch.events, id: \.eventIdentifier) { event in
+                        HStack(spacing: 8) {
+                            Capsule().fill(Color(nsColor: event.calendar.color)).frame(width: 3, height: 20)
+                            Text(event.title ?? "Event").font(.nex(size: 12, weight: .medium)).lineLimit(1)
+                            Spacer()
+                            Text(event.startDate, format: .dateTime.hour().minute())
+                                .font(.nex(size: 11).monospacedDigit())
+                                .foregroundStyle(.white.opacity(0.55))
                         }
                     }
                 }
@@ -1055,16 +1130,22 @@ private struct NotchShelfModule: View {
     private var shelfCard: some View {
         NotchCard {
             if shelf.items.isEmpty {
-                VStack(spacing: 6) {
-                    Image(systemName: notch.isDropTargeted ? "tray.and.arrow.down.fill" : "tray")
-                        .font(.nex(size: 24))
-                        .symbolEffect(.bounce, value: notch.isDropTargeted)
-                        .foregroundStyle(notch.isDropTargeted ? Theme.accent : .white.opacity(0.4))
-                    Text("Drop files here to keep them for later")
-                        .font(.nex(size: 12))
-                        .foregroundStyle(.white.opacity(0.55))
+                VStack(spacing: 5) {
+                    Image(systemName: "tray")
+                        .font(.nex(size: 28, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .padding(.bottom, 3)
+                    Text("Shelf is empty")
+                        .font(.nex(size: 15, weight: .semibold))
+                    Text("Drag files here to keep them for later")
+                        .font(.nex(size: 11))
+                        .foregroundStyle(.white.opacity(0.5))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(.white.opacity(0.2), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
+                }
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
@@ -1107,12 +1188,6 @@ private struct NotchShelfModule: View {
                 }
             }
         }
-        .overlay {
-            if notch.isDropTargeted {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-            }
-        }
     }
 
     private static func provider(for item: ShelfService.Item) -> NSItemProvider {
@@ -1128,57 +1203,144 @@ private struct NotchShelfModule: View {
 private struct NotchClipboardModule: View {
     @EnvironmentObject private var notch: NotchService
     @ObservedObject private var history = ClipboardHistoryService.shared
+    @State private var imagesOnly = false
+    /// Clearing takes a second click, so one stray click loses nothing.
+    @State private var clearArmed = false
 
     var body: some View {
-        let entries = Array(history.entries.prefix(12))
-        if entries.isEmpty {
-            NotchCard {
-                NexEmptyState(symbol: "doc.on.clipboard", message: "Copied items show up here, ready to paste or drag")
+        let all = history.entries
+        let entries = Array((imagesOnly ? all.filter { $0.kind == .image } : all).prefix(24))
+        VStack(alignment: .leading, spacing: 10) {
+            header(count: all.count)
+            if entries.isEmpty {
+                NexEmptyState(symbol: imagesOnly ? "photo" : "doc.on.clipboard",
+                              message: imagesOnly ? "No copied images yet" : "Copied items show up here, ready to paste or drag")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(entries) { entry in
-                        Button { notch.paste(entry) } label: { card(entry) }
-                            .buttonStyle(.nexPress)
-                            .help("Click to paste, or drag it into any app")
-                            .onDrag { Self.provider(for: entry) }
+            } else {
+                ScrollView(.vertical) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 8)], spacing: 8) {
+                        ForEach(entries) { row($0) }
                     }
+                    .padding(.bottom, 10)
                 }
+                .scrollIndicators(.never)
+                // The last row fades out where it is cut, a cue that it scrolls.
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82),
+                                             .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
             }
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func header(count: Int) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Clipboard").font(.nex(size: 15, weight: .bold))
+                Text(count == 1 ? "1 item" : "\(count) items")
+                    .font(.nex(size: 11).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.5))
+                    .contentTransition(.numericText())
+            }
+            Spacer()
+            roundButton("magnifyingglass", help: "Search the whole history") {
+                notch.collapse()
+                history.showHistoryWindow()
+            }
+            roundButton(imagesOnly ? "photo.fill" : "photo", active: imagesOnly,
+                        help: imagesOnly ? "Show everything" : "Only images") {
+                withAnimation(AppAppearanceController.shared.motion.spring) { imagesOnly.toggle() }
+            }
+            roundButton("trash", tint: clearArmed ? .red : nil,
+                        help: clearArmed ? "Click again to clear everything not pinned" : "Clear everything not pinned") {
+                guard clearArmed else {
+                    clearArmed = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { clearArmed = false }
+                    return
+                }
+                clearArmed = false
+                withAnimation(AppAppearanceController.shared.motion.spring) { history.clearRecent() }
+            }
+            .disabled(count == 0)
         }
     }
 
-    private func card(_ entry: ClipboardHistoryEntry) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: symbol(entry))
-                    .font(.nex(size: 10, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.7))
-                Spacer()
-                Text(entry.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .narrow))
-                    .font(.nex(size: 9))
-                    .foregroundStyle(.white.opacity(0.4))
+    private func roundButton(_ symbol: String, active: Bool = false, tint: Color? = nil, help: String,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.nex(size: 12, weight: .semibold))
+                .foregroundStyle(active ? Color.black : tint ?? Color.white.opacity(0.85))
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(active ? Color.white : (tint ?? .white).opacity(tint == nil ? 0.1 : 0.2)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.nexPress)
+        .help(help)
+    }
+
+    /// One clip: what it shows, what kind it is and when, and a copy button.
+    /// A click pastes it; it drags into any app.
+    private func row(_ entry: ClipboardHistoryEntry) -> some View {
+        let type = entry.contentType
+        return HStack(spacing: 10) {
+            thumbnail(entry, type)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.kind == .image ? "Image \(entry.imageDimensionsLabel)" : entry.preview)
+                    .font(.nex(size: 12, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.92))
+                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(type.rawValue.capitalized).foregroundStyle(Theme.accent)
+                    if entry.isPinned { Image(systemName: "pin.fill") }
+                    Text("·")
+                    Text(entry.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .abbreviated))
+                }
+                .font(.nex(size: 10, weight: .medium))
+                .foregroundStyle(.white.opacity(0.45))
+                .lineLimit(1)
             }
+            Spacer(minLength: 4)
+            Button {
+                NexHaptic.tap()
+                history.copy(entry) { _ in }
+            } label: {
+                Image(systemName: "doc.on.doc")
+                    .font(.nex(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(.white.opacity(0.08)))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.nexPress)
+            .help("Copy without pasting")
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.06)))
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .onTapGesture { notch.paste(entry) }
+        .help("Click to paste, or drag it into any app")
+        .onDrag { Self.provider(for: entry) }
+        .contextMenu {
+            Button(entry.isPinned ? "Unpin" : "Pin") { history.togglePin(entry) }
+            Button("Remove") { history.remove(entry) }
+        }
+    }
+
+    private func thumbnail(_ entry: ClipboardHistoryEntry, _ type: ClipboardContentType) -> some View {
+        Group {
             if entry.kind == .image, let name = entry.imageFile, let image = ClipboardImageStore.thumbnail(named: name) {
-                // The picture fills its slot and is cut to it; it never
-                // spills over the cards beside it.
-                Color.clear
-                    .overlay { Image(nsImage: image).resizable().aspectRatio(contentMode: .fill) }
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
-                Text(entry.preview)
-                    .font(.nex(size: 11))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .lineLimit(5)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                Image(systemName: type.symbol)
+                    .font(.nex(size: 13, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.white.opacity(0.08))
             }
         }
-        .padding(10)
-        .frame(width: 128, height: 128)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white.opacity(0.08)))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .frame(width: 38, height: 38)
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 
     /// What a clip drags out as: its text, its image file or its files.
@@ -1194,18 +1356,6 @@ private struct NotchClipboardModule: View {
             return entry.filePaths.first.map { NSItemProvider(object: URL(fileURLWithPath: $0) as NSURL) } ?? NSItemProvider()
         }
     }
-
-    private func symbol(_ entry: ClipboardHistoryEntry) -> String {
-        switch entry.kind {
-        case .image: return "photo"
-        case .files: return "doc"
-        case .text:
-            let trimmed = entry.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://") { return "link" }
-            if trimmed.hasPrefix("#"), trimmed.count == 7 || trimmed.count == 4 { return "paintpalette" }
-            return "text.alignleft"
-        }
-    }
 }
 
 private struct NotchSystemModule: View {
@@ -1213,7 +1363,7 @@ private struct NotchSystemModule: View {
 
     var body: some View {
         let snapshot = monitor.snapshot
-        HStack(spacing: 10) {
+        HStack(spacing: 18) {
             ring("CPU", snapshot.cpuUsage ?? 0, detail: snapshot.cpuTemperature.map { "\(Int($0))°" })
             ring("Memory", memoryFraction(snapshot), detail: nil)
             if let power = snapshot.power, power.hasBattery, let percent = power.chargePercent {
@@ -1273,31 +1423,45 @@ private struct NotchSystemModule: View {
 private struct NotchFocusMini: View {
     @EnvironmentObject private var notch: NotchService
 
+    private var running: Bool { notch.focus.endsAt.map { $0 > Date() } ?? false }
+
     var body: some View {
         NotchCard {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Focus", systemImage: "moon.fill")
-                    .font(.nex(size: 12, weight: .semibold))
+            VStack(alignment: .leading, spacing: 3) {
+                Image(systemName: "moon.fill")
+                    .font(.nex(size: 24, weight: .semibold))
                     .foregroundStyle(Theme.accent)
-                if let endsAt = notch.focus.endsAt {
-                    Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
-                        .font(.nex(size: 22, weight: .bold).monospacedDigit())
-                    Button("Stop") { notch.stopFocus() }
-                        .buttonStyle(.nexPress)
-                        .font(.nex(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
-                } else {
-                    Text("\(notch.focus.minutes) min")
-                        .font(.nex(size: 22, weight: .bold).monospacedDigit())
-                    Button("Start") { notch.startFocus() }
-                        .buttonStyle(.nexPress)
-                        .font(.nex(size: 11, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
+                HStack(spacing: 10) {
+                    Text("Focus").font(.nex(size: 18, weight: .bold)).lineLimit(1)
+                    Button {
+                        NexHaptic.tap()
+                        running ? notch.stopFocus() : notch.startFocus()
+                    } label: {
+                        Image(systemName: running ? "stop.fill" : "play.fill")
+                            .font(.nex(size: 11, weight: .bold))
+                            .foregroundStyle(running ? .white : .black)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(running ? Color.white.opacity(0.14) : Color.white))
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.nexPress)
+                    .help(running ? "Stop the session" : "Start \(notch.focus.minutes) minutes of focus")
                 }
-                Spacer(minLength: 0)
-                Text("\(notch.focus.streak) day streak")
-                    .font(.nex(size: 10))
+                .padding(.top, 4)
+                if let endsAt = notch.focus.endsAt, running {
+                    Text(timerInterval: Date()...max(Date(), endsAt), countsDown: true)
+                        .font(.nex(size: 12, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.8))
+                } else {
+                    Text("Ready to focus").font(.nex(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.6))
+                        .lineLimit(1)
+                }
+                (Text("\(notch.focus.minutes)m · \(notch.focus.sessionsToday * notch.focus.minutes)m today  ")
+                    + Text(Image(systemName: "flame.fill")) + Text(" \(notch.focus.streak)"))
+                    .font(.nex(size: 11).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.45))
+                    .lineLimit(1)
+                    .help("Session length · minutes focused today · days in a row")
             }
         }
     }
@@ -1309,55 +1473,68 @@ private struct NotchFocusModule: View {
     private var running: Bool { notch.focus.endsAt.map { $0 > Date() } ?? false }
 
     var body: some View {
-        HStack(spacing: 10) {
-            NotchCard {
-                HStack(spacing: 22) {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        let total = Double(notch.focus.minutes * 60)
-                        let left = notch.focus.endsAt.map { max(0, $0.timeIntervalSince(context.date)) } ?? total
-                        ZStack {
-                            Circle().stroke(.white.opacity(0.08), lineWidth: 9)
-                            Circle().trim(from: 0, to: total > 0 ? left / total : 0)
-                                .stroke(Color.white, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                                .animation(.linear(duration: 1), value: left)
-                            VStack(spacing: 2) {
-                                Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
-                                    .font(.nex(size: 22, weight: .bold, design: .rounded).monospacedDigit())
-                                    .contentTransition(.numericText(countsDown: true))
-                                Text(running ? "focusing" : "ready")
-                                    .font(.nex(size: 10, weight: .medium))
-                                    .foregroundStyle(.white.opacity(0.45))
-                            }
-                        }
-                        .frame(width: 112, height: 112)
-                    }
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 6) {
-                            ForEach([15, 25, 50], id: \.self) { minutes in
-                                NotchChip(title: "\(minutes)m", selected: notch.focus.minutes == minutes) {
-                                    notch.startFocus(minutes: minutes)
-                                }
-                            }
-                        }
-                        NotchChip(title: running ? "Stop session" : "Start focus",
-                                  symbol: running ? "stop.fill" : "play.fill",
-                                  prominent: !running) {
-                            running ? notch.stopFocus() : notch.startFocus()
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 22) {
+                timer
+                stats.frame(width: 180)
+            }
+            timer
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    private var timer: some View {
+        NotchCard {
+            HStack(spacing: 22) {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let total = Double(notch.focus.minutes * 60)
+                    let left = notch.focus.endsAt.map { max(0, $0.timeIntervalSince(context.date)) } ?? total
+                    ZStack {
+                        Circle().stroke(.white.opacity(0.08), lineWidth: 9)
+                        Circle().trim(from: 0, to: total > 0 ? left / total : 0)
+                            .stroke(Color.white, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .animation(.linear(duration: 1), value: left)
+                        VStack(spacing: 2) {
+                            Text(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))
+                                .font(.nex(size: 22, weight: .bold, design: .rounded).monospacedDigit())
+                                .contentTransition(.numericText(countsDown: true))
+                            Text(running ? "focusing" : "ready")
+                                .font(.nex(size: 10, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.45))
                         }
                     }
+                    .frame(width: ring, height: ring)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            NotchCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    stat("flame.fill", notch.focus.streak, "day streak", .white.opacity(0.5))
-                    stat("checkmark.circle.fill", notch.focus.sessionsToday, "sessions today", .white.opacity(0.5))
-                    stat("clock.fill", notch.focus.sessionsToday * notch.focus.minutes, "min focused", .white.opacity(0.5))
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 6) {
+                        ForEach([15, 25, 50], id: \.self) { minutes in
+                            NotchChip(title: "\(minutes)m", selected: notch.focus.minutes == minutes) {
+                                notch.startFocus(minutes: minutes)
+                            }
+                        }
+                    }
+                    NotchChip(title: running ? "Stop session" : "Start focus",
+                              symbol: running ? "stop.fill" : "play.fill",
+                              prominent: !running) {
+                        running ? notch.stopFocus() : notch.startFocus()
+                    }
                 }
-                .frame(maxHeight: .infinity, alignment: .center)
             }
-            .frame(width: 180)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// The ring as large as the page's height allows, up to 112 points.
+    private var ring: CGFloat { min(112, NotchService.shared.contentHeight - 8) }
+
+    private var stats: some View {
+        NotchCard {
+            VStack(alignment: .leading, spacing: 10) {
+                stat("flame.fill", notch.focus.streak, "day streak", .white.opacity(0.5))
+                stat("checkmark.circle.fill", notch.focus.sessionsToday, "sessions today", .white.opacity(0.5))
+                stat("clock.fill", notch.focus.sessionsToday * notch.focus.minutes, "min focused", .white.opacity(0.5))
+            }
         }
     }
 
@@ -1418,7 +1595,7 @@ private struct NotchClaudeModule: View {
     @ObservedObject private var store = ClaudeUsageStore.shared
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 22) {
             if store.accounts.isEmpty {
                 NotchCard {
                     NexEmptyState(symbol: "sparkle", message: "Add a Claude account to see its limits here",

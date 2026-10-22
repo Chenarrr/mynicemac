@@ -8,6 +8,10 @@ struct NotchAgentsModule: View {
 
     /// The one session to show large: waiting for you, else working, else
     /// the latest.
+    /// A short notch shows fewer steps and a smaller Pip, so nothing spills
+    /// past its edges.
+    private var short: Bool { NotchService.shared.contentHeight < 130 }
+
     private var focus: AgentBridge.Session? {
         bridge.sessions.first { $0.state == .needsYou }
             ?? bridge.sessions.first { $0.state == .working }
@@ -34,7 +38,7 @@ struct NotchAgentsModule: View {
     private func focusCard(_ session: AgentBridge.Session) -> some View {
         NotchCard {
             HStack(alignment: .top, spacing: 12) {
-                NotchPip(size: 46, greets: false)
+                NotchPip(size: short ? 34 : 46, greets: false)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.project)
                         .font(.nex(size: 15, weight: .bold))
@@ -43,25 +47,21 @@ struct NotchAgentsModule: View {
                         .font(.nex(size: 11))
                         .foregroundStyle(.white.opacity(0.55))
                     VStack(alignment: .leading, spacing: 5) {
-                        ForEach(Array(session.steps.suffix(4).enumerated()), id: \.offset) { _, step in
+                        ForEach(Array(session.steps.suffix(short ? 2 : 4).enumerated()), id: \.offset) { _, step in
                             stepRow(step.tool, done: step.done, running: session.state == .working)
                         }
                         if session.state == .done {
                             stepRow("Done", done: true, running: false)
-                        } else if session.state == .needsYou {
-                            HStack(spacing: 7) {
-                                Image(systemName: "hand.raised.fill").font(.nex(size: 11)).foregroundStyle(.orange)
-                                    .frame(width: 14)
-                                Text("Needs you").font(.nex(size: 12, weight: .semibold))
-                            }
                         }
                     }
-                    .padding(.top, 8)
+                    .padding(.top, short ? 4 : 8)
                 }
                 Spacer(minLength: 0)
             }
         }
-        .frame(width: 230)
+        // Narrower when the notch is, so the permission beside it keeps
+        // its buttons and nothing is pushed past the edges.
+        .frame(minWidth: 150, idealWidth: 230, maxWidth: 230)
     }
 
     private func stepRow(_ tool: String, done: Bool, running: Bool) -> some View {
@@ -127,9 +127,9 @@ struct NotchAgentsModule: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(8)
-                .frame(maxWidth: .infinity, minHeight: 36, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: 24, maxHeight: .infinity, alignment: .topLeading)
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.white.opacity(0.06)))
-                if !approval.rules.isEmpty {
+                if !approval.rules.isEmpty, !short {
                     Text("Always adds: " + approval.rules.joined(separator: ", "))
                         .font(.nex(size: 9))
                         .foregroundStyle(.white.opacity(0.55))

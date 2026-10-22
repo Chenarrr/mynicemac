@@ -80,52 +80,77 @@ struct NotchWeatherModule: View {
         NotchCard {
             if let reading = weather.reading {
                 let look = NotchWeather.describe(reading.code, isDay: reading.isDay)
-                HStack(spacing: 14) {
-                    Image(systemName: look.symbol)
-                        .symbolRenderingMode(.multicolor)
-                        .font(.system(size: compact ? 30 : 44))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(Int(reading.temperature.rounded()))°")
-                            .font(.system(size: compact ? 24 : 34, weight: .bold).monospacedDigit())
-                            .contentTransition(.numericText())
-                        Text(look.text).font(.nex(size: 12, weight: .medium))
-                        if !compact {
-                            Text(reading.place).font(.nex(size: 11)).foregroundStyle(.white.opacity(0.5))
-                        }
+                // The details sit beside the reading when there is room for
+                // them, and step aside when there is not.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 18) {
+                        summary(symbol: look.symbol, temperature: "\(Int(reading.temperature.rounded()))°",
+                                title: look.text, caption: reading.place)
+                        details(reading)
                     }
-                    if !compact {
-                        Spacer()
-                        VStack(alignment: .leading, spacing: 6) {
-                            stat("arrow.up", "\(Int(reading.high.rounded()))°")
-                            stat("arrow.down", "\(Int(reading.low.rounded()))°")
-                            stat("wind", "\(Int(reading.wind.rounded())) km/h")
-                            stat("humidity", "\(Int(reading.humidity.rounded()))%")
-                        }
-                    }
+                    summary(symbol: look.symbol, temperature: "\(Int(reading.temperature.rounded()))°",
+                            title: look.text, caption: reading.place)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else if let status = weather.status {
-                NexEmptyState(symbol: "cloud.sun", message: status, actionTitle: "Try again") { weather.refresh() }
-            } else {
-                // The card's own shape while the first reading is on the way.
-                HStack(spacing: 14) {
-                    Image(systemName: "cloud.sun.fill").font(.system(size: compact ? 30 : 44))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("00°").font(.system(size: compact ? 24 : 34, weight: .bold))
-                        Text("Partly cloudy").font(.nex(size: 12, weight: .medium))
+                VStack(alignment: .leading, spacing: 6) {
+                    summary(symbol: "cloud", temperature: "–°", title: "Unavailable", caption: status, dim: true)
+                    Button(weather.needsPermission ? "Use my location" : "Try again") {
+                        weather.refresh(asking: weather.needsPermission)
                     }
+                        .buttonStyle(.nexPress)
+                        .font(.nex(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
                 }
-                .nexSkeleton(true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            } else {
+                // Its own shape while the first reading is on the way.
+                summary(symbol: "cloud.sun.fill", temperature: "00°", title: "Partly cloudy", caption: "Nearby")
+                    .nexSkeleton(true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
         .onAppear { weather.refreshIfStale() }
     }
 
+    private func summary(symbol: String, temperature: String, title: String, caption: String,
+                         dim: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol)
+                    .symbolRenderingMode(dim ? .monochrome : .multicolor)
+                    .font(.system(size: compact ? 26 : 34))
+                    .foregroundStyle(.white.opacity(dim ? 0.5 : 1))
+                Text(temperature)
+                    .font(.system(size: compact ? 32 : 42, weight: .bold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(dim ? 0.5 : 1))
+                    .contentTransition(.numericText())
+            }
+            Text(title).font(.nex(size: 13, weight: .semibold)).lineLimit(1)
+            Text(caption).font(.nex(size: 11)).foregroundStyle(.white.opacity(0.5)).lineLimit(2)
+        }
+    }
+
+    private func details(_ reading: NotchWeather.Reading) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            stat("thermometer.medium", "\(Int(reading.high.rounded()))° / \(Int(reading.low.rounded()))°")
+            stat("wind", "\(Int(reading.wind.rounded())) km/h")
+            stat("humidity", "\(Int(reading.humidity.rounded()))%")
+        }
+        .padding(.top, 4)
+        .fixedSize()
+    }
+
     private func stat(_ symbol: String, _ value: String) -> some View {
-        Label(value, systemImage: symbol)
-            .font(.nex(size: 11, weight: .medium).monospacedDigit())
-            .foregroundStyle(.white.opacity(0.75))
+        HStack(spacing: 7) {
+            Image(systemName: symbol)
+                .font(.nex(size: 11, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.45))
+                .frame(width: 14)
+            Text(value)
+                .font(.nex(size: 12, weight: .medium).monospacedDigit())
+                .foregroundStyle(.white.opacity(0.85))
+        }
     }
 }
 
@@ -174,24 +199,25 @@ struct NotchAppsModule: View {
             if apps.isEmpty {
                 NexEmptyState(symbol: "square.grid.2x2", message: "The apps you use most show up here")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            HStack(spacing: 6) {
-                ForEach(apps, id: \.url) { app in
-                    Button {
-                        notch.collapse()
-                        NSWorkspace.shared.openApplication(at: app.url, configuration: NSWorkspace.OpenConfiguration())
-                    } label: {
-                        VStack(spacing: 5) {
-                            Image(nsImage: app.icon).resizable().frame(width: 52, height: 52)
-                            Text(app.name).font(.nex(size: 10, weight: .medium)).lineLimit(1)
-                                .foregroundStyle(.white.opacity(0.75))
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(apps, id: \.url) { app in
+                        Button {
+                            notch.collapse()
+                            NSWorkspace.shared.openApplication(at: app.url, configuration: NSWorkspace.OpenConfiguration())
+                        } label: {
+                            VStack(spacing: 5) {
+                                Image(nsImage: app.icon).resizable().frame(width: 52, height: 52)
+                                Text(app.name).font(.nex(size: 10, weight: .medium)).lineLimit(1)
+                                    .foregroundStyle(.white.opacity(0.75))
+                            }
+                            .frame(maxWidth: .infinity)
                         }
-                        .frame(maxWidth: .infinity)
+                        .buttonStyle(.nexPress)
                     }
-                    .buttonStyle(.nexPress)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .task {
             // Icons and app lookups stay off the main thread.
@@ -213,7 +239,7 @@ struct NotchDeveloperModule: View {
     var body: some View {
         HStack(spacing: 10) {
             if showXcode {
-                NotchCard {
+                NotchCard(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: 6) {
                         Label("Xcode", systemImage: "hammer.fill").font(.nex(size: 11, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
@@ -233,7 +259,7 @@ struct NotchDeveloperModule: View {
                 }
             }
             if showCodex {
-                NotchCard {
+                NotchCard(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Codex", systemImage: "terminal.fill").font(.nex(size: 11, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.6))
@@ -251,7 +277,7 @@ struct NotchDeveloperModule: View {
                 }
             }
             if showDocker || showGitHub {
-                NotchCard {
+                NotchCard(alignment: .topLeading) {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 6) {
                             if showDocker {
@@ -493,6 +519,7 @@ struct NotchDayCard: View {
                         .font(.nex(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.7))
                         .lineLimit(4)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
