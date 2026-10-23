@@ -616,14 +616,30 @@ else
     fi
 fi
 
+# The small helpers change rarely: each is rebuilt only when its sources, the
+# SDK or the build kind changed since the last build that made it.
+FRESH_HASH=""
+fresh() {
+    local output="$1" key="$2"
+    shift 2
+    FRESH_HASH="$( { shasum "$@"; print -r -- "$TARGET $UNIVERSAL $DEV $SDK $APP_BUNDLE_ID"; } | shasum | cut -d' ' -f1)"
+    [[ -e "$output" && "$(cat "build/$key.hash" 2>/dev/null)" == "$FRESH_HASH" ]]
+}
+
+FAN_HELPER_SOURCES=(
+    Sources/Nex/Services/FanControl/FanControlSupport.swift
+    Sources/Nex/Services/FanControl/FanControlXPC.swift
+    Sources/Nex/Services/SystemMonitor/SMCClient.swift
+    Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift
+    Sources/Nex/Services/FanControl/FanControlHardware.swift
+    Sources/FanControlHelper/main.swift
+)
+if fresh "build/$FAN_HELPER_ID" fan-helper "${FAN_HELPER_SOURCES[@]}"; then
+    echo "▸ Fan helper unchanged, reusing it"
+else
 echo "▸ Compiling protected fan helper…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
-    Sources/Nex/Services/FanControl/FanControlSupport.swift \
-    Sources/Nex/Services/FanControl/FanControlXPC.swift \
-    Sources/Nex/Services/SystemMonitor/SMCClient.swift \
-    Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
-    Sources/Nex/Services/FanControl/FanControlHardware.swift \
-    Sources/FanControlHelper/main.swift \
+    "${FAN_HELPER_SOURCES[@]}" \
     -o "build/$FAN_HELPER_ID"
 "build/$FAN_HELPER_ID" --selftest
 if (( UNIVERSAL )); then
@@ -638,13 +654,21 @@ if (( UNIVERSAL )); then
     lipo -create "build/$FAN_HELPER_ID" "build/$FAN_HELPER_ID-x86_64" -output "build/$FAN_HELPER_ID.universal"
     mv "build/$FAN_HELPER_ID.universal" "build/$FAN_HELPER_ID"
 fi
+echo "$FRESH_HASH" > build/fan-helper.hash
+fi
 
+BATTERY_TOOL_SOURCES=(
+    Sources/Nex/Services/FanControl/FanControlSupport.swift
+    Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift
+    Sources/Nex/Services/SystemMonitor/SMCClient.swift
+    Sources/BatteryTool/main.swift
+)
+if fresh "build/$BATTERY_TOOL" battery-tool "${BATTERY_TOOL_SOURCES[@]}"; then
+    echo "▸ Battery tool unchanged, reusing it"
+else
 echo "▸ Compiling battery tool…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
-    Sources/Nex/Services/FanControl/FanControlSupport.swift \
-    Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
-    Sources/Nex/Services/SystemMonitor/SMCClient.swift \
-    Sources/BatteryTool/main.swift \
+    "${BATTERY_TOOL_SOURCES[@]}" \
     -o "build/$BATTERY_TOOL"
 if (( UNIVERSAL )); then
     swiftc -O -target "x86_64-apple-macosx14.0" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
@@ -656,7 +680,12 @@ if (( UNIVERSAL )); then
     lipo -create "build/$BATTERY_TOOL" "build/$BATTERY_TOOL-x86_64" -output "build/$BATTERY_TOOL.universal"
     mv "build/$BATTERY_TOOL.universal" "build/$BATTERY_TOOL"
 fi
+echo "$FRESH_HASH" > build/battery-tool.hash
+fi
 
+if fresh "build/$NOW_PLAYING_ADAPTER" now-playing Sources/NowPlayingAdapter/NowPlayingAdapter.swift; then
+    echo "▸ Now Playing adapter unchanged, reusing it"
+else
 echo "▸ Compiling Now Playing adapter…"
 swiftc -O -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" -emit-library \
     -module-name NexNowPlaying \
@@ -669,6 +698,8 @@ if (( UNIVERSAL )); then
         -o "build/$NOW_PLAYING_ADAPTER-x86_64"
     lipo -create "build/$NOW_PLAYING_ADAPTER" "build/$NOW_PLAYING_ADAPTER-x86_64" -output "build/$NOW_PLAYING_ADAPTER.universal"
     mv "build/$NOW_PLAYING_ADAPTER.universal" "build/$NOW_PLAYING_ADAPTER"
+fi
+echo "$FRESH_HASH" > build/now-playing.hash
 fi
 
 # Nexpad (Sources/Nexpad) is built here and bundled as
@@ -719,6 +750,8 @@ ICON_TMP="$(mktemp -d)"
 ADAPTIVE_SKIP=""
 if [[ -z "$ACTOOL_BIN" ]]; then
     ADAPTIVE_SKIP="actool not found (adaptive icons need Xcode 26+)"
+elif fresh build/Assets.car icon-catalog Resources/Brand/AppIcon.icon/**/*(.); then
+    echo "▸ Adaptive icon catalog unchanged, reusing it"
 else
     echo "▸ Compiling adaptive icon catalog…"
     # actool crashes on File Provider-synced paths, so compile a local copy.
@@ -735,6 +768,7 @@ else
             --output-partial-info-plist "$ICON_TMP/partial-info.plist" \
             >"$ICON_TMP/actool.log" 2>&1 && [[ -s "$ICON_TMP/catalog/Assets.car" ]]; then
         mv "$ICON_TMP/catalog/Assets.car" build/Assets.car
+        echo "$FRESH_HASH" > build/icon-catalog.hash
     else
         ADAPTIVE_SKIP="actool could not compile the catalog"
     fi
@@ -746,8 +780,14 @@ fi
 # --- widgets: WidgetKit extension + Control Center control (skipped without Xcode/WidgetKit)
 WIDGETS_APPEX=""
 if [[ -x Tools/build-widgets.sh ]]; then
-    WIDGETS_APPEX="$(NEX_BUNDLE_ID="$APP_BUNDLE_ID" Tools/build-widgets.sh build/widgets | tail -1)" || WIDGETS_APPEX=""
-    [[ "$WIDGETS_APPEX" == *.appex && -d "$WIDGETS_APPEX" ]] || WIDGETS_APPEX=""
+    if fresh build/widgets/NexWidgets.appex widgets Sources/Widgets/*.swift Tools/build-widgets.sh \
+        Tools/widgets.entitlements; then
+        echo "▸ Widgets unchanged, reusing them"
+        WIDGETS_APPEX="build/widgets/NexWidgets.appex"
+    else
+        WIDGETS_APPEX="$(NEX_BUNDLE_ID="$APP_BUNDLE_ID" Tools/build-widgets.sh build/widgets | tail -1)" || WIDGETS_APPEX=""
+        [[ "$WIDGETS_APPEX" == *.appex && -d "$WIDGETS_APPEX" ]] && echo "$FRESH_HASH" > build/widgets.hash || WIDGETS_APPEX=""
+    fi
 fi
 echo "▸ Assembling and signing bundle…"
 STAGE_TMP="$(mktemp -d)"
