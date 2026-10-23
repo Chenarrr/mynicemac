@@ -19,6 +19,8 @@ final class DisplayResolutionService: ObservableObject {
     @Published private(set) var refreshRates: [CGDirectDisplayID: [Double]] = [:]
     /// The two heights a notched panel offers at its current width.
     @Published private(set) var notchModes: [CGDirectDisplayID: DisplayNotchModes] = [:]
+    /// Each panel's own pixel size.
+    @Published private(set) var nativeSizes: [CGDirectDisplayID: CGSize] = [:]
 
     private init() {}
 
@@ -47,8 +49,13 @@ final class DisplayResolutionService: ObservableObject {
         var active: [CGDirectDisplayID: DisplayResolution] = [:]
         var rates: [CGDirectDisplayID: [Double]] = [:]
         var notches: [CGDirectDisplayID: DisplayNotchModes] = [:]
+        var natives: [CGDirectDisplayID: CGSize] = [:]
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
+            if let native = all.map(\.resolution).first(where: \.isNative)
+                ?? all.map(\.resolution).max(by: { $0.pixelWidth < $1.pixelWidth }) {
+                natives[id] = CGSize(width: native.pixelWidth, height: native.pixelHeight)
+            }
             let live = CGDisplayCopyDisplayMode(id).map {
                 Self.resolution(from: $0, builtIn: CGDisplayIsBuiltin(id) != 0)
             }
@@ -68,6 +75,7 @@ final class DisplayResolutionService: ObservableObject {
         current = active
         refreshRates = rates
         notchModes = notches
+        nativeSizes = natives
         rescanOverrides(Self.onlineDisplays())
     }
 

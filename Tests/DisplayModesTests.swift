@@ -1,4 +1,5 @@
 
+import CoreGraphics
 import Foundation
 
 enum DisplayModesTests {
@@ -126,6 +127,15 @@ enum DisplayModesTests {
         expect(pair?.full.height == 956 && pair?.below.height == 919, "the notch pair is found, got \(String(describing: pair))")
         expect(DisplayModesSupport.notchModes([mode(1920, 1080, hiDPI: true)], at: mode(1920, 1080, hiDPI: true)) == nil,
                "a panel without the notch heights has no pair")
+
+        // Spec-sheet words for a display.
+        expect(DisplayInfoSupport.aspect(width: 3440, height: 1440) == "21:9", "an ultrawide reads 21:9")
+        expect(DisplayInfoSupport.aspect(width: 2560, height: 1600) == "16:10", "a laptop reads 16:10")
+        expect(DisplayInfoSupport.aspect(width: 1000, height: 100).hasPrefix("10"), "an odd shape reads as a ratio")
+        let inches = DisplayInfoSupport.diagonalInches(millimeters: CGSize(width: 797, height: 333)) ?? 0
+        expect(abs(inches - 34) < 0.2, "a 34-inch panel measures 34 inches, got \(inches)")
+        expect(DisplayInfoSupport.diagonalInches(millimeters: .zero) == nil, "no size reported, no diagonal")
+        expect(DisplayInfoSupport.pixelsPerInch(pixelWidth: 3440, millimeterWidth: 797) == 110, "density in pixels per inch")
 
         let text = DisplayHiDPIOverride.plist(name: "Monitor", vendorID: 0x610,
                                               productID: 0xa050, sizes: [(1920, 1080)])

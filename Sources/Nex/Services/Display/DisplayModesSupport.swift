@@ -259,3 +259,32 @@ enum DisplayHiDPIOverride {
         """
     }
 }
+
+/// What a display is, in the words a spec sheet uses: its diagonal, pixel
+/// density and shape. Pure, from the sizes CoreGraphics reports.
+enum DisplayInfoSupport {
+    /// The diagonal in inches, or nil when the display reports no size.
+    static func diagonalInches(millimeters: CGSize) -> Double? {
+        guard millimeters.width > 0, millimeters.height > 0 else { return nil }
+        return (millimeters.width * millimeters.width + millimeters.height * millimeters.height).squareRoot() / 25.4
+    }
+
+    /// Pixels per inch across the panel.
+    static func pixelsPerInch(pixelWidth: Double, millimeterWidth: Double) -> Int? {
+        guard pixelWidth > 0, millimeterWidth > 0 else { return nil }
+        return Int((pixelWidth / (millimeterWidth / 25.4)).rounded())
+    }
+
+    /// The shape as people name it: 16:9, 21:9 and so on, or the plain ratio
+    /// when it is none of the usual ones.
+    static func aspect(width: Double, height: Double) -> String {
+        guard width > 0, height > 0 else { return "" }
+        let ratio = max(width, height) / min(width, height)
+        let named: [(String, Double)] = [("5:4", 1.25), ("4:3", 1.333), ("3:2", 1.5), ("16:10", 1.6),
+                                         ("16:9", 1.778), ("21:9", 2.37), ("32:9", 3.556)]
+        if let match = named.min(by: { abs($0.1 - ratio) < abs($1.1 - ratio) }), abs(match.1 - ratio) < 0.04 {
+            return match.0
+        }
+        return String(format: "%.2f:1", locale: .current, ratio)
+    }
+}
