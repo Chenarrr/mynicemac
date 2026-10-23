@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The main screen. Displays on top, media below. Click a tile to use it everywhere.
+/// The library. Displays on top, media below. Click a tile to use it everywhere.
+/// It sits in Settings › Wallpaper's own scroll view.
 struct WallpapersPane: View {
     @Environment(AppModel.self) private var model
     @Binding var filter: LibraryFilter
@@ -10,29 +11,25 @@ struct WallpapersPane: View {
     private var visible: [LibraryEntry] { model.library.entries(matching: filter) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: NexwallStyle.space3) {
-                displays
+        VStack(alignment: .leading, spacing: NexwallStyle.space3) {
+            displays
 
-                if model.library.entries.isEmpty {
-                    DropWell()
-                } else if visible.isEmpty {
-                    ContentUnavailableView("Nothing matches", systemImage: "magnifyingglass")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, NexwallStyle.space4)
-                } else {
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(visible) { entry in
-                            MediaTile(entry: entry)
-                        }
-                        AddTile()
+            if model.library.entries.isEmpty {
+                DropWell()
+            } else if visible.isEmpty {
+                ContentUnavailableView("Nothing matches", systemImage: "magnifyingglass")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, NexwallStyle.space4)
+            } else {
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(visible) { entry in
+                        MediaTile(entry: entry)
                     }
+                    AddTile()
                 }
             }
-            .padding(NexwallStyle.space3)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(NexwallStyle.bg)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { model.refreshTargets() }
     }
 

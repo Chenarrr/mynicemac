@@ -21,11 +21,12 @@ enum NexwallStyle {
         })
     }
 
-    // Porcelain (light) / Graphite (dark)
-    static let bg = dynamic(light: 0xF7F8FA, dark: 0x15161A)
+    // The Settings window's own ground, cards and hairlines: Wallpaper lives
+    // there now, and reads as the same app.
+    static let bg = Color.clear
     static let bg2 = dynamic(light: 0xEEF0F4, dark: 0x1D1F24)
-    static let surface = dynamic(light: 0xFFFFFF, dark: 0x24262C)
-    static let line = dynamic(light: 0xC5CCD8, dark: 0x3A3D45)
+    static var surface: Color { SettingsShellStyle.cardFill }
+    static let line = SettingsShellStyle.hairline
     static let fg = dynamic(light: 0x121318, dark: 0xF2F3F5)
     static let muted = dynamic(light: 0x687078, dark: 0x9AA1AB)
     static let dim = dynamic(light: 0x8C949E, dark: 0x757C86)
