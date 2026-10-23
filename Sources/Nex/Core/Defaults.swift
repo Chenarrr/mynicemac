@@ -318,6 +318,7 @@ enum DefaultsKey {
     static let displayAdjustments = "displayAdjustments"
     static let displaySharpMode = "displaySharpMode" // monitors shown through a HiDPI stand-in
     static let displayBrightnessLinked = "displayBrightnessLinked" // one brightness for every display
+    static let displayKeepMain = "displayKeepMain" // the monitor that stays main after reconnects
     static let nexpadShortcut = "nexpadShortcut"
     static let nexpadShortcutEnabled = "nexpadShortcutEnabled"
     static let nexpadMenuBarButton = "nexpadMenuBarButton"

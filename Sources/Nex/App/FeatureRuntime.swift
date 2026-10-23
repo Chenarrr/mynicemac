@@ -262,6 +262,7 @@ final class FeatureRuntime: ObservableObject {
             Task { @MainActor in
                 VirtualDisplayService.shared.syncWithPreferences()
                 DisplaySharpModeService.shared.syncWithPreferences()
+                DisplayArrangementService.shared.syncWithPreferences()
             }
         },
         .extraBrightness: { ExtraBrightnessService.shared.syncWithPreferences() },

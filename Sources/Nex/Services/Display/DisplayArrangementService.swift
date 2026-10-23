@@ -112,6 +112,54 @@ final class DisplayArrangementService: ObservableObject {
         }
     }
 
+    // MARK: Keeping the main display
+
+    /// macOS picks the main display again whenever displays come and go, and
+    /// often picks the laptop. A monitor chosen here is made main again each
+    /// time it is back, until the choice is cleared.
+    func keepsMain(_ id: CGDirectDisplayID) -> Bool {
+        UserDefaults.standard.string(forKey: DefaultsKey.displayKeepMain) == DisplaySharpModeSupport.identity(of: id)
+    }
+
+    func setKeepsMain(_ on: Bool, for id: CGDirectDisplayID) {
+        UserDefaults.standard.set(on ? DisplaySharpModeSupport.identity(of: id) : nil,
+                                  forKey: DefaultsKey.displayKeepMain)
+        objectWillChange.send()
+        if on { makeMain(id) }
+        syncWithPreferences()
+    }
+
+    func syncWithPreferences() {
+        guard AppFeature.brightness.isAvailable,
+              UserDefaults.standard.string(forKey: DefaultsKey.displayKeepMain) != nil else {
+            if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+            screenObserver = nil
+            return
+        }
+        guard screenObserver == nil else { return }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            // After macOS and sharp mode have settled the new arrangement.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                MainActor.assumeIsolated { self?.enforceKeptMain() }
+            }
+        }
+        enforceKeptMain()
+    }
+
+    private var screenObserver: NSObjectProtocol?
+
+    private func enforceKeptMain() {
+        guard let kept = UserDefaults.standard.string(forKey: DefaultsKey.displayKeepMain),
+              let monitor = Self.onlineDisplays().first(where: { DisplaySharpModeSupport.identity(of: $0) == kept })
+        else { return }
+        // A sharpened monitor shows its stand-in, which is the one to keep main.
+        let mirrored = CGDisplayMirrorsDisplay(monitor)
+        let target = mirrored != kCGNullDirectDisplay ? mirrored : monitor
+        if target != CGMainDisplayID() { makeMain(target) }
+    }
+
     // MARK: Position
 
     /// Puts each display at its new place, all in one change. The main display
