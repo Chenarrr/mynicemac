@@ -92,7 +92,7 @@ final class PlayerWindow: NSWindow {
         setFrame(screen.frame, display: true)
     }
 
-    /// Keeps these out of the app's window list, so "Open Nexwall" never targets one.
+    /// Keeps these out of the app's window list, so opening Settings never targets one.
     override var canBecomeMain: Bool { false }
     override var canBecomeKey: Bool { false }
 }

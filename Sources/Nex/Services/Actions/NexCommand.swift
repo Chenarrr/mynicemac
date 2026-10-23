@@ -62,7 +62,7 @@ enum NexCommand: Hashable, Identifiable {
         case .playPause: "Play or pause"
         case .openNotch: "Open the notch"
         case .nextWallpaper: "Next wallpaper"
-        case .toggleNexwall: "Nexwall on or off"
+        case .toggleNexwall: "Wallpaper on or off"
         case .toggleEdgeRail: "Edge Rail on or off"
         case .settings: "Nex Settings"
         case .panel(let section): "Menu bar · " + section.title(L10n.shared.s)

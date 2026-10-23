@@ -29,7 +29,7 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
         case .toggles: return FeatureStrings.quickToggles(L10n.shared.language).pageTitle
         // ponytail: our own section, English only.
         case .claude: return "Claude"
-        case .nexwall: return "Nexwall"
+        case .nexwall: return "Wallpaper"
         }
     }
 

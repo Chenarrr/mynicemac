@@ -324,7 +324,7 @@ struct AccentPickerRow: View {
     ]
 
     var body: some View {
-        NexSettingsRow("Accent", icon: "paintpalette", subtitle: "Highlights, switches, the mark's dot and Nexwall") {
+        NexSettingsRow("Accent", icon: "paintpalette", subtitle: "Highlights, switches, the mark's dot and Wallpaper") {
             HStack(spacing: 6) {
                 ForEach(Self.swatches, id: \.hex) { swatch in
                     let selected = appearance.accentHex == swatch.hex

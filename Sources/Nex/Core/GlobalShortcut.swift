@@ -801,7 +801,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .radialMenu: return FeatureStrings.radialMenu(L10n.shared.language).pageTitle
         // ponytail: English only, like the rest of what this fork adds.
         case .nexpad: return "Nexpad"
-        case .nexwall: return "Nexwall: play or pause"
+        case .nexwall: return "Wallpaper: play or pause"
         case .scratchpad: return FeatureStrings.scratchpad(L10n.shared.language).pageTitle
         case .snippetLibrary: return FeatureStrings.snippets(L10n.shared.language).libraryTitle
         case .passwords: return FeatureStrings.passwords(L10n.shared.language).pageTitle

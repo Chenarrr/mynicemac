@@ -284,7 +284,7 @@ final class AppModel {
     /// Imports a file and immediately puts it on every display — one drop, done.
     func importMedia(at url: URL) async {
         guard let kind = MediaKind.of(url) else {
-            lastError = "Nexwall can't read that kind of file."
+            lastError = "Wallpaper can't read that kind of file."
             return
         }
 
@@ -560,13 +560,13 @@ final class AppModel {
     private func friendlyMessage(for error: Error) -> String {
         switch error {
         case MediaProbeError.noVideoTrack:
-            return "That file has no video Nexwall can read."
+            return "That file has no video Wallpaper can read."
         case MediaProbeError.unreadableImage:
             return "That image couldn't be read."
         case MediaProbeError.unsupportedFile:
-            return "Nexwall can't read that kind of file."
+            return "Wallpaper can't read that kind of file."
         case TranscodeError.noVideoTrack:
-            return "That file has no video Nexwall can read."
+            return "That file has no video Wallpaper can read."
         case let TranscodeError.writerFailed(detail):
             return "Encoding failed: \(detail)"
         case let TranscodeError.readerFailed(detail):

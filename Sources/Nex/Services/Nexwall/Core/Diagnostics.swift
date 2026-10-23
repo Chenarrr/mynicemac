@@ -32,7 +32,7 @@ public struct DiagnosticsReport: Sendable {
 public enum Diagnostics {
     public static func text(for report: DiagnosticsReport) -> String {
         var lines = [
-            "Nexwall \(report.version) on macOS \(report.systemVersion)",
+            "Wallpaper \(report.version) on macOS \(report.systemVersion)",
             "Displays (\(report.displays.count)):",
         ]
         for display in report.displays {

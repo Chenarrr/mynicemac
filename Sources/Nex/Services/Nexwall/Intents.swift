@@ -5,7 +5,7 @@ import AppIntents
 struct SetWallpaperIntent: AppIntent {
     static let title: LocalizedStringResource = "Set Wallpaper"
     static let description = IntentDescription(
-        "Put a wallpaper from your Nexwall library on every display.")
+        "Put a wallpaper from your library on every display.")
 
     @Parameter(title: "Name") var name: String
 
@@ -24,7 +24,7 @@ struct SetWallpaperIntent: AppIntent {
 
 struct SetPlaybackIntent: AppIntent {
     static let title: LocalizedStringResource = "Play or Pause Wallpapers"
-    static let description = IntentDescription("Start or stop Nexwall's playback.")
+    static let description = IntentDescription("Start or stop the living wallpapers.")
 
     @Parameter(title: "Playing") var isPlaying: Bool
 

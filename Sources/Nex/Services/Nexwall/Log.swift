@@ -9,9 +9,9 @@ enum Log {
     static let subsystem = "krd.nexdev.nexwall"
     private static let logger = Logger(subsystem: subsystem, category: "wallpaper")
 
-    /// `MOTIONWALL_DEBUG=1 Nexwall` also mirrors to stderr for terminal runs.
+    /// `NEX_WALLPAPER_DEBUG=1` also mirrors to stderr for terminal runs.
     private static let echoesToStderr =
-        ProcessInfo.processInfo.environment["MOTIONWALL_DEBUG"] == "1"
+        ProcessInfo.processInfo.environment["NEX_WALLPAPER_DEBUG"] == "1"
 
     static var fileURL: URL {
         URL(fileURLWithPath: NSHomeDirectory())

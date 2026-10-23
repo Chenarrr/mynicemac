@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The panel's door into Nexwall: play or pause from the menu bar, see what
+/// The panel's door into Wallpaper: play or pause from the menu bar, see what
 /// each display is doing, and open the library. Everything else — importing,
-/// assigning, rules — lives in the window, where there is room for it.
+/// assigning, rules — lives in Settings › Wallpaper, where there is room for it.
 ///
 /// ponytail: English only, like the rest of what this fork adds.
 struct NexwallSection: View {
@@ -10,7 +10,7 @@ struct NexwallSection: View {
     var collapsible = true
 
     var body: some View {
-        PanelSection(.nexwall, title: "Nexwall", collapsible: collapsible) {
+        PanelSection(.nexwall, title: "Wallpaper", collapsible: collapsible) {
             VStack(alignment: .leading, spacing: 10) {
                 if let reason = service.blockedReason {
                     Text(reason)

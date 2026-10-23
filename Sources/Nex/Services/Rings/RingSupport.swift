@@ -38,7 +38,7 @@ enum RingGauge: String, CaseIterable, Identifiable {
         case .utilities: "Tools"
         case .controls: "Controls"
         case .toggles: "Quick toggles"
-        case .nexwall: "Nexwall"
+        case .nexwall: "Wallpaper"
         case .clock: "Clock"
         case .date: "Date"
         case .nextEvent: "Next event"

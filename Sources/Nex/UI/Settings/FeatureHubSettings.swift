@@ -801,7 +801,7 @@ extension AppFeature {
         // language tables; this one is ours and not worth translating.
         case .claudeUsage: return "Claude usage"
         case .nexpad: return "Nexpad"
-        case .nexwall: return "Nexwall"
+        case .nexwall: return "Wallpaper"
         case .nexfold: return "Nexfold"
         case .notch: return "Notch"
         case .quickSwitch: return "Quick Switch"
