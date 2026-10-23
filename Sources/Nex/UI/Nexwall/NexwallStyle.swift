@@ -44,9 +44,6 @@ enum NexwallStyle {
     static let space4: CGFloat = 40
 
     static let cardRadius: CGFloat = 16
-    static let windowWidth: CGFloat = 880
-    static let windowHeight: CGFloat = 600
-    static let sidebarWidth: CGFloat = 190
 
     /// cubic-bezier(0.16, 1, 0.3, 1)
     static let ease = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.3)
