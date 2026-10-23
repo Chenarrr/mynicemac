@@ -198,3 +198,25 @@ struct BatteryChargeIntent: AppIntent {
         .result(value: BatteryCareService.readBattery()?.percent ?? 0)
     }
 }
+
+// MARK: Displays
+
+struct SetDisplayBrightnessIntent: AppIntent {
+    static let title: LocalizedStringResource = "Set Display Brightness"
+    static let description = IntentDescription("Set every display's brightness, external monitors included.")
+
+    @Parameter(title: "Percent", default: 70, inclusiveRange: (0, 100))
+    var percent: Int
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard AppFeature.brightness.isAvailable else {
+            throw IntentFailure(message: "Displays is not installed in Nex.")
+        }
+        let service = BrightnessService.shared
+        for display in service.displays where display.isActive && display.method != nil {
+            service.setBrightness(Double(min(100, max(0, percent))) / 100, for: display.id, linked: false)
+        }
+        return .result()
+    }
+}
