@@ -124,7 +124,7 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: appearance.cornerStyle.panel, style: .continuous)
-                    .strokeBorder(SettingsShellStyle.hairline)
+                    .strokeBorder(SettingsShellStyle.edge)
             )
             if Footer.self != EmptyView.self {
                 footer

@@ -163,7 +163,7 @@ struct SettingsView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: NexRadius.scaled(SettingsShellStyle.sidebarRadius), style: .continuous)
-                .strokeBorder(SettingsShellStyle.hairline)
+                .strokeBorder(SettingsShellStyle.edge)
         )
     }
 

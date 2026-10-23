@@ -53,6 +53,16 @@ enum SettingsShellStyle {
     }
     static let hairline = Color(nsColor: dynamic(light: NSColor(white: 0, alpha: 0.07),
                                                  dark: NSColor(white: 1, alpha: 0.07)))
+    /// A card's outline. Depth lights it from above, so cards and the
+    /// sidebar read as raised panes rather than flat outlines.
+    static var edge: AnyShapeStyle {
+        guard NexWindowStyle.current == .depth else { return AnyShapeStyle(hairline) }
+        return AnyShapeStyle(LinearGradient(colors: [Color(nsColor: dynamic(light: NSColor(white: 1, alpha: 0.9),
+                                                                            dark: NSColor(white: 1, alpha: 0.13))),
+                                                     Color(nsColor: dynamic(light: NSColor(white: 0, alpha: 0.08),
+                                                                            dark: NSColor(white: 1, alpha: 0.035)))],
+                                            startPoint: .top, endPoint: .bottom))
+    }
     static let track = Color(nsColor: dynamic(light: NSColor(white: 0, alpha: 0.07),
                                               dark: NSColor(white: 1, alpha: 0.09)))
 
