@@ -124,6 +124,12 @@ enum UISnapshot {
                     }.padding(20).background(Color.black), size: nil, dark: dark,
                            to: folder.appendingPathComponent("piploop-\(name).png"))
                 }
+                // The layouts a window dragged to the top drops onto.
+                if only?.contains("droppicker") == true {
+                    render(WindowDropPicker.snapshotView(topInset: 44, hovered: WindowDropHover(layout: 2, tile: 1))
+                        .padding(20).background(Color(white: 0.25)), size: nil, dark: dark,
+                           to: folder.appendingPathComponent("droppicker-\(name).png"))
+                }
                 // The first-run choice, as a clean install meets it.
                 if only?.contains("onboarding") == true {
                     UserDefaults.standard.setVolatileDomain([DefaultsKey.hasOnboarded: false,
