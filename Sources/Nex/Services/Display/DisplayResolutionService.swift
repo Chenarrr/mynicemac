@@ -19,6 +19,9 @@ final class DisplayResolutionService: ObservableObject {
     @Published private(set) var refreshRates: [CGDirectDisplayID: [Double]] = [:]
     /// The two heights a notched panel offers at its current width.
     @Published private(set) var notchModes: [CGDirectDisplayID: DisplayNotchModes] = [:]
+    /// Every size each display offers, one per point size, HiDPI or not and
+    /// none thinned out: the long list a menu can scroll through.
+    @Published private(set) var everySize: [CGDirectDisplayID: [DisplayResolution]] = [:]
     /// Each panel's own pixel size.
     @Published private(set) var nativeSizes: [CGDirectDisplayID: CGSize] = [:]
 
@@ -50,6 +53,7 @@ final class DisplayResolutionService: ObservableObject {
         var rates: [CGDirectDisplayID: [Double]] = [:]
         var notches: [CGDirectDisplayID: DisplayNotchModes] = [:]
         var natives: [CGDirectDisplayID: CGSize] = [:]
+        var every: [CGDirectDisplayID: [DisplayResolution]] = [:]
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
             if let native = all.map(\.resolution).first(where: \.isNative)
@@ -65,6 +69,8 @@ final class DisplayResolutionService: ObservableObject {
                     notches[id] = DisplayModesSupport.notchModes(all.map(\.resolution), at: live)
                 }
             }
+            every[id] = DisplayModesSupport.selectable(all.map(\.resolution), hiDPIOnly: false,
+                                                      keeping: live, thins: false)
             found[id] = DisplayModesSupport.selectable(all.map(\.resolution),
                                                       hiDPIOnly: hiDPIOnly && !showsEveryMode,
                                                       keeping: live,
@@ -76,6 +82,7 @@ final class DisplayResolutionService: ObservableObject {
         refreshRates = rates
         notchModes = notches
         nativeSizes = natives
+        everySize = every
         rescanOverrides(Self.onlineDisplays())
     }
 
