@@ -45,6 +45,7 @@
 |---|---|
 | 📋 **Clipboard** | history · OCR · pins · paste plain |
 | 🪟 **Windows** | drag any window for layouts from the notch · snapping · Dock previews · switcher |
+| 🖥 **Displays** | sharp text (HiDPI) on any monitor, no restart · resolution and refresh rate · brightness, contrast, volume and input over DDC · darker than the monitor goes · hide the notch · keep the main display |
 | 🖼 **Wallpaper** | living video and stills per display · lock screen video · rotation |
 | ⌨️ **Input** | key remap · super key · smooth scroll · typing sounds |
 | 🛠 **Tools** | screenshots · recorder · cleaner · uninstaller · Homebrew · passwords · Command Bar |

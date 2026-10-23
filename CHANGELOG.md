@@ -4,6 +4,14 @@
 
 ### New in this round
 
+- **Displays, all of it**: Sharp text gives any monitor HiDPI at once, with no restart: a virtual display at twice
+  the pixels stands in for it and the monitor mirrors it, at any size from its native resolution halved to the full
+  one. It tries for 15 seconds and goes back unless kept. The restart-time route writes HiDPI sizes from half to full
+  native now (it stopped at half before) and can be removed again. Each display shows what it is (size, density,
+  shape, rate), picks its refresh rate, dims past the monitor's own lowest, inverts colors, and on a notched laptop
+  can end below the notch. Monitor contrast, volume and input sit beside brightness; brightness can move every
+  display together; a chosen main display is made main again whenever displays reconnect; and Shortcuts can set
+  every display's brightness.
 - **Layouts from the notch**: drag any window and five layouts drop out of the notch; let go on a tile to
   place the window there, full-size and tiled windows included. Hovering the notch with a button held no longer
   opens it.
