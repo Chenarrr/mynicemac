@@ -6069,7 +6069,7 @@ struct MetricsTests {
                                                     visibleFrame: visibleFrame,
                                                     previousAction: .topHalf) == .maximize,
                "window layout top half promotes only when top is used twice in a row")
-        // Rectangle's subsequent execution: a half pressed again steps down to
+        // Pressed again, a half steps down to
         // a third, out to two thirds, then back to the half it started from.
         func cycle(_ action: WindowLayoutAction, _ previous: WindowLayoutAction) -> WindowLayoutAction {
             WindowLayoutGeometry.effectiveAction(for: action,
@@ -6116,7 +6116,7 @@ struct MetricsTests {
         expect(WindowEdgeSnapSupport.distanceTitle(6) == "Tight", "each distance reads as words")
 
         expect(WindowLayoutRepeatBehavior.fallback == .cycleSizes,
-               "cycling is the default, the way Rectangle ships it")
+               "cycling is the default")
         // The ignore list is matched the way bundle identifiers compare:
         // case-insensitively, and an empty list ignores nothing.
         let ignored = ["com.microsoft.VSCode", "com.apple.Terminal"]

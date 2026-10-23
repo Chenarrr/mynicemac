@@ -16,8 +16,8 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
     case topLeft, topRight, bottomLeft, bottomRight
     case maximize, marginMaximize, fullScreen, center
     case previousDisplay, nextDisplay, restore
-    // Rectangle's remaining menu, so that app can go: fourths, the middle
-    // two thirds, height only, grow, shrink, and push to an edge.
+    // The rest of a full window menu: fourths, the middle two thirds,
+    // height only, grow, shrink, and push to an edge.
     case centerTwoThirds
     case firstFourth, secondFourth, thirdFourth, lastFourth, firstThreeFourths, lastThreeFourths
     case maximizeHeight, larger, smaller

@@ -170,7 +170,7 @@
 
 ### Window layout
 
-- A repeated shortcut cycles sizes, the way Rectangle does: Left Half again
+- A repeated shortcut cycles sizes: Left Half again
   makes a third, again makes two thirds, again comes back to the half. The
   right side and the centre cycle the same way, and Settings picks between
   cycling, pushing the window onto the next display, and doing nothing.
