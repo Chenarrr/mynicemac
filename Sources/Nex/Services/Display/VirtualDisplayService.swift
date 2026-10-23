@@ -14,7 +14,7 @@ struct VirtualDisplaySpec: Codable, Equatable, Identifiable {
 
 /// Displays that exist only in software: a headless Mac's desktop, a second
 /// screen to park windows on, or the surface a Picture in Picture window
-/// shows. BetterDisplay calls them dummy displays.
+/// shows. Other tools call them dummy displays.
 ///
 /// macOS has no public API for this. `CGVirtualDisplay` and its descriptor
 /// classes have been in CoreGraphics for years and are what every tool of this
@@ -101,7 +101,7 @@ final class VirtualDisplayService: ObservableObject {
 /// ponytail: KVC for the descriptor's properties and one typed IMP for the
 /// mode's initializer, which is the only call that takes scalars. No headers to
 /// vendor, and nothing to update when a property is added.
-private enum VirtualDisplayBridge {
+enum VirtualDisplayBridge {
     static var isAvailable: Bool {
         NSClassFromString("CGVirtualDisplay") != nil
             && NSClassFromString("CGVirtualDisplayDescriptor") != nil
@@ -109,32 +109,44 @@ private enum VirtualDisplayBridge {
             && NSClassFromString("CGVirtualDisplayMode") != nil
     }
 
-    /// Apple's own vendor id, which is what these displays are expected to
-    /// report; the product id keeps each of ours apart.
-    private static let vendorID = 0x3613
+    /// The vendor id every display made here reports; the product id keeps
+    /// each one apart.
+    static let vendorID: UInt32 = 0x3613
 
     static func make(_ spec: VirtualDisplaySpec) -> (handle: NSObject, displayID: CGDirectDisplayID)? {
+        let scale = spec.hiDPI ? 2 : 1
+        // A plausible physical size keeps macOS from calling it a 1" screen;
+        // roughly 110 dots per inch, like a desktop panel.
+        return make(name: spec.name,
+                    productID: UInt32(abs(spec.id.hashValue % 0xFFF) + 1),
+                    serial: UInt32(abs(spec.id.hashValue % 0xFFFF)),
+                    pixelSizes: [(spec.width * scale, spec.height * scale)],
+                    refreshRate: 60,
+                    millimeters: CGSize(width: Double(spec.width) * 0.23, height: Double(spec.height) * 0.23),
+                    hiDPI: spec.hiDPI)
+    }
+
+    /// Makes one display offering every pixel size given, up to `maxPixels`
+    /// when it may grow later. With `hiDPI`, each size is also offered at
+    /// half its pixels in points, the way a Retina panel is.
+    static func make(name: String, productID: UInt32, serial: UInt32,
+                     pixelSizes: [(width: Int, height: Int)], maxPixels: (width: Int, height: Int)? = nil,
+                     refreshRate: Double, millimeters: CGSize,
+                     hiDPI: Bool) -> (handle: NSObject, displayID: CGDirectDisplayID)? {
         guard let descriptorClass = NSClassFromString("CGVirtualDisplayDescriptor") as? NSObject.Type,
               let displayClass = NSClassFromString("CGVirtualDisplay") as? NSObject.Type,
               let settingsClass = NSClassFromString("CGVirtualDisplaySettings") as? NSObject.Type,
-              let modeClass = NSClassFromString("CGVirtualDisplayMode") as? NSObject.Type
+              let modeClass = NSClassFromString("CGVirtualDisplayMode") as? NSObject.Type,
+              !pixelSizes.isEmpty
         else { return nil }
 
-        let scale = spec.hiDPI ? 2 : 1
-        let pixelWidth = spec.width * scale
-        let pixelHeight = spec.height * scale
-
         let descriptor = descriptorClass.init()
-        descriptor.setValue(spec.name, forKey: "name")
-        descriptor.setValue(pixelWidth, forKey: "maxPixelsWide")
-        descriptor.setValue(pixelHeight, forKey: "maxPixelsHigh")
-        // A plausible physical size keeps macOS from calling it a 1" screen;
-        // roughly 110 dots per inch, like a desktop panel.
-        descriptor.setValue(NSValue(size: CGSize(width: Double(spec.width) * 0.23,
-                                                 height: Double(spec.height) * 0.23)),
-                            forKey: "sizeInMillimeters")
-        descriptor.setValue(abs(spec.id.hashValue % 0xFFFF), forKey: "serialNum")
-        descriptor.setValue(abs(spec.id.hashValue % 0xFFF) + 1, forKey: "productID")
+        descriptor.setValue(name, forKey: "name")
+        descriptor.setValue(maxPixels?.width ?? pixelSizes.map(\.width).max() ?? 0, forKey: "maxPixelsWide")
+        descriptor.setValue(maxPixels?.height ?? pixelSizes.map(\.height).max() ?? 0, forKey: "maxPixelsHigh")
+        descriptor.setValue(NSValue(size: millimeters), forKey: "sizeInMillimeters")
+        descriptor.setValue(serial, forKey: "serialNum")
+        descriptor.setValue(productID, forKey: "productID")
         descriptor.setValue(vendorID, forKey: "vendorID")
         descriptor.setValue(DispatchQueue.main, forKey: "queue")
         descriptor.setValue({} as @convention(block) () -> Void, forKey: "terminationHandler")
@@ -145,18 +157,35 @@ private enum VirtualDisplayBridge {
                                               with: descriptor)?.takeUnretainedValue() as? NSObject
         else { return nil }
 
-        guard let mode = mode(modeClass, width: pixelWidth, height: pixelHeight) else { return nil }
-        let settings = settingsClass.init()
-        settings.setValue(spec.hiDPI ? 1 : 0, forKey: "hiDPI")
-        settings.setValue([mode], forKey: "modes")
-        guard display.perform(NSSelectorFromString("applySettings:"), with: settings) != nil else {
-            return nil
-        }
-        guard let displayID = display.value(forKey: "displayID") as? CGDirectDisplayID else { return nil }
+        guard apply(display, pixelSizes: pixelSizes, refreshRate: refreshRate, hiDPI: hiDPI, settingsClass: settingsClass,
+                    modeClass: modeClass),
+              let displayID = display.value(forKey: "displayID") as? CGDirectDisplayID else { return nil }
         return (display, displayID)
     }
 
-    private static func mode(_ modeClass: NSObject.Type, width: Int, height: Int) -> NSObject? {
+    /// Replaces the sizes a live display offers. Given one size, that is the
+    /// size it runs at: the only way to choose a virtual display's mode from
+    /// the process that made it, which CoreGraphics never lists them to.
+    @discardableResult
+    static func apply(_ display: NSObject, pixelSizes: [(width: Int, height: Int)], refreshRate: Double,
+                      hiDPI: Bool) -> Bool {
+        guard let settingsClass = NSClassFromString("CGVirtualDisplaySettings") as? NSObject.Type,
+              let modeClass = NSClassFromString("CGVirtualDisplayMode") as? NSObject.Type else { return false }
+        return apply(display, pixelSizes: pixelSizes, refreshRate: refreshRate, hiDPI: hiDPI,
+                     settingsClass: settingsClass, modeClass: modeClass)
+    }
+
+    private static func apply(_ display: NSObject, pixelSizes: [(width: Int, height: Int)], refreshRate: Double,
+                              hiDPI: Bool, settingsClass: NSObject.Type, modeClass: NSObject.Type) -> Bool {
+        let modes = pixelSizes.compactMap { mode(modeClass, width: $0.width, height: $0.height, refreshRate: refreshRate) }
+        guard !modes.isEmpty, modes.count == pixelSizes.count else { return false }
+        let settings = settingsClass.init()
+        settings.setValue(hiDPI ? 1 : 0, forKey: "hiDPI")
+        settings.setValue(modes, forKey: "modes")
+        return display.perform(NSSelectorFromString("applySettings:"), with: settings) != nil
+    }
+
+    private static func mode(_ modeClass: NSObject.Type, width: Int, height: Int, refreshRate: Double) -> NSObject? {
         typealias ModeInit = @convention(c) (NSObject, Selector, UInt32, UInt32, Double) -> NSObject?
         let selector = NSSelectorFromString("initWithWidth:height:refreshRate:")
         guard let allocated = modeClass.perform(NSSelectorFromString("alloc"))?
@@ -164,6 +193,6 @@ private enum VirtualDisplayBridge {
               let method = class_getInstanceMethod(modeClass, selector)
         else { return nil }
         let initialize = unsafeBitCast(method_getImplementation(method), to: ModeInit.self)
-        return initialize(allocated, selector, UInt32(width), UInt32(height), 60)
+        return initialize(allocated, selector, UInt32(width), UInt32(height), refreshRate)
     }
 }
