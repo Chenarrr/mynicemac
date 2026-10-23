@@ -12,6 +12,7 @@ struct WindowLayoutSettings: View {
     @AppStorage(DefaultsKey.windowDirectionalShortcut) private var directionalShortcutRaw = GlobalShortcut.windowDirectionalDefault.storageValue
     @AppStorage(DefaultsKey.windowEdgeSnapEnabled) private var edgeSnapEnabled = false
     @AppStorage(DefaultsKey.windowEdgeSnapDisabledZones) private var edgeSnapDisabledZones = ""
+    @AppStorage(DefaultsKey.windowDropPicker) private var dropPicker = true
     @AppStorage(DefaultsKey.windowGestureEnabled) private var gestureEnabled = false
     @AppStorage(DefaultsKey.windowGestureModifiers) private var gestureModifiers = WindowGestureSupport.defaultModifierStorageValue
     @AppStorage(DefaultsKey.windowGestureRaiseWindow) private var gestureRaiseWindow = false
@@ -54,6 +55,12 @@ struct WindowLayoutSettings: View {
             }
 
             NexSettingsGroup(text.gestureSection) {
+                NexToggleRow(title: "Layouts from the notch", icon: "rectangle.3.group",
+                             subtitle: "Drag any window: five layouts drop out of the notch; let go on a tile.",
+                             isOn: $dropPicker)
+                    .onChange(of: dropPicker) { _, _ in
+                        WindowLayoutService.shared.syncWithPreferences()
+                    }
                 NexToggleRow(title: text.edgeSnapEnable, icon: "rectangle.split.2x1", subtitle: text.edgeSnapCaption, isOn: $edgeSnapEnabled)
                     .onChange(of: edgeSnapEnabled) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()

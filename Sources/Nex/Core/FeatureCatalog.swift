@@ -93,6 +93,7 @@ extension AppFeature {
         case .windowLayout:
             return boolFor(DefaultsKey.windowLayoutShortcutsEnabled)
                 || boolFor(DefaultsKey.windowGestureEnabled)
+                || boolFor(DefaultsKey.windowDropPicker)
                 || (boolFor(DefaultsKey.windowEdgeSnapEnabled)
                     && !WindowEdgeSnapZone.enabledZones(
                         from: edgeSnapDisabledZones
