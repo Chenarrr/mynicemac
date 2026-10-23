@@ -147,9 +147,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                                                name: NSApplication.didBecomeActiveNotification, object: nil)
 
         // If Accessibility is granted while the app is running (e.g. during
-        // onboarding), bring the input features up without a relaunch.
+        // onboarding), bring the input features up without a relaunch. The
+        // value it starts with was just used by the launch sync above.
         Permissions.shared.$accessibility
             .removeDuplicates()
+            .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { _ in
                 FeatureRuntime.shared.sync([
@@ -165,6 +167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
         Permissions.shared.$screenRecording
             .removeDuplicates()
+            .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { _ in
                 FeatureRuntime.shared.sync([.dockPreview, .screenRecorder])
