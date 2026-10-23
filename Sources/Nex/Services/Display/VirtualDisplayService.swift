@@ -151,10 +151,12 @@ enum VirtualDisplayBridge {
         descriptor.setValue(DispatchQueue.main, forKey: "queue")
         descriptor.setValue({} as @convention(block) () -> Void, forKey: "terminationHandler")
 
+        // An init hands back an object its caller owns: taken as retained, so
+        // dropping the handle frees the object, and with it the display.
         guard let allocated = displayClass.perform(NSSelectorFromString("alloc"))?
                 .takeUnretainedValue() as? NSObject,
               let display = allocated.perform(NSSelectorFromString("initWithDescriptor:"),
-                                              with: descriptor)?.takeUnretainedValue() as? NSObject
+                                              with: descriptor)?.takeRetainedValue() as? NSObject
         else { return nil }
 
         guard apply(display, pixelSizes: pixelSizes, refreshRate: refreshRate, hiDPI: hiDPI, settingsClass: settingsClass,
@@ -186,13 +188,13 @@ enum VirtualDisplayBridge {
     }
 
     private static func mode(_ modeClass: NSObject.Type, width: Int, height: Int, refreshRate: Double) -> NSObject? {
-        typealias ModeInit = @convention(c) (NSObject, Selector, UInt32, UInt32, Double) -> NSObject?
+        typealias ModeInit = @convention(c) (NSObject, Selector, UInt32, UInt32, Double) -> Unmanaged<NSObject>?
         let selector = NSSelectorFromString("initWithWidth:height:refreshRate:")
         guard let allocated = modeClass.perform(NSSelectorFromString("alloc"))?
                 .takeUnretainedValue() as? NSObject,
               let method = class_getInstanceMethod(modeClass, selector)
         else { return nil }
         let initialize = unsafeBitCast(method_getImplementation(method), to: ModeInit.self)
-        return initialize(allocated, selector, UInt32(width), UInt32(height), refreshRate)
+        return initialize(allocated, selector, UInt32(width), UInt32(height), refreshRate)?.takeRetainedValue()
     }
 }
