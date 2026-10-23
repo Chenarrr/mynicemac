@@ -115,6 +115,18 @@ final class DisplayResolutionService: ObservableObject {
         return written
     }
 
+    /// Deletes the override, so the next restart is back to what the monitor
+    /// itself offers.
+    @discardableResult
+    func removeHiDPIOverride(from id: CGDirectDisplayID, name: String) -> Bool {
+        guard canForceHiDPI(id) else { return false }
+        let path = DisplayHiDPIOverride.path(vendorID: CGDisplayVendorNumber(id), productID: CGDisplayModelNumber(id))
+        let removed = AdminShell.runSync("/bin/rm -f '\(path)'",
+                                         prompt: "Nex needs your password to remove the display override for \(name).")
+        if removed { overriddenDisplayIDs.remove(id) }
+        return removed
+    }
+
     /// Whether an override is already in place for this display. Answered from
     /// the last scan rather than by touching the disk: a SwiftUI body asks this
     /// on every pass, and the file changes only when the button below writes it.

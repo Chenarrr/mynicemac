@@ -101,10 +101,19 @@ enum DisplayModesTests {
         let sizes = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 3840, nativeHeight: 2160)
         expect(sizes.first.map { $0 == (1920, 1080) } == true,
                "the first suggestion is the panel's native size halved")
+        expect(sizes.last.map { $0 == (3840, 2160) } == true,
+               "the last suggestion is the native size itself, drawn at twice the pixels")
         expect(sizes.allSatisfy { $0.width >= 800 && $0.height >= 600 },
                "a size nobody could work at is not suggested")
-        expect(DisplayHiDPIOverride.suggestedSizes(nativeWidth: 1280, nativeHeight: 800).isEmpty,
-               "a panel too small to halve is offered nothing")
+        expect(sizes.allSatisfy { $0.width % 2 == 0 && $0.height % 2 == 0 }, "point sizes stay even")
+        let wide = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 3440, nativeHeight: 1440)
+        expect(wide.contains { $0 == (2580, 1080) }, "an ultrawide is offered the 1080-tall size, got \(wide)")
+        expect(DisplayHiDPIOverride.suggestedSizes(nativeWidth: 5120, nativeHeight: 2880)
+                .allSatisfy { $0.width * 2 <= DisplayHiDPIOverride.maxPixels },
+               "no size asks for more pixels than a GPU drives")
+        let small = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 1280, nativeHeight: 800)
+        expect(!small.isEmpty && small.allSatisfy { $0.width >= 960 },
+               "a small panel still gets its larger sizes, never one too small to halve")
         let text = DisplayHiDPIOverride.plist(name: "Monitor", vendorID: 0x610,
                                               productID: 0xa050, sizes: [(1920, 1080)])
         expect(text.contains("<key>scale-resolutions</key>"), "the plist carries the resolution list")

@@ -179,16 +179,23 @@ enum DisplayHiDPIOverride {
         return data
     }
 
-    /// The point sizes worth offering as HiDPI on a panel of this size: the
-    /// native size halved, and the usual steps below it. Each is doubled again
-    /// when it is written, since an entry is in pixels.
+    /// The widest or tallest pixel size worth asking a GPU for.
+    static let maxPixels = 8192
+
+    /// The point sizes worth offering as HiDPI on a panel of this size: from
+    /// the native size halved (the sharpest, everything large) up to the
+    /// native size itself (the most room, drawn at twice the pixels and
+    /// scaled down to the panel). Each is doubled again when it is written,
+    /// since an entry is in pixels, so a size whose pixels pass what a GPU
+    /// drives is left out. Point sizes stay even, so the pixels are exact.
     static func suggestedSizes(nativeWidth: Int, nativeHeight: Int) -> [(width: Int, height: Int)] {
-        let ratios = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
+        let ratios = [0.5, 0.6, 0.625, 0.667, 0.75, 0.8, 0.833, 0.875, 0.9, 1.0]
         var seen = Set<String>()
         return ratios.compactMap { ratio in
-            let width = Int((Double(nativeWidth) * ratio / 2).rounded())
-            let height = Int((Double(nativeHeight) * ratio / 2).rounded())
+            let width = Int((Double(nativeWidth) * ratio / 2).rounded()) * 2
+            let height = Int((Double(nativeHeight) * ratio / 2).rounded()) * 2
             guard width >= 800, height >= 600 else { return nil }
+            guard width * 2 <= maxPixels, height * 2 <= maxPixels else { return nil }
             guard seen.insert("\(width)x\(height)").inserted else { return nil }
             return (width, height)
         }
