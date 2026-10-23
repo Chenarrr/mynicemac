@@ -5734,6 +5734,12 @@ struct MetricsTests {
                    pointerStart: CGPoint(x: 200, y: 100),
                    pointerNow: CGPoint(x: 300, y: 100)) == .moving,
                "a side tile restoring only its width is still a horizontal window move")
+        expect(WindowEdgeSnapSupport.classify(
+                   initialFrame: CGRect(x: 0, y: 30, width: 2048, height: 767),
+                   currentFrame: CGRect(x: 0, y: 30, width: 1201, height: 767),
+                   pointerStart: CGPoint(x: 300, y: 47),
+                   pointerNow: CGPoint(x: 330, y: 44)) == .moving,
+               "a full-size window shrinking under the pointer that holds its title bar is a move, not a resize")
         expect(WindowEdgeSnapSupport.startsAtResizeHandle(
                    CGPoint(x: dragFrame.maxX, y: dragFrame.maxY),
                    frame: dragFrame),

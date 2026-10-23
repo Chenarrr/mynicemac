@@ -420,6 +420,9 @@ enum WindowEdgeSnapSupport {
         "EnableTopTilingByEdgeDrag",
     ]
     private static let movementThreshold: CGFloat = 2
+    /// How far below a window's top a title bar (or a toolbar that drags the
+    /// window) can reach.
+    private static let titleBarDepth: CGFloat = 64
     private static let sizeTolerance: CGFloat = 2
 
     static var isSystemTilingEnabled: Bool {
@@ -497,6 +500,14 @@ enum WindowEdgeSnapSupport {
                          pointerNow: CGPoint) -> WindowEdgeDragClassification {
         let sizeChanged = abs(currentFrame.width - initialFrame.width) > sizeTolerance
             || abs(currentFrame.height - initialFrame.height) > sizeTolerance
+        // A full-size or tiled window shrinks back to its own size the moment
+        // it is dragged, often still pinned to the same corner. With the
+        // pointer holding it by the title bar that is a move, not a resize: a
+        // press on an edge never gets this far (startsAtResizeHandle).
+        let holdsTitleBar = pointerNow.x >= currentFrame.minX && pointerNow.x <= currentFrame.maxX
+            && pointerNow.y >= currentFrame.minY - movementThreshold
+            && pointerNow.y <= currentFrame.minY + titleBarDepth
+        if sizeChanged, holdsTitleBar { return .moving }
         if sizeChanged, sharesPerpendicularEdges(initialFrame, currentFrame) {
             return .resizing
         }
