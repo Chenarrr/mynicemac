@@ -35,9 +35,7 @@ struct NexwallSection: View {
     @ViewBuilder
     private func controls(_ model: AppModel) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: model.isEnabled
-                  ? "play.rectangle.on.rectangle.fill"
-                  : "play.rectangle.on.rectangle")
+            Image(systemName: AppFeature.nexwall.symbolName)
                 .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(model.isEnabled ? BrandMark.accent : .secondary)
                 .frame(width: 16)
@@ -87,9 +85,9 @@ struct NexwallSection: View {
             service.show()
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "photo.on.rectangle.angled")
+                Image(systemName: "slider.horizontal.3")
                     .font(.nex(size: 11, weight: .semibold))
-                Text("Open Nexwall")
+                Text("Wallpaper Settings")
                     .font(.nex(size: 11, weight: .medium))
                 Spacer()
                 Image(systemName: "arrow.up.forward")

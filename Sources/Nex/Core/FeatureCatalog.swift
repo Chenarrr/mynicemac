@@ -151,7 +151,7 @@ extension AppFeature {
         switch self {
         case .claudeUsage: return "gauge.with.needle"
         case .nexpad: return "square.grid.3x3.fill"
-        case .nexwall: return "play.rectangle.on.rectangle.fill"
+        case .nexwall: return "photo.artframe"
         case .nexfold: return "laptopcomputer"
         case .notch: return "rectangle.topthird.inset.filled"
         case .quickSwitch: return "bolt.horizontal.fill"
