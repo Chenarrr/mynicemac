@@ -351,6 +351,7 @@ struct SettingsView: View {
         case .radialMenu: RadialMenuSettings()
         case .commandBar: CommandBarSettings()
         case .desktop: DesktopSettings()
+        case .wallpaper: WallpaperSettings()
         case .notch: NotchSettings()
         case .quickSwitch: QuickSwitchSettings()
         case .keySounds: KeySoundSettings()

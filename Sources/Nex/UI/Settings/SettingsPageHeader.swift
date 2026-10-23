@@ -120,7 +120,8 @@ enum SettingsPageSubtitles {
         case .shortcuts: "Every keyboard shortcut Nex uses, in one place"
         case .advanced: "Backups, diagnostics and the rest"
         case .support: "Get help and report problems"
-        case .desktop: "The app grid, living wallpapers and the lid fold"
+        case .desktop: "The app grid and the lid fold"
+        case .wallpaper: "Living wallpapers on every display, and on the lock screen"
         case .notch, .quickSwitch, .keySounds, .batteryCare, .edgeRail, .layout, .dictation, .pip, .about, .releaseNotes: nil
         }
     }

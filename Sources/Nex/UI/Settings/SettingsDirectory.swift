@@ -223,8 +223,11 @@ enum SettingsDirectory {
                                         (.cleaningMode, [s.cleaningMenuItem, s.cleaningKeepScreenVisibleToggle]),
                                        ]),
                 // ponytail: English only, like the rest of what this fork adds.
+                SettingsDirectoryItem(page: .wallpaper, title: "Wallpaper", icon: "photo.artframe",
+                                      keywords: ["wallpaper", "live", "video", "desktop picture", "lock screen",
+                                                 "aerial", "background", "rotation"]),
                 SettingsDirectoryItem(page: .desktop, title: "Desktop", icon: "macwindow.on.rectangle",
-                                      keywords: ["Nexpad", "Nexwall", "Nexfold", "wallpaper", "app grid", "launchpad", "shortcut", "lid", "fold"]),
+                                      keywords: ["Nexpad", "Nexfold", "app grid", "launchpad", "shortcut", "lid", "fold"]),
             ]),
             // The notch, the battery and the keyboard's voice: what replaced
             // a handful of single-purpose apps.

@@ -15991,11 +15991,13 @@ struct MetricsTests {
                "features without dedicated pages use explicit nearest Settings destinations")
         // Claude usage keeps its accounts in the panel section itself, so
         // like the disk image installer it has nowhere else to link to. The
-        // desktop features share one Settings page.
+        // app grid and the lid fold share one Settings page; Wallpaper has
+        // its own, with the whole library on it.
         expect(!AppFeature.diskImageInstaller.hasNavigableSettingsDestination
                 && !AppFeature.claudeUsage.hasNavigableSettingsDestination
                 && AppFeature.nexpad.settingsDestination == FeatureSettingsDestination(.desktop)
-                && AppFeature.nexwall.settingsDestination == FeatureSettingsDestination(.desktop)
+                && AppFeature.nexwall.settingsDestination == FeatureSettingsDestination(.wallpaper)
+                && FeatureVisibilitySupport.soleFeature(for: .wallpaper) == .nexwall
                 && AppFeature.nexfold.settingsDestination == FeatureSettingsDestination(.desktop)
                 && AppFeature.allCases.filter {
                     $0 != .diskImageInstaller && $0 != .claudeUsage

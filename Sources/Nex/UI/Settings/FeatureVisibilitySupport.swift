@@ -9,6 +9,7 @@ enum SettingsPage: Hashable {
     case mouse, switcher, keyDebounce, keyRemap, superKey, passwords, cutPaste, autoQuit, quitProtection, cleaner, uninstaller, urlCleaner, homebrew, appUpdates, media, clipboard, windowLayout, shelf, quickTools, textSnippets, screenshot, radialMenu, commandBar, killProcess
     case shortcuts, advanced, about, releaseNotes, support
     case desktop
+    case wallpaper
     case notch
     case quickSwitch
     case keySounds
@@ -210,7 +211,8 @@ extension AppFeature {
         // Accounts and options live in the panel section itself, so the hub
         // row has nowhere else to send you.
         case .claudeUsage: return FeatureSettingsDestination(.features)
-        case .nexpad, .nexwall, .nexfold: return FeatureSettingsDestination(.desktop)
+        case .nexpad, .nexfold: return FeatureSettingsDestination(.desktop)
+        case .nexwall: return FeatureSettingsDestination(.wallpaper)
         case .notch: return FeatureSettingsDestination(.notch)
         case .quickSwitch: return FeatureSettingsDestination(.quickSwitch)
         case .keySounds: return FeatureSettingsDestination(.keySounds)
@@ -313,7 +315,8 @@ enum FeatureVisibilitySupport {
         case .textSnippets: return [.textSnippets]
         case .screenshot: return [.screenshot, .screenRecorder, .screenOCR, .colorPicker]
         case .radialMenu: return [.radialMenu]
-        case .desktop: return [.nexpad, .nexwall, .nexfold]
+        case .desktop: return [.nexpad, .nexfold]
+        case .wallpaper: return [.nexwall]
         case .notch: return [.notch]
         case .pip: return [.pip]
         case .quickSwitch: return [.quickSwitch]

@@ -104,7 +104,7 @@ enum UISnapshot {
                     ("windowLayout", .windowLayout), ("shelf", .shelf), ("quickTools", .quickTools),
                     ("textSnippets", .textSnippets), ("screenshot", .screenshot), ("radialMenu", .radialMenu),
                     ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
-                    ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop),
+                    ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop), ("wallpaper", .wallpaper),
                     ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
                     ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation), ("pip", .pip),
                 ]
