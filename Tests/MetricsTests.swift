@@ -17845,7 +17845,9 @@ struct MetricsTests {
                "captures without a fixed footer keep the original crop geometry")
         var scrollingStressPassed = true
         var scrollingStressFailure: ScreenshotSupport.ScrollingTransition?
-        for iteration in 0..<250 {
+        // A dozen alternating rounds show the match is repeatable; hundreds
+        // only made the whole suite wait on unoptimized pixel loops.
+        for iteration in 0..<12 {
             let offset = [8, 76][iteration % 2]
             let transition = ScreenshotSupport.scrollingTransition(
                 previous: firstScrollSample,

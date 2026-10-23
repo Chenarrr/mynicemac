@@ -287,236 +287,263 @@ discard_test_preferences() {
 # then exit. Fast and deterministic; no XCTest needed.
 if (( TEST )); then
     echo "▸ Building & running unit tests against $(basename "$SDK")…"
-    rm -rf build
     mkdir -p build
     # The full app build below remains optimized and is the optimizer gate.
     # Unit assertions do not need optimization; avoiding it cuts most of the
     # test harness compile time without reducing the code the tests exercise.
-    swiftc -Onone -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
+    # The harness builds on its last run too: only what changed recompiles.
+    TEST_SOURCES=(
+        Sources/Nex/Services/Media/MediaSupport.swift
+        Sources/Nex/Core/QuitProtectionSupport.swift
+        Sources/Nex/Core/QuitProtectionStrings.swift
+        Sources/Nex/Core/Defaults.swift
+        Sources/Nex/Core/FeatureCatalog.swift
+        Sources/Nex/Core/FeaturePresets.swift
+        Sources/Nex/Core/FeatureHubStrings.swift
+        Sources/Nex/Core/ShortcutSettingsStrings.swift
+        Sources/Nex/Core/SettingsBackupSupport.swift
+        Sources/Nex/Core/BackupStrings.swift
+        Sources/Nex/Core/SnippetStrings.swift
+        Sources/Nex/Core/BrightnessStrings.swift
+        Sources/Nex/Core/MediaImageStrings.swift
+        Sources/Nex/Core/QuickToggleStrings.swift
+        Sources/Nex/Core/ScreenshotStrings.swift
+        Sources/Nex/Core/RecentCaptureStrings.swift
+        Sources/Nex/Core/RecorderStrings.swift
+        Sources/Nex/Core/RecorderShareStrings.swift
+        Sources/Nex/Core/CameraPreviewStrings.swift
+        Sources/Nex/Core/ScratchpadStrings.swift
+        Sources/Nex/Core/FinderRenameStrings.swift
+        Sources/Nex/Core/CommandBarStrings.swift
+        Sources/Nex/Core/FeedbackStrings.swift
+        Sources/Nex/Core/RadialMenuStrings.swift
+        Sources/Nex/Core/MenuBarAppearanceStrings.swift
+        Sources/Nex/Core/AppAppearance.swift
+        Sources/Nex/Core/AppearanceStrings.swift
+        Sources/Nex/Core/BatteryTimeStrings.swift
+        Sources/Nex/Core/KeepAwakeStrings.swift
+        Sources/Nex/Core/BluetoothSleepStrings.swift
+        Sources/Nex/Core/PermissionGuideStrings.swift
+        Sources/Nex/Core/FanControlStrings.swift
+        Sources/Nex/Services/FanControl/FanControlSupport.swift
+        Sources/Nex/Services/Snippets/TextSnippetSupport.swift
+        Sources/Nex/Services/RadialMenu/RadialMenuSupport.swift
+        Sources/Nex/Services/Agents/AgentHookSupport.swift
+        Sources/Nex/Services/QuickTools/ScratchpadSupport.swift
+        Sources/Nex/Services/QuickTools/ScratchpadStore.swift
+        Sources/Nex/Services/KillProcess/KillProcessSupport.swift
+        Sources/Nex/Services/Recorder/RecorderSupport.swift
+        Sources/Nex/Services/Recorder/RecordingSharingSupport.swift
+        Sources/Nex/Services/PrivateFileStore.swift
+        Sources/Nex/Services/Recorder/RecorderTakeStore.swift
+        Sources/Nex/Services/Recorder/RecorderPresetImageStore.swift
+        Sources/Nex/Services/Recorder/RecorderMotion.swift
+        Sources/Nex/Services/Recorder/RecorderPointerTrack.swift
+        Sources/Nex/Services/Recorder/RecorderTypingTrack.swift
+        Sources/Nex/Services/Recorder/RecorderTimeline.swift
+        Sources/Nex/Services/Recorder/RecorderTextOverlay.swift
+        Sources/Nex/Services/Recorder/RecorderImageOverlay.swift
+        Sources/Nex/Services/Recorder/RecorderBlurRegion.swift
+        Sources/Nex/Services/Recorder/RecorderEditDocument.swift
+        Sources/Nex/Core/AppInfo.swift
+        Sources/Nex/Core/GlobalShortcut.swift
+        Sources/Nex/Core/SymbolicHotKeys.swift
+        Sources/Nex/Services/SystemShortcutTakeoverSupport.swift
+        Sources/Nex/Core/Localization.swift
+        Sources/Nex/Core/Localizations/Strings+*.swift
+        Sources/Nex/Core/FeatureStrings.swift
+        Sources/Nex/Core/KillProcessStrings.swift
+        Sources/Nex/Core/WhatsAppDownloadStrings.swift
+        Sources/Nex/Core/WhatsAppOrganizerStrings.swift
+        Sources/Nex/Core/ReleaseNotes.swift
+        Sources/Nex/Core/URLCleaning.swift
+        Sources/Nex/Services/GeneralPasteboardAccess.swift
+        Sources/Nex/Services/Audio/MixerRoutingSupport.swift
+        Sources/Nex/Services/Audio/MusicLaunchSupport.swift
+        Sources/Nex/Services/Bluetooth/BluetoothSleepSupport.swift
+        Sources/Nex/UI/MenuPanel/MixerPercentNativeTextField.swift
+        Sources/Nex/Services/Audio/BoostLimiter.swift
+        Sources/Nex/Services/Audio/MixerRender.swift
+        Sources/Nex/Services/Audio/PreciseVolumeRollerSupport.swift
+        Sources/Nex/Services/DockPreview/DockPreviewSupport.swift
+        Sources/Nex/Services/Homebrew/HomebrewSupport.swift
+        Sources/Nex/Services/AppUpdates/AppUpdatesSupport.swift
+        Sources/Nex/Services/AppUpdates/AppUpdateFeedSupport.swift
+        Sources/Nex/Core/AppUpdateStrings.swift
+        Sources/Nex/Core/DiskImageInstallerStrings.swift
+        Sources/Nex/Services/DiskImageInstaller/DiskImageInstallerSupport.swift
+        Sources/Nex/Services/Clipboard/ClipboardHistorySupport.swift
+        Sources/Nex/Services/Clipboard/ClipboardAutoClearSupport.swift
+        Sources/Nex/Services/AutoQuit/AutoQuitSupport.swift
+        Sources/Nex/Services/Shelf/ShelfSupport.swift
+        Sources/Nex/Services/Finder/FinderRenameSupport.swift
+        Sources/Nex/Services/Update/UpdateInstallerSupport.swift
+        Sources/Nex/Services/Update/UpdateServiceSupport.swift
+        Sources/Nex/Services/InstalledApps.swift
+        Sources/Nex/Services/LaunchAtLoginSupport.swift
+        Sources/Nex/UI/Settings/SettingsSearchSupport.swift
+        Sources/Nex/UI/Settings/FeatureVisibilitySupport.swift
+        Sources/Nex/App/MenuBarSpacingSupport.swift
+        Sources/Nex/App/StatusItemAnchorSupport.swift
+        Sources/Nex/Services/DockClick/DockClickSupport.swift
+        Sources/Nex/Services/Finder/CutPasteProgressSupport.swift
+        Sources/Nex/Services/Finder/CutPastePrivilegeSupport.swift
+        Sources/Nex/Services/Finder/FinderPasteImageSupport.swift
+        Sources/Nex/Services/MiddleClick/MiddleClickSupport.swift
+        Sources/Nex/Services/MouseNavigation/MouseNavigationSupport.swift
+        Sources/Nex/Services/MouseButtons/MouseButtonShortcutSupport.swift
+        Sources/Nex/Services/MouseButtons/MouseSpacesGestureSupport.swift
+        Sources/Nex/Services/MouseClickDebounce/MouseClickDebounceSupport.swift
+        Sources/Nex/Services/MouseExceptions/MouseAppExceptionSupport.swift
+        Sources/Nex/Services/MouseExceptions/MouseAppExceptions.swift
+        Sources/Nex/Services/WindowServerSupport.swift
+        Sources/Nex/Core/MouseButtonStrings.swift
+        Sources/Nex/Core/MouseClickDebounceStrings.swift
+        Sources/Nex/Core/MouseExceptionStrings.swift
+        Sources/Nex/Core/ClipboardIgnoredAppsStrings.swift
+        Sources/Nex/Core/WindowPreviewExclusionStrings.swift
+        Sources/Nex/Core/DiskExclusionStrings.swift
+        Sources/Nex/Core/SwitcherAppRulesStrings.swift
+        Sources/Nex/Services/QuickTools/QuickToolsSupport.swift
+        Sources/Nex/Services/CommandBar/CommandBarSupport.swift
+        Sources/Nex/Services/CommandBar/CommandBarPreferences.swift
+        Sources/Nex/Services/CommandBar/CommandBarMath.swift
+        Sources/Nex/Services/CommandBar/CommandBarUnits.swift
+        Sources/Nex/Services/CommandBar/CommandBarEmoji.swift
+        Sources/Nex/Services/CommandBar/CommandBarLinks.swift
+        Sources/Nex/Services/CommandBar/CommandBarDates.swift
+        Sources/Nex/Services/CommandBar/CommandBarRowShortcuts.swift
+        Sources/Nex/Services/CommandBar/CommandBarSystemSettingsSupport.swift
+        Sources/Nex/Services/CommandBar/CommandBarFileSearchSupport.swift
+        Sources/Nex/Services/CommandBar/CommandBarQueryMemory.swift
+        Sources/Nex/Services/SpotlightNamesSupport.swift
+        Sources/Nex/Services/QuickTools/MicMuteSupport.swift
+        Sources/Nex/Services/QuickTools/QuickTogglesSupport.swift
+        Sources/Nex/Services/QuickTools/ScreenshotCapturePolicy.swift
+        Sources/Nex/Services/QuickTools/ScreenshotSupport.swift
+        Sources/Nex/Services/QuickTools/RecentCaptureStore.swift
+        Sources/Nex/Services/QuickTools/ScreenshotSharingSupport.swift
+        Sources/Nex/Services/QuickTools/WindowActivationPolicy.swift
+        Sources/Nex/Services/KeyboardDebounce/KeyboardDebounceSupport.swift
+        Sources/Nex/Services/SuperKey/SuperKeySupport.swift
+        Sources/Nex/Services/KeyRemap/KeyRemapSupport.swift
+        Sources/Nex/Services/KeyRemap/KeyRemapLayout.swift
+        Sources/Nex/Services/KeyRemap/KeyActionSupport.swift
+        Sources/Nex/Services/KeyRemap/KeydExport.swift
+        Sources/Nex/Core/KeyRemapStrings.swift
+        Sources/Nex/Core/KeyActionStrings.swift
+        Sources/Nex/Core/BrandIconStrings.swift
+        Sources/Nex/Core/PasswordsStrings.swift
+        Sources/Nex/Services/Passwords/PasswordsSupport.swift
+        Sources/Nex/Services/Passwords/PasswordsCrypto.swift
+        Sources/Nex/Services/Passwords/PasswordsModels.swift
+        Sources/Nex/Services/Passwords/PasswordsClient.swift
+        Tests/PasswordsTests.swift
+        Sources/Nex/Services/SuperKey/SuperKeyMappingGuard.swift
+        Sources/Nex/Core/SuperKeyStrings.swift
+        Sources/Nex/Services/SessionActivity.swift
+        Sources/Nex/Services/SessionActivitySupport.swift
+        Sources/Nex/Services/ScrollWheelSupport.swift
+        Sources/Nex/Services/SmoothScrollSupport.swift
+        Sources/Nex/Services/MouseAcceleration/MouseAccelerationSupport.swift
+        Sources/Nex/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift
+        Sources/Nex/Services/Switcher/SwitcherModels.swift
+        Sources/Nex/Services/Switcher/SwitcherSupport.swift
+        Sources/Nex/Services/Switcher/SpaceHopSupport.swift
+        Sources/Nex/Services/Switcher/WindowUseOrder.swift
+        Sources/Nex/Services/Switcher/QuickSwitchSupport.swift
+        Sources/Nex/Services/Notch/NotchSupport.swift
+        Sources/Nex/Services/KeySounds/KeySoundSynth.swift
+        Sources/Nex/Services/BatteryCare/BatteryCareSupport.swift
+        Sources/Nex/Services/Metrics/MetricFormat.swift
+        Sources/Nex/Services/Metrics/VMStatisticsDecoder.swift
+        Sources/Nex/Services/KeepAwakeAutomationSupport.swift
+        Sources/Nex/Services/SudoersSupport.swift
+        Sources/Nex/Services/Metrics/BatteryTimeSupport.swift
+        Sources/Nex/Services/BoundedProcessRunner.swift
+        Sources/Nex/Services/DetachedProcess.swift
+        Sources/Nex/Services/ShellSupport.swift
+        Sources/Nex/Services/Metrics/NetworkProcessSupport.swift
+        Sources/Nex/Services/Metrics/NetworkSampler.swift
+        Sources/Nex/Services/Metrics/SpeedTest.swift
+        Sources/Nex/Services/Metrics/PeripheralBatterySupport.swift
+        Sources/Nex/Services/Metrics/DiskSupport.swift
+        Sources/Nex/Services/Metrics/MonitorSamplingPolicy.swift
+        Sources/Nex/Services/Metrics/MaxCapacityProbe.swift
+        Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift
+        Sources/Nex/Services/Metrics/SustainedAlertGate.swift
+        Sources/Nex/Services/WindowLayout/WindowLayoutSupport.swift
+        Sources/Nex/Services/WindowLayout/WindowGestureSupport.swift
+        Sources/Nex/Core/WindowDirectionalStrings.swift
+        Sources/Nex/Services/CleaningMode/CleaningUnlockCounter.swift
+        Sources/Nex/Services/Display/ExtraBrightnessSupport.swift
+        Sources/Nex/Services/Display/BrightnessSupport.swift
+        Sources/Nex/Services/Cleaner/CleanerSupport.swift
+        Sources/Nex/Services/Cleaner/CleanerPolicy.swift
+        Sources/Nex/Services/Cleaner/CleanerSchedule.swift
+        Sources/Nex/Services/Uninstall/UninstallerSupport.swift
+        Sources/Nex/Services/ManagedDownloads/WhatsAppDownloadSupport.swift
+        Sources/Nex/Services/ClaudeUsage/ClaudeUsageModels.swift
+        Sources/Nex/Services/ClaudeUsage/ClaudeUsageClient.swift
+        Sources/Nex/Services/ClaudeUsage/ClaudeLocalUsage.swift
+        Sources/Nex/Services/Nexfold/NexfoldFoldGeometry.swift
+        Sources/Nex/Services/Nexfold/NexfoldHomography.swift
+        Sources/Nex/Services/Nexfold/NexfoldDampedSpring.swift
+        Sources/Nex/Services/Nexfold/NexfoldFoldCurve.swift
+        Sources/Nex/Services/Nexfold/NexfoldHingeAngleTracker.swift
+        Sources/Nex/Services/Nexfold/NexfoldFoldDecider.swift
+        Sources/Nex/Services/Nexfold/NexfoldSimulatedFoldSweep.swift
+        Sources/Nex/Services/Nexfold/NexfoldFoldAppearance.swift
+        Sources/Nex/Services/Display/DisplayModesSupport.swift
+        Sources/Nex/Services/Display/DisplayAdjustmentsSupport.swift
+        Sources/Nex/Services/Display/DisplayArrangementSupport.swift
+        Sources/Nex/Services/Cleaner/StorageToolsSupport.swift
+        Sources/Nex/Core/StorageToolsStrings.swift
+        Tests/MetricsTests.swift
+        Tests/RecentCaptureStoreTests.swift
+        Tests/RecorderPresetImageStoreTests.swift
+        Tests/SpeedTestTests.swift
+        Tests/ClaudeUsageTests.swift
+        Tests/DisplayModesTests.swift
+        Tests/DisplayAdjustmentsTests.swift
+        Tests/WindowLayoutCustomTests.swift
+    )
+    TEST_OBJECT_DIR="build/objects/tests"
+    (( CLEAN )) && rm -rf "$TEST_OBJECT_DIR"
+    mkdir -p "$TEST_OBJECT_DIR"
+    write_swift_output_file_map "$TEST_OBJECT_DIR/output-file-map.json" "$TEST_OBJECT_DIR" "${TEST_SOURCES[@]}"
+    swiftc -Onone -incremental -j "$(sysctl -n hw.logicalcpu)" \
+        -output-file-map "$TEST_OBJECT_DIR/output-file-map.json" \
+        -target "$TARGET" -sdk "$SDK" "${SDK_COMPAT_FLAGS[@]}" \
         "${VM_STATISTICS_COMPAT_FLAGS[@]}" \
-        Sources/Nex/Services/Media/MediaSupport.swift \
-        Sources/Nex/Core/QuitProtectionSupport.swift \
-        Sources/Nex/Core/QuitProtectionStrings.swift \
-        Sources/Nex/Core/Defaults.swift \
-        Sources/Nex/Core/FeatureCatalog.swift \
-        Sources/Nex/Core/FeaturePresets.swift \
-        Sources/Nex/Core/FeatureHubStrings.swift \
-        Sources/Nex/Core/ShortcutSettingsStrings.swift \
-        Sources/Nex/Core/SettingsBackupSupport.swift \
-        Sources/Nex/Core/BackupStrings.swift \
-        Sources/Nex/Core/SnippetStrings.swift \
-        Sources/Nex/Core/BrightnessStrings.swift \
-        Sources/Nex/Core/MediaImageStrings.swift \
-        Sources/Nex/Core/QuickToggleStrings.swift \
-        Sources/Nex/Core/ScreenshotStrings.swift \
-        Sources/Nex/Core/RecentCaptureStrings.swift \
-        Sources/Nex/Core/RecorderStrings.swift \
-        Sources/Nex/Core/RecorderShareStrings.swift \
-        Sources/Nex/Core/CameraPreviewStrings.swift \
-        Sources/Nex/Core/ScratchpadStrings.swift \
-        Sources/Nex/Core/FinderRenameStrings.swift \
-        Sources/Nex/Core/CommandBarStrings.swift \
-        Sources/Nex/Core/FeedbackStrings.swift \
-        Sources/Nex/Core/RadialMenuStrings.swift \
-        Sources/Nex/Core/MenuBarAppearanceStrings.swift \
-        Sources/Nex/Core/AppAppearance.swift \
-        Sources/Nex/Core/AppearanceStrings.swift \
-        Sources/Nex/Core/BatteryTimeStrings.swift \
-        Sources/Nex/Core/KeepAwakeStrings.swift \
-        Sources/Nex/Core/BluetoothSleepStrings.swift \
-        Sources/Nex/Core/PermissionGuideStrings.swift \
-        Sources/Nex/Core/FanControlStrings.swift \
-        Sources/Nex/Services/FanControl/FanControlSupport.swift \
-        Sources/Nex/Services/Snippets/TextSnippetSupport.swift \
-        Sources/Nex/Services/RadialMenu/RadialMenuSupport.swift \
-        Sources/Nex/Services/Agents/AgentHookSupport.swift \
-        Sources/Nex/Services/QuickTools/ScratchpadSupport.swift \
-        Sources/Nex/Services/QuickTools/ScratchpadStore.swift \
-        Sources/Nex/Services/KillProcess/KillProcessSupport.swift \
-        Sources/Nex/Services/Recorder/RecorderSupport.swift \
-        Sources/Nex/Services/Recorder/RecordingSharingSupport.swift \
-        Sources/Nex/Services/PrivateFileStore.swift \
-        Sources/Nex/Services/Recorder/RecorderTakeStore.swift \
-        Sources/Nex/Services/Recorder/RecorderPresetImageStore.swift \
-        Sources/Nex/Services/Recorder/RecorderMotion.swift \
-        Sources/Nex/Services/Recorder/RecorderPointerTrack.swift \
-        Sources/Nex/Services/Recorder/RecorderTypingTrack.swift \
-        Sources/Nex/Services/Recorder/RecorderTimeline.swift \
-        Sources/Nex/Services/Recorder/RecorderTextOverlay.swift \
-        Sources/Nex/Services/Recorder/RecorderImageOverlay.swift \
-        Sources/Nex/Services/Recorder/RecorderBlurRegion.swift \
-        Sources/Nex/Services/Recorder/RecorderEditDocument.swift \
-        Sources/Nex/Core/AppInfo.swift \
-        Sources/Nex/Core/GlobalShortcut.swift \
-        Sources/Nex/Core/SymbolicHotKeys.swift \
-        Sources/Nex/Services/SystemShortcutTakeoverSupport.swift \
-        Sources/Nex/Core/Localization.swift \
-        Sources/Nex/Core/Localizations/Strings+*.swift \
-        Sources/Nex/Core/FeatureStrings.swift \
-        Sources/Nex/Core/KillProcessStrings.swift \
-        Sources/Nex/Core/WhatsAppDownloadStrings.swift \
-        Sources/Nex/Core/WhatsAppOrganizerStrings.swift \
-        Sources/Nex/Core/ReleaseNotes.swift \
-        Sources/Nex/Core/URLCleaning.swift \
-        Sources/Nex/Services/GeneralPasteboardAccess.swift \
-        Sources/Nex/Services/Audio/MixerRoutingSupport.swift \
-        Sources/Nex/Services/Audio/MusicLaunchSupport.swift \
-        Sources/Nex/Services/Bluetooth/BluetoothSleepSupport.swift \
-        Sources/Nex/UI/MenuPanel/MixerPercentNativeTextField.swift \
-        Sources/Nex/Services/Audio/BoostLimiter.swift \
-        Sources/Nex/Services/Audio/MixerRender.swift \
-        Sources/Nex/Services/Audio/PreciseVolumeRollerSupport.swift \
-        Sources/Nex/Services/DockPreview/DockPreviewSupport.swift \
-        Sources/Nex/Services/Homebrew/HomebrewSupport.swift \
-        Sources/Nex/Services/AppUpdates/AppUpdatesSupport.swift \
-        Sources/Nex/Services/AppUpdates/AppUpdateFeedSupport.swift \
-        Sources/Nex/Core/AppUpdateStrings.swift \
-        Sources/Nex/Core/DiskImageInstallerStrings.swift \
-        Sources/Nex/Services/DiskImageInstaller/DiskImageInstallerSupport.swift \
-        Sources/Nex/Services/Clipboard/ClipboardHistorySupport.swift \
-        Sources/Nex/Services/Clipboard/ClipboardAutoClearSupport.swift \
-        Sources/Nex/Services/AutoQuit/AutoQuitSupport.swift \
-        Sources/Nex/Services/Shelf/ShelfSupport.swift \
-        Sources/Nex/Services/Finder/FinderRenameSupport.swift \
-        Sources/Nex/Services/Update/UpdateInstallerSupport.swift \
-        Sources/Nex/Services/Update/UpdateServiceSupport.swift \
-        Sources/Nex/Services/InstalledApps.swift \
-        Sources/Nex/Services/LaunchAtLoginSupport.swift \
-        Sources/Nex/UI/Settings/SettingsSearchSupport.swift \
-        Sources/Nex/UI/Settings/FeatureVisibilitySupport.swift \
-        Sources/Nex/App/MenuBarSpacingSupport.swift \
-        Sources/Nex/App/StatusItemAnchorSupport.swift \
-        Sources/Nex/Services/DockClick/DockClickSupport.swift \
-        Sources/Nex/Services/Finder/CutPasteProgressSupport.swift \
-        Sources/Nex/Services/Finder/CutPastePrivilegeSupport.swift \
-        Sources/Nex/Services/Finder/FinderPasteImageSupport.swift \
-        Sources/Nex/Services/MiddleClick/MiddleClickSupport.swift \
-        Sources/Nex/Services/MouseNavigation/MouseNavigationSupport.swift \
-        Sources/Nex/Services/MouseButtons/MouseButtonShortcutSupport.swift \
-        Sources/Nex/Services/MouseButtons/MouseSpacesGestureSupport.swift \
-        Sources/Nex/Services/MouseClickDebounce/MouseClickDebounceSupport.swift \
-        Sources/Nex/Services/MouseExceptions/MouseAppExceptionSupport.swift \
-        Sources/Nex/Services/MouseExceptions/MouseAppExceptions.swift \
-        Sources/Nex/Services/WindowServerSupport.swift \
-        Sources/Nex/Core/MouseButtonStrings.swift \
-        Sources/Nex/Core/MouseClickDebounceStrings.swift \
-        Sources/Nex/Core/MouseExceptionStrings.swift \
-        Sources/Nex/Core/ClipboardIgnoredAppsStrings.swift \
-        Sources/Nex/Core/WindowPreviewExclusionStrings.swift \
-        Sources/Nex/Core/DiskExclusionStrings.swift \
-        Sources/Nex/Core/SwitcherAppRulesStrings.swift \
-        Sources/Nex/Services/QuickTools/QuickToolsSupport.swift \
-        Sources/Nex/Services/CommandBar/CommandBarSupport.swift \
-        Sources/Nex/Services/CommandBar/CommandBarPreferences.swift \
-        Sources/Nex/Services/CommandBar/CommandBarMath.swift \
-        Sources/Nex/Services/CommandBar/CommandBarUnits.swift \
-        Sources/Nex/Services/CommandBar/CommandBarEmoji.swift \
-        Sources/Nex/Services/CommandBar/CommandBarLinks.swift \
-        Sources/Nex/Services/CommandBar/CommandBarDates.swift \
-        Sources/Nex/Services/CommandBar/CommandBarRowShortcuts.swift \
-        Sources/Nex/Services/CommandBar/CommandBarSystemSettingsSupport.swift \
-        Sources/Nex/Services/CommandBar/CommandBarFileSearchSupport.swift \
-        Sources/Nex/Services/CommandBar/CommandBarQueryMemory.swift \
-        Sources/Nex/Services/SpotlightNamesSupport.swift \
-        Sources/Nex/Services/QuickTools/MicMuteSupport.swift \
-        Sources/Nex/Services/QuickTools/QuickTogglesSupport.swift \
-        Sources/Nex/Services/QuickTools/ScreenshotCapturePolicy.swift \
-        Sources/Nex/Services/QuickTools/ScreenshotSupport.swift \
-        Sources/Nex/Services/QuickTools/RecentCaptureStore.swift \
-        Sources/Nex/Services/QuickTools/ScreenshotSharingSupport.swift \
-        Sources/Nex/Services/QuickTools/WindowActivationPolicy.swift \
-        Sources/Nex/Services/KeyboardDebounce/KeyboardDebounceSupport.swift \
-        Sources/Nex/Services/SuperKey/SuperKeySupport.swift \
-        Sources/Nex/Services/KeyRemap/KeyRemapSupport.swift \
-        Sources/Nex/Services/KeyRemap/KeyRemapLayout.swift \
-        Sources/Nex/Services/KeyRemap/KeyActionSupport.swift \
-        Sources/Nex/Services/KeyRemap/KeydExport.swift \
-        Sources/Nex/Core/KeyRemapStrings.swift \
-        Sources/Nex/Core/KeyActionStrings.swift \
-        Sources/Nex/Core/BrandIconStrings.swift \
-        Sources/Nex/Core/PasswordsStrings.swift \
-        Sources/Nex/Services/Passwords/PasswordsSupport.swift \
-        Sources/Nex/Services/Passwords/PasswordsCrypto.swift \
-        Sources/Nex/Services/Passwords/PasswordsModels.swift \
-        Sources/Nex/Services/Passwords/PasswordsClient.swift \
-        Tests/PasswordsTests.swift \
-        Sources/Nex/Services/SuperKey/SuperKeyMappingGuard.swift \
-        Sources/Nex/Core/SuperKeyStrings.swift \
-        Sources/Nex/Services/SessionActivity.swift \
-        Sources/Nex/Services/SessionActivitySupport.swift \
-        Sources/Nex/Services/ScrollWheelSupport.swift \
-        Sources/Nex/Services/SmoothScrollSupport.swift \
-        Sources/Nex/Services/MouseAcceleration/MouseAccelerationSupport.swift \
-        Sources/Nex/Services/FocusFollowsMouse/FocusFollowsMouseSupport.swift \
-        Sources/Nex/Services/Switcher/SwitcherModels.swift \
-        Sources/Nex/Services/Switcher/SwitcherSupport.swift \
-        Sources/Nex/Services/Switcher/SpaceHopSupport.swift \
-        Sources/Nex/Services/Switcher/WindowUseOrder.swift \
-        Sources/Nex/Services/Switcher/QuickSwitchSupport.swift \
-        Sources/Nex/Services/Notch/NotchSupport.swift \
-        Sources/Nex/Services/KeySounds/KeySoundSynth.swift \
-        Sources/Nex/Services/BatteryCare/BatteryCareSupport.swift \
-        Sources/Nex/Services/Metrics/MetricFormat.swift \
-        Sources/Nex/Services/Metrics/VMStatisticsDecoder.swift \
-        Sources/Nex/Services/KeepAwakeAutomationSupport.swift \
-        Sources/Nex/Services/SudoersSupport.swift \
-        Sources/Nex/Services/Metrics/BatteryTimeSupport.swift \
-        Sources/Nex/Services/BoundedProcessRunner.swift \
-        Sources/Nex/Services/DetachedProcess.swift \
-        Sources/Nex/Services/ShellSupport.swift \
-        Sources/Nex/Services/Metrics/NetworkProcessSupport.swift \
-        Sources/Nex/Services/Metrics/NetworkSampler.swift \
-        Sources/Nex/Services/Metrics/SpeedTest.swift \
-        Sources/Nex/Services/Metrics/PeripheralBatterySupport.swift \
-        Sources/Nex/Services/Metrics/DiskSupport.swift \
-        Sources/Nex/Services/Metrics/MonitorSamplingPolicy.swift \
-        Sources/Nex/Services/Metrics/MaxCapacityProbe.swift \
-        Sources/Nex/Services/Metrics/TemperatureSensorSelector.swift \
-        Sources/Nex/Services/Metrics/SustainedAlertGate.swift \
-        Sources/Nex/Services/WindowLayout/WindowLayoutSupport.swift \
-        Sources/Nex/Services/WindowLayout/WindowGestureSupport.swift \
-        Sources/Nex/Core/WindowDirectionalStrings.swift \
-        Sources/Nex/Services/CleaningMode/CleaningUnlockCounter.swift \
-        Sources/Nex/Services/Display/ExtraBrightnessSupport.swift \
-        Sources/Nex/Services/Display/BrightnessSupport.swift \
-        Sources/Nex/Services/Cleaner/CleanerSupport.swift \
-        Sources/Nex/Services/Cleaner/CleanerPolicy.swift \
-        Sources/Nex/Services/Cleaner/CleanerSchedule.swift \
-        Sources/Nex/Services/Uninstall/UninstallerSupport.swift \
-        Sources/Nex/Services/ManagedDownloads/WhatsAppDownloadSupport.swift \
-        Sources/Nex/Services/ClaudeUsage/ClaudeUsageModels.swift \
-        Sources/Nex/Services/ClaudeUsage/ClaudeUsageClient.swift \
-        Sources/Nex/Services/ClaudeUsage/ClaudeLocalUsage.swift \
-        Sources/Nex/Services/Nexfold/NexfoldFoldGeometry.swift \
-        Sources/Nex/Services/Nexfold/NexfoldHomography.swift \
-        Sources/Nex/Services/Nexfold/NexfoldDampedSpring.swift \
-        Sources/Nex/Services/Nexfold/NexfoldFoldCurve.swift \
-        Sources/Nex/Services/Nexfold/NexfoldHingeAngleTracker.swift \
-        Sources/Nex/Services/Nexfold/NexfoldFoldDecider.swift \
-        Sources/Nex/Services/Nexfold/NexfoldSimulatedFoldSweep.swift \
-        Sources/Nex/Services/Nexfold/NexfoldFoldAppearance.swift \
-        Sources/Nex/Services/Display/DisplayModesSupport.swift \
-        Sources/Nex/Services/Display/DisplayAdjustmentsSupport.swift \
-        Sources/Nex/Services/Display/DisplayArrangementSupport.swift \
-        Sources/Nex/Services/Cleaner/StorageToolsSupport.swift \
-        Sources/Nex/Core/StorageToolsStrings.swift \
-        Tests/MetricsTests.swift \
-        Tests/RecentCaptureStoreTests.swift \
-        Tests/RecorderPresetImageStoreTests.swift \
-        Tests/SpeedTestTests.swift \
-        Tests/ClaudeUsageTests.swift \
-        Tests/DisplayModesTests.swift \
-        Tests/DisplayAdjustmentsTests.swift \
-        Tests/WindowLayoutCustomTests.swift \
+        "${TEST_SOURCES[@]}" \
         -o build/metrics-tests
     # `set -e` would end the script on a failing run before the sweep below.
     test_status=0
     ./build/metrics-tests || test_status=$?
-    ./Tests/PreferenceCleanupTests.sh || test_status=1
-    # Nexwall's engine keeps the swift-testing suite it arrived with; the
+    # The two side suites run only when what they test changed since they
+    # last passed: the preference sweep lives in this script, the wallpaper
+    # engine in its own folder. --clean runs them regardless.
+    suite_fingerprint() { { for item in "$@"; do find "$item" -type f -not -name '.DS_Store' -not -path '*/.build/*' -print0; done | sort -z | xargs -0 shasum; } | shasum | cut -d' ' -f1; }
+    cleanup_hash="$(suite_fingerprint build.sh Tests/PreferenceCleanupTests.sh)"
+    if (( CLEAN )) || [[ "$(cat build/cleanup-tests.hash 2>/dev/null)" != "$cleanup_hash" ]]; then
+        ./Tests/PreferenceCleanupTests.sh && echo "$cleanup_hash" > build/cleanup-tests.hash || test_status=1
+    else
+        echo "PREFERENCE CLEANUP TESTS unchanged, skipped"
+    fi
+    # The wallpaper engine keeps the swift-testing suite it arrived with; the
     # harness above cannot run `#expect`, so it runs as its own package.
-    echo "▸ Nexwall engine tests…"
-    swift test --package-path Tests/NexwallCore 2>&1 | tail -1 || test_status=1
+    engine_hash="$(suite_fingerprint Sources/Nex/Services/Nexwall/Core Tests/NexwallCore)"
+    if (( CLEAN )) || [[ "$(cat build/engine-tests.hash 2>/dev/null)" != "$engine_hash" ]]; then
+        echo "▸ Wallpaper engine tests…"
+        if swift test --package-path Tests/NexwallCore 2>&1 | tail -1 | tee /dev/stderr | grep -q "passed"; then
+            echo "$engine_hash" > build/engine-tests.hash
+        else
+            test_status=1
+        fi
+    else
+        echo "▸ Wallpaper engine unchanged, its tests skipped"
+    fi
     discard_test_preferences || test_status=1
     exit $test_status
 fi
