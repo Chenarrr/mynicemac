@@ -5,36 +5,35 @@ struct GeneralPane: View {
 
 
     var body: some View {
-        Form {
-            Section {
-                Toggle("Play wallpapers", isOn: Binding(
-                    get: { model.isEnabled },
-                    set: { model.setEnabled($0) }
-                ))
+        VStack(alignment: .leading, spacing: 26) {
+            NexSettingsGroup("Rest") {
+                NexToggleRow(title: "Pause when covered", icon: "macwindow.on.rectangle",
+                             subtitle: "Nothing plays behind full windows", isOn: rule(\.pauseWhenCovered))
+                NexToggleRow(title: "Pause when the Mac is hot", icon: "thermometer.medium",
+                             isOn: rule(\.pauseWhenHot))
+                NexToggleRow(title: "Pause in Low Power Mode", icon: "leaf", isOn: rule(\.pauseInLowPowerMode))
+                NexToggleRow(title: "Pause on battery", icon: "battery.50percent", isOn: rule(\.pauseOnBattery))
             }
 
-            Section("Battery") {
-                Toggle("Pause when covered", isOn: rule(\.pauseWhenCovered))
-                Toggle("Pause when the machine is hot", isOn: rule(\.pauseWhenHot))
-                Toggle("Pause in Low Power Mode", isOn: rule(\.pauseInLowPowerMode))
-                Toggle("Pause on battery", isOn: rule(\.pauseOnBattery))
-            }
-
-            Section("Rotation") {
-                Picker("Change wallpaper", selection: Binding(
-                    get: { model.preferences.rotation.interval },
-                    set: { interval in
-                        var rotation = model.preferences.rotation
-                        rotation.interval = interval
-                        model.updateRotation(rotation)
+            NexSettingsGroup("Rotation") {
+                NexSettingsRow("Change wallpaper", icon: "arrow.triangle.2.circlepath") {
+                    Picker("", selection: Binding(
+                        get: { model.preferences.rotation.interval },
+                        set: { interval in
+                            var rotation = model.preferences.rotation
+                            rotation.interval = interval
+                            model.updateRotation(rotation)
+                        }
+                    )) {
+                        Text("Never").tag(0.0)
+                        Text("Every 15 minutes").tag(900.0)
+                        Text("Every hour").tag(3600.0)
+                        Text("Every day").tag(86_400.0)
                     }
-                )) {
-                    Text("Never").tag(0.0)
-                    Text("Every 15 minutes").tag(900.0)
-                    Text("Every hour").tag(3600.0)
-                    Text("Every day").tag(86_400.0)
+                    .labelsHidden()
+                    .frame(width: 180)
                 }
-                Toggle("Shuffle", isOn: Binding(
+                NexToggleRow(title: "Shuffle", icon: "shuffle", isOn: Binding(
                     get: { model.preferences.rotation.isShuffled },
                     set: { shuffled in
                         var rotation = model.preferences.rotation
@@ -48,27 +47,25 @@ struct GeneralPane: View {
                 .disabled(!model.preferences.rotation.isActive)
             }
 
-            Section("Storage") {
-                LabeledContent("Fitted copies", value: byteText)
-                Button("Show in Finder") {
-                    NSWorkspace.shared.selectFile(
-                        nil, inFileViewerRootedAtPath: PreferencesStore.supportDirectory.path)
+            NexSettingsGroup("Storage") {
+                NexSettingsRow("Fitted copies", icon: "internaldrive",
+                               subtitle: "Each wallpaper cut to every display's exact size, \(byteText) in all") {
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.selectFile(
+                            nil, inFileViewerRootedAtPath: PreferencesStore.supportDirectory.path)
+                    }
                 }
-            }
-
-            Section {
-                LabeledContent("Version", value: version)
-                LabeledContent("Displays", value: "\(model.targets.count)")
-                Button("Copy Diagnostics") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(Diagnostics.text(for: model.diagnostics()),
-                                                   forType: .string)
+                NexSettingsRow("Diagnostics", icon: "stethoscope",
+                               subtitle: "\(model.targets.count) display\(model.targets.count == 1 ? "" : "s") · "
+                                   + "version \(version). A redacted summary for a bug report") {
+                    Button("Copy") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(Diagnostics.text(for: model.diagnostics()),
+                                                       forType: .string)
+                    }
                 }
-                .help("Copies a redacted summary for a bug report — no file names, no paths.")
             }
         }
-        .formStyle(.grouped)
-        .background(NexwallStyle.bg)
     }
 
     private var version: String {

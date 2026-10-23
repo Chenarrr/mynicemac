@@ -19,89 +19,80 @@ struct LockScreenPane: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Label("Not supported by Apple. Nexwall swaps one downloaded Aerial and "
-                      + "keeps a backup.", systemImage: "exclamationmark.triangle.fill")
-                    .font(.nexSans(12))
-                    .foregroundStyle(NexwallStyle.muted)
+        VStack(alignment: .leading, spacing: 26) {
+            NexSettingsGroup {
+                NexSettingsRow("A video on the lock screen", icon: "lock.display",
+                               subtitle: "Not supported by Apple: Wallpaper swaps one downloaded Aerial for your "
+                                   + "video and keeps Apple's original to put back.") {
+                    EmptyView()
+                }
             }
 
             if !service.isAvailable {
-                Section("No Aerials found") {
-                    Text("In System Settings → Wallpaper, pick any Aerial once so macOS "
-                       + "downloads it.")
-                        .font(.nexSans(12))
-                        .foregroundStyle(NexwallStyle.muted)
-                    Button("Open Wallpaper Settings") {
-                        NSWorkspace.shared.open(
-                            URL(string: "x-apple.systempreferences:"
-                                + "com.apple.Wallpaper-Settings.extension")!)
+                NexSettingsGroup("No Aerials found") {
+                    NexSettingsRow("Download one first", icon: "icloud.and.arrow.down",
+                                   subtitle: "In System Settings › Wallpaper, pick any Aerial once so macOS "
+                                       + "downloads it.") {
+                        Button("Open") {
+                            NSWorkspace.shared.open(
+                                URL(string: "x-apple.systempreferences:"
+                                    + "com.apple.Wallpaper-Settings.extension")!)
+                        }
                     }
                 }
             } else {
-                Section("Aerial to replace") {
-                    Picker("Slot", selection: $slotID) {
-                        Text("Choose…").tag(String?.none)
-                        ForEach(service.entries) { entry in
-                            Text(entry.name).tag(Optional(entry.id))
-                        }
-                    }
-                    if let slot {
-                        LabeledContent("Minimum length") {
-                            Text("\(Int(slot.requiredDuration))s")
-                                .font(.nexMono(11))
-                        }
-                        if service.isReplaced(slot) {
-                            LabeledContent("Status") {
-                                Tag(text: "replaced", tint: NexwallStyle.success)
+                NexSettingsGroup("Aerial to replace") {
+                    NexSettingsRow("Aerial", icon: "sparkles.tv",
+                                   subtitle: slot.map { "At least \(Int($0.requiredDuration)) s long"
+                                       + (service.isReplaced($0) ? " · replaced" : "") }) {
+                        Picker("", selection: $slotID) {
+                            Text("Choose…").tag(String?.none)
+                            ForEach(service.entries) { entry in
+                                Text(entry.name).tag(Optional(entry.id))
                             }
                         }
+                        .labelsHidden()
+                        .frame(width: 200)
                     }
                 }
 
-                Section("Video") {
-                    Picker("Use", selection: $videoID) {
-                        Text("Choose…").tag(UUID?.none)
-                        ForEach(videos) { entry in
-                            Text(entry.displayName).tag(Optional(entry.id))
+                NexSettingsGroup("Video") {
+                    NexSettingsRow("Use", icon: "film",
+                                   subtitle: videos.isEmpty ? "Add a video to the library first." : nil) {
+                        Picker("", selection: $videoID) {
+                            Text("Choose…").tag(UUID?.none)
+                            ForEach(videos) { entry in
+                                Text(entry.displayName).tag(Optional(entry.id))
+                            }
                         }
+                        .labelsHidden()
+                        .frame(width: 200)
+                        .disabled(videos.isEmpty)
                     }
-                    .disabled(videos.isEmpty)
-
-                    if videos.isEmpty {
-                        Text("Add a video first.")
-                            .font(.nexSans(12))
-                            .foregroundStyle(NexwallStyle.muted)
-                    }
-
                     if isWorking {
-                        ProgressView(value: progress) {
-                            Text("Rendering 4K · \(Int(progress * 100))%")
-                                .font(.nexMono(10))
+                        NexSettingsRow("Rendering 4K", icon: "wand.and.stars",
+                                       subtitle: "\(Int(progress * 100))%") {
+                            ProgressView(value: progress).frame(width: 160)
                         }
                     }
-
-                    HStack {
-                        Button("Apply") { confirming = true }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(slot == nil || videoID == nil || isWorking)
-                        if let slot, service.isReplaced(slot) {
-                            Button("Restore Original") { restore(slot) }
-                                .disabled(isWorking)
+                    NexSettingsRow("Apply", icon: "checkmark.circle") {
+                        HStack {
+                            if let slot, service.isReplaced(slot) {
+                                Button("Restore Original") { restore(slot) }
+                                    .disabled(isWorking)
+                            }
+                            Button("Apply") { confirming = true }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(slot == nil || videoID == nil || isWorking)
                         }
                     }
                 }
 
                 if let error {
-                    Section {
-                        Text(error).font(.nexSans(12)).foregroundStyle(NexwallStyle.error)
-                    }
+                    Text(error).font(.nex(size: 12)).foregroundStyle(.red)
                 }
             }
         }
-        .formStyle(.grouped)
-        .background(NexwallStyle.bg)
         .confirmationDialog("Replace this Aerial's video?", isPresented: $confirming) {
             Button("Replace") { apply() }
             Button("Cancel", role: .cancel) {}
