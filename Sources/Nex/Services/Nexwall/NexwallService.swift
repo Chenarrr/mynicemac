@@ -1,35 +1,33 @@
 import AppKit
 import SwiftUI
 
-/// Nexwall: living wallpaper, as a feature of Nex rather than an app of its own.
+/// Wallpaper: living wallpapers, as a feature of Nex rather than an app of its own.
 ///
-/// Motionwall shipped as a standalone app with its own `@main`, its own menu bar
-/// item and its own updater. Inside Nex the app already owns all three, so this
-/// keeps only the part that is actually the feature: one `AppModel` (which starts
-/// playback the moment it exists, if the person left it enabled) and one window to
-/// manage it from.
+/// It began as a standalone app with its own `@main`, menu bar item and updater.
+/// Inside Nex the app already owns all three, so this keeps only the part that is
+/// actually the feature: one `AppModel` (which starts playback the moment it exists,
+/// if the person left it enabled), managed from Settings › Wallpaper.
 @MainActor
 final class NexwallService: ObservableObject {
     static let shared = NexwallService()
 
     /// Built on demand. Creating it starts playback, so it is deliberately not
-    /// made until the feature is switched on — a person who never turns Nexwall
-    /// on never pays for a video decoder.
+    /// made until the feature is switched on — a person who never turns
+    /// Wallpaper on never pays for a video decoder.
     @Published private(set) var model: AppModel?
-    @Published private(set) var isWindowOpen = false
     /// Why playback is being held back, when it is. Shown in the panel.
     @Published private(set) var blockedReason: String?
 
     /// The standalone app this feature came from. Both write the same
     /// library on disk, and two writers on one `library.json` corrupt it, so
-    /// Nexwall stands down while that app is running rather than racing it.
+    /// Wallpaper asks it to quit and takes over once it has.
     static let standaloneBundleID = "krd.nexdev.motionwall"
-    static var standaloneIsRunning: Bool {
-        !NSRunningApplication.runningApplications(withBundleIdentifier: standaloneBundleID).isEmpty
+    static var standaloneApps: [NSRunningApplication] {
+        NSRunningApplication.runningApplications(withBundleIdentifier: standaloneBundleID)
     }
 
-    private var window: NSWindow?
     private let hotkey = QuickToolHotkey(id: 62)
+    private var takeoverObserver: NSObjectProtocol?
 
     private init() {
         hotkey.onPress = { [weak self] in self?.togglePlayback() }
@@ -48,9 +46,14 @@ final class NexwallService: ObservableObject {
         // wallpaper windows on the person's desktop while it does.
         guard !UISnapshot.isRunning else { return }
         guard AppFeature.nexwall.isAvailable else { return suspend() }
-        if Self.standaloneIsRunning {
-            blockedReason = "Motionwall is open. Quit it to let Nexwall use the library — they share it, and two writers would corrupt it."
+        let standalone = Self.standaloneApps
+        if !standalone.isEmpty {
+            // One app: the standalone one is asked to quit, and Wallpaper
+            // starts the moment it has, on the same library.
+            blockedReason = "Taking over from the standalone wallpaper app…"
             suspend()
+            watchTakeover()
+            standalone.forEach { $0.terminate() }
             return
         }
         blockedReason = nil
@@ -61,53 +64,38 @@ final class NexwallService: ObservableObject {
                         shortcut: GlobalShortcut.saved(for: DefaultsKey.nexwallShortcut, fallback: .nexwallDefault))
     }
 
-    /// Stops playback and puts the window away, leaving the library untouched.
+    private func watchTakeover() {
+        guard takeoverObserver == nil else { return }
+        takeoverObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard app?.bundleIdentifier == Self.standaloneBundleID else { return }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if let observer = self.takeoverObserver {
+                    NSWorkspace.shared.notificationCenter.removeObserver(observer)
+                }
+                self.takeoverObserver = nil
+                self.syncWithPreferences()
+            }
+        }
+    }
+
+    /// Stops playback, leaving the library and the person's own play or
+    /// pause choice untouched: installed again, it carries on as it was.
     func suspend() {
         hotkey.unregister()
-        model?.setEnabled(false)
-        hide()
+        model?.controller.stop()
         model = nil
     }
 
-    // MARK: The window
+    // MARK: Settings
 
-    func toggle() { isWindowOpen ? hide() : show() }
-
+    /// Wallpaper lives in Settings, with everything else Nex does.
     func show() {
         syncWithPreferences()
-        guard let model else { return }
-        let window = ensureWindow(model: model)
-        NSApp.activate(ignoringOtherApps: true)
-        // A frame saved while a second display was attached can sit entirely
-        // off-screen once that display is gone: the window exists and nothing is
-        // visible. Recentre rather than trust the restored frame.
-        if !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(window.frame) }) {
-            window.center()
-        }
-        window.makeKeyAndOrderFront(nil)
-        isWindowOpen = true
-    }
-
-    func hide() {
-        window?.orderOut(nil)
-        isWindowOpen = false
-    }
-
-    private func ensureWindow(model: AppModel) -> NSWindow {
-        if let window { return window }
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0,
-                                                  width: NexwallStyle.windowWidth,
-                                                  height: NexwallStyle.windowHeight),
-                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                              backing: .buffered,
-                              defer: false)
-        window.title = "Nexwall"
-        window.isReleasedWhenClosed = false
-        window.center()
-        window.contentViewController = NSHostingController(
-            rootView: MainWindow().environment(model)
-        )
-        self.window = window
-        return window
+        SettingsRouter.shared.page = .wallpaper
+        appDelegate()?.openSettingsWindow()
     }
 }
