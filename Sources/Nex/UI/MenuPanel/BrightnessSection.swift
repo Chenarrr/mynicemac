@@ -8,6 +8,7 @@ struct BrightnessSection: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var service = BrightnessService.shared
     @ObservedObject private var resolutions = DisplayResolutionService.shared
+    @ObservedObject private var sharp = DisplaySharpModeService.shared
     @ObservedObject private var adjustments = DisplayAdjustmentsService.shared
     @ObservedObject private var permissions = Permissions.shared
     @AppStorage(DefaultsKey.brightnessOSDEnabled) private var brightnessOSDEnabled = false
@@ -122,9 +123,12 @@ struct BrightnessSection: View {
     /// ponytail: English only, like the rest of what this fork adds.
     @ViewBuilder
     private func resolutionRow(_ display: BrightnessDisplay) -> some View {
-        let list = resolutions.resolutions[display.id] ?? []
+        // A sharpened monitor offers its stand-in's sizes, all HiDPI.
+        let sharpened = sharp.isSharp(display.id)
+        let list = sharpened ? sharp.offers[display.id] ?? [] : resolutions.resolutions[display.id] ?? []
         if list.count > 1 {
-            let index = DisplayModesSupport.index(of: resolutions.current[display.id], in: list)
+            let current = sharpened ? sharp.sizes[display.id] : resolutions.current[display.id]
+            let index = DisplayModesSupport.index(of: current, in: list)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.down.left.and.arrow.up.right")
@@ -142,7 +146,11 @@ struct BrightnessSection: View {
                     set: { newValue in
                         let target = Int(newValue.rounded())
                         guard list.indices.contains(target), target != index else { return }
-                        resolutions.apply(list[target], to: display.id)
+                        if sharpened {
+                            sharp.setSize(list[target], for: display.id)
+                        } else {
+                            resolutions.apply(list[target], to: display.id)
+                        }
                     }
                 ), in: 0...Double(list.count - 1), step: 1)
                 .controlSize(.small)

@@ -194,6 +194,16 @@ final class DisplayResolutionService: ObservableObject {
 
     // MARK: Reading CoreGraphics
 
+    /// The panel's own pixel size: the mode IOKit flags native, else the
+    /// largest one it offers.
+    static func nativePixelSize(of id: CGDirectDisplayID) -> (width: Int, height: Int)? {
+        let all = modes(for: id).map(\.resolution)
+        guard let native = all.first(where: \.isNative) ?? all.max(by: { $0.pixelWidth < $1.pixelWidth }) else {
+            return nil
+        }
+        return (native.pixelWidth, native.pixelHeight)
+    }
+
     private static func onlineDisplays() -> [CGDirectDisplayID] {
         var count: UInt32 = 0
         guard CGGetOnlineDisplayList(0, nil, &count) == .success, count > 0 else { return [] }

@@ -1025,6 +1025,7 @@ final class BrightnessService: ObservableObject {
         guard CGGetDisplaysWithPoint(event.location, 1, &displayID, &matched) == .success,
               matched > 0
         else { return Unmanaged.passUnretained(event) }
+        displayID = DisplaySharpModeSupport.monitor(behind: displayID)
 
         stateLock.lock()
         let route = routes[displayID]
@@ -1183,7 +1184,7 @@ final class BrightnessService: ObservableObject {
                            as? NSNumber)?.uint32Value else {
                 return Unmanaged.passUnretained(event)
             }
-            displayID = id
+            displayID = DisplaySharpModeSupport.monitor(behind: id)
         } else if wantsBrightnessOSD,
                   let systemTarget = displays.first(where: {
                       $0.isBuiltIn && $0.isActive && $0.method == .system
@@ -1396,9 +1397,13 @@ final class BrightnessService: ObservableObject {
             // decides from covers every online display, exactly like the live
             // reading it replaces.
             if (info?["kCGDisplayIsVirtualDevice"] as? Bool ?? false) { virtualIDs.insert(id) }
+            // A sharpened monitor's HiDPI stand-in has no brightness of its
+            // own; the monitor mirroring it keeps its slider and DDC route.
+            if DisplaySharpModeSupport.isTwin(id) { continue }
             // A mirroring display follows its source; the source's slider is
             // the real control.
-            guard CGDisplayMirrorsDisplay(id) == 0 else { continue }
+            let source = CGDisplayMirrorsDisplay(id)
+            guard source == 0 || DisplaySharpModeSupport.isTwin(source) else { continue }
             // Virtual and AirPlay displays are listed like any other. They
             // were skipped once because neither answers the system brightness
             // pipeline nor DDC — but the DDC pass below hands anything it

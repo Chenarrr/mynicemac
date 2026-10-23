@@ -232,6 +232,35 @@ enum DisplayHiDPIOverride {
         }
     }
 
+    /// The modes a sharp-mode stand-in is made with to run at one point
+    /// size in HiDPI. WindowServer only treats a virtual display's HiDPI mode
+    /// as usable at its largest pixel size, and only lists that mode when the
+    /// point size is listed too; so the stand-in is made at exactly the size
+    /// wanted, and made again for another.
+    static func standInModes(points: (width: Int, height: Int)) -> [(width: Int, height: Int)] {
+        [(points.width * 2, points.height * 2), points]
+    }
+
+    /// The physical size a stand-in reports: a Retina panel's density. A
+    /// virtual display claiming the monitor's own, lower density never comes
+    /// up as HiDPI.
+    static func standInMillimeters(pixelWidth: Int, pixelHeight: Int) -> CGSize {
+        CGSize(width: Double(pixelWidth) / 220 * 25.4, height: Double(pixelHeight) / 220 * 25.4)
+    }
+
+    /// The sizes a sharpened monitor offers, with the one it is at kept even
+    /// when it is not one of the usual steps.
+    static func standInSizes(nativeWidth: Int, nativeHeight: Int,
+                             keeping current: (width: Int, height: Int)?) -> [(width: Int, height: Int)] {
+        var sizes = suggestedSizes(nativeWidth: nativeWidth, nativeHeight: nativeHeight)
+        if let current, current.width * 2 <= maxPixels, current.height * 2 <= maxPixels,
+           !sizes.contains(where: { $0 == current }) {
+            sizes.append(current)
+            sizes.sort { $0.width < $1.width }
+        }
+        return sizes
+    }
+
     /// The override file itself, as a plist. `DisplayProductName` is what
     /// System Settings shows, so it is kept as the display's own name.
     static func plist(name: String, vendorID: UInt32, productID: UInt32,

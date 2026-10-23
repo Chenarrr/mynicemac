@@ -8,18 +8,30 @@ import SwiftUI
 struct DisplayArrangementView: View {
     @ObservedObject private var service = DisplayArrangementService.shared
 
+    /// Each monitor once: a sharpened monitor's HiDPI stand-in is the
+    /// monitor itself here.
+    private var displays: [DisplayArrangement] {
+        service.displays.filter { !DisplaySharpModeSupport.isTwin($0.id) }
+    }
+
     private var rotatable: [DisplayArrangement] {
-        service.displays.filter { service.canRotate($0.id) }
+        displays.filter { service.canRotate($0.id) }
     }
 
     private var isMirroring: Bool {
-        service.displays.contains { $0.mirrorsDisplay != nil }
+        displays.contains { $0.mirrorsDisplay.map { !DisplaySharpModeSupport.isTwin($0) } ?? false }
+    }
+
+    /// The display that carries a monitor's picture: its stand-in while
+    /// sharpened, else the monitor.
+    private func shown(_ display: DisplayArrangement) -> CGDirectDisplayID {
+        display.mirrorsDisplay.flatMap { DisplaySharpModeSupport.isTwin($0) ? $0 : nil } ?? display.id
     }
 
     var body: some View {
-        if service.displays.count > 1 || !rotatable.isEmpty {
+        if displays.count > 1 || !rotatable.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                if service.displays.count > 1 {
+                if displays.count > 1 {
                     Toggle("Mirror displays", isOn: Binding(
                         get: { isMirroring },
                         set: { on in _ = on ? service.mirrorAll() : service.extendAll() }
@@ -29,10 +41,13 @@ struct DisplayArrangementView: View {
                     .font(.nex(size: 11))
 
                     Picker("Main display", selection: Binding(
-                        get: { service.displays.first(where: \.isMain)?.id ?? 0 },
-                        set: { service.makeMain($0) }
+                        get: { displays.first { shown($0) == CGMainDisplayID() }?.id ?? 0 },
+                        set: { id in
+                            guard let display = displays.first(where: { $0.id == id }) else { return }
+                            service.makeMain(shown(display))
+                        }
                     )) {
-                        ForEach(service.displays) { display in
+                        ForEach(displays) { display in
                             Text(display.name).tag(display.id)
                         }
                     }
@@ -42,7 +57,7 @@ struct DisplayArrangementView: View {
                 }
 
                 ForEach(rotatable) { display in
-                    Picker(service.displays.count > 1 ? "\(display.name) rotation" : "Rotation",
+                    Picker(displays.count > 1 ? "\(display.name) rotation" : "Rotation",
                            selection: Binding(
                                get: { display.rotation },
                                set: { service.rotate(display.id, to: $0) }

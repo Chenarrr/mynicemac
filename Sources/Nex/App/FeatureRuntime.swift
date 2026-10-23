@@ -259,7 +259,10 @@ final class FeatureRuntime: ObservableObject {
         .brightness: {
             BrightnessService.shared.syncWithPreferences()
             // The virtual display list is main-actor state; this map is not.
-            Task { @MainActor in VirtualDisplayService.shared.syncWithPreferences() }
+            Task { @MainActor in
+                VirtualDisplayService.shared.syncWithPreferences()
+                DisplaySharpModeService.shared.syncWithPreferences()
+            }
         },
         .extraBrightness: { ExtraBrightnessService.shared.syncWithPreferences() },
         .bluetoothSleep: { BluetoothSleepService.shared.syncWithPreferences() },

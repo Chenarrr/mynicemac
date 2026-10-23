@@ -137,6 +137,16 @@ enum DisplayModesTests {
         expect(DisplayInfoSupport.diagonalInches(millimeters: .zero) == nil, "no size reported, no diagonal")
         expect(DisplayInfoSupport.pixelsPerInch(pixelWidth: 3440, millimeterWidth: 797) == 110, "density in pixels per inch")
 
+        // A sharp-mode stand-in is made at exactly one HiDPI size.
+        let standIn = DisplayHiDPIOverride.standInModes(points: (2048, 858))
+        expect(standIn.count == 2 && standIn[0] == (4096, 1716) && standIn[1] == (2048, 858),
+               "a stand-in lists its HiDPI pixels and the point size, got \(standIn)")
+        let millimeters = DisplayHiDPIOverride.standInMillimeters(pixelWidth: 4096, pixelHeight: 1716)
+        expect(abs(4096 / (millimeters.width / 25.4) - 220) < 1, "a stand-in reports a Retina density")
+        let offered = DisplayHiDPIOverride.standInSizes(nativeWidth: 3440, nativeHeight: 1440, keeping: (2048, 858))
+        expect(offered.contains { $0 == (2048, 858) }, "the size a monitor is at stays on offer, got \(offered)")
+        expect(offered.first.map { $0 == (1720, 720) } == true && offered.last.map { $0 == (3440, 1440) } == true,
+               "sizes run from half native to native, got \(offered)")
         let text = DisplayHiDPIOverride.plist(name: "Monitor", vendorID: 0x610,
                                               productID: 0xa050, sizes: [(1920, 1080)])
         expect(text.contains("<key>scale-resolutions</key>"), "the plist carries the resolution list")
