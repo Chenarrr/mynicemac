@@ -147,6 +147,35 @@ enum DisplayModesTests {
         expect(offered.contains { $0 == (2048, 858) }, "the size a monitor is at stays on offer, got \(offered)")
         expect(offered.first.map { $0 == (1720, 720) } == true && offered.last.map { $0 == (3440, 1440) } == true,
                "sizes run from half native to native, got \(offered)")
+        // The Displays menu puts what gets used first.
+        let suite = "nex.tests.displayMenu.\(UUID().uuidString)"
+        if let defaults = UserDefaults(suiteName: suite) {
+            struct Chip: Identifiable { let id: String }
+            DisplayMenuUsage.pressed("night", defaults)
+            DisplayMenuUsage.pressed("night", defaults)
+            DisplayMenuUsage.pressed("dark", defaults)
+            let order = DisplayMenuUsage.ordered([Chip(id: "sharp"), Chip(id: "dark"), Chip(id: "invert"), Chip(id: "night")],
+                                                 by: DisplayMenuUsage.counts(defaults)).map(\.id)
+            expect(order == ["night", "dark", "sharp", "invert"], "most pressed first, ties as given, got \(order)")
+            let offered = [mode(1280, 720, hiDPI: true), mode(1720, 720, hiDPI: true), mode(2048, 858, hiDPI: true),
+                           mode(2560, 1080), mode(3440, 1440), mode(1920, 1080), mode(1600, 670)]
+            for size in offered { DisplayMenuUsage.picked(size, for: "m", defaults) }
+            DisplayMenuUsage.toggleStar(mode(1280, 720, hiDPI: true), for: "m", defaults)
+            let quick = DisplayMenuUsage.quickSizes(for: "m", from: offered, current: mode(2048, 858, hiDPI: true), defaults)
+            expect(quick.count == DisplayMenuUsage.quickLimit, "the quick row is capped, got \(quick.count)")
+            expect(quick.contains { $0.width == 1280 }, "a starred size stays though it was picked long ago")
+            expect(quick.contains { $0.width == 2048 }, "the size in use is always there")
+            expect(!quick.contains { $0.width == 1720 }, "only the latest picks are kept")
+            let areas = quick.map { $0.width * $0.height }
+            expect(areas == areas.sorted(by: >), "the quick row runs largest first, got \(quick.map(\.label))")
+            expect(DisplayMenuUsage.quickSizes(for: "m", from: [mode(800, 600)], current: nil, defaults).isEmpty,
+                   "a size the display no longer offers is left out")
+            let fresh = DisplayMenuUsage.quickSizes(for: "new", from: offered, current: mode(2048, 858, hiDPI: true), defaults)
+            expect(fresh.count == 3 && fresh.contains { $0.width == 2048 },
+                   "with nothing picked yet, the sizes either side of the one in use, got \(fresh.map(\.label))")
+            UserDefaults().removePersistentDomain(forName: suite)
+        }
+
         let text = DisplayHiDPIOverride.plist(name: "Monitor", vendorID: 0x610,
                                               productID: 0xa050, sizes: [(1920, 1080)])
         expect(text.contains("<key>scale-resolutions</key>"), "the plist carries the resolution list")

@@ -317,3 +317,93 @@ enum DisplayInfoSupport {
         return String(format: "%.2f:1", locale: .current, ratio)
     }
 }
+
+/// What gets used in the Displays menu, so it can come first: how often
+/// each switch is pressed, and per monitor the sizes picked lately and the
+/// starred ones. Small and bounded, kept in defaults.
+enum DisplayMenuUsage {
+    static let recentLimit = 4
+    static let quickLimit = 5
+
+    static func counts(_ defaults: UserDefaults = .standard) -> [String: Int] {
+        defaults.dictionary(forKey: DefaultsKey.displayMenuUsage) as? [String: Int] ?? [:]
+    }
+
+    static func pressed(_ id: String, _ defaults: UserDefaults = .standard) {
+        var counts = counts(defaults)
+        counts[id, default: 0] += 1
+        defaults.set(counts, forKey: DefaultsKey.displayMenuUsage)
+    }
+
+    /// Most pressed first; ties keep the order they were given in.
+    static func ordered<T: Identifiable>(_ items: [T], by counts: [String: Int]) -> [T] where T.ID == String {
+        items.enumerated().sorted { a, b in
+            let left = counts[a.element.id] ?? 0, right = counts[b.element.id] ?? 0
+            return left != right ? left > right : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// A size by its shape, the same at any refresh rate.
+    static func key(_ size: DisplayResolution) -> String { "\(size.width)x\(size.height)" }
+
+    static func isStarred(_ size: DisplayResolution, for display: String,
+                          _ defaults: UserDefaults = .standard) -> Bool {
+        list(DefaultsKey.displayStarredSizes, display, defaults).contains(key(size))
+    }
+
+    static func toggleStar(_ size: DisplayResolution, for display: String, _ defaults: UserDefaults = .standard) {
+        var starred = list(DefaultsKey.displayStarredSizes, display, defaults)
+        if let index = starred.firstIndex(of: key(size)) {
+            starred.remove(at: index)
+        } else {
+            starred.append(key(size))
+        }
+        store(starred, DefaultsKey.displayStarredSizes, display, defaults)
+    }
+
+    static func picked(_ size: DisplayResolution, for display: String, _ defaults: UserDefaults = .standard) {
+        var recent = list(DefaultsKey.displayRecentSizes, display, defaults).filter { $0 != key(size) }
+        recent.insert(key(size), at: 0)
+        store(Array(recent.prefix(recentLimit)), DefaultsKey.displayRecentSizes, display, defaults)
+    }
+
+    /// The starred sizes, the recent ones and the one in use, each once and
+    /// only if the display still offers it, largest first so they keep
+    /// their places as the recent ones change.
+    static func quickSizes(for display: String, from sizes: [DisplayResolution], current: DisplayResolution?,
+                           _ defaults: UserDefaults = .standard) -> [DisplayResolution] {
+        let inUse = current.flatMap { current in sizes.first { key($0) == key(current) } }
+        let wanted = list(DefaultsKey.displayStarredSizes, display, defaults) + list(DefaultsKey.displayRecentSizes, display, defaults)
+        var seen = Set(inUse.map { [key($0)] } ?? [])
+        let picks = wanted.compactMap { wanted -> DisplayResolution? in
+            guard seen.insert(wanted).inserted else { return nil }
+            return sizes.first { key($0) == wanted }
+        }
+        let room = quickLimit - (inUse == nil ? 0 : 1)
+        var quick = Array(picks.prefix(room)) + (inUse.map { [$0] } ?? [])
+        // Nothing picked yet: the sizes either side of the one in use, so
+        // one step bigger or smaller is a click from the first open.
+        if quick.count < 3, let inUse {
+            // Same shape first: an ultrawide's neighbors are ultrawide.
+            let shape = Double(inUse.width) / Double(max(inUse.height, 1))
+            let alike = sizes.filter { abs(Double($0.width) / Double(max($0.height, 1)) - shape) < shape * 0.05 }
+            let ordered = (alike.count > 1 ? alike : sizes).sorted { $0.width * $0.height < $1.width * $1.height }
+            if let index = ordered.firstIndex(where: { key($0) == key(inUse) }) {
+                for neighbor in [index - 1, index + 1] where ordered.indices.contains(neighbor) {
+                    if !quick.contains(where: { key($0) == key(ordered[neighbor]) }) { quick.append(ordered[neighbor]) }
+                }
+            }
+        }
+        return quick.sorted { $0.width * $0.height > $1.width * $1.height }
+    }
+
+    private static func list(_ name: String, _ display: String, _ defaults: UserDefaults) -> [String] {
+        (defaults.dictionary(forKey: name) as? [String: [String]])?[display] ?? []
+    }
+
+    private static func store(_ values: [String], _ name: String, _ display: String, _ defaults: UserDefaults) {
+        var all = defaults.dictionary(forKey: name) as? [String: [String]] ?? [:]
+        all[display] = values.isEmpty ? nil : values
+        defaults.set(all, forKey: name)
+    }
+}
