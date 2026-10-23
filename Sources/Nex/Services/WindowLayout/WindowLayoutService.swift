@@ -4,6 +4,7 @@ import ApplicationServices
 import Carbon.HIToolbox
 import Combine
 import CoreGraphics
+import OSLog
 import QuartzCore
 
 enum WindowLayoutError: Equatable {
@@ -26,6 +27,8 @@ enum WindowLayoutResult: Equatable {
 /// same window has visibly followed the pointer to the top of a screen.
 final class WindowLayoutService: ObservableObject {
     static let shared = WindowLayoutService()
+    /// `log stream --predicate 'subsystem == "com.nex.app" && category == "windowLayout"'`
+    private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "nex", category: "windowLayout")
 
     @Published private(set) var lastResult: WindowLayoutResult?
     /// Bumped on every published result, so a late settle failure can tell
@@ -1172,7 +1175,10 @@ final class WindowLayoutService: ObservableObject {
                 return service.observeEdgeSnapEvent(type: type, event: event)
             },
             userInfo: Unmanaged.passUnretained(self).toOpaque()
-        ) else { return }
+        ) else {
+            Self.log.error("drag tap could not be created")
+            return
+        }
 
         edgeSnapTap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -1270,6 +1276,7 @@ final class WindowLayoutService: ObservableObject {
             }),
             !WindowEdgeSnapSupport.startsAtResizeHandle(location, frame: candidate.frame)
             else {
+                Self.log.debug("press ignored: no window under the pointer, or a resize handle")
                 edgeSnapSequenceSuppressed = true
                 return
             }
@@ -1438,9 +1445,11 @@ final class WindowLayoutService: ObservableObject {
                 edgeSnapDrag = drag
                 return
             case .moving:
+                Self.log.debug("window move confirmed")
                 drag.isMoving = true
                 drag.mismatchCount = 0
             case .resizing:
+                Self.log.debug("drag is a resize")
                 cancelEdgeSnapTracking()
                 return
             case .unrelated:
