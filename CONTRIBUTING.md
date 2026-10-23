@@ -10,7 +10,8 @@ third-party dependencies, no telemetry and no account.
 | Needs | macOS 14+ to run; Xcode 26 or its Command Line Tools (the macOS 26 SDK) to build |
 | Build a dev copy | `./build.sh --dev` → `build/stage/Nex (Developer).app` |
 | Run every test | `./build.sh --test` |
-| Install over your own copy | `./build.sh --install` |
+| Install over your own copy | `./build.sh --install` (builds on the last run: seconds, not minutes) |
+| Start from nothing | add `--clean`; releases (`--universal`) always do |
 | See every screen | `Tools/snapshot-gallery.sh build/gallery all`, then open `build/gallery/index.html` |
 
 The developer copy uses its own preferences domain (`com.nex.app.dev`), so

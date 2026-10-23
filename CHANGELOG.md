@@ -4,6 +4,18 @@
 
 ### New in this round
 
+- **Layouts from the notch**: drag any window and five layouts drop out of the notch; let go on a tile to
+  place the window there, full-size and tiled windows included. Hovering the notch with a button held no longer
+  opens it.
+- **Wallpaper**: living wallpapers are one page of Settings now, library, lock screen and playback together, in
+  the same look as the rest of Nex. The separate window is gone, and a standalone wallpaper app still running is
+  asked to quit so one app plays the same library. Players no longer keep the display awake, start without
+  buffering, and draw at full pixel density, in HDR where the display has it.
+- **Faster builds and start**: `./build.sh --install` builds on the last run, from ten minutes down to about
+  ten seconds; tests rebuild only what changed and skip suites whose code did not. Nex starts in about 250 ms,
+  with the notch first and everything off screen a beat later.
+- **Depth**: the new default window style for Settings and the panel. The desktop frosted under graphite that
+  deepens toward the bottom, soft light from the top, cards lit along their top edge.
 - **Yours to shape**: the first run offers Compact, Essentials or Everything, or any feature one by one. Pip is a
   feature of its own. Right-click the notch, Pip, the rail or a panel tab to remove it, or use Uninstall at the top of
   its Settings page. New features arrive uninstalled and marked New, so an update never changes your setup.

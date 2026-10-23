@@ -44,7 +44,8 @@
 | And | |
 |---|---|
 | 📋 **Clipboard** | history · OCR · pins · paste plain |
-| 🪟 **Windows** | layouts · snapping · Dock previews · switcher |
+| 🪟 **Windows** | drag any window for layouts from the notch · snapping · Dock previews · switcher |
+| 🖼 **Wallpaper** | living video and stills per display · lock screen video · rotation |
 | ⌨️ **Input** | key remap · super key · smooth scroll · typing sounds |
 | 🛠 **Tools** | screenshots · recorder · cleaner · uninstaller · Homebrew · passwords · Command Bar |
 | 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
@@ -94,7 +95,8 @@ Every shortcut can be changed in Settings.
 ```sh
 ./build.sh --dev       # build and run a developer copy beside your own
 ./build.sh --test      # run the tests
-./build.sh --install   # build and replace /Applications/Nex.app
+./build.sh --install   # build and replace /Applications/Nex.app (seconds after the first time)
+./build.sh --clean     # add to any of these to start from nothing
 ```
 
 ```
