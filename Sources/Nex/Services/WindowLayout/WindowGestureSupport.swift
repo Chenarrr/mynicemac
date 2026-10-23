@@ -657,3 +657,118 @@ enum WindowEdgeSnapSupport {
         return dx * dx + dy * dy
     }
 }
+
+/// One tile of a drop layout: where it sits in a screen drawn one unit wide
+/// and one unit tall, top-left origin, and the placement it stands for.
+struct WindowDropTile: Equatable {
+    let unit: CGRect
+    let action: WindowLayoutAction
+}
+
+struct WindowDropLayout: Equatable {
+    let title: String
+    let tiles: [WindowDropTile]
+}
+
+/// The layouts that drop out of the notch while a window is dragged to the
+/// top of the screen. Pure geometry, so the drawn tiles and the tiles a drop
+/// lands on are always the same rectangles.
+enum WindowDropPickerSupport {
+    static let layouts: [WindowDropLayout] = [
+        WindowDropLayout(title: "Mosaic", tiles: [
+            WindowDropTile(unit: CGRect(x: 0, y: 0, width: 1.0 / 3, height: 0.5), action: .topLeftSixth),
+            WindowDropTile(unit: CGRect(x: 1.0 / 3, y: 0, width: 1.0 / 3, height: 0.5), action: .topCenterSixth),
+            WindowDropTile(unit: CGRect(x: 2.0 / 3, y: 0, width: 1.0 / 3, height: 0.5), action: .topRightSixth),
+            WindowDropTile(unit: CGRect(x: 0, y: 0.5, width: 0.5, height: 0.5), action: .bottomLeft),
+            WindowDropTile(unit: CGRect(x: 0.5, y: 0.5, width: 0.5, height: 0.5), action: .bottomRight),
+        ]),
+        WindowDropLayout(title: "Quarters", tiles: [
+            WindowDropTile(unit: CGRect(x: 0, y: 0, width: 0.5, height: 0.5), action: .topLeft),
+            WindowDropTile(unit: CGRect(x: 0.5, y: 0, width: 0.5, height: 0.5), action: .topRight),
+            WindowDropTile(unit: CGRect(x: 0, y: 0.5, width: 0.5, height: 0.5), action: .bottomLeft),
+            WindowDropTile(unit: CGRect(x: 0.5, y: 0.5, width: 0.5, height: 0.5), action: .bottomRight),
+        ]),
+        WindowDropLayout(title: "Halves", tiles: [
+            WindowDropTile(unit: CGRect(x: 0, y: 0, width: 0.5, height: 1), action: .leftHalf),
+            WindowDropTile(unit: CGRect(x: 0.5, y: 0, width: 0.5, height: 1), action: .rightHalf),
+        ]),
+        WindowDropLayout(title: "Main + side", tiles: [
+            WindowDropTile(unit: CGRect(x: 0, y: 0, width: 2.0 / 3, height: 1), action: .leftTwoThirds),
+            WindowDropTile(unit: CGRect(x: 2.0 / 3, y: 0, width: 1.0 / 3, height: 0.5), action: .topRightSixth),
+            WindowDropTile(unit: CGRect(x: 2.0 / 3, y: 0.5, width: 1.0 / 3, height: 0.5), action: .bottomRightSixth),
+        ]),
+        WindowDropLayout(title: "Fill", tiles: [
+            WindowDropTile(unit: CGRect(x: 0, y: 0, width: 1, height: 1), action: .maximize),
+        ]),
+    ]
+
+    static let card = CGSize(width: 118, height: 72)
+    static let cardSpacing: CGFloat = 14
+    static let sidePadding: CGFloat = 22
+    static let labelBand: CGFloat = 26
+    static let bottomPadding: CGFloat = 12
+    static let tileGap: CGFloat = 4
+
+    /// The black band the picker keeps above its cards: the menu bar's
+    /// height, so the cards start just under the camera housing.
+    static func topInset(screenFrame: CGRect, visibleFrame: CGRect) -> CGFloat {
+        max(24, screenFrame.maxY - visibleFrame.maxY) + 10
+    }
+
+    static func panelSize(topInset: CGFloat) -> CGSize {
+        let count = CGFloat(layouts.count)
+        return CGSize(width: sidePadding * 2 + card.width * count + cardSpacing * (count - 1),
+                      height: topInset + card.height + labelBand + bottomPadding)
+    }
+
+    /// Centred on the screen and flush with its top, where the notch is.
+    static func panelFrame(screenFrame: CGRect, visibleFrame: CGRect) -> CGRect {
+        let size = panelSize(topInset: topInset(screenFrame: screenFrame, visibleFrame: visibleFrame))
+        return CGRect(x: (screenFrame.midX - size.width / 2).rounded(),
+                      y: screenFrame.maxY - size.height,
+                      width: size.width, height: size.height)
+    }
+
+    /// A card's screen, in the picker's own top-left coordinates.
+    static func cardRect(_ index: Int, topInset: CGFloat) -> CGRect {
+        CGRect(x: sidePadding + CGFloat(index) * (card.width + cardSpacing),
+               y: topInset, width: card.width, height: card.height)
+    }
+
+    static func tileRect(layout: Int, tile: Int, topInset: CGFloat) -> CGRect {
+        let card = cardRect(layout, topInset: topInset)
+        let unit = layouts[layout].tiles[tile].unit
+        return CGRect(x: card.minX + unit.minX * card.width,
+                      y: card.minY + unit.minY * card.height,
+                      width: unit.width * card.width,
+                      height: unit.height * card.height)
+            .insetBy(dx: tileGap / 2, dy: tileGap / 2)
+    }
+
+    /// The tile under a point in the picker's top-left coordinates. Gaps
+    /// between tiles belong to the nearest one, so a card has no dead lines.
+    static func tile(at point: CGPoint, topInset: CGFloat) -> (layout: Int, tile: Int)? {
+        for layout in layouts.indices {
+            let card = cardRect(layout, topInset: topInset).insetBy(dx: -tileGap, dy: -tileGap)
+            guard card.contains(point) else { continue }
+            let tiles = layouts[layout].tiles.indices
+            return tiles.min { lhs, rhs in
+                distance(point, tileRect(layout: layout, tile: lhs, topInset: topInset))
+                    < distance(point, tileRect(layout: layout, tile: rhs, topInset: topInset))
+            }.map { (layout, $0) }
+        }
+        return nil
+    }
+
+    /// The pointer is on the picker, give or take a few points: there a
+    /// drop is the picker's, anywhere else it is an ordinary drop.
+    static func isOver(_ point: CGPoint, panelFrame: CGRect) -> Bool {
+        panelFrame.insetBy(dx: -8, dy: -8).contains(point)
+    }
+
+    private static func distance(_ point: CGPoint, _ rect: CGRect) -> CGFloat {
+        let dx = max(rect.minX - point.x, 0, point.x - rect.maxX)
+        let dy = max(rect.minY - point.y, 0, point.y - rect.maxY)
+        return dx * dx + dy * dy
+    }
+}

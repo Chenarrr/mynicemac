@@ -15080,10 +15080,48 @@ struct MetricsTests {
                                                  accessibilityIsGranted: true,
                                                  screenRecordingIsGranted: true) == 60,
                "a granted live feature keeps only the slow revocation watch")
+        // The layouts that drop out of the notch: every tile is the placement
+        // it draws, a drop lands on the tile drawn under the pointer, and
+        // only the top of the screen opens it.
+        let unitScreen = CGRect(x: 0, y: 0, width: 1200, height: 600)
+        expect(WindowDropPickerSupport.layouts.allSatisfy { layout in
+                   layout.tiles.allSatisfy { tile in
+                       let placed = WindowLayoutGeometry.rect(for: tile.action, current: unitScreen,
+                                                              visibleFrame: unitScreen)
+                       let drawn = CGRect(x: tile.unit.minX * 1200, y: (1 - tile.unit.maxY) * 600,
+                                          width: tile.unit.width * 1200, height: tile.unit.height * 600)
+                       return abs(placed.minX - drawn.minX) < 1 && abs(placed.minY - drawn.minY) < 1
+                           && abs(placed.width - drawn.width) < 1 && abs(placed.height - drawn.height) < 1
+                   }
+               },
+               "every picker tile is drawn where its placement puts the window")
+        let pickerInset: CGFloat = 44
+        let pickerHits = WindowDropPickerSupport.layouts.indices.allSatisfy { layout in
+            WindowDropPickerSupport.layouts[layout].tiles.indices.allSatisfy { tile in
+                let rect = WindowDropPickerSupport.tileRect(layout: layout, tile: tile, topInset: pickerInset)
+                let hit = WindowDropPickerSupport.tile(at: CGPoint(x: rect.midX, y: rect.midY), topInset: pickerInset)
+                return hit?.layout == layout && hit?.tile == tile
+            }
+        }
+        let firstCard = WindowDropPickerSupport.cardRect(0, topInset: pickerInset)
+        expect(pickerHits
+                && WindowDropPickerSupport.tile(at: CGPoint(x: firstCard.midX, y: firstCard.midY),
+                                                topInset: pickerInset) != nil
+                && WindowDropPickerSupport.tile(at: CGPoint(x: firstCard.midX, y: 4), topInset: pickerInset) == nil,
+               "a drop lands on the tile drawn under it, gaps included, and never on the black band")
+        let pickerScreen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let pickerVisible = CGRect(x: 0, y: 0, width: 1512, height: 945)
+        let pickerFrame = WindowDropPickerSupport.panelFrame(screenFrame: pickerScreen, visibleFrame: pickerVisible)
+        expect(abs(pickerFrame.midX - pickerScreen.midX) <= 1 && pickerFrame.maxY == pickerScreen.maxY
+                && WindowDropPickerSupport.isOver(CGPoint(x: 756, y: 980), panelFrame: pickerFrame)
+                && !WindowDropPickerSupport.isOver(CGPoint(x: 756, y: 600), panelFrame: pickerFrame)
+                && !WindowDropPickerSupport.isOver(CGPoint(x: 20, y: 980), panelFrame: pickerFrame),
+               "the picker drops from the top centre; a drop elsewhere, corners included, is an ordinary one")
         let windowLayoutPollingKeys = [
             DefaultsKey.windowLayoutShortcutsEnabled,
             DefaultsKey.windowGestureEnabled,
             DefaultsKey.windowEdgeSnapEnabled,
+            DefaultsKey.windowDropPicker,
         ]
         expect(!AppFeature.windowLayout.monitorsPermissionChanges(boolFor: { _ in false })
                && !AppFeature.windowLayout.monitorsPermissionChanges {
