@@ -149,10 +149,23 @@ final class FeatureRuntime: ObservableObject {
 
     /// Launch path: replaces the old unconditional sync block. Only available
     /// features get their binding run, so nothing else even instantiates.
+    /// What shows on screen comes up at once; everything else follows one
+    /// feature per run-loop turn after the first frame, so the menu bar and
+    /// the notch never wait on video decoders, sensors and event taps.
     func syncAtLaunch() {
-        for feature in AppFeature.allCases where feature.isAvailable {
+        let installed = AppFeature.allCases.filter(\.isAvailable)
+        let onScreen: Set<AppFeature> = [.notch, .pip, .edgeRail]
+        for feature in installed where onScreen.contains(feature) {
             Self.bindings[feature]?()
         }
+        var later = installed.filter { !onScreen.contains($0) }[...]
+        func next() {
+            guard let feature = later.popFirst() else { return }
+            // Removed in the moment since launch: never brought to life.
+            if feature.isAvailable { Self.bindings[feature]?() }
+            DispatchQueue.main.async(execute: next)
+        }
+        DispatchQueue.main.async(execute: next)
     }
 
     /// Re-syncs a set of features (used by the permission sinks); skips
