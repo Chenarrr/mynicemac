@@ -17,6 +17,7 @@ struct DisplaySettings: View {
     @ObservedObject private var sharp = DisplaySharpModeService.shared
     @ObservedObject private var streams = DisplayStreamService.shared
     @AppStorage(DefaultsKey.displayBrightnessLinked) private var linked = false
+    @AppStorage(DefaultsKey.displayMenuBar) private var menuBar = true
 
     @State private var selected: CGDirectDisplayID?
     @State private var hiDPINotice: String?
@@ -95,12 +96,8 @@ struct DisplaySettings: View {
                         .background(Capsule().fill(SettingsShellStyle.track))
                 }
             }
-            if sharp.isSharp(display.id) {
-                sharpSizeRow(display.id)
-            } else {
-                resolutionRow(source)
-                refreshRow(source)
-            }
+            resolutionRow(display.id)
+            if !sharp.isSharp(display.id) { refreshRow(display.id) }
             if sharp.canSharpen(display.id) || sharp.isSharp(display.id) {
                 NexToggleRow(title: "Sharp text", icon: "textformat.size",
                              subtitle: "HiDPI on this monitor right now, with no restart. Sizes then run from its native resolution halved to the full one.",
@@ -167,47 +164,12 @@ struct DisplaySettings: View {
 
     @ViewBuilder
     private func resolutionRow(_ id: CGDirectDisplayID) -> some View {
-        let list = resolutions.resolutions[id] ?? []
-        if list.count > 1 {
+        let sharpened = sharp.isSharp(id)
+        if (sharpened ? sharp.offers[id] ?? [] : resolutions.resolutions[id] ?? []).count > 1 {
             NexSettingsRow("Resolution", icon: "arrow.up.left.and.arrow.down.right",
-                           subtitle: resolutions.current[id].map { $0.isHiDPI ? "HiDPI" : "Not HiDPI: text is softer" }) {
-                Picker("", selection: Binding(
-                    get: { resolutions.current[id]?.id ?? "" },
-                    set: { choice in
-                        guard let resolution = list.first(where: { $0.id == choice }) else { return }
-                        resolutions.apply(resolution, to: id)
-                    }
-                )) {
-                    ForEach(list) { resolution in
-                        Text(resolution.isHiDPI ? resolution.label : "\(resolution.label) (not HiDPI)")
-                            .tag(resolution.id)
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-        }
-    }
-
-    /// A sharpened monitor's sizes, every one of them HiDPI.
-    @ViewBuilder
-    private func sharpSizeRow(_ id: CGDirectDisplayID) -> some View {
-        let list = sharp.offers[id] ?? []
-        if list.count > 1 {
-            NexSettingsRow("Resolution", icon: "arrow.up.left.and.arrow.down.right", subtitle: "HiDPI") {
-                Picker("", selection: Binding(
-                    get: { sharp.sizes[id]?.id ?? "" },
-                    set: { choice in
-                        guard let size = list.first(where: { $0.id == choice }) else { return }
-                        sharp.setSize(size, for: id)
-                    }
-                )) {
-                    ForEach(list) { size in
-                        Text(size.label).tag(size.id)
-                    }
-                }
-                .labelsHidden()
-                .fixedSize()
+                           subtitle: sharpened ? "HiDPI"
+                               : resolutions.current[id].map { $0.isHiDPI ? "HiDPI" : "Not HiDPI: text is softer" }) {
+                DisplayResolutionMenu(displayID: id)
             }
         }
     }
@@ -385,6 +347,9 @@ struct DisplaySettings: View {
 
     private var allDisplays: some View {
         NexSettingsGroup("All displays") {
+            NexToggleRow(title: "Show in the menu bar", icon: "menubar.arrow.up.rectangle",
+                         subtitle: "Brightness, resolution and sharp text for every display, one click away.",
+                         isOn: Binding(get: { menuBar }, set: { menuBar = $0; DisplaysStatusItem.shared.sync() }))
             if brightness.displays.filter({ $0.method != nil }).count > 1 {
                 NexToggleRow(title: "Move brightness together", icon: "sun.max",
                              subtitle: "One slider or key press sets every display.", isOn: $linked)

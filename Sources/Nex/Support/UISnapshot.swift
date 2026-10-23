@@ -94,6 +94,8 @@ enum UISnapshot {
                 }
                 render(AccentTinted { EdgeRailSettings() }, size: NSSize(width: 760, height: 1100), dark: dark,
                        to: folder.appendingPathComponent("settings-edgerail-\(name).png"))
+                render(DisplaysMenuView().frame(width: 380).nexDesign().background(Color(nsColor: .windowBackgroundColor)), size: nil, dark: dark,
+                       to: folder.appendingPathComponent("displays-menu-\(name).png"))
                 let pages: [(String, SettingsPage)] = [
                     ("general", .general), ("features", .features), ("energy", .energy), ("monitor", .monitor),
                     ("displays", .displays), ("mouse", .mouse), ("switcher", .switcher), ("keyDebounce", .keyDebounce),

@@ -319,6 +319,7 @@ enum DefaultsKey {
     static let displaySharpMode = "displaySharpMode" // monitors shown through a HiDPI stand-in
     static let displayBrightnessLinked = "displayBrightnessLinked" // one brightness for every display
     static let displayKeepMain = "displayKeepMain" // the monitor that stays main after reconnects
+    static let displayMenuBar = "displayMenuBar" // the Displays menu bar item
     static let displayMenuUsage = "displayMenuUsage" // how often each Displays menu switch is pressed
     static let displayRecentSizes = "displayRecentSizes" // sizes picked lately, per monitor
     static let displayStarredSizes = "displayStarredSizes" // sizes starred for the quick row, per monitor
@@ -1661,6 +1662,7 @@ enum Defaults {
         DefaultsKey.batteryCareLED: "system",
         DefaultsKey.batteryCareStopWhenSleeping: false,
         DefaultsKey.batteryCareMenuBar: false,
+        DefaultsKey.displayMenuBar: true,
         DefaultsKey.quickLauncherHiddenItems: "",
         DefaultsKey.panelUtilityQuickLauncher: true,
         DefaultsKey.panelUtilityColorPicker: true,
