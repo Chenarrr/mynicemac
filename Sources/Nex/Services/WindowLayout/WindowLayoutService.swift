@@ -67,6 +67,7 @@ final class WindowLayoutService: ObservableObject {
     private var edgeSnapSequenceGeneration = 0
     private var edgeSnapPreviewPanel: NSPanel?
     private var edgeSnapPreviewGeneration = 0
+    private lazy var dropPicker = WindowDropPicker()
     private var assistiveModeSuspensions: [CGWindowID: EnhancedUserInterfaceSuspension] = [:]
     private var settleTimers: [CGWindowID: Timer] = [:]
     private var gestureAssistiveMode: EnhancedUserInterfaceSuspension?
@@ -112,10 +113,9 @@ final class WindowLayoutService: ObservableObject {
         wantsGesture ? startGestureTap() : stopGestureTap()
 
         let wantsEdgeSnap = available
-            && UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
-            && !enabledEdgeSnapZones.isEmpty
-            && !WindowEdgeSnapSupport.isSystemTilingEnabled
+            && (edgeSnapRuns || dropPickerOn)
             && trusted
+        Self.log.notice("drag tap \(wantsEdgeSnap ? "on" : "off", privacy: .public): available=\(available) picker=\(self.dropPickerOn) snap=\(self.edgeSnapRuns) trusted=\(trusted)")
         wantsEdgeSnap ? startEdgeSnapTap() : stopEdgeSnapTap()
     }
 
@@ -1189,6 +1189,7 @@ final class WindowLayoutService: ObservableObject {
         edgeSnapResolveAttempts = 0
         edgeSnapDrag = nil
         hideEdgeSnapPreview(immediately: true)
+        dropPicker.close()
         if let edgeSnapRunLoopSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), edgeSnapRunLoopSource, .commonModes)
         }
@@ -1217,7 +1218,7 @@ final class WindowLayoutService: ObservableObject {
         else { return Unmanaged.passUnretained(event) }
 
         if type == .leftMouseDown {
-            edgeSnapSequenceSuppressed = WindowEdgeSnapSupport.isSystemTilingEnabled
+            edgeSnapSequenceSuppressed = WindowEdgeSnapSupport.isSystemTilingEnabled && !dropPickerOn
         } else if edgeSnapSequenceSuppressed {
             if type == .leftMouseUp { edgeSnapSequenceSuppressed = false }
             return Unmanaged.passUnretained(event)
@@ -1255,12 +1256,11 @@ final class WindowLayoutService: ObservableObject {
             cancelEdgeSnapTracking()
             edgeSnapSequenceSuppressed = false
             guard AppFeature.windowLayout.isAvailable,
-                  UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled),
-                  !enabledEdgeSnapZones.isEmpty,
-                  !WindowEdgeSnapSupport.isSystemTilingEnabled,
+                  edgeSnapRuns || dropPickerOn,
                   AXIsProcessTrusted(),
                   !edgeSnapConflictsWithWindowGesture(flags: flags)
             else {
+                Self.log.debug("press ignored: feature, permission or gesture gate")
                 edgeSnapSequenceSuppressed = true
                 return
             }
@@ -1314,7 +1314,15 @@ final class WindowLayoutService: ObservableObject {
             edgeSnapResolveAttempts = 0
             edgeSnapDrag = nil
             hideEdgeSnapPreview(immediately: false)
+            dropPicker.close()
             let generation = edgeSnapSequenceGeneration
+            if let completed, completed.isMoving, let pick = completed.pick {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, generation == self.edgeSnapSequenceGeneration else { return }
+                    self.place(completed, action: pick.action, visibleFrame: pick.visibleFrame)
+                }
+                return
+            }
             guard let completed else {
                 guard let pressOrigin, let pressCandidate,
                       WindowGestureSupport.exceedsDragSlop(from: pressOrigin, to: location)
@@ -1390,17 +1398,25 @@ final class WindowLayoutService: ObservableObject {
                                   app: app,
                                   onScreenWindowIDs: onScreenWindowIDs,
                                   capability: .frame) else { return nil }
+        let snaps = edgeSnapRuns
+        let picks = dropPickerOn
         return WindowEdgeSnapDrag(window: target.window,
                                   key: target.key,
                                   initialFrame: pressCandidate.frame,
                                   pointerStart: pointerStart,
                                   protectsSystemTopEdge: WindowEdgeSnapSupport.isSystemTopWindowOverviewDragEnabled,
                                   quartzScreenFrames: edgeSnapQuartzScreenFrames(),
-                                  enabledZones: enabledEdgeSnapZones,
+                                  // The picker sits where the top zone is, so
+                                  // the top stays guarded for it too.
+                                  enabledZones: (snaps ? enabledEdgeSnapZones : [])
+                                      .union(picks ? [.top] : []),
+                                  snaps: snaps,
+                                  picks: picks,
                                   lastSampleAt: 0,
                                   mismatchCount: 0,
                                   isMoving: false,
-                                  target: nil)
+                                  target: nil,
+                                  pick: nil)
     }
 
     private func updateEdgeSnapDrag(at location: CGPoint, forceSample: Bool) {
@@ -1438,7 +1454,26 @@ final class WindowLayoutService: ObservableObject {
             }
         }
 
-        let target = edgeSnapTarget(atQuartzPoint: location)
+        if drag.picks,
+           dropPicker.follow(CGPoint(x: location.x, y: menuBarScreenTopY - location.y)) {
+            let pick = dropPicker.pick
+            if pick != drag.pick {
+                drag.pick = pick
+                if let pick {
+                    showEdgeSnapPreview(frame: pick.frame)
+                } else {
+                    hideEdgeSnapPreview(immediately: false)
+                }
+            }
+            drag.target = nil
+            edgeSnapDrag = drag
+            return
+        }
+        if drag.pick != nil {
+            drag.pick = nil
+            hideEdgeSnapPreview(immediately: false)
+        }
+        let target = drag.snaps ? edgeSnapTarget(atQuartzPoint: location) : nil
         if target != drag.target {
             drag.target = target
             if let target {
@@ -1473,10 +1508,19 @@ final class WindowLayoutService: ObservableObject {
 
     private func applyEdgeSnap(_ drag: WindowEdgeSnapDrag,
                                target: WindowEdgeSnapTarget) {
-        guard AppFeature.windowLayout.isAvailable,
-              UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled),
+        guard UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled),
               enabledEdgeSnapZones.contains(target.zone),
-              !WindowEdgeSnapSupport.isSystemTilingEnabled,
+              !WindowEdgeSnapSupport.isSystemTilingEnabled
+        else { return }
+        place(drag, action: target.action, visibleFrame: target.visibleFrame)
+    }
+
+    /// Puts the dragged window where an edge or the picker says, through the
+    /// same settling path as every placement.
+    private func place(_ drag: WindowEdgeSnapDrag,
+                       action: WindowLayoutAction,
+                       visibleFrame: CGRect) {
+        guard AppFeature.windowLayout.isAvailable,
               AXIsProcessTrusted(),
               canSetFrame(on: drag.window),
               AXWindowResolver.windowID(for: drag.window) == drag.key.windowID,
@@ -1492,9 +1536,9 @@ final class WindowLayoutService: ObservableObject {
         pruneWindowState(keeping: drag.key)
         let history = WindowLayoutFrame(origin: drag.initialFrame.origin,
                                         size: drag.initialFrame.size)
-        _ = applyPlacement(target.action,
+        _ = applyPlacement(action,
                            to: layoutTarget,
-                           visibleFrame: target.visibleFrame,
+                           visibleFrame: visibleFrame,
                            historyFrame: history,
                            cyclesRepeatedAction: false)
     }
@@ -1507,6 +1551,19 @@ final class WindowLayoutService: ObservableObject {
         edgeSnapResolveAttempts = 0
         edgeSnapDrag = nil
         hideEdgeSnapPreview(immediately: false)
+        dropPicker.close()
+    }
+
+    /// Edge snapping on its own terms: switched on, with a zone left, and
+    /// not fighting the system's tiling for the same edges.
+    private var edgeSnapRuns: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
+            && !enabledEdgeSnapZones.isEmpty
+            && !WindowEdgeSnapSupport.isSystemTilingEnabled
+    }
+
+    private var dropPickerOn: Bool {
+        UserDefaults.standard.bool(forKey: DefaultsKey.windowDropPicker)
     }
 
     private var enabledEdgeSnapZones: Set<WindowEdgeSnapZone> {
@@ -2501,10 +2558,15 @@ private struct WindowEdgeSnapDrag {
     let protectsSystemTopEdge: Bool
     let quartzScreenFrames: [CGRect]
     let enabledZones: Set<WindowEdgeSnapZone>
+    /// Whether this drag may snap to an edge, and whether it may open the
+    /// layout picker; fixed when it starts.
+    let snaps: Bool
+    let picks: Bool
     var lastSampleAt: TimeInterval
     var mismatchCount: Int
     var isMoving: Bool
     var target: WindowEdgeSnapTarget?
+    var pick: WindowDropPick?
 }
 
 /// A press the tap is holding while it is still undecided. It keeps the
