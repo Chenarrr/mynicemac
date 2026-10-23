@@ -34,6 +34,20 @@ enum DisplayAdjustmentsTests {
         let punchy = DisplayAdjustmentsSupport.formula(DisplayAdjustments(contrast: 1.5))
         expect(punchy.min.0 >= 0 && punchy.max.0 <= 1, "high contrast must stay within 0...1")
 
+        // Dimming scales the curve down but never to black.
+        let dimmed = DisplayAdjustmentsSupport.formula(DisplayAdjustments(dim: 0.5))
+        expect(abs(dimmed.max.0 - 0.5) < 0.001, "half dimming halves the top, got \(dimmed.max.0)")
+        let black = DisplayAdjustmentsSupport.formula(DisplayAdjustments(dim: 0))
+        expect(black.max.0 >= DisplayAdjustmentsSupport.minimumDim, "dimming stops short of black")
+        // Inverting swaps the ends.
+        let inverted = DisplayAdjustmentsSupport.formula(DisplayAdjustments(inverted: true))
+        expect(inverted.min.0 == 1 && inverted.max.0 == 0, "inverting swaps black and white")
+        // Settings saved before dimming existed still load, untouched.
+        let old = Data(#"{"contrast":1.2,"gamma":1,"temperature":6500}"#.utf8)
+        let loaded = try? JSONDecoder().decode(DisplayAdjustments.self, from: old)
+        expect(loaded?.contrast == 1.2 && loaded?.dim == 1 && loaded?.inverted == false,
+               "older saved settings load with the new fields untouched")
+
         // Gamma is clamped so a slider cannot black out the screen.
         let extreme = DisplayAdjustmentsSupport.formula(DisplayAdjustments(gamma: 99))
         expect(extreme.gamma <= 2.0, "gamma should clamp, got \(extreme.gamma)")

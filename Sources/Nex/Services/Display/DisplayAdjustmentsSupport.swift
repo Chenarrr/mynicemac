@@ -8,14 +8,40 @@ struct DisplayAdjustments: Equatable, Codable {
     var gamma: Double = 1
     /// Kelvin. 6500 is neutral; lower is warmer.
     var temperature: Double = 6500
+    /// 1 is untouched; lower darkens past the monitor's own minimum.
+    var dim: Double = 1
+    /// Light for dark, every colour turned to its opposite.
+    var inverted = false
 
     static let neutral = DisplayAdjustments()
     var isNeutral: Bool { self == .neutral }
+
+    init(contrast: Double = 1, gamma: Double = 1, temperature: Double = 6500,
+         dim: Double = 1, inverted: Bool = false) {
+        self.contrast = contrast
+        self.gamma = gamma
+        self.temperature = temperature
+        self.dim = dim
+        self.inverted = inverted
+    }
+
+    /// Settings saved before a field existed read that field as untouched.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        contrast = try values.decodeIfPresent(Double.self, forKey: .contrast) ?? 1
+        gamma = try values.decodeIfPresent(Double.self, forKey: .gamma) ?? 1
+        temperature = try values.decodeIfPresent(Double.self, forKey: .temperature) ?? 6500
+        dim = try values.decodeIfPresent(Double.self, forKey: .dim) ?? 1
+        inverted = try values.decodeIfPresent(Bool.self, forKey: .inverted) ?? false
+    }
 }
 
 /// The maths behind the picture controls, kept pure so the curve can be
 /// checked without a display attached.
 enum DisplayAdjustmentsSupport {
+    /// The darkest the dimming goes.
+    static let minimumDim = 0.1
+
     /// Per-channel multipliers for a colour temperature, normalised so the
     /// brightest channel stays at 1 and the picture only ever loses light in
     /// the other two. Neutral is 6500K.
@@ -55,8 +81,14 @@ enum DisplayAdjustmentsSupport {
         let low = max(0, -spread)
         let high = min(1, 1 + spread)
         let point = whitePoint(kelvin: adjustments.temperature)
-        return (min: (low * point.red, low * point.green, low * point.blue),
-                max: (high * point.red, high * point.green, high * point.blue),
+        // Dimming scales the whole curve down; never to black, so the
+        // picture always stays readable enough to undo it.
+        let dim = min(max(adjustments.dim, minimumDim), 1)
+        let bottom = (low * point.red * dim, low * point.green * dim, low * point.blue * dim)
+        let top = (high * point.red * dim, high * point.green * dim, high * point.blue * dim)
+        // Inverting swaps each channel's ends.
+        return (min: adjustments.inverted ? top : bottom,
+                max: adjustments.inverted ? bottom : top,
                 gamma: min(max(adjustments.gamma, 0.5), 2.0))
     }
 }
