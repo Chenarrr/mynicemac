@@ -88,7 +88,10 @@ enum SettingsDirectory {
                 SettingsDirectoryItem(page: .displays, title: "Displays", icon: "display",
                                        keywords: ["Displays", "Resolution", "HiDPI", "Colour profile",
                                                   "Color profile", "Mirror", "Rotation", "Virtual display",
-                                                  "Picture in Picture", "Automatic brightness"]),
+                                                  "Picture in Picture", "Automatic brightness", "Sharp text",
+                                                  "Refresh rate", "Hz", "Notch", "Dim", "Darker", "Invert",
+                                                  "Contrast", "Volume", "Input", "DDC", "Main display",
+                                                  "Brightness together"]),
                 SettingsDirectoryItem(page: .energy, title: s.tabEnergy, icon: "bolt.fill",
                                        featureKeywords: [
                                         (.keepAwake, [s.keepAwakeTitle, s.clamshellTitle,
