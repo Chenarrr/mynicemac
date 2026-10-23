@@ -30,12 +30,14 @@ DEV=0
 INSTALL=0
 TEST=0
 UNIVERSAL=0
+CLEAN=0
 for arg in "$@"; do
     case "$arg" in
         --dev)     DEV=1 ;;
         --install) INSTALL=1 ;;
         --test)    TEST=1 ;;
         --universal) UNIVERSAL=1 ;;   # arm64 + x86_64 (release builds)
+        --clean)   CLEAN=1 ;;         # start from nothing instead of building on the last run
     esac
 done
 
@@ -149,22 +151,23 @@ write_swift_output_file_map() {
 }
 
 # Release builds: one object + one const-values file per source, so the App
-# Intents metadata step sees every file. A single shared -emit-const-values-path
-# is overwritten by the parallel whole-module jobs and ends up empty.
+# Intents metadata step sees every file, and dependency records so the next
+# build recompiles only what changed. A single shared -emit-const-values-path
+# is overwritten by the parallel jobs and ends up empty.
 write_swift_const_values_map() {
     local output_file="$1"
     local object_dir="$2"
     shift 2
-    local source artifact sep=""
+    local source artifact
 
     {
         print -r -- "{"
+        print -rn -- "  \"\": {\"swift-dependencies\": \"$object_dir/master.swiftdeps\"}"
         for source in "$@"; do
             artifact="${source//\//__}"
             artifact="${artifact%.swift}"
-            print -rn -- "$sep"
-            sep=$',\n'
-            print -rn -- "  \"$source\": {\"object\": \"$object_dir/$artifact.o\", \"const-values\": \"$object_dir/$artifact.swiftconstvalues\"}"
+            print -r -- ","
+            print -rn -- "  \"$source\": {\"object\": \"$object_dir/$artifact.o\", \"const-values\": \"$object_dir/$artifact.swiftconstvalues\", \"swift-dependencies\": \"$object_dir/$artifact.swiftdeps\"}"
         done
         print -r -- ""
         print -r -- "}"
@@ -531,18 +534,21 @@ if (( DEV )); then
         "${BUILD_VARIANT_FLAGS[@]}" \
         "${APP_SOURCES[@]}" -o "build/$EXECUTABLE"
 else
-    rm -rf build
+    # A shipping (universal) or --clean build starts from nothing; an ordinary
+    # install builds on the last one and recompiles only what changed, which is
+    # what turns a ten-minute install into one.
+    (( UNIVERSAL || CLEAN )) && rm -rf build
     mkdir -p build
     # The const-values side output feeds appintentsmetadataprocessor below.
     # Without Metadata.appintents in the bundle, Shortcuts, Spotlight and Siri
     # never see Nex's App Intents.
     print -r -- '["AppIntent","EntityQuery","AppEntity","TransientEntity","AppEnum","AppShortcutProviding","AppShortcutsProvider","AnyResolverProviding","AppIntentsPackage","DynamicOptionsProvider","_IntentValueRepresentable","_AssistantIntentsProvider","_GenerativeFunctionExtractable","IntentValueQuery","Resolver","ControlConfigurationIntent"]' \
         > build/const-protocols.json
-    INTENTS_OBJECT_DIR="$PWD/build/objects"
+    INTENTS_OBJECT_DIR="$PWD/build/objects/$EXECUTABLE"
     mkdir -p "$INTENTS_OBJECT_DIR"
-    write_swift_const_values_map build/output-file-map.json "$INTENTS_OBJECT_DIR" "${APP_SOURCES[@]}"
-    swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -num-threads "$(sysctl -n hw.logicalcpu)" \
-        -output-file-map build/output-file-map.json -target "$TARGET" -sdk "$SDK" \
+    write_swift_const_values_map "$INTENTS_OBJECT_DIR/output-file-map.json" "$INTENTS_OBJECT_DIR" "${APP_SOURCES[@]}"
+    swiftc "${APP_OPTIMIZATION_FLAGS[@]}" -incremental -j "$(sysctl -n hw.logicalcpu)" \
+        -output-file-map "$INTENTS_OBJECT_DIR/output-file-map.json" -target "$TARGET" -sdk "$SDK" \
         "${SDK_COMPAT_FLAGS[@]}" "${VM_STATISTICS_COMPAT_FLAGS[@]}" "${HID_EVENT_SYSTEM_FLAGS[@]}" "${BUILD_VARIANT_FLAGS[@]}" \
         -Xfrontend -const-gather-protocols-file -Xfrontend "$PWD/build/const-protocols.json" \
         -emit-const-values \
@@ -552,7 +558,10 @@ else
     INTENTS_PROCESSOR="$(xcrun --find appintentsmetadataprocessor 2>/dev/null || true)"
     if [[ -n "$INTENTS_PROCESSOR" ]]; then
         print -rl -- "${APP_SOURCES[@]/#/$PWD/}" > build/intents-sources.txt
-        print -rl -- "$INTENTS_OBJECT_DIR"/*.swiftconstvalues > build/intents-consts.txt
+        for source in "${APP_SOURCES[@]}"; do
+            artifact="${source//\//__}"
+            print -r -- "$INTENTS_OBJECT_DIR/${artifact%.swift}.swiftconstvalues"
+        done > build/intents-consts.txt
         if "$INTENTS_PROCESSOR" --output "$PWD/build/appintents" \
             --toolchain-dir "$(dirname "$(dirname "$(dirname "$INTENTS_PROCESSOR")")")" \
             --module-name "$EXECUTABLE" --sdk-root "$SDK" \
