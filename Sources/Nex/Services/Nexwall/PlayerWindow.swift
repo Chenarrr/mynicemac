@@ -69,9 +69,13 @@ final class PlayerWindow: NSWindow {
     let playerView: PlayerView
     let displayID: UInt32
 
-    init(screen: NSScreen, displayID: UInt32) {
+    init(screen: NSScreen, displayID: UInt32, hdr: Bool = false) {
         self.displayID = displayID
         playerView = PlayerView(frame: NSRect(origin: .zero, size: screen.frame.size))
+        // Drawn at the panel's own pixel density, and in its full range on a
+        // display that can show HDR, so a fitted 10-bit copy looks as it should.
+        playerView.playerLayer.contentsScale = screen.backingScaleFactor
+        if #available(macOS 14.0, *) { playerView.playerLayer.wantsExtendedDynamicRangeContent = hdr }
 
         super.init(contentRect: screen.frame,
                    styleMask: .borderless,

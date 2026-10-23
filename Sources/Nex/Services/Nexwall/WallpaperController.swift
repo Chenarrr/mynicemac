@@ -163,7 +163,7 @@ final class WallpaperController {
         }
         Self.debug("build \(target.id): \(media.kind.rawValue) \(media.url.lastPathComponent)")
 
-        let window = PlayerWindow(screen: screen, displayID: target.id)
+        let window = PlayerWindow(screen: screen, displayID: target.id, hdr: target.supportsHDR)
         var wall = Wall(target: target, window: window, sourceURL: media.url)
 
         switch media.kind {
@@ -231,6 +231,12 @@ final class WallpaperController {
     private static func makePlayer(for url: URL) -> (AVQueuePlayer, AVPlayerLooper) {
         let player = AVQueuePlayer()
         player.isMuted = true
+        // A wallpaper is not a film being watched: the display still sleeps
+        // on its own schedule, and the screen saver still starts.
+        player.preventsDisplaySleepDuringVideoPlayback = false
+        // A file on this Mac never stalls; waiting to buffer only delays the
+        // first frame.
+        player.automaticallyWaitsToMinimizeStalling = false
         let looper = AVPlayerLooper(player: player,
                                     templateItem: AVPlayerItem(url: url))
         return (player, looper)
