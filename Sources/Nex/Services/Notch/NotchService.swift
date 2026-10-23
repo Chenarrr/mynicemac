@@ -574,6 +574,9 @@ final class NotchService: ObservableObject {
 
     private func hoverBegan() {
         expandWork?.cancel()
+        // A pointer arriving with the button held is carrying a window to
+        // the layouts, or a selection; files come in through the drop path.
+        guard NSEvent.pressedMouseButtons & 1 == 0 else { return }
         let delay = UserDefaults.standard.double(forKey: DefaultsKey.notchHoverDelay)
         guard delay > 0 else {
             expand()
