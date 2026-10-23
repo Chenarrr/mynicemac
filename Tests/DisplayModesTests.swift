@@ -114,6 +114,19 @@ enum DisplayModesTests {
         let small = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 1280, nativeHeight: 800)
         expect(!small.isEmpty && small.allSatisfy { $0.width >= 960 },
                "a small panel still gets its larger sizes, never one too small to halve")
+        // Refresh rates are the ones at the size in use, highest first.
+        let rates = DisplayModesSupport.refreshRates(
+            [mode(1920, 1080, hz: 60), mode(1920, 1080, hz: 144), mode(1920, 1080, hz: 100),
+             mode(2560, 1440, hz: 165)], at: mode(1920, 1080, hz: 60))
+        expect(rates == [144, 100, 60], "rates at the current size, highest first, got \(rates)")
+
+        // A notched panel lists each width at 16:10 and a little taller.
+        let notched = [mode(1470, 956, hiDPI: true), mode(1470, 919, hiDPI: true), mode(1710, 1112, hiDPI: true)]
+        let pair = DisplayModesSupport.notchModes(notched, at: mode(1470, 956, hiDPI: true))
+        expect(pair?.full.height == 956 && pair?.below.height == 919, "the notch pair is found, got \(String(describing: pair))")
+        expect(DisplayModesSupport.notchModes([mode(1920, 1080, hiDPI: true)], at: mode(1920, 1080, hiDPI: true)) == nil,
+               "a panel without the notch heights has no pair")
+
         let text = DisplayHiDPIOverride.plist(name: "Monitor", vendorID: 0x610,
                                               productID: 0xa050, sizes: [(1920, 1080)])
         expect(text.contains("<key>scale-resolutions</key>"), "the plist carries the resolution list")

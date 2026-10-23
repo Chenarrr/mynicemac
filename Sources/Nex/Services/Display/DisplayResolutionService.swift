@@ -15,6 +15,10 @@ final class DisplayResolutionService: ObservableObject {
     /// Selectable resolutions per display, newest scan.
     @Published private(set) var resolutions: [CGDirectDisplayID: [DisplayResolution]] = [:]
     @Published private(set) var current: [CGDirectDisplayID: DisplayResolution] = [:]
+    /// The rates each display can run its current size at, highest first.
+    @Published private(set) var refreshRates: [CGDirectDisplayID: [Double]] = [:]
+    /// The two heights a notched panel offers at its current width.
+    @Published private(set) var notchModes: [CGDirectDisplayID: DisplayNotchModes] = [:]
 
     private init() {}
 
@@ -41,10 +45,18 @@ final class DisplayResolutionService: ObservableObject {
     func refresh() {
         var found: [CGDirectDisplayID: [DisplayResolution]] = [:]
         var active: [CGDirectDisplayID: DisplayResolution] = [:]
+        var rates: [CGDirectDisplayID: [Double]] = [:]
+        var notches: [CGDirectDisplayID: DisplayNotchModes] = [:]
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
             let live = CGDisplayCopyDisplayMode(id).map {
                 Self.resolution(from: $0, builtIn: CGDisplayIsBuiltin(id) != 0)
+            }
+            if let live {
+                rates[id] = DisplayModesSupport.refreshRates(all.map(\.resolution), at: live)
+                if CGDisplayIsBuiltin(id) != 0 {
+                    notches[id] = DisplayModesSupport.notchModes(all.map(\.resolution), at: live)
+                }
             }
             found[id] = DisplayModesSupport.selectable(all.map(\.resolution),
                                                       hiDPIOnly: hiDPIOnly && !showsEveryMode,
@@ -54,6 +66,8 @@ final class DisplayResolutionService: ObservableObject {
         }
         resolutions = found
         current = active
+        refreshRates = rates
+        notchModes = notches
         rescanOverrides(Self.onlineDisplays())
     }
 
@@ -64,6 +78,34 @@ final class DisplayResolutionService: ObservableObject {
         guard let mode = Self.modes(for: id).first(where: { $0.resolution.id == resolution.id })?.mode else {
             return false
         }
+        return switchMode(mode, of: id)
+    }
+
+    /// Runs the current size at another refresh rate.
+    @discardableResult
+    func setRefreshRate(_ rate: Double, for id: CGDirectDisplayID) -> Bool {
+        guard let live = current[id],
+              let mode = Self.modes(for: id).first(where: {
+                  $0.resolution.width == live.width && $0.resolution.height == live.height
+                      && $0.resolution.pixelWidth == live.pixelWidth && abs($0.resolution.refreshRate - rate) < 0.01
+              })?.mode else { return false }
+        return switchMode(mode, of: id)
+    }
+
+    /// Whether the desktop stops below the camera notch, leaving the strip
+    /// beside it black, as a full-screen video does.
+    func isNotchHidden(_ id: CGDirectDisplayID) -> Bool {
+        guard let pair = notchModes[id], let live = current[id] else { return false }
+        return live.height == pair.below.height
+    }
+
+    @discardableResult
+    func setNotchHidden(_ hidden: Bool, for id: CGDirectDisplayID) -> Bool {
+        guard let pair = notchModes[id] else { return false }
+        return apply(hidden ? pair.below : pair.full, to: id)
+    }
+
+    private func switchMode(_ mode: CGDisplayMode, of id: CGDirectDisplayID) -> Bool {
         var configuration: CGDisplayConfigRef?
         guard CGBeginDisplayConfiguration(&configuration) == .success, let configuration else { return false }
         CGConfigureDisplayWithDisplayMode(configuration, id, mode, nil)

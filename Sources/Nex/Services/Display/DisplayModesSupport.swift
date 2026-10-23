@@ -20,9 +20,40 @@ struct DisplayResolution: Identifiable, Equatable {
     var label: String { "\(width) × \(height)" }
 }
 
+/// A notched panel's two heights at one width: the full panel, notch and
+/// all, and the one that stops just below the notch.
+struct DisplayNotchModes: Equatable {
+    let full: DisplayResolution
+    let below: DisplayResolution
+}
+
 /// Choosing and ordering the resolutions a display offers. Pure, so the
 /// filtering can be tested without a monitor attached.
 enum DisplayModesSupport {
+    /// The refresh rates a display offers at the size it is running, highest
+    /// first, each once.
+    static func refreshRates(_ modes: [DisplayResolution], at current: DisplayResolution) -> [Double] {
+        let rates = modes.filter {
+            $0.width == current.width && $0.height == current.height && $0.pixelWidth == current.pixelWidth
+        }.map { ($0.refreshRate * 100).rounded() / 100 }
+        return Array(Set(rates + [(current.refreshRate * 100).rounded() / 100])).sorted(by: >)
+    }
+
+    /// A notched panel lists each width twice: once 16:10, ending under the
+    /// notch, and once a little taller, reaching past it. Nil for any panel
+    /// that does not.
+    static func notchModes(_ modes: [DisplayResolution], at current: DisplayResolution) -> DisplayNotchModes? {
+        let sameWidth = modes.filter { $0.width == current.width && $0.pixelWidth == current.pixelWidth }
+        let sameRate = sameWidth.filter { abs($0.refreshRate - current.refreshRate) < 0.5 }
+        let pool = sameRate.isEmpty ? sameWidth : sameRate
+        let sixteenTen = Double(current.width) * 10 / 16
+        guard let below = pool.first(where: { abs(Double($0.height) - sixteenTen) <= 1 }),
+              let full = pool.filter({ $0.height > below.height && Double($0.height) <= Double(below.height) * 1.06 })
+                  .max(by: { $0.height < $1.height })
+        else { return nil }
+        return DisplayNotchModes(full: full, below: below)
+    }
+
     /// Narrows a raw mode list to what is worth showing: one entry per point
     /// size, preferring the HiDPI variant and the highest refresh rate,
     /// ordered small to large so a slider runs the natural way.
