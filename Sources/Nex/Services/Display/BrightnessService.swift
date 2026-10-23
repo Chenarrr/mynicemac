@@ -439,8 +439,14 @@ final class BrightnessService: ObservableObject {
     /// spot for a responsive slider; the hardware write happens on the work
     /// queue, and a drag folds into one write of the newest value.
     func setBrightness(_ value: Double, for id: CGDirectDisplayID,
-                       showOSD: Bool = false) {
+                       showOSD: Bool = false, linked: Bool = true) {
         let clamped = min(max(value, 0), 1)
+        // Linked displays all take the same level, whichever one moved.
+        if linked, UserDefaults.standard.bool(forKey: DefaultsKey.displayBrightnessLinked) {
+            for other in displays where other.id != id && other.isActive && other.method != nil {
+                setBrightness(clamped, for: other.id, linked: false)
+            }
+        }
         if let index = displays.firstIndex(where: { $0.id == id }),
            displays[index].brightness != clamped {
             displays[index].brightness = clamped

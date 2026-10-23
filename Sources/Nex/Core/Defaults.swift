@@ -317,6 +317,7 @@ enum DefaultsKey {
     static let virtualDisplays = "virtualDisplays" // saved dummy display specs
     static let displayAdjustments = "displayAdjustments"
     static let displaySharpMode = "displaySharpMode" // monitors shown through a HiDPI stand-in
+    static let displayBrightnessLinked = "displayBrightnessLinked" // one brightness for every display
     static let nexpadShortcut = "nexpadShortcut"
     static let nexpadShortcutEnabled = "nexpadShortcutEnabled"
     static let nexpadMenuBarButton = "nexpadMenuBarButton"
