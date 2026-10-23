@@ -18,7 +18,7 @@ struct SettingsView: View {
     @FocusState private var sidebarSearchFocused: Bool
     @Namespace private var sidebarSelection
     /// Read so a window style change redraws the sidebar card at once.
-    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
+    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.depth.rawValue
     /// Corners and density reshape the sidebar the moment they change.
     @ObservedObject private var appearance = AppAppearanceController.shared
 

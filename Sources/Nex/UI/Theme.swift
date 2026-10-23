@@ -49,7 +49,7 @@ enum PanelSurface {
             ? Color.white.opacity(0.72)
             : NexWindowStyle.current == .black
                 ? Color.black.opacity(0.94)
-                : Color(red: 0.078, green: 0.082, blue: 0.094).opacity(NexWindowStyle.current == .glass ? 0.45 : 0.78)
+                : Color(red: 0.078, green: 0.082, blue: 0.094).opacity(NexWindowStyle.current == .glow ? 0.78 : 0.45)
     }
 
     static func cardFill(for scheme: ColorScheme) -> Color {

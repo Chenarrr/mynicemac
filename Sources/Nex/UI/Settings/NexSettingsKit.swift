@@ -37,7 +37,7 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
     let header: Header
     let footer: Footer
     /// Read so a window style change redraws the card fill at once.
-    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
+    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.depth.rawValue
     @ObservedObject private var appearance = AppAppearanceController.shared
 
     /// Surfaces: clear cards barely lift, solid ones stand out.

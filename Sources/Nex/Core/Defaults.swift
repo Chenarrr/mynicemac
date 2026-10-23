@@ -1623,7 +1623,7 @@ enum Defaults {
         DefaultsKey.notchMusicRight: "waveform",
         DefaultsKey.notchActivityFirst: "focus",
         DefaultsKey.notchClosedClick: "open",
-        DefaultsKey.windowStyle: "glow",
+        DefaultsKey.windowStyle: "depth",
         DefaultsKey.notchFocusMinutes: 25,
         DefaultsKey.quickSwitchEnabled: true,
         DefaultsKey.quickSwitchTrigger: "middleAndOption",

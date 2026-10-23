@@ -164,7 +164,7 @@ enum NexGlass {
 /// The design rows in Settings › General.
 struct NexDesignSettingsRows: View {
     @ObservedObject private var appearance = AppAppearanceController.shared
-    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.glow.rawValue
+    @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.depth.rawValue
     @AppStorage(DefaultsKey.designHaptics) private var haptics = true
 
     var body: some View {
@@ -182,7 +182,7 @@ struct NexDesignSettingsRows: View {
                 NexSegmented(options: NexGlassStyle.allCases.map { ($0, $0.title) }, selection: $appearance.glassStyle)
             }
         }
-        NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: accent glow, pure black or frosted glass") {
+        NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: depth, accent glow, pure black or frosted glass") {
             NexSegmented(options: NexWindowStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $windowStyle)
         }
         NexSettingsRow("Haptics", icon: "hand.tap", subtitle: "A light tap on a Force Touch trackpad when a choice lands") {
