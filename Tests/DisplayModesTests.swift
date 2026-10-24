@@ -186,6 +186,13 @@ enum DisplayModesTests {
             let fresh = DisplayMenuUsage.quickSizes(for: "new", from: offered, current: mode(2048, 858, hiDPI: true), defaults)
             expect(fresh.count == 3 && fresh.contains { $0.width == 2048 },
                    "with nothing picked yet, the sizes either side of the one in use, got \(fresh.map(\.label))")
+            let notched = [mode(1710, 1112, hiDPI: true), mode(1710, 1068, hiDPI: true), mode(1470, 956, hiDPI: true),
+                           mode(1470, 919, hiDPI: true), mode(2048, 1330, hiDPI: true), mode(2048, 1280, hiDPI: true)]
+            let below = DisplayMenuUsage.quickSizes(for: "laptop", from: notched, current: mode(1710, 1068, hiDPI: true), defaults)
+            expect(Set(below.map(\.width)).count == below.count,
+                   "a notched panel's two heights of one width are one quick size, got \(below.map(\.label))")
+            expect(below.allSatisfy { $0.width != 1470 || $0.height == 919 },
+                   "the neighbors follow the notch choice in use, got \(below.map(\.label))")
             UserDefaults().removePersistentDomain(forName: suite)
         }
 

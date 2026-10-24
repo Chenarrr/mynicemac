@@ -383,9 +383,12 @@ enum DisplayMenuUsage {
     /// The starred sizes, the recent ones and the one in use, each once and
     /// only if the display still offers it, largest first so they keep
     /// their places as the recent ones change.
-    static func quickSizes(for display: String, from sizes: [DisplayResolution], current: DisplayResolution?,
+    static func quickSizes(for display: String, from offered: [DisplayResolution], current: DisplayResolution?,
                            _ defaults: UserDefaults = .standard) -> [DisplayResolution] {
-        let inUse = current.flatMap { current in sizes.first { key($0) == key(current) } }
+        // One size per width: a notched panel's two heights of one width are
+        // the same size with and without the notch, a switch of its own.
+        let sizes = onePerWidth(offered, like: current)
+        let inUse = current.flatMap { current in sizes.first { key($0) == key(current) } ?? current }
         let wanted = list(DefaultsKey.displayStarredSizes, display, defaults) + list(DefaultsKey.displayRecentSizes, display, defaults)
         var seen = Set(inUse.map { [key($0)] } ?? [])
         let picks = wanted.compactMap { wanted -> DisplayResolution? in
@@ -408,6 +411,25 @@ enum DisplayMenuUsage {
             }
         }
         return quick.sorted { $0.width * $0.height > $1.width * $1.height }
+    }
+
+    /// Keeps, of sizes sharing a width, the one shaped most like `current`.
+    static func onePerWidth(_ sizes: [DisplayResolution], like current: DisplayResolution?) -> [DisplayResolution] {
+        guard let current else { return sizes }
+        let shape = Double(current.width) / Double(max(current.height, 1))
+        var best: [Int: DisplayResolution] = [:]
+        for size in sizes {
+            if size.width == current.width && size.height == current.height {
+                best[size.width] = size
+                continue
+            }
+            if let kept = best[size.width], kept.width == current.width && kept.height == current.height { continue }
+            let difference = abs(Double(size.width) / Double(max(size.height, 1)) - shape)
+            if let kept = best[size.width],
+               abs(Double(kept.width) / Double(max(kept.height, 1)) - shape) <= difference { continue }
+            best[size.width] = size
+        }
+        return sizes.filter { size in best[size.width].map { $0.height == size.height } ?? false }
     }
 
     private static func list(_ name: String, _ display: String, _ defaults: UserDefaults) -> [String] {
