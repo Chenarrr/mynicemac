@@ -22,6 +22,8 @@ final class DisplayResolutionService: ObservableObject {
     /// Every size each display offers, one per point size, HiDPI or not and
     /// none thinned out: the long list a menu can scroll through.
     @Published private(set) var everySize: [CGDirectDisplayID: [DisplayResolution]] = [:]
+    /// The size macOS picks for each display.
+    @Published private(set) var defaultSizes: [CGDirectDisplayID: DisplayResolution] = [:]
     /// Each panel's own pixel size.
     @Published private(set) var nativeSizes: [CGDirectDisplayID: CGSize] = [:]
 
@@ -54,6 +56,7 @@ final class DisplayResolutionService: ObservableObject {
         var notches: [CGDirectDisplayID: DisplayNotchModes] = [:]
         var natives: [CGDirectDisplayID: CGSize] = [:]
         var every: [CGDirectDisplayID: [DisplayResolution]] = [:]
+        var defaults: [CGDirectDisplayID: DisplayResolution] = [:]
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
             if let native = all.map(\.resolution).first(where: \.isNative)
@@ -69,6 +72,7 @@ final class DisplayResolutionService: ObservableObject {
                     notches[id] = DisplayModesSupport.notchModes(all.map(\.resolution), at: live)
                 }
             }
+            defaults[id] = all.map(\.resolution).filter(\.isDefault).max { $0.pixelWidth < $1.pixelWidth }
             every[id] = DisplayModesSupport.selectable(all.map(\.resolution), hiDPIOnly: false,
                                                       keeping: live, thins: false)
             found[id] = DisplayModesSupport.selectable(all.map(\.resolution),
@@ -83,6 +87,7 @@ final class DisplayResolutionService: ObservableObject {
         notchModes = notches
         nativeSizes = natives
         everySize = every
+        defaultSizes = defaults
         rescanOverrides(Self.onlineDisplays())
     }
 
