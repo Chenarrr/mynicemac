@@ -32,6 +32,12 @@ struct DisplayNotchModes: Equatable {
 /// Choosing and ordering the resolutions a display offers. Pure, so the
 /// filtering can be tested without a monitor attached.
 enum DisplayModesSupport {
+    /// How large text is at a size next to the display's default, in percent:
+    /// above 100 larger, below it smaller and more fits.
+    static func textScale(_ size: DisplayResolution, default reference: DisplayResolution) -> Int {
+        Int((Double(reference.width) / Double(max(size.width, 1)) * 100).rounded())
+    }
+
     /// The refresh rates a display offers at the size it is running, highest
     /// first, each once.
     static func refreshRates(_ modes: [DisplayResolution], at current: DisplayResolution) -> [Double] {

@@ -115,6 +115,12 @@ enum DisplayModesTests {
         let small = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 1280, nativeHeight: 800)
         expect(!small.isEmpty && small.allSatisfy { $0.width >= 960 },
                "a small panel still gets its larger sizes, never one too small to halve")
+        // Text size next to the default: smaller points, larger text.
+        expect(DisplayModesSupport.textScale(mode(1280, 832, hiDPI: true), default: mode(1470, 956, hiDPI: true)) == 115,
+               "a smaller size reads larger than the default")
+        expect(DisplayModesSupport.textScale(mode(2560, 1664), default: mode(1470, 956, hiDPI: true)) == 57,
+               "the panel at 1x reads at a little over half the default's size")
+
         // Refresh rates are the ones at the size in use, highest first.
         let rates = DisplayModesSupport.refreshRates(
             [mode(1920, 1080, hz: 60), mode(1920, 1080, hz: 144), mode(1920, 1080, hz: 100),
