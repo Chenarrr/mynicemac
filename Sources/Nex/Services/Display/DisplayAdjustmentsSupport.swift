@@ -92,3 +92,32 @@ enum DisplayAdjustmentsSupport {
                 gamma: min(max(adjustments.gamma, 0.5), 2.0))
     }
 }
+
+/// One slider for a display's light. The top of its travel is the panel's
+/// own brightness; the stretch at the bottom darkens the picture past the
+/// panel's lowest. A display with no brightness of its own dims along the
+/// whole slider. Pure, so the hand-off can be checked.
+enum DisplayCombinedBrightness {
+    /// How much of the slider, from the left, is the darkening stretch.
+    static let darkZone = 0.15
+
+    /// Where the slider sits for a panel level (nil: the panel has none) and
+    /// a dimming factor.
+    static func position(hardware: Double?, dim: Double) -> Double {
+        let floor = DisplayAdjustmentsSupport.minimumDim
+        let dimmed = (min(max(dim, floor), 1) - floor) / (1 - floor)
+        guard let hardware else { return dimmed }
+        if dim < 0.999 { return darkZone * dimmed }
+        return darkZone + (1 - darkZone) * min(max(hardware, 0), 1)
+    }
+
+    /// The panel level (nil: no panel level to set) and dimming factor a
+    /// slider position stands for.
+    static func levels(at position: Double, hasHardware: Bool) -> (hardware: Double?, dim: Double) {
+        let position = min(max(position, 0), 1)
+        let floor = DisplayAdjustmentsSupport.minimumDim
+        guard hasHardware else { return (nil, floor + (1 - floor) * position) }
+        if position >= darkZone { return ((position - darkZone) / (1 - darkZone), 1) }
+        return (0, floor + (1 - floor) * position / darkZone)
+    }
+}
