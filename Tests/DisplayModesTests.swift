@@ -115,6 +115,13 @@ enum DisplayModesTests {
         let small = DisplayHiDPIOverride.suggestedSizes(nativeWidth: 1280, nativeHeight: 800)
         expect(!small.isEmpty && small.allSatisfy { $0.width >= 960 },
                "a small panel still gets its larger sizes, never one too small to halve")
+        // A 1x size in use stays in a HiDPI-only list, so the slider can show it.
+        let laptop = [mode(1470, 956, hiDPI: true), mode(1710, 1112, hiDPI: true), mode(2560, 1664)]
+        let kept = DisplayModesSupport.selectable(laptop, hiDPIOnly: true, keeping: mode(2560, 1664))
+        expect(kept.contains { $0.width == 2560 && !$0.isHiDPI }, "the 1x size in use stays, got \(kept.map(\.label))")
+        expect(!DisplayModesSupport.selectable(laptop, hiDPIOnly: true).contains { $0.width == 2560 },
+               "a 1x size not in use is still left out")
+
         // Text size next to the default: smaller points, larger text.
         expect(DisplayModesSupport.textScale(mode(1280, 832, hiDPI: true), default: mode(1470, 956, hiDPI: true)) == 115,
                "a smaller size reads larger than the default")

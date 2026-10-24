@@ -69,7 +69,12 @@ enum DisplayModesSupport {
                            keeping current: DisplayResolution? = nil,
                            thins: Bool = true) -> [DisplayResolution] {
         var best: [String: DisplayResolution] = [:]
-        for mode in modes where !hiDPIOnly || mode.isHiDPI || mode.isNative {
+        // The size in use always stays, HiDPI or not: a list without it has
+        // nowhere to show where the display is.
+        let inUse = { (mode: DisplayResolution) in
+            current.map { $0.width == mode.width && $0.height == mode.height && $0.pixelWidth == mode.pixelWidth } ?? false
+        }
+        for mode in modes where !hiDPIOnly || mode.isHiDPI || mode.isNative || inUse(mode) {
             let key = "\(mode.width)x\(mode.height)"
             guard let existing = best[key] else {
                 best[key] = mode
