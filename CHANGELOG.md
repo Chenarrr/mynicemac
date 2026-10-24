@@ -9,6 +9,9 @@
   Navy, Blue Alps and buckling spring clickies, and Topre. Every row of keys has its own recording, as do the space
   bar, return and backspace, and every key's release. Settings is down to on, volume and a switch to tap and hear.
   The recordings are MIT licensed; the licence is in `Resources/KeySounds/LICENSE`.
+- **Displays menu bar item**: every display one click away, laid out like Control Center: one slider for its light
+  that darkens past the screen's lowest at the far end, one for its size that says plainly whether it is HiDPI, its
+  pixels and how large text reads, switches as tiles with their state, and the rest folded away.
 - **Displays, all of it**: Sharp text gives any monitor HiDPI at once, with no restart: a virtual display at twice
   the pixels stands in for it and the monitor mirrors it, at any size from its native resolution halved to the full
   one. It tries for 15 seconds and goes back unless kept. The restart-time route writes HiDPI sizes from half to full
