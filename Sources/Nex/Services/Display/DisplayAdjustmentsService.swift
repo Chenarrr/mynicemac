@@ -19,11 +19,21 @@ final class DisplayAdjustmentsService: ObservableObject {
         settings[id] ?? .neutral
     }
 
+    /// Applies at once; saves a moment after the last change, so a slider
+    /// being dragged writes to disk once, not on every step.
     func set(_ adjustments: DisplayAdjustments, for id: CGDirectDisplayID) {
+        guard settings[id] != adjustments || adjustments.isNeutral else { return }
         settings[id] = adjustments
         apply(adjustments, to: id)
-        persist()
+        pendingSave?.cancel()
+        let save = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.persist() }
+        }
+        pendingSave = save
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: save)
     }
+
+    private var pendingSave: DispatchWorkItem?
 
     func reset(_ id: CGDirectDisplayID) {
         settings[id] = nil
