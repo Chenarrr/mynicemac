@@ -1,13 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// What the Displays menu bar item opens: every display with all of its
-/// controls, the switches that apply to every screen, and virtual screens.
+/// What the Displays menu bar item opens, laid out like Control Center: one
+/// card per display with one slider for its light and one for its size, its
+/// switches as tiles, and the rest folded away. With a single display the
+/// switches for every screen join its card.
 ///
 /// What gets used comes first: the sizes picked lately and the starred ones
-/// sit as one-click pills above the full list, and the switches are ordered
-/// by how often each is pressed. The order is taken when the menu opens, so
-/// nothing moves under the pointer. It scrolls once it would pass the screen.
+/// sit as one-click pills, and the tiles are ordered by how often each is
+/// pressed. The order is taken when the menu opens, so nothing moves under
+/// the pointer, and the folds stay as they were left.
 struct DisplaysMenuView: View {
     var close: () -> Void = {}
     @ObservedObject private var brightness = BrightnessService.shared
@@ -16,15 +18,14 @@ struct DisplaysMenuView: View {
     @ObservedObject private var keepAwake = KeepAwakeManager.shared
     @AppStorage(DefaultsKey.displayBrightnessLinked) private var linked = false
     @AppStorage(DefaultsKey.extraBrightnessEnabled) private var extraOn = false
+    @AppStorage(DefaultsKey.displayMenuOpenFolds) private var openFolds = ""
 
     @State private var contentHeight: CGFloat = 420
     @State private var collapsed = Set<CGDirectDisplayID>()
     @State private var nightShift = false
     @State private var trueTone = false
     @State private var dark = false
-    @State private var arrangeOpen = false
-    @State private var virtualOpen = false
-    /// How often each switch was pressed, read as the menu opens.
+    /// How often each tile was pressed, read as the menu opens.
     @State private var usage: [String: Int] = [:]
 
     private var monitors: [DisplayArrangement] {
@@ -45,15 +46,15 @@ struct DisplaysMenuView: View {
         .onPreferenceChange(MenuHeightKey.self) { contentHeight = $0 }
         .onAppear {
             usage = DisplayMenuUsage.counts()
+            nightShift = DisplayWarmth.nightShiftOn
+            trueTone = DisplayWarmth.trueToneOn
+            dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             // Normally read already, when displays last changed; read now
             // only if nothing has been.
             if arrangement.displays.isEmpty {
                 arrangement.refresh()
                 DisplayResolutionService.shared.refresh()
             }
-            nightShift = DisplayWarmth.nightShiftOn
-            trueTone = DisplayWarmth.trueToneOn
-            dark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             // Levels can change on the monitor itself; read them after the
             // first frame is up, so opening never waits on a display.
             DispatchQueue.main.async { brightness.refresh() }
@@ -62,82 +63,117 @@ struct DisplaysMenuView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Displays").font(.nex(size: 15, weight: .semibold))
+            header
             if monitors.isEmpty {
                 Text("No displays found.").font(.nex(size: 12)).foregroundStyle(.secondary)
             }
             ForEach(monitors) { display in
-                DisplayMenuCard(display: display, many: monitors.count > 1, usage: usage, close: close,
+                DisplayMenuCard(display: display, many: monitors.count > 1, usage: usage,
+                                shared: monitors.count > 1 ? [] : systemTiles,
+                                folds: $openFolds, close: close,
                                 expanded: Binding(get: { !collapsed.contains(display.id) },
                                                   set: { open in
                                                       if open { collapsed.remove(display.id) } else { collapsed.insert(display.id) }
                                                   }))
             }
-            system
             if monitors.count > 1 {
-                MenuFold(title: "Arrange", icon: "rectangle.3.group", open: $arrangeOpen) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("All displays").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                    MenuTileGrid(tiles: systemTiles, usage: usage)
+                }
+                MenuFold(title: "Arrange", icon: "rectangle.3.group", open: fold("arrange")) {
                     DisplayArrangementCanvas().frame(height: 150)
                 }
             }
             if VirtualDisplayService.isSupported {
-                MenuFold(title: "Virtual screens", icon: "rectangle.dashed", open: $virtualOpen) {
+                MenuFold(title: "Virtual screens", icon: "rectangle.dashed", open: fold("virtual")) {
                     VirtualDisplaysView()
                 }
             }
-            Divider()
-            Button {
-                SettingsRouter.shared.page = .displays
-                appDelegate()?.openSettingsWindow()
-                close()
-            } label: {
-                Label("Displays Settings…", systemImage: "gearshape").font(.nex(size: 12, weight: .medium))
-            }
-            .buttonStyle(.nexPress)
         }
         .padding(16)
     }
 
+    private var header: some View {
+        HStack(spacing: 6) {
+            Text("Displays").font(.nex(size: 15, weight: .semibold))
+            Spacer()
+            MenuIconButton(icon: "moon.zzz", help: "Sleep the screens") {
+                close()
+                DispatchQueue.global(qos: .userInitiated).async { Shell.run("/usr/bin/pmset", ["displaysleepnow"]) }
+            }
+            MenuIconButton(icon: "gearshape", help: "Displays Settings") {
+                SettingsRouter.shared.page = .displays
+                appDelegate()?.openSettingsWindow()
+                close()
+            }
+        }
+    }
+
     /// The switches that are about every screen at once.
-    private var system: some View {
-        var chips: [MenuChipModel] = []
+    private var systemTiles: [MenuTileModel] {
+        var tiles: [MenuTileModel] = []
         if brightness.displays.filter({ $0.method != nil }).count > 1 {
-            chips.append(.init(id: "together", title: "Brightness together", icon: "link", on: linked) { linked.toggle() })
+            tiles.append(.init(id: "together", title: "Together", icon: "link", on: linked,
+                               state: linked ? "One brightness" : "Each its own") { linked.toggle() })
         }
         if DisplayWarmth.nightShiftSupported {
-            chips.append(.init(id: "nightShift", title: "Night Shift", icon: "moon.haze", on: nightShift) {
+            tiles.append(.init(id: "nightShift", title: "Night Shift", icon: "moon.haze.fill", on: nightShift) {
                 nightShift.toggle()
                 DisplayWarmth.setNightShift(nightShift)
             })
         }
         if DisplayWarmth.trueToneSupported {
-            chips.append(.init(id: "trueTone", title: "True Tone", icon: "sun.horizon", on: trueTone) {
+            tiles.append(.init(id: "trueTone", title: "True Tone", icon: "sun.horizon.fill", on: trueTone) {
                 trueTone.toggle()
                 DisplayWarmth.setTrueTone(trueTone)
             })
         }
-        chips.append(.init(id: "darkMode", title: "Dark Mode", icon: "circle.lefthalf.filled", on: dark) {
+        tiles.append(.init(id: "darkMode", title: "Dark Mode", icon: "circle.lefthalf.filled", on: dark) {
             QuickTogglesService.shared.toggleDarkMode()
             dark.toggle()
         })
         if AppFeature.keepAwake.isAvailable {
-            chips.append(.init(id: "keepAwake", title: "Keep screen on", icon: "cup.and.saucer", on: keepAwake.isActive) {
+            tiles.append(.init(id: "keepAwake", title: "Keep Screen On", icon: "cup.and.saucer.fill",
+                               on: keepAwake.isActive, state: keepAwakeState,
+                               menu: [("For 30 Minutes", { keepAwake.activate(minutes: 30) }),
+                                      ("For 1 Hour", { keepAwake.activate(minutes: 60) }),
+                                      ("For 2 Hours", { keepAwake.activate(minutes: 120) }),
+                                      ("Until Turned Off", { keepAwake.activate(minutes: 0) })]) {
                 if keepAwake.isActive { keepAwake.deactivate(reason: .manual) } else { keepAwake.activate(minutes: 0) }
             })
         }
-        chips.append(.init(id: "sleepScreens", title: "Sleep screens", icon: "moon.zzz", on: false) {
-            close()
-            DispatchQueue.global(qos: .userInitiated).async { Shell.run("/usr/bin/pmset", ["displaysleepnow"]) }
-        })
         if AppFeature.extraBrightness.isAvailable, extra.supported || extraOn {
-            chips.append(.init(id: "extraBrightness", title: "Extra brightness", icon: "sun.max.fill", on: extraOn) {
+            tiles.append(.init(id: "extraBrightness", title: "Extra Bright", icon: "sun.max.fill", on: extraOn) {
                 extraOn.toggle()
                 extra.syncWithPreferences()
             })
         }
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("All displays").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.secondary)
-            MenuChipGrid(chips: chips, usage: usage)
-        }
+        return tiles
+    }
+
+    private var keepAwakeState: String {
+        guard keepAwake.isActive else { return "Off" }
+        guard let end = keepAwake.endDate else { return "Until off" }
+        return "Until \(end.formatted(date: .omitted, time: .shortened))"
+    }
+
+    private func fold(_ name: String) -> Binding<Bool> {
+        MenuFolds.binding(name, in: $openFolds)
+    }
+}
+
+/// Which folds are open, kept as one comma-separated list.
+enum MenuFolds {
+    static func binding(_ name: String, in folds: Binding<String>) -> Binding<Bool> {
+        Binding(
+            get: { folds.wrappedValue.split(separator: ",").contains { $0 == name } },
+            set: { open in
+                var names = folds.wrappedValue.split(separator: ",").map(String.init).filter { $0 != name }
+                if open { names.append(name) }
+                folds.wrappedValue = names.joined(separator: ",")
+            }
+        )
     }
 }
 
@@ -146,13 +182,15 @@ private struct MenuHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// One display, most used first: brightness, the sizes picked lately, its
-/// switches, then the full list of sizes, color and the rarer controls
-/// folded away.
+/// One display: its light and its size up top, its switches as tiles, the
+/// full list of sizes, color and the rarer controls folded away.
 private struct DisplayMenuCard: View {
     let display: DisplayArrangement
     let many: Bool
     let usage: [String: Int]
+    /// The switches for every screen, shown here when this is the only one.
+    let shared: [MenuTileModel]
+    @Binding var folds: String
     let close: () -> Void
     @Binding var expanded: Bool
     @ObservedObject private var brightness = BrightnessService.shared
@@ -161,56 +199,69 @@ private struct DisplayMenuCard: View {
     @ObservedObject private var arrangement = DisplayArrangementService.shared
     @ObservedObject private var sharp = DisplaySharpModeService.shared
     @ObservedObject private var streams = DisplayStreamService.shared
-    @State private var sizesOpen = false
-    @State private var colorOpen = false
-    @State private var moreOpen = false
     /// Remembered values and stars live in defaults, which nothing observes.
     @State private var writes = 0
+    /// Where the size slider is while it is held, and the size asked for
+    /// until the display has switched to it.
+    @State private var scrubbing: Double?
+    @State private var asked: DisplayResolution?
 
     private var id: CGDirectDisplayID { display.id }
     private var source: CGDirectDisplayID { sharp.resolutionSource(for: id) }
     private var isMain: Bool { source == CGMainDisplayID() }
-    private var level: BrightnessDisplay? { brightness.displays.first { $0.id == id } }
+    private var level: BrightnessDisplay? {
+        brightness.displays.first { $0.id == id && $0.isActive && $0.method != nil }
+    }
     private var ddc: Bool { brightness.supportsDDCControls(id) }
     private var current: DisplayAdjustments { adjustments.adjustments(for: id) }
     private var identity: String { DisplaySharpModeSupport.identity(of: id) }
 
     private var sharpened: Bool { sharp.isSharp(id) }
+    /// Every size, for the full list.
     private var sizes: [DisplayResolution] {
         sharpened ? sharp.offers[id] ?? [] : resolutions.everySize[id] ?? []
+    }
+    /// The sizes worth sliding through: the sharp ones, smallest first.
+    private var steps: [DisplayResolution] {
+        sharpened ? sharp.offers[id] ?? [] : resolutions.resolutions[id] ?? []
     }
     private var size: DisplayResolution? { sharpened ? sharp.sizes[id] : resolutions.current[id] }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             header
             if expanded {
-                sliders
-                quickSizes
-                MenuChipGrid(chips: chips, usage: usage)
-                trial
+                light
+                if ddc { monitorSliders }
+                sizeSlider
                 rates
+                MenuTileGrid(tiles: tiles + shared, usage: usage)
+                trial
                 Divider().opacity(0.5)
-                MenuFold(title: "All sizes", icon: "list.bullet", detail: "\(sizes.count)", open: $sizesOpen) {
+                MenuFold(title: "All sizes", icon: "list.bullet", detail: "\(sizes.count)", open: fold("sizes")) {
                     sizeList
                 }
-                MenuFold(title: "Color", icon: "paintpalette", open: $colorOpen) { color }
-                    .onChange(of: colorOpen) { _, open in
-                        if open { DisplayColorProfileService.shared.refresh() }
-                    }
-                MenuFold(title: "More", icon: "ellipsis.circle", open: $moreOpen) { more }
+                MenuFold(title: "Color", icon: "paintpalette", open: fold("color")) { color }
+                MenuFold(title: "More", icon: "ellipsis.circle", open: fold("more")) { more }
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .onChange(of: size) { _, now in
+            if now.map({ $0.width == asked?.width && $0.height == asked?.height }) ?? false { asked = nil }
+        }
+    }
+
+    private func fold(_ name: String) -> Binding<Bool> {
+        MenuFolds.binding(name, in: $folds)
     }
 
     private var header: some View {
         HStack(spacing: 10) {
             Image(systemName: display.isBuiltIn ? "laptopcomputer" : "display")
-                .font(.nex(size: 16))
+                .font(.nex(size: 17))
                 .foregroundStyle(.secondary)
-                .frame(width: 22)
+                .frame(width: 24)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(display.name).font(.nex(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
@@ -226,18 +277,14 @@ private struct DisplayMenuCard: View {
                 Text(summary).font(.nex(size: 11)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
-            if let level { DisplayPowerButton(display: level, compact: true) }
+            if let level = brightness.displays.first(where: { $0.id == id }) {
+                DisplayPowerButton(display: level, compact: true)
+            }
             if many {
-                Button {
-                    withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.nex(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .rotationEffect(.degrees(expanded ? 90 : 0))
-                        .frame(width: 18, height: 18)
+                MenuIconButton(icon: "chevron.right", help: expanded ? "Fold" : "Unfold",
+                               rotation: expanded ? 90 : 0) {
+                    withAnimation(AppAppearanceController.shared.motion.spring) { expanded.toggle() }
                 }
-                .buttonStyle(.nexPress)
             }
         }
     }
@@ -248,57 +295,127 @@ private struct DisplayMenuCard: View {
         return [size.label, "\(Int(size.refreshRate.rounded())) Hz", kind].joined(separator: " · ")
     }
 
-    // MARK: Sliders
+    // MARK: Light
 
-    private var sliders: some View {
+    /// One slider for the display's light: its own brightness along most of
+    /// the travel, the picture dimmed past its lowest at the left end.
+    private var light: some View {
+        let hardware = level?.brightness
+        let position = DisplayCombinedBrightness.position(hardware: hardware, dim: current.dim)
+        return MenuBigSlider(
+            value: Binding(get: { position }, set: { moved in
+                let levels = DisplayCombinedBrightness.levels(at: moved, hasHardware: level != nil)
+                if let target = levels.hardware, abs(target - (hardware ?? -1)) > 0.001 {
+                    brightness.setBrightness(target, for: id)
+                }
+                if abs(levels.dim - current.dim) > 0.001 {
+                    var updated = adjustments.adjustments(for: id)
+                    updated.dim = levels.dim
+                    adjustments.set(updated, for: id)
+                }
+            }),
+            leading: "sun.min.fill", trailing: "sun.max.fill",
+            marker: level == nil ? nil : DisplayCombinedBrightness.darkZone,
+            readout: "\(Int((position * 100).rounded()))%")
+            .help(level == nil ? "Dims the picture itself"
+                               : "Its own brightness; the far left darkens it past its lowest")
+    }
+
+    private var monitorSliders: some View {
         VStack(spacing: 6) {
-            if let level, level.isActive, level.method != nil {
-                MenuSlider(icon: "sun.max", title: "Brightness",
-                           value: Binding(get: { level.brightness }, set: { brightness.setBrightness($0, for: id) }),
-                           range: 0...1, format: percent)
-            }
-            if ddc {
-                MenuSlider(icon: "circle.righthalf.filled", title: "Contrast",
-                           value: ddcBinding(BrightnessSupport.contrastCode, defaultValue: 50),
-                           range: 0...100, format: { "\(Int($0.rounded()))" })
-                MenuSlider(icon: "speaker.wave.2", title: "Volume",
-                           value: ddcBinding(BrightnessSupport.audioVolumeCode, defaultValue: 25),
-                           range: 0...100, format: { "\(Int($0.rounded()))" })
-            }
-            MenuSlider(icon: "moon", title: "Darker", value: adjust(\.dim),
-                       range: DisplayAdjustmentsSupport.minimumDim...1, format: percent)
+            MenuSlider(icon: "circle.righthalf.filled", title: "Contrast",
+                       value: ddcBinding(BrightnessSupport.contrastCode, defaultValue: 50),
+                       range: 0...100, format: { "\(Int($0.rounded()))" })
+            MenuSlider(icon: "speaker.wave.2", title: "Volume",
+                       value: ddcBinding(BrightnessSupport.audioVolumeCode, defaultValue: 25),
+                       range: 0...100, format: { "\(Int($0.rounded()))" })
         }
     }
 
-    private var percent: (Double) -> String { { "\(Int(($0 * 100).rounded()))%" } }
+    // MARK: Size
 
-    // MARK: Sizes
-
-    /// The starred sizes, then the ones picked lately, then the one in use:
-    /// a click away without opening the list.
+    /// The size in points, said plainly: whether it is HiDPI, the pixels
+    /// behind it and how large text reads next to the default. Then a slider
+    /// from larger text to more space over the sharp sizes, which shows where
+    /// it will land while held and switches once when let go.
     @ViewBuilder
-    private var quickSizes: some View {
-        let _ = writes
-        let picks = DisplayMenuUsage.quickSizes(for: identity, from: sizes, current: size)
-        if picks.count > 1 {
+    private var sizeSlider: some View {
+        let steps = self.steps
+        let index = DisplayModesSupport.index(of: size, in: steps)
+        let shown = scrubbing.map { Int(($0 * Double(max(steps.count - 1, 1))).rounded()) } ?? index
+        let target = steps.isEmpty ? size : steps[min(max(shown, 0), steps.count - 1)]
+        let reference = sharpened ? nil : resolutions.defaultSizes[id]
+        VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
-                ForEach(picks) { resolution in
-                    let on = size.map { $0.width == resolution.width && $0.height == resolution.height } ?? false
-                    Button {
-                        choose(resolution)
-                    } label: {
-                        HStack(spacing: 3) {
-                            if DisplayMenuUsage.isStarred(resolution, for: identity) {
-                                Image(systemName: "star.fill").font(.nex(size: 8))
-                            }
-                            Text(verbatim: "\(resolution.width)×\(resolution.height)")
-                        }
-                    }
-                    .buttonStyle(MenuPillStyle(on: on))
-                    .contextMenu { starButton(resolution) }
+                Text("Resolution").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                Spacer()
+                if asked != nil { ProgressView().controlSize(.mini) }
+                if let reference, let size, size.width != reference.width || size.height != reference.height {
+                    Button("Default") { choose(reference) }
+                        .buttonStyle(MenuPillStyle(on: false))
+                        .help("Back to \(reference.label), the size macOS picks")
                 }
             }
+            if let target {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: target.label)
+                        .font(.nex(size: 17, weight: .semibold).monospacedDigit())
+                        .contentTransition(.numericText())
+                    sizeBadge(target)
+                    Spacer(minLength: 4)
+                    Text(sizeDetail(target, reference: reference))
+                        .font(.nex(size: 11).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            if steps.count > 1 {
+                MenuBigSlider(
+                    value: Binding(get: { scrubbing ?? Double(index) / Double(steps.count - 1) },
+                                   set: { moved in
+                                       let before = scrubbing.map { Int(($0 * Double(steps.count - 1)).rounded()) } ?? index
+                                       scrubbing = moved
+                                       if Int((moved * Double(steps.count - 1)).rounded()) != before { NexHaptic.align() }
+                                   }),
+                    steps: steps.count,
+                    onEnd: {
+                        let chosen = steps[min(max(shown, 0), steps.count - 1)]
+                        scrubbing = nil
+                        if chosen.width != size?.width || chosen.height != size?.height { choose(chosen) }
+                    })
+                HStack {
+                    Text("Larger text")
+                    Spacer()
+                    Text("More space")
+                }
+                .font(.nex(size: 10))
+                .foregroundStyle(.tertiary)
+            }
         }
+    }
+
+    /// HiDPI, 1x or the sharp-text stand-in, as a small tag.
+    private func sizeBadge(_ size: DisplayResolution) -> some View {
+        let sharp = sharpened || size.isHiDPI
+        return Text(sharpened ? "Sharp text" : sharp ? "HiDPI" : "1x")
+            .font(.nex(size: 10, weight: .bold))
+            .foregroundStyle(sharp ? Theme.accent : Color.orange)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill((sharp ? Theme.accent : Color.orange).opacity(0.14)))
+            .help(sharp ? "Drawn at twice the pixels: crisp text"
+                        : "One pixel per point: text is small or soft. HiDPI sizes are sharper.")
+    }
+
+    /// The pixels behind a size and how large text reads next to the default.
+    private func sizeDetail(_ size: DisplayResolution, reference: DisplayResolution?) -> String {
+        var parts = ["\(size.pixelWidth) × \(size.pixelHeight) px"]
+        if let reference {
+            parts.append(reference.width == size.width && reference.height == size.height
+                         ? "Default"
+                         : "Text \(DisplayModesSupport.textScale(size, default: reference))%")
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var sizeList: some View {
@@ -334,6 +451,10 @@ private struct DisplayMenuCard: View {
                     Text(resolution.label)
                         .font(.nex(size: 12, weight: on ? .semibold : .regular).monospacedDigit())
                     Spacer()
+                    if let reference = resolutions.defaultSizes[id], !sharpened,
+                       reference.width == resolution.width, reference.height == resolution.height {
+                        tag("Default")
+                    }
                     if resolution.isNative { tag("Native") }
                     tag(sharpened || resolution.isHiDPI ? "HiDPI" : "1x")
                 }
@@ -368,11 +489,14 @@ private struct DisplayMenuCard: View {
     private func choose(_ resolution: DisplayResolution) {
         DisplayMenuUsage.picked(resolution, for: identity)
         writes &+= 1
+        asked = resolution
         if sharpened {
             sharp.setSize(resolution, for: id)
         } else {
             resolutions.apply(resolution, to: id)
         }
+        // A size the display turns down leaves nothing to wait for.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { asked = nil }
     }
 
     private func tag(_ text: String) -> some View {
@@ -399,51 +523,44 @@ private struct DisplayMenuCard: View {
 
     // MARK: Switches
 
-    private var chips: [MenuChipModel] {
-        var chips: [MenuChipModel] = []
+    private var tiles: [MenuTileModel] {
+        var tiles: [MenuTileModel] = []
         if sharp.canSharpen(id) {
-            chips.append(.init(id: "sharp", title: "Sharp text", icon: "textformat.size", on: sharpened) {
+            tiles.append(.init(id: "sharp", title: "Sharp Text", icon: "textformat.size", on: sharpened,
+                               state: sharpened ? "HiDPI" : "Off") {
                 sharp.setSharp(!sharpened, for: id)
             })
         }
         if resolutions.notchModes[id] != nil {
-            chips.append(.init(id: "notch", title: "Hide notch", icon: "rectangle.topthird.inset.filled",
-                               on: resolutions.isNotchHidden(id)) {
-                resolutions.setNotchHidden(!resolutions.isNotchHidden(id), for: id)
+            let hidden = resolutions.isNotchHidden(id)
+            tiles.append(.init(id: "notch", title: "Hide Notch", icon: "rectangle.topthird.inset.filled", on: hidden,
+                               state: hidden ? "Below the notch" : "Off") {
+                resolutions.setNotchHidden(!hidden, for: id)
             })
         }
         if many {
-            chips.append(.init(id: "main", title: "Main display", icon: "menubar.rectangle", on: isMain) {
+            tiles.append(.init(id: "main", title: "Main Display", icon: "menubar.rectangle", on: isMain,
+                               state: isMain ? "Menu bar here" : "Move here") {
                 if !isMain { arrangement.makeMain(source) }
             })
             if isMain {
-                chips.append(.init(id: "keepMain", title: "Keep main", icon: "pin", on: arrangement.keepsMain(id)) {
+                tiles.append(.init(id: "keepMain", title: "Keep Main", icon: "pin", on: arrangement.keepsMain(id)) {
                     arrangement.setKeepsMain(!arrangement.keepsMain(id), for: id)
                 })
             } else {
                 let mirroring = display.mirrorsDisplay.map { !DisplaySharpModeSupport.isTwin($0) } ?? false
-                chips.append(.init(id: "mirror", title: "Mirror main", icon: "rectangle.on.rectangle", on: mirroring) {
+                tiles.append(.init(id: "mirror", title: "Mirror Main", icon: "rectangle.on.rectangle", on: mirroring) {
                     arrangement.mirror(id, onto: mirroring ? nil : CGMainDisplayID())
                 })
             }
         }
         if brightness.supportsAutoBrightness(id) {
-            chips.append(.init(id: "autoBrightness", title: "Auto brightness", icon: "sun.max.circle",
+            tiles.append(.init(id: "autoBrightness", title: "Auto Brightness", icon: "sun.max.circle",
                                on: brightness.autoBrightnessEnabled(id)) {
                 brightness.setAutoBrightness(!brightness.autoBrightnessEnabled(id), for: id)
             })
         }
-        chips.append(.init(id: "invert", title: "Invert colors",
-                           icon: "circle.lefthalf.filled.righthalf.striped.horizontal.inverse", on: current.inverted) {
-            var updated = current
-            updated.inverted.toggle()
-            adjustments.set(updated, for: id)
-        })
-        chips.append(.init(id: "liveWindow", title: "Live window", icon: "pip", on: streams.isShowing(source)) {
-            streams.toggle(source, name: display.name)
-            close()
-        })
-        return chips
+        return tiles
     }
 
     @ViewBuilder
@@ -469,10 +586,21 @@ private struct DisplayMenuCard: View {
         MenuSlider(icon: "slider.horizontal.below.square.filled.and.square", title: "Gamma",
                    value: adjust(\.gamma), range: 0.5...2,
                    format: { String(format: "%.2f", locale: .current, $0) })
-        MenuSlider(icon: "circle.righthalf.filled", title: ddc ? "Picture contrast" : "Contrast",
+        MenuSlider(icon: "circle.righthalf.filled", title: ddc ? "Picture" : "Contrast",
                    value: adjust(\.contrast), range: 0.5...1.5,
                    format: { String(format: "%.2f", locale: .current, $0) })
+        row("Invert colors") {
+            Toggle("", isOn: Binding(get: { current.inverted }, set: { on in
+                var updated = current
+                updated.inverted = on
+                adjustments.set(updated, for: id)
+            }))
+            .labelsHidden()
+            .toggleStyle(.nexSwitch)
+            .controlSize(.small)
+        }
         DisplayColorProfilePicker(displayID: id)
+            .onAppear { DisplayColorProfileService.shared.refresh() }
         if !current.isNeutral {
             Button("Back to Neutral") { adjustments.reset(id) }.controlSize(.small)
         }
@@ -480,6 +608,13 @@ private struct DisplayMenuCard: View {
 
     @ViewBuilder
     private var more: some View {
+        row("Live window") {
+            Button(streams.isShowing(source) ? "Close" : "Show") {
+                streams.toggle(source, name: display.name)
+                close()
+            }
+            .controlSize(.small)
+        }
         if arrangement.canRotate(id) {
             row("Rotation") {
                 Picker("", selection: Binding(get: { display.rotation },
@@ -553,6 +688,108 @@ private struct DisplayMenuCard: View {
     }
 }
 
+// MARK: - Pieces
+
+/// A thick slider like Control Center's: the filled part is the level, an
+/// icon at each end, the value read out beside it. With `steps` it settles
+/// on stops and reports when it is let go.
+private struct MenuBigSlider: View {
+    @Binding var value: Double
+    var steps: Int?
+    var leading: String?
+    var trailing: String?
+    var marker: Double?
+    var readout: String?
+    var onEnd: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            GeometryReader { geometry in
+                let width = geometry.size.width, height = geometry.size.height
+                let filled = height + (width - height) * min(max(value, 0), 1)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.12))
+                    Capsule().fill(Color.white.opacity(0.94)).frame(width: filled)
+                        .shadow(color: .black.opacity(0.12), radius: 1.5, y: 0.5)
+                    if let marker {
+                        // Dark on the fill, light on the track, so it shows on both.
+                        Capsule().fill(value > marker ? Color.black.opacity(0.2) : Color.primary.opacity(0.3))
+                            .frame(width: 2, height: height * 0.42)
+                            .offset(x: height / 2 + (width - height) * marker - 1)
+                    }
+                    // One dot per stop, dark on the fill and light past it.
+                    if let steps, steps > 1, steps <= 40 {
+                        ForEach(0..<steps, id: \.self) { stop in
+                            let at = Double(stop) / Double(steps - 1)
+                            Circle()
+                                .fill(at <= value ? Color.black.opacity(0.22) : Color.primary.opacity(0.3))
+                                .frame(width: 4, height: 4)
+                                .offset(x: height / 2 + (width - height) * at - 2)
+                        }
+                        .allowsHitTesting(false)
+                    }
+                    HStack {
+                        if let leading {
+                            Image(systemName: leading)
+                                .font(.nex(size: 12, weight: .semibold))
+                                .foregroundStyle(Color.black.opacity(0.55))
+                        }
+                        Spacer()
+                        if let trailing {
+                            Image(systemName: trailing)
+                                .font(.nex(size: 12, weight: .semibold))
+                                .foregroundStyle(value > 0.92 ? AnyShapeStyle(Color.black.opacity(0.55)) : AnyShapeStyle(.secondary))
+                        }
+                    }
+                    .padding(.horizontal, 9)
+                    .allowsHitTesting(false)
+                }
+                .contentShape(Capsule())
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        var moved = min(max((drag.location.x - height / 2) / max(width - height, 1), 0), 1)
+                        if let steps, steps > 1 {
+                            moved = (moved * Double(steps - 1)).rounded() / Double(steps - 1)
+                        }
+                        if abs(moved - value) > 0.0005 { value = moved }
+                    }
+                    .onEnded { _ in onEnd?() })
+            }
+            .frame(height: 28)
+            if let readout {
+                Text(readout)
+                    .font(.nex(size: 11, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 36, alignment: .trailing)
+            }
+        }
+    }
+}
+
+/// A small round icon button for the headers.
+private struct MenuIconButton: View {
+    let icon: String
+    let help: String
+    var rotation: Double = 0
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.nex(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .rotationEffect(.degrees(rotation))
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(Color.primary.opacity(hovering ? 0.10 : 0.05)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.nexPress)
+        .onHover { hovering = $0 }
+        .help(help)
+    }
+}
+
 /// A heading that opens to show what is folded under it.
 private struct MenuFold<Body: View>: View {
     let title: String
@@ -560,6 +797,7 @@ private struct MenuFold<Body: View>: View {
     var detail: String?
     @Binding var open: Bool
     @ViewBuilder var body_: () -> Body
+    @State private var hovering = false
 
     init(title: String, icon: String, detail: String? = nil, open: Binding<Bool>, @ViewBuilder _ body: @escaping () -> Body) {
         self.title = title
@@ -572,7 +810,7 @@ private struct MenuFold<Body: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
-                withAnimation(.snappy(duration: 0.2)) { open.toggle() }
+                withAnimation(AppAppearanceController.shared.motion.spring) { open.toggle() }
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: icon).font(.nex(size: 11)).frame(width: 16).foregroundStyle(.secondary)
@@ -586,17 +824,24 @@ private struct MenuFold<Body: View>: View {
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(open ? 90 : 0))
                 }
+                .padding(.horizontal, 6)
+                .padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color.primary.opacity(hovering ? 0.06 : 0)))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.nexPress)
+            .onHover { hovering = $0 }
             if open {
                 VStack(alignment: .leading, spacing: 8) { body_() }
+                    .padding(.horizontal, 6)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
     }
 }
 
-/// A labelled slider with its value read out.
+/// A labelled slider with its value read out, for the finer controls.
 private struct MenuSlider: View {
     let icon: String
     let title: String
@@ -607,7 +852,7 @@ private struct MenuSlider: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: icon).font(.nex(size: 11)).foregroundStyle(.secondary).frame(width: 16)
-            Text(title).font(.nex(size: 12)).frame(width: 74, alignment: .leading).lineLimit(1)
+            Text(title).font(.nex(size: 12)).frame(width: 66, alignment: .leading).lineLimit(1)
             Slider(value: $value, in: range).controlSize(.small)
             Text(format(value))
                 .font(.nex(size: 11, weight: .medium).monospacedDigit())
@@ -617,56 +862,75 @@ private struct MenuSlider: View {
     }
 }
 
-private struct MenuChipModel: Identifiable {
+struct MenuTileModel: Identifiable {
     let id: String
     let title: String
     let icon: String
     let on: Bool
+    var state: String?
+    /// More choices, on a right click.
+    var menu: [(String, () -> Void)] = []
     let action: () -> Void
 }
 
-/// Switches two to a row, the most pressed first.
-private struct MenuChipGrid: View {
-    let chips: [MenuChipModel]
+/// Tiles two to a row, the most pressed first.
+private struct MenuTileGrid: View {
+    let tiles: [MenuTileModel]
     let usage: [String: Int]
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-            ForEach(DisplayMenuUsage.ordered(chips, by: usage)) { chip in
-                MenuChip(title: chip.title, icon: chip.icon, on: chip.on) {
-                    DisplayMenuUsage.pressed(chip.id)
-                    chip.action()
+        if !tiles.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(DisplayMenuUsage.ordered(tiles, by: usage)) { tile in
+                    MenuTile(tile: tile)
                 }
             }
         }
     }
 }
 
-/// A switch drawn as a button: filled when on, the way the system's own
-/// Control Center tiles read.
-private struct MenuChip: View {
-    let title: String
-    let icon: String
-    let on: Bool
-    let action: () -> Void
+/// A Control Center tile: the icon in a circle that fills when on, its
+/// name, and what it is doing now.
+private struct MenuTile: View {
+    let tile: MenuTileModel
+    @State private var hovering = false
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 7) {
-                Image(systemName: icon).font(.nex(size: 12)).frame(width: 16)
-                Text(title).font(.nex(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.85)
+        Button {
+            DisplayMenuUsage.pressed(tile.id)
+            NexHaptic.tap()
+            withAnimation(AppAppearanceController.shared.motion.spring) { tile.action() }
+        } label: {
+            HStack(spacing: 9) {
+                Image(systemName: tile.icon)
+                    .font(.nex(size: 12, weight: .semibold))
+                    .foregroundStyle(tile.on ? Color.white : Color.primary)
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(tile.on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.10))))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(tile.title).font(.nex(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(tile.state ?? (tile.on ? "On" : "Off"))
+                        .font(.nex(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(on ? Color.white : Color.primary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 7)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.07))))
-            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.primary.opacity(hovering ? 0.10 : 0.06)))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.nexPress)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .onHover { hovering = $0 }
+        .contextMenu {
+            ForEach(Array(tile.menu.enumerated()), id: \.offset) { _, item in
+                Button(item.0, action: item.1)
+            }
+        }
+        .accessibilityAddTraits(tile.on ? .isSelected : [])
     }
 }
 
