@@ -232,6 +232,8 @@ final class DisplayResolutionService: ObservableObject {
 
     /// kDisplayModeNativeFlag from IOGraphicsTypes.h — the panel's own timing.
     private static let nativeModeFlag: UInt32 = 0x02000000
+    /// kDisplayModeDefaultFlag: the size macOS calls Default.
+    private static let defaultModeFlag: UInt32 = 0x00000004
 
     private static func resolution(from mode: CGDisplayMode, builtIn: Bool = false) -> DisplayResolution {
         // A built-in Retina panel's 1x native mode is sharp and unreadable —
@@ -244,6 +246,7 @@ final class DisplayResolutionService: ObservableObject {
                                  pixelWidth: mode.pixelWidth,
                                  pixelHeight: mode.pixelHeight,
                                  refreshRate: mode.refreshRate == 0 ? 60 : mode.refreshRate,
-                                 isNative: native && (hiDPI || !builtIn))
+                                 isNative: native && (hiDPI || !builtIn),
+                                 isDefault: mode.ioFlags & Self.defaultModeFlag != 0)
     }
 }

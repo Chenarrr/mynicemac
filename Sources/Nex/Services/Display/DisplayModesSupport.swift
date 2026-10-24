@@ -14,6 +14,8 @@ struct DisplayResolution: Identifiable, Equatable {
     /// hidden by the HiDPI filter: on a 1080p panel it is the sharpest mode
     /// there is, and losing it leaves only supersampled approximations.
     var isNative: Bool = false
+    /// The size macOS picks for this display, its "Default".
+    var isDefault: Bool = false
 
     var id: String { "\(width)x\(height)@\(Int(refreshRate))-\(pixelWidth)" }
     var isHiDPI: Bool { pixelWidth >= width * 2 }
