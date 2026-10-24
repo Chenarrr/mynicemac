@@ -26606,21 +26606,7 @@ struct MetricsTests {
                == BatteryCareCommand(allowCharging: false, adapterEnabled: false),
                "calibration discharges even when warm")
 
-        // Typing sounds
-        group {
-            let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
-            for pack in KeySoundPack.allCases {
-                for keyGroup in KeySoundGroup.allCases {
-                    guard let buffer = pack.buffer(keyGroup, pitch: 1.06, format: format),
-                          let samples = buffer.floatChannelData?[0] else {
-                        expect(false, "\(pack) \(keyGroup) renders")
-                        continue
-                    }
-                    let peak = (0..<Int(buffer.frameLength)).map { abs(samples[$0]) }.max() ?? 0
-                    expect(peak > 0.05 && peak < 1, "\(pack) \(keyGroup) is audible and never clips (peak \(peak))")
-                }
-            }
-        }
+        // Typing sounds: the recordings themselves are checked in KeySoundTests.
         group {
             // A recorded sound in another rate and channel count comes out
             // in the engine's mono format.

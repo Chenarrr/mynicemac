@@ -4,9 +4,10 @@ import AVFoundation
 import CoreAudio
 import CoreGraphics
 
-/// Mechanical keyboard sounds while you type: every key
-/// group has its own voice, pitch drifts a little from press to press, and
-/// the audio engine sleeps when you stop typing.
+/// Mechanical keyboard sounds while you type, from recordings of real
+/// switches: each row of keys, the space bar, return and backspace have
+/// their own sound, pressed and let go, and the audio engine sleeps when you
+/// stop typing.
 ///
 /// The tap only listens. It never changes or delays a key.
 final class KeySoundService: ObservableObject {
@@ -19,12 +20,11 @@ final class KeySoundService: ObservableObject {
     /// Six keys can ring at once; the device is let go 15 s after the last.
     private let mixer = SoundMixer(label: "com.nex.key-sounds.mixer", maxVoices: 6, idleSeconds: 15)
     private var buffers: [KeySoundGroup: [AVAudioPCMBuffer]] = [:]
-    private var builtPack: KeySoundPack?
-    private var builtFolder: String?
+    private var releases: [KeySoundGroup: [AVAudioPCMBuffer]] = [:]
+    /// The pack and folder the buffers were loaded for.
+    private var built: String?
     private var lastKeyAt = Date.distantPast
     private let audioQueue = DispatchQueue(label: "com.nex.key-sounds", qos: .userInteractive)
-
-    private static let pitches = [0.94, 0.97, 1.0, 1.03, 1.06]
 
     private init() {}
 
@@ -33,7 +33,7 @@ final class KeySoundService: ObservableObject {
     }
 
     var pack: KeySoundPack {
-        KeySoundPack(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.keySoundsPack) ?? "") ?? .cream
+        KeySoundPack(stored: UserDefaults.standard.string(forKey: DefaultsKey.keySoundsPack))
     }
 
     func syncWithPreferences() {
@@ -51,6 +51,26 @@ final class KeySoundService: ObservableObject {
     func preview(_ group: KeySoundGroup = .key) {
         mixer.setVolume(Float(UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVolume)))
         audioQueue.async { [weak self] in self?.play(group, release: false) }
+    }
+
+    /// Types a short line at a person's pace, presses and releases, so a
+    /// switch can be heard the way it sounds in use.
+    func previewTyping() {
+        mixer.setVolume(Float(UserDefaults.standard.double(forKey: DefaultsKey.keySoundsVolume)))
+        // "hello world" and return, as key codes, with the gaps a hand leaves.
+        let line: [(Int64, Double)] = [(4, 0), (14, 0.13), (37, 0.11), (37, 0.16), (31, 0.12), (49, 0.17),
+                                      (13, 0.14), (31, 0.12), (15, 0.1), (37, 0.15), (2, 0.12), (36, 0.3)]
+        var at = 0.0
+        for (code, gap) in line {
+            at += gap
+            let group = KeySoundGroup.of(keyCode: code)
+            audioQueue.asyncAfter(deadline: .now() + at) { [weak self] in
+                self?.play(group, release: false, keyCode: code, preview: true)
+            }
+            audioQueue.asyncAfter(deadline: .now() + at + 0.07) { [weak self] in
+                self?.play(group, release: true, keyCode: code, preview: true)
+            }
+        }
     }
 
     // MARK: - Tap
@@ -101,7 +121,6 @@ final class KeySoundService: ObservableObject {
             let group = KeySoundGroup.of(keyCode: code)
             audioQueue.async { [weak self] in self?.play(group, release: false, keyCode: code) }
         case .keyUp:
-            guard UserDefaults.standard.bool(forKey: DefaultsKey.keySoundsRelease) else { return }
             let code = event.getIntegerValueField(.keyboardEventKeycode)
             let group = KeySoundGroup.of(keyCode: code)
             audioQueue.async { [weak self] in self?.play(group, release: true, keyCode: code) }
@@ -115,30 +134,43 @@ final class KeySoundService: ObservableObject {
 
     // MARK: - Audio (audio queue only)
 
-    private func play(_ group: KeySoundGroup, release: Bool, keyCode: Int64? = nil) {
+    private func play(_ group: KeySoundGroup, release: Bool, keyCode: Int64? = nil, preview: Bool = false) {
         let defaults = UserDefaults.standard
-        if keyCode != nil, defaults.bool(forKey: DefaultsKey.keySoundsQuietInCalls), microphoneInUse() { return }
-        let pack = self.pack
-        let folder = UserDefaults.standard.string(forKey: DefaultsKey.keySoundsCustomFolder)
-        if builtPack != pack || (pack == .custom && builtFolder != folder) {
-            builtFolder = folder
-            buffers = Dictionary(uniqueKeysWithValues: KeySoundGroup.allCases.map { group in
-                (group, Self.pitches.compactMap { pack.buffer(group, pitch: $0, format: mixer.format) })
-            })
-            builtPack = pack
-        }
-        guard let choices = buffers[group], let buffer = choices.randomElement() else { return }
+        if keyCode != nil, !preview, defaults.bool(forKey: DefaultsKey.keySoundsQuietInCalls), microphoneInUse() { return }
+        build()
+        // Your own recordings have no release; they play their press, softly.
+        let own = pack == .custom
+        guard let choices = (release && !own ? releases : buffers)[group], !choices.isEmpty else { return }
+        // An ordinary key plays its own row's recording, as each row of a
+        // real board sounds a little different.
+        let row = min(KeySoundGroup.row(of: keyCode), choices.count - 1)
+        let buffer = choices.count > 1 ? choices[keyCode == nil ? Int.random(in: 0..<choices.count) : row] : choices[0]
         let now = Date()
         let gap = now.timeIntervalSince(lastKeyAt)
-        lastKeyAt = now
+        if !release { lastKeyAt = now }
         let variation = defaults.double(forKey: DefaultsKey.keySoundsVariation)
-        var volume = release ? 0.35 : 1 - variation * Double.random(in: 0...0.35)
+        var volume = release ? (own ? 0.35 : 0.9) : 1 - variation * Double.random(in: 0...0.3)
         // A fast run is lighter than a deliberate press, as on a real board.
         if !release, defaults.bool(forKey: DefaultsKey.keySoundsDynamics) {
             volume *= 0.72 + 0.28 * min(1, max(0, (gap - 0.06) / 0.24))
         }
         let pan = defaults.bool(forKey: DefaultsKey.keySoundsStereo) ? Float(KeySoundGroup.position(of: keyCode) * 0.55) : 0
         mixer.play(buffer, volume: Float(volume), pan: pan)
+    }
+
+    /// Loads every recording of the current pack, once per change.
+    private func build() {
+        let pack = self.pack
+        let folder = UserDefaults.standard.string(forKey: DefaultsKey.keySoundsCustomFolder) ?? ""
+        let wanted = "\(pack.rawValue)|\(folder)"
+        guard built != wanted else { return }
+        buffers = Dictionary(uniqueKeysWithValues: KeySoundGroup.allCases.map {
+            ($0, pack.takes($0, release: false, format: mixer.format))
+        })
+        releases = Dictionary(uniqueKeysWithValues: KeySoundGroup.allCases.map {
+            ($0, pack.takes($0, release: true, format: mixer.format))
+        })
+        built = wanted
     }
 
     // MARK: - Calls

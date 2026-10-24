@@ -459,7 +459,6 @@ enum DefaultsKey {
     static let keySoundsPack = "keySoundsPack"
     static let keySoundsVolume = "keySoundsVolume"
     static let keySoundsVariation = "keySoundsVariation"
-    static let keySoundsRelease = "keySoundsRelease"
     static let keySoundsModifiers = "keySoundsModifiers"
     static let keySoundsCustomFolder = "keySoundsCustomFolder"
     static let keepAwakeDownloads = "keepAwakeDownloads"     // stays awake while a browser download is in progress
@@ -1648,7 +1647,6 @@ enum Defaults {
         DefaultsKey.keySoundsPack: "cream",
         DefaultsKey.keySoundsVolume: 0.6,
         DefaultsKey.keySoundsVariation: 0.5,
-        DefaultsKey.keySoundsRelease: false,
         DefaultsKey.keySoundsModifiers: false,
         DefaultsKey.keySoundsStereo: true,
         DefaultsKey.keySoundsDynamics: true,
