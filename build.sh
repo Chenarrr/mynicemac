@@ -870,6 +870,10 @@ if [[ -d Resources/Images ]]; then
     mkdir -p "$STAGE/Contents/Resources/Images"
     cp Resources/Images/* "$STAGE/Contents/Resources/Images/"
 fi
+# Recorded switch sounds, one folder per switch, with their licence.
+if [[ -d Resources/KeySounds ]]; then
+    ditto --noextattr --noqtn Resources/KeySounds "$STAGE/Contents/Resources/KeySounds"
+fi
 xattr -c -r "$STAGE" 2>/dev/null || true
 
 # Signing, in order of preference:
