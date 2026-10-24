@@ -321,6 +321,7 @@ enum DefaultsKey {
     static let displayKeepMain = "displayKeepMain" // the monitor that stays main after reconnects
     static let displayMenuBar = "displayMenuBar" // the Displays menu bar item
     static let displayMenuUsage = "displayMenuUsage" // how often each Displays menu switch is pressed
+    static let displayMenuOpenFolds = "displayMenuOpenFolds" // which Displays menu sections are left open
     static let displayRecentSizes = "displayRecentSizes" // sizes picked lately, per monitor
     static let displayStarredSizes = "displayStarredSizes" // sizes starred for the quick row, per monitor
     static let nexpadShortcut = "nexpadShortcut"
