@@ -13973,6 +13973,7 @@ struct MetricsTests {
         WindowLayoutCustomTests.run { expect($0, $1) }
         DisplayModesTests.run { expect($0, $1) }
         DisplayAdjustmentsTests.run { expect($0, $1) }
+        KeySoundTests.run { expect($0, $1) }
 
         let nettopCSV = """
         time,,bytes_in,bytes_out,

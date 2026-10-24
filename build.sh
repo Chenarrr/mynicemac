@@ -506,6 +506,7 @@ if (( TEST )); then
         Tests/ClaudeUsageTests.swift
         Tests/DisplayModesTests.swift
         Tests/DisplayAdjustmentsTests.swift
+        Tests/KeySoundTests.swift
         Tests/WindowLayoutCustomTests.swift
     )
     TEST_OBJECT_DIR="build/objects/tests"
