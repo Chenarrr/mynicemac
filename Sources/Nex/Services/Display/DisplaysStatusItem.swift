@@ -46,6 +46,11 @@ final class DisplaysStatusItem: NSObject {
                 MainActor.assumeIsolated { self?.readDisplays() }
             }
             readDisplays()
+            // Built a moment after launch rather than on the first click,
+            // which would otherwise pay for making the whole view.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                MainActor.assumeIsolated { self?.popover.contentViewController?.view.layoutSubtreeIfNeeded() }
+            }
         } else if !wanted, let item {
             NSStatusBar.system.removeStatusItem(item)
             self.item = nil
