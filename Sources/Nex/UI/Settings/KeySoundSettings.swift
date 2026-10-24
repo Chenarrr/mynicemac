@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Settings › Typing Sounds.
+/// Settings › Typing Sounds: on or off, how loud, and which switch. Tap a
+/// switch to hear it typed.
 ///
 /// ponytail: English only, like the rest of what this fork adds.
 struct KeySoundSettings: View {
@@ -8,16 +9,13 @@ struct KeySoundSettings: View {
     @AppStorage(DefaultsKey.keySoundsEnabled) private var enabled = false
     @AppStorage(DefaultsKey.keySoundsPack) private var packRaw = KeySoundPack.cream.rawValue
     @AppStorage(DefaultsKey.keySoundsVolume) private var volume = 0.6
-    @AppStorage(DefaultsKey.keySoundsVariation) private var variation = 0.5
-    @AppStorage(DefaultsKey.keySoundsRelease) private var release = false
-    @AppStorage(DefaultsKey.keySoundsModifiers) private var modifiers = false
     @AppStorage(DefaultsKey.keySoundsCustomFolder) private var customFolder = ""
-    @AppStorage(DefaultsKey.keySoundsStereo) private var stereo = true
-    @AppStorage(DefaultsKey.keySoundsDynamics) private var dynamics = true
     @AppStorage(DefaultsKey.keySoundsQuietInCalls) private var quietInCalls = true
 
+    private var pack: KeySoundPack { KeySoundPack(stored: packRaw) }
+
     var body: some View {
-        NexSettingsPage(title: "Typing Sounds", subtitle: "A mechanical keyboard's sound on every key you press") {
+        NexSettingsPage(title: "Typing Sounds", subtitle: "Real mechanical keyboards, recorded, as you type") {
             if !permissions.accessibility {
                 NexSettingsGroup {
                     NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",
@@ -26,17 +24,19 @@ struct KeySoundSettings: View {
                     }
                 }
             }
-            NexSettingsGroup("Sound") {
+            NexSettingsGroup {
                 NexToggleRow(title: "Typing sounds", icon: "keyboard.fill",
                              subtitle: "Plays on any keyboard, built in or plugged in", isOn: $enabled)
-                NexSettingsRow("Switch", icon: "waveform") {
-                    Picker("", selection: $packRaw) {
-                        ForEach(KeySoundPack.allCases) { Text($0.title).tag($0.rawValue) }
+                NexPercentSliderRow(title: "Volume", icon: "speaker.wave.2.fill", value: $volume)
+            }
+            NexSettingsGroup("Switch") {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                    ForEach(KeySoundPack.allCases) { choice in
+                        tile(choice)
                     }
-                    .labelsHidden()
-                    .frame(width: 200)
                 }
-                if packRaw == KeySoundPack.custom.rawValue {
+                .nexGroupInset()
+                if pack == .custom {
                     NexSettingsRow("Sound folder", icon: "folder",
                                    subtitle: customFolder.isEmpty
                                        ? "key, space, enter, backspace and modifier as .wav, .aif, .mp3 or .m4a"
@@ -44,34 +44,51 @@ struct KeySoundSettings: View {
                         Button("Choose…") { chooseFolder() }
                     }
                 }
-                NexSettingsRow("Try it", icon: "play.circle", subtitle: "Hear a key, the space bar and return") {
-                    HStack(spacing: 6) {
-                        Button("Key") { KeySoundService.shared.preview(.key) }
-                        Button("Space") { KeySoundService.shared.preview(.space) }
-                        Button("Return") { KeySoundService.shared.preview(.enter) }
-                    }
-                }
-                NexPercentSliderRow(title: "Volume", icon: "speaker.wave.2.fill", value: $volume)
-                NexPercentSliderRow(title: "Variation", icon: "dial.medium",
-                                    subtitle: "How much each press differs from the last, like a real board",
-                                    value: $variation)
             }
-            NexSettingsGroup("Keys") {
-                NexToggleRow(title: "Release sound", icon: "arrow.up.circle",
-                             subtitle: "A softer sound as each key comes back up", isOn: $release)
-                NexToggleRow(title: "Modifier keys", icon: "command",
-                             subtitle: "Shift, Control, Option and Command make a sound too", isOn: $modifiers)
-                NexToggleRow(title: "Stereo", icon: "headphones",
-                             subtitle: "Each key from where it sits: Q on the left, P on the right", isOn: $stereo)
-                NexToggleRow(title: "Typing speed", icon: "speedometer",
-                             subtitle: "Fast runs play lighter than single, deliberate presses", isOn: $dynamics)
+            NexSettingsGroup {
                 NexToggleRow(title: "Quiet during calls", icon: "phone.down",
                              subtitle: "Silent while any app uses the microphone", isOn: $quietInCalls)
             }
         }
         .onChange(of: enabled) { _, _ in KeySoundService.shared.syncWithPreferences() }
         .onChange(of: volume) { _, _ in KeySoundService.shared.syncWithPreferences() }
-        .onChange(of: packRaw) { _, _ in KeySoundService.shared.preview() }
+    }
+
+    /// One switch: its name and how it feels. Tapping picks it and types a
+    /// line with it.
+    private func tile(_ choice: KeySoundPack) -> some View {
+        let selected = choice == pack
+        return Button {
+            packRaw = choice.rawValue
+            if choice == .custom, customFolder.isEmpty {
+                chooseFolder()
+            } else {
+                KeySoundService.shared.previewTyping()
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack {
+                    Text(choice.title).font(.nex(size: 13, weight: .semibold))
+                    Spacer(minLength: 0)
+                    if selected {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.nex(size: 11))
+                            .foregroundStyle(Theme.accent)
+                    }
+                }
+                Text(choice.detail).font(.nex(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(selected ? Theme.accent.opacity(0.16) : Color.primary.opacity(0.05)))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(selected ? Theme.accent : .clear, lineWidth: 1.5))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.nexPress)
+        .help(selected ? "Hear it again" : "Use \(choice.title)")
     }
 
     private func chooseFolder() {
@@ -82,6 +99,6 @@ struct KeySoundSettings: View {
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         customFolder = url.path
-        KeySoundService.shared.preview()
+        KeySoundService.shared.previewTyping()
     }
 }
