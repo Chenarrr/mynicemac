@@ -56,7 +56,7 @@ ring in the notch, panel or rail to remove it; arrange the rest in Settings › 
 
 ## Pip
 
-<div align="center"><img src="assets/pip.gif" width="760" alt="Pip"></div>
+<div align="center"><img src="assets/pip.gif" width="650" alt="Pip"></div>
 
 A little electric friend in your notch. It watches your pointer, types along with you, poses for screenshots and
 dances to music.
