@@ -18,8 +18,10 @@ final class PreciseVolumeRollerService: ObservableObject {
     }
 
     func syncWithPreferences() {
+        // While the notch answers the volume keys, it steps finely itself.
         let wanted = AppFeature.mixer.isAvailable
             && UserDefaults.standard.bool(forKey: DefaultsKey.preciseVolumeRollerEnabled)
+            && !VolumeKeysService.wanted
         if SessionActivitySupport.tapShouldRun(featureWanted: wanted,
                                                accessibilityGranted: AXIsProcessTrusted(),
                                                sessionIsActive: SessionActivity.shared.isActive) {

@@ -828,7 +828,7 @@ final class BrightnessService: ObservableObject {
 
     // MARK: - Brightness keys (follow the pointer)
 
-    private func syncKeyTap() {
+    func syncKeyTap() {
         let defaults = UserDefaults.standard
         let wantsKeyRouting = defaults.bool(forKey: DefaultsKey.brightnessKeysEnabled)
         let wantsBrightnessOSD = defaults.bool(

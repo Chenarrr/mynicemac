@@ -294,6 +294,10 @@ enum NotchMetrics {
     }
     static let activityWing: CGFloat = 34
     static let hudWing: CGFloat = 64
+    /// What a volume or brightness level adds below the camera, and how far
+    /// it reaches out on each side: big enough to read at a glance.
+    static let levelDrop: CGFloat = 54
+    static let levelWing: CGFloat = 86
     /// A song's title beside the camera.
     static let noteWing: CGFloat = 104
     /// Room for a ring's symbol and value while nothing runs.

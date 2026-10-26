@@ -417,6 +417,17 @@ final class NotchService: ObservableObject {
 
     private func syncHUDWatchers() {
         showsSystemHUD ? volumeWatcher.start() : volumeWatcher.stop()
+        // The keys come to the notch, or go back to the system and its overlay.
+        VolumeKeysService.shared.sync()
+        PreciseVolumeRollerService.shared.syncWithPreferences()
+        BrightnessService.shared.syncKeyTap()
+    }
+
+    /// How far the closed notch drops below the camera for a level: room for
+    /// what is being set and a full-width bar.
+    var levelDrop: CGFloat {
+        guard !isExpanded, closedActivity == .hud, let hud, hud.isLevel else { return 0 }
+        return NotchMetrics.levelDrop
     }
 
     /// A moment from outside the notch (power, a device, the calendar).
@@ -512,6 +523,10 @@ final class NotchService: ObservableObject {
         observers = []
         distributedObservers = []
         volumeWatcher.stop()
+        // The keys go back to the system, and to the fine roller if it is on.
+        VolumeKeysService.shared.sync()
+        PreciseVolumeRollerService.shared.syncWithPreferences()
+        BrightnessService.shared.syncKeyTap()
         NotchScreenTime.shared.sync(enabled: false)
         eyeBreakTimer?.invalidate()
         eyeBreakTimer = nil
