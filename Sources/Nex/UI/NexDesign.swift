@@ -129,8 +129,9 @@ private struct NexDesignModifier: ViewModifier {
             .tint(appearance.accent)
             .controlSize(appearance.density.controlSize)
             .transaction { appearance.motion.apply(to: &$0, reduceMotion: reduceMotion) }
-            // Text sizes are read as views draw; a new choice redraws all.
-            .id(appearance.textSize)
+            // Sizes, corners and spacing are read as views draw; a new choice
+            // redraws everything, the notch and the menu panel included.
+            .id("\(appearance.textSize.rawValue)·\(appearance.cornerStyle.rawValue)·\(appearance.density.rawValue)")
     }
 }
 
