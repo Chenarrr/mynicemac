@@ -186,8 +186,8 @@ enum UISnapshot {
         use([:])
         AgentBridge.shared.loadSnapshotPreview()
         let moments: [(String, NotchHUD)] = [
-            ("volume", NotchHUD(kind: .volume, level: 0.6)),
-            ("brightness", NotchHUD(kind: .brightness, level: 0.3)),
+            ("volume", NotchHUD(kind: .volume, level: 0.6, title: "MacBook Air Speakers")),
+            ("brightness", NotchHUD(kind: .brightness, level: 0.3, title: "Built-in Retina Display")),
             ("device", NotchHUD(kind: .note(symbol: "airpodspro", warn: false), text: "HUAWEI FreeBuds Pro 3")),
             ("event", NotchHUD(kind: .note(symbol: "calendar", warn: false), text: "Quarterly planning with the design team")),
             ("claude", NotchHUD(kind: .note(symbol: "sparkle", warn: true), text: "Claude 92%")),

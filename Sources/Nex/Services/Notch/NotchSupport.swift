@@ -427,3 +427,14 @@ enum NotchHomeCard: String, CaseIterable, Identifiable {
 
     static func encode(_ cards: [NotchHomeCard]) -> String { cards.map(\.rawValue).joined(separator: ",") }
 }
+
+/// Whether the notch shows volume and brightness changes. While it does, the
+/// keys come to Nex and the system's own overlay never draws: one change,
+/// one place it shows.
+enum NotchLevels {
+    static var shown: Bool {
+        let defaults = UserDefaults.standard
+        return AppFeature.notch.isAvailable && defaults.bool(forKey: DefaultsKey.notchEnabled)
+            && defaults.bool(forKey: DefaultsKey.notchSystemHUD)
+    }
+}

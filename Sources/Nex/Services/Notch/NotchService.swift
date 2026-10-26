@@ -391,11 +391,17 @@ final class NotchService: ObservableObject {
         observers.append(center.addObserver(forName: .nexBrightnessDidChange, object: nil, queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
                 guard let level = note.userInfo?["level"] as? Double else { return }
-                self?.showHUD(NotchHUD(kind: .brightness, level: level, muted: false))
+                // The screen the keys follow: the one under the pointer.
+                let pointer = NSEvent.mouseLocation
+                let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
+                self?.showHUD(NotchHUD(kind: .brightness, level: level, muted: false, title: screen?.localizedName))
             }
         })
         volumeWatcher.onChange = { [weak self] level, muted in
-            MainActor.assumeIsolated { self?.showHUD(NotchHUD(kind: .volume, level: level, muted: muted)) }
+            MainActor.assumeIsolated {
+                self?.showHUD(NotchHUD(kind: .volume, level: level, muted: muted,
+                                       title: VolumeDevice.defaultOutput()?.name))
+            }
         }
         syncHUDWatchers()
         syncEyeBreak()
@@ -1129,6 +1135,11 @@ struct NotchHUD: Equatable {
     var text: String?
     /// Counts down to this moment in the right wing.
     var until: Date?
+    /// What a level belongs to, such as the speakers or the display, shown
+    /// under the camera above its bar.
+    var title: String?
+
+    var isLevel: Bool { kind == .volume || kind == .brightness }
 
     var symbol: String {
         switch kind {
