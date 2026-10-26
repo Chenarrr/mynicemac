@@ -467,8 +467,11 @@ struct MenuPanelView: View {
             }
         }
         .frame(height: Self.pinnedRingsHeight)
-        .background(NexInk(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous), elevation: .flat))
-        .environment(\.colorScheme, .dark)
+        // A card like every other section, not a black slab.
+        .background(RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
+            .fill(PanelSurface.cardFill(for: colorScheme)))
+        .overlay(RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
+            .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
     }
 
     private var navigationActiveFill: Color {

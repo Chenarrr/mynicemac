@@ -49,7 +49,8 @@ final class RingStore: ObservableObject {
     func color(_ gauge: RingGauge) -> Color {
         if let state = NexTone.state(readings[gauge]?.fraction, rule: gauge.toneRule) { return state }
         switch colorMode {
-        case .mono: return Color.white.opacity(0.92)
+        // The text colour of wherever the ring sits: white on the notch, ink on a light panel.
+        case .mono: return Color.primary.opacity(0.92)
         case .accent: return Theme.accent
         case .custom: return Color(hex: RingColors.hex(for: gauge, raw: colorsRaw))
         }

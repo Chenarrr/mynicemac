@@ -21,17 +21,17 @@ struct RingView: View {
                     Circle().fill(tint.opacity(highlighted ? 0.35 : 0.2))
                     Circle().stroke(tint.opacity(0.6), lineWidth: thickness * 0.5)
                 } else if style == .ring {
-                    Circle().stroke(Color.white.opacity(0.12), lineWidth: thickness)
+                    Circle().stroke(Color.primary.opacity(0.12), lineWidth: thickness)
                     Circle()
                         .trim(from: 0, to: fraction)
                         .stroke(tint, style: StrokeStyle(lineWidth: thickness, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 } else {
-                    Circle().fill(Color.white.opacity(highlighted ? 0.16 : 0.08))
+                    Circle().fill(Color.primary.opacity(highlighted ? 0.16 : 0.08))
                 }
                 if style == .value {
                     Text(reading?.shortText ?? "–")
-                        .font(.system(size: diameter * 0.3, weight: .bold, design: .rounded).monospacedDigit())
+                        .font(.nex(size: diameter * 0.3, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(tint)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -39,16 +39,16 @@ struct RingView: View {
                         .contentTransition(.numericText())
                 } else {
                     Image(systemName: gauge.symbol)
-                        .font(.system(size: diameter * 0.36, weight: .semibold))
-                        .foregroundStyle(style == .icon ? tint : .white)
+                        .font(.nex(size: diameter * 0.36, weight: .semibold))
+                        .foregroundStyle(style == .icon ? tint : .primary)
                 }
             }
             .frame(width: diameter, height: diameter)
             .scaleEffect(highlighted ? 1.08 : 1)
             if showsValue, !gauge.isShortcut, style != .value {
                 Text(reading?.shortText ?? "–")
-                    .font(.system(size: diameter * 0.3, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.85))
+                    .font(.nex(size: diameter * 0.3, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.primary.opacity(0.85))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
