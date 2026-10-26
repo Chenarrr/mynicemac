@@ -128,7 +128,7 @@ struct NotchAgentsModule: View {
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, minHeight: 24, maxHeight: .infinity, alignment: .topLeading)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.white.opacity(0.06)))
+                .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous).fill(.white.opacity(0.06)))
                 if !approval.rules.isEmpty, !short {
                     Text("Always adds: " + approval.rules.joined(separator: ", "))
                         .font(.nex(size: 9))

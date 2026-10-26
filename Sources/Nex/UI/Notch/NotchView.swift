@@ -264,7 +264,7 @@ private struct NotchActivityView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 20, height: 20)
-                        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(5), style: .continuous))
                 } else {
                     musicIcon
                 }
@@ -622,8 +622,8 @@ private struct NotchExpandedView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, 26)
-        .padding(.bottom, 14)
+        .padding(.horizontal, 26 * AppAppearanceController.shared.density.scale)
+        .padding(.bottom, 14 * AppAppearanceController.shared.density.scale)
         .foregroundStyle(.white)
     }
 
@@ -844,8 +844,8 @@ struct NotchCard<Content: View>: View {
 
     var body: some View {
         content
-            .padding(.horizontal, 4)
-            .padding(.vertical, 2)
+            .padding(.horizontal, 4 * AppAppearanceController.shared.density.scale)
+            .padding(.vertical, 2 * AppAppearanceController.shared.density.scale)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
     }
 }
@@ -1305,7 +1305,7 @@ private struct NotchShelfModule: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
                         .strokeBorder(.white.opacity(0.2), style: StrokeStyle(lineWidth: 1.5, dash: [7, 5]))
                 }
             } else {
@@ -1478,8 +1478,8 @@ private struct NotchClipboardModule: View {
             .help("Copy without pasting")
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.06)))
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous).fill(.white.opacity(0.06)))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
         .onTapGesture { notch.paste(entry) }
         .help("Click to paste, or drag it into any app")
         .onDrag { Self.provider(for: entry) }
@@ -1502,7 +1502,7 @@ private struct NotchClipboardModule: View {
             }
         }
         .frame(width: 38, height: 38)
-        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous))
     }
 
     /// What a clip drags out as: its text, its image file or its files.

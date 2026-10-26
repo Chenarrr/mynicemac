@@ -56,7 +56,7 @@ struct NotchTodosModule: View {
                             .textFieldStyle(.plain)
                             .font(.nex(size: 12))
                             .padding(6)
-                            .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.08)))
+                            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8)).fill(.white.opacity(0.08)))
                             .onSubmit {
                                 reminders.add(draft)
                                 draft = ""
@@ -478,7 +478,7 @@ struct NotchDropActionsBar: View {
                 .foregroundStyle(hovered == action ? .white : .white.opacity(0.7))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                         .fill(hovered == action ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.white.opacity(0.07)))
                 )
                 .scaleEffect(hovered == action ? 1.04 : 1)
