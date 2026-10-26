@@ -21752,6 +21752,22 @@ struct MetricsTests {
                 && PreciseVolumeMediaKey.volumeDown.rollerDirection == .down
                 && PreciseVolumeMediaKey.mute.rollerDirection == nil,
                "precise volume only remaps volume up and down media keys")
+        expect(VolumeKeyStep.stepped(0.5, up: true, fine: false) == 9.0 / 16
+                && VolumeKeyStep.stepped(0.53, up: false, fine: false) == 0.5
+                && VolumeKeyStep.stepped(0.53, up: true, fine: false) == 9.0 / 16,
+               "a volume key moves one of sixteen steps and snaps onto the grid")
+        expect(VolumeKeyStep.stepped(0.5, up: true, fine: true) == 33.0 / 64
+                && VolumeKeyStep.stepped(1, up: true, fine: false) == 1
+                && VolumeKeyStep.stepped(0, up: false, fine: true) == 0,
+               "Shift and Option step a sixty-fourth, and the ends hold")
+        let downPress = VolumeKeyStep.press(data1: (0 << 16) | (0x0a << 8))
+        let heldPress = VolumeKeyStep.press(data1: (1 << 16) | (0x0a << 8) | 1)
+        let upPress = VolumeKeyStep.press(data1: (7 << 16) | (0x0b << 8))
+        expect(downPress?.key == .volumeUp && downPress?.isDown == true && downPress?.isRepeat == false
+                && heldPress?.key == .volumeDown && heldPress?.isRepeat == true
+                && upPress?.key == .mute && upPress?.isDown == false
+                && VolumeKeyStep.press(data1: 16 << 16 | (0x0a << 8)) == nil,
+               "the volume and mute keys are read from the media key's data, play is left alone")
 
         // MARK: App updates
 

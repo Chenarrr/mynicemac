@@ -64,3 +64,24 @@ enum PreciseVolumeMediaKey: Int32 {
         }
     }
 }
+
+/// The volume keys as the notch answers them: the system's sixteen steps, or
+/// sixty-four with Shift and Option held, each landing on the step's grid so
+/// a level set elsewhere snaps back in line on the next press.
+enum VolumeKeyStep {
+    static func stepped(_ level: Double, up: Bool, fine: Bool) -> Double {
+        let steps = fine ? 64.0 : 16.0
+        let position = min(1, max(0, level)) * steps
+        let next = up ? floor(position + 0.001) + 1 : ceil(position - 0.001) - 1
+        return min(1, max(0, next / steps))
+    }
+
+    /// A media key's code, whether it went down, and whether it is the
+    /// keyboard repeating it while held.
+    static func press(data1: Int) -> (key: PreciseVolumeMediaKey, isDown: Bool, isRepeat: Bool)? {
+        guard let key = PreciseVolumeMediaKey(rawValue: Int32((data1 >> 16) & 0xffff)), key != .play else { return nil }
+        let state = (data1 >> 8) & 0xff
+        guard state == 0x0a || state == 0x0b else { return nil }
+        return (key, state == 0x0a, data1 & 1 == 1)
+    }
+}
