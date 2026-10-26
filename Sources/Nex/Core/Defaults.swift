@@ -337,6 +337,7 @@ enum DefaultsKey {
     static let edgeRailEnabled = "edgeRailEnabled"
     static let edgeRailSide = "edgeRailSide"                 // EdgeRailSide raw value
     static let edgeRailVisibility = "edgeRailVisibility"     // EdgeRailVisibility raw value
+    static let edgeRailBackground = "edgeRailBackground"     // NexInkLook raw value
     static let edgeRailPosition = "edgeRailPosition"         // 0 bottom ... 1 top
     static let edgeRailScale = "edgeRailScale"
     static let edgeRailItems = "edgeRailItems"               // comma list of RingGauge
@@ -1549,6 +1550,7 @@ enum Defaults {
         DefaultsKey.edgeRailEnabled: false,
         DefaultsKey.edgeRailSide: "right",
         DefaultsKey.edgeRailVisibility: "peek",
+        DefaultsKey.edgeRailBackground: "app",
         DefaultsKey.edgeRailPosition: 0.5,
         DefaultsKey.edgeRailScale: 1.0,
         DefaultsKey.edgeRailItems: "claude,codex,cpu,memory,battery",

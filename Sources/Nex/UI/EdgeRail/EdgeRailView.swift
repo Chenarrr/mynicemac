@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// The rail itself: black like the notch, flush to the screen edge, with
-/// curved shoulders where it meets the edge and a ring per gauge.
+/// The rail itself: ink or glass, as Settings › Edge Rail › Background asks,
+/// flush to the screen edge, with curved shoulders where it meets the edge
+/// and a ring per gauge.
 struct EdgeRailView: View {
     @EnvironmentObject private var rail: EdgeRailService
     @ObservedObject private var appearance = AppAppearanceController.shared
+    @AppStorage(DefaultsKey.edgeRailBackground) private var lookRaw = NexInkLook.app.rawValue
 
     private var side: EdgeRailSide { EdgeRailService.side }
     private var scale: CGFloat { EdgeRailService.scale }
@@ -13,7 +15,8 @@ struct EdgeRailView: View {
         let size = EdgeRailService.railSize(items: rail.gauges.count)
         ZStack(alignment: side == .right ? .trailing : .leading) {
             if rail.expanded {
-                NexInk(shape: EdgeRailShape(shoulder: 11 * scale, corner: 20 * scale), elevation: .raised)
+                NexInk(shape: EdgeRailShape(shoulder: 11 * scale, corner: 20 * scale), elevation: .raised,
+                       look: NexInkLook(rawValue: lookRaw) ?? .app)
                     .scaleEffect(x: side == .right ? 1 : -1)
                     .overlay(rings)
                     .transition(.move(edge: side == .right ? .trailing : .leading).combined(with: .opacity))
@@ -99,6 +102,8 @@ struct EdgeRailShape: Shape {
 struct EdgeRailCallout: View {
     @EnvironmentObject private var rail: EdgeRailService
     @State private var shown = false
+    @AppStorage(DefaultsKey.edgeRailBackground) private var lookRaw = NexInkLook.app.rawValue
+    private var look: NexInkLook { NexInkLook(rawValue: lookRaw) ?? .app }
 
     var body: some View {
         let right = EdgeRailService.side == .right
@@ -107,7 +112,8 @@ struct EdgeRailCallout: View {
             RingCard(gauge: rail.hovered ?? .claude)
                 .padding(12)
                 .frame(width: 236, alignment: .leading)
-                .background(NexInk(shape: RoundedRectangle(cornerRadius: 14, style: .continuous), elevation: .flat))
+                .background(NexInk(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous),
+                                   elevation: .flat, look: look))
             if right { pointer }
         }
         .fixedSize()
@@ -124,16 +130,21 @@ struct EdgeRailCallout: View {
         withAnimation(.spring(response: 0.26, dampingFraction: 0.7)) { shown = true }
     }
 
-    /// The little arrow that points at the ring.
+    /// The little arrow that points at the ring, of the card's own material.
     private var pointer: some View {
-        Path { path in
-            path.move(to: .zero)
-            path.addLine(to: CGPoint(x: 9, y: 9))
-            path.addLine(to: CGPoint(x: 0, y: 18))
-            path.closeSubpath()
-        }
-        .fill(Color.black)
-        .frame(width: 9, height: 18)
+        NexInk(shape: CalloutArrow(), elevation: .flat, look: look)
+            .frame(width: 9, height: 18)
+    }
+}
+
+private struct CalloutArrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }
 

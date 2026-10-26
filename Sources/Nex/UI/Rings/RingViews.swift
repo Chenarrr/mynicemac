@@ -177,7 +177,11 @@ struct RingListEditor: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
+        // The rail's own material, so the preview looks like the real thing.
+        .background(NexInk(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous),
+                           elevation: .flat,
+                           look: NexInkLook(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.edgeRailBackground)
+                                            ?? "") ?? .app))
         .environment(\.colorScheme, .dark)
     }
 

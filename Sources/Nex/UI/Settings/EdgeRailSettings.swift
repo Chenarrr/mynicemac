@@ -7,6 +7,7 @@ struct EdgeRailSettings: View {
     @AppStorage(DefaultsKey.edgeRailEnabled) private var enabled = false
     @AppStorage(DefaultsKey.edgeRailSide) private var sideRaw = EdgeRailSide.right.rawValue
     @AppStorage(DefaultsKey.edgeRailVisibility) private var visibilityRaw = EdgeRailVisibility.peek.rawValue
+    @AppStorage(DefaultsKey.edgeRailBackground) private var lookRaw = NexInkLook.app.rawValue
     @AppStorage(DefaultsKey.edgeRailScreen) private var screenRaw = NotchScreenChoice.main.rawValue
     @AppStorage(DefaultsKey.edgeRailPosition) private var position = 0.5
     @AppStorage(DefaultsKey.edgeRailScale) private var scale = 1.0
@@ -42,6 +43,11 @@ struct EdgeRailSettings: View {
                 }
                 NexToggleRow(title: "Hide in full screen", icon: "arrow.up.left.and.arrow.down.right",
                              subtitle: "Out of the way of a full screen video, game or slide show", isOn: $hideInFullScreen)
+                NexSettingsRow("Background", icon: "paintbrush.pointed",
+                               subtitle: "The rail and its card. Like the app follows Settings › General") {
+                    NexSegmented(options: NexInkLook.allCases.map { ($0.rawValue, $0.title) },
+                                 selection: $lookRaw, minWidth: 90)
+                }
             }
             NexSettingsGroup("Rings look") {
                 NexSettingsRow("Size", icon: "textformat.size") {
