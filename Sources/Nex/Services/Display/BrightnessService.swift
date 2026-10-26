@@ -831,9 +831,9 @@ final class BrightnessService: ObservableObject {
     func syncKeyTap() {
         let defaults = UserDefaults.standard
         let wantsKeyRouting = defaults.bool(forKey: DefaultsKey.brightnessKeysEnabled)
-        let wantsBrightnessOSD = defaults.bool(
-            forKey: DefaultsKey.brightnessOSDEnabled
-        ) && brightnessOSDSupported
+        // The notch showing the level replaces the system's overlay as the app's own does.
+        let wantsBrightnessOSD = (defaults.bool(forKey: DefaultsKey.brightnessOSDEnabled) || NotchLevels.shown)
+            && brightnessOSDSupported
         let wanted = SessionActivitySupport.tapShouldRun(
             featureWanted: running && (wantsKeyRouting || wantsBrightnessOSD),
             accessibilityGranted: AXIsProcessTrusted(),
@@ -1178,9 +1178,7 @@ final class BrightnessService: ObservableObject {
 
         let defaults = UserDefaults.standard
         let followsPointer = defaults.bool(forKey: DefaultsKey.brightnessKeysEnabled)
-        let wantsBrightnessOSD = defaults.bool(
-            forKey: DefaultsKey.brightnessOSDEnabled
-        )
+        let wantsBrightnessOSD = defaults.bool(forKey: DefaultsKey.brightnessOSDEnabled) || NotchLevels.shown
         let displayID: CGDirectDisplayID
         if followsPointer {
             let pointer = NSEvent.mouseLocation
