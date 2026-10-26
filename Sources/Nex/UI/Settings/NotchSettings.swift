@@ -264,7 +264,7 @@ struct NotchSettings: View {
                          subtitle: "The line being sung under the track, from the open LRCLIB database",
                          isOn: $lyrics)
             NexToggleRow(title: "Volume and brightness", icon: "speaker.wave.2.fill",
-                         subtitle: "The new level shows beside the camera for a moment, before anything else",
+                         subtitle: "The new level drops from the notch in place of the system's own overlay",
                          isOn: $systemHUD)
         }
         NexSettingsGroup("Closed notch") {

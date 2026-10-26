@@ -196,7 +196,7 @@ final class NotchService: ObservableObject {
             return gauges ? NotchMetrics.idleWing : NotchMetrics.activityWing
         case .hud:
             if let text = hud?.text, hud?.until == nil { return Self.wing(for: text) }
-            return NotchMetrics.hudWing
+            return hud?.isLevel == true ? NotchMetrics.levelWing : NotchMetrics.hudWing
         case .agents: return NotchMetrics.activityWing
         case .music:
             let title = UserDefaults.standard.string(forKey: DefaultsKey.notchMusicRight) == NotchMusicRight.title.rawValue

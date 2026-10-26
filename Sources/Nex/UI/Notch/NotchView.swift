@@ -20,7 +20,8 @@ struct NotchRootView: View {
         let panel = NotchMetrics.panelSize
         let open = notch.openSize
         let wing = notch.drawnWing
-        let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height)
+        let drop = notch.levelDrop
+        let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height + drop)
         let size = notch.isExpanded ? open : closed
         let radius = notch.isExpanded ? NotchMetrics.expandedCornerRadius : NotchMetrics.closedCornerRadius
 
@@ -38,8 +39,16 @@ struct NotchRootView: View {
                                 .animation(appearance.motion.spring?.delay(0.06)),
                             removal: .opacity.animation(.easeOut(duration: 0.1))))
                 } else if notch.hasLiveActivity {
-                    NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height, wing: wing)
-                        .transition(.opacity.animation(.easeOut(duration: 0.15)))
+                    VStack(spacing: 0) {
+                        NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height, wing: wing)
+                        if drop > 0, let hud = notch.hud {
+                            NotchLevelRow(hud: hud)
+                                .frame(height: drop)
+                                .transition(.opacity.combined(with: .offset(y: -6))
+                                    .animation(appearance.motion.spring?.delay(0.04)))
+                        }
+                    }
+                    .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -49,6 +58,7 @@ struct NotchRootView: View {
             .animation(appearance.motion.spring, value: notch.isExpanded)
             .animation(appearance.motion.spring, value: notch.hasLiveActivity)
             .animation(appearance.motion.spring, value: wing)
+            .animation(appearance.motion.spring, value: drop)
             .animation(appearance.motion.spring, value: open)
             .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
                 notch.acceptDrop(providers)
@@ -218,7 +228,7 @@ private struct NotchActivityView: View {
                     // A moment gets Pip's reaction beside its symbol.
                     if case .note = hud.kind, pipShown { NotchPip(size: 17, greets: false) }
                     Image(systemName: hud.symbol)
-                        .font(.nex(size: 13, weight: .semibold))
+                        .font(.nex(size: hud.isLevel ? 15 : 13, weight: .semibold))
                         .foregroundStyle(hudTint(hud))
                         .contentTransition(.symbolEffect(.replace))
                 }
@@ -314,16 +324,14 @@ private struct NotchActivityView: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                 } else {
-                    GeometryReader { geometry in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(.white.opacity(0.18))
-                            Capsule().fill(hud.muted ? Color.white.opacity(0.35) : Color.white)
-                                .frame(width: max(4, geometry.size.width * min(1, max(0, hud.level))))
-                        }
-                    }
-                    .frame(height: 5)
-                    .padding(.leading, 6)
-                    .animation(AppAppearanceController.shared.motion.spring, value: hud.level)
+                    // The level as a number that rolls; its bar sits below the camera.
+                    let percent = Int((min(1, max(0, hud.level)) * 100).rounded())
+                    Text(hud.muted ? "Off" : "\(percent)%")
+                        .font(.nex(size: 14, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(hud.muted ? Color.white.opacity(0.5) : Color.white)
+                        .contentTransition(.numericText(value: Double(percent)))
+                        .animation(NotchLevelRow.motion, value: percent)
+                        .lineLimit(1)
                 }
             }
         case .focus:
@@ -410,6 +418,42 @@ private struct NotchKeepAwakeTime: View {
         } else {
             Text("On").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
         }
+    }
+}
+
+/// Under the camera while a level changes: what is being set, and a bar the
+/// width of the notch that follows every step, however small, without lag.
+private struct NotchLevelRow: View {
+    let hud: NotchHUD
+
+    /// Quick enough to keep up with a held key, soft enough that a sixty-fourth
+    /// of a step still glides.
+    static let motion = Animation.smooth(duration: 0.18)
+
+    var body: some View {
+        let level = min(1, max(0, hud.level))
+        VStack(spacing: 9) {
+            if let title = hud.title {
+                Text(title)
+                    .font(.nex(size: 12, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.16))
+                    Capsule().fill(hud.muted ? Color.white.opacity(0.32) : Color.white)
+                        .frame(width: max(8, geometry.size.width * level))
+                }
+            }
+            .frame(height: 8)
+            .animation(Self.motion, value: level)
+            .animation(Self.motion, value: hud.muted)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 14)
+        .frame(maxHeight: .infinity, alignment: .bottom)
     }
 }
 
