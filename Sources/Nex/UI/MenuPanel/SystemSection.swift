@@ -285,7 +285,7 @@ struct SystemSection: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .fill(Color.primary.opacity(0.045))
         )
     }

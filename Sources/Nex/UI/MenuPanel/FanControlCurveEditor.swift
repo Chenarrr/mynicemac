@@ -238,7 +238,7 @@ private struct FanControlCurveGraph: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                     .fill(Color.primary.opacity(0.035))
 
                 ForEach(0..<5, id: \.self) { index in

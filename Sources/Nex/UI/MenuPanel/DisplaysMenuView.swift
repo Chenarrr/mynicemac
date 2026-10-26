@@ -246,7 +246,7 @@ private struct DisplayMenuCard: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous).fill(Color.primary.opacity(0.05)))
         .onChange(of: size) { _, now in
             if now.map({ $0.width == asked?.width && $0.height == asked?.height }) ?? false { asked = nil }
         }
@@ -474,7 +474,7 @@ private struct DisplayMenuCard: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
             .fill(on ? Color.primary.opacity(0.10) : .clear))
     }
 
@@ -826,7 +826,7 @@ private struct MenuFold<Body: View>: View {
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
-                .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .background(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                     .fill(Color.primary.opacity(hovering ? 0.06 : 0)))
                 .contentShape(Rectangle())
             }
@@ -919,9 +919,9 @@ private struct MenuTile: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 7)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                 .fill(Color.primary.opacity(hovering ? 0.10 : 0.06)))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
         }
         .buttonStyle(.nexPress)
         .onHover { hovering = $0 }

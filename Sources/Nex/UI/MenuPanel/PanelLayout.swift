@@ -287,12 +287,12 @@ struct PanelSection<Content: View>: View {
                     .labelStyle(.titleAndIcon)
                     .padding(.horizontal, 8)
                     .frame(height: 24)
-                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             } else {
                 Image(systemName: "slider.horizontal.3")
                     .font(.nex(size: 11, weight: .semibold))
                     .frame(width: 22, height: 18)
-                    .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
             }
         }
         .buttonStyle(.nexPress)
@@ -311,12 +311,12 @@ struct PanelSection<Content: View>: View {
             Image(systemName: "arrow.counterclockwise")
                 .font(.nex(size: 11, weight: .semibold))
                 .frame(width: 22, height: 22)
-                .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous))
         }
         .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .fill(Color.primary.opacity(0.07))
         )
         .help(l10n.s.mixerOutputDefault)
@@ -407,7 +407,7 @@ struct PanelInlineHideButton: View {
                 .foregroundStyle(isVisible ? Color.secondary : Theme.accent)
                 .frame(width: 24, height: 22)
                 .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                         .fill((isVisible ? Color.primary : Theme.accent).opacity(0.10))
                 )
         }
@@ -455,7 +455,7 @@ struct PanelHiddenItemRow: View {
         .padding(.vertical, 3)
         .padding(.horizontal, 6)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .fill(Color.primary.opacity(0.035))
         )
     }

@@ -76,11 +76,11 @@ struct ClipboardEntryPreviewSidebar: View {
             .scrollContentBackground(.hidden)
             .padding(8)
             .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(Color.primary.opacity(0.045))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(Theme.accent.opacity(0.45), lineWidth: 1)
             )
             .padding(12)
@@ -116,7 +116,7 @@ struct ClipboardEntryPreviewSidebar: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             }
             Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
                 .font(.nex(size: 11))
@@ -146,7 +146,7 @@ struct ClipboardEntryPreviewSidebar: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
 
                 let dim = ClipboardImageStore.imageDimensionsLabel(atPath: path)
                 let size = ClipboardImageStore.fileSizeString(atPath: path)
@@ -181,7 +181,7 @@ struct ClipboardEntryPreviewSidebar: View {
                     .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                             .fill(Color.primary.opacity(0.04))
                     )
             }
@@ -205,7 +205,7 @@ struct ClipboardEntryPreviewSidebar: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 20, height: 20)
-                                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(3), style: .continuous))
                         } else {
                             Image(nsImage: AppIconCache.icon(forPath: path))
                                 .resizable()
@@ -221,7 +221,7 @@ struct ClipboardEntryPreviewSidebar: View {
             }
             .padding(8)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(Color.primary.opacity(0.04))
             )
 
@@ -233,7 +233,7 @@ struct ClipboardEntryPreviewSidebar: View {
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .fill(Color.primary.opacity(0.04))
                 )
         }

@@ -908,11 +908,11 @@ private struct EditableVolumePercent<Label: View>: View {
             .padding(.horizontal, 3)
             .frame(width: width, height: 18)
             .background(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                     .fill(Color(nsColor: .controlBackgroundColor))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                     .strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1)
             )
             .opacity(isEditing ? 1 : 0)

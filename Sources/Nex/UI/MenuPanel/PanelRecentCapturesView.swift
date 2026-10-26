@@ -144,14 +144,14 @@ struct RecentCapturesView: View {
     @ViewBuilder
     private func preview(_ entry: RecentCaptureEntry) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .fill(Color.black.opacity(0.13))
             if let image = history.thumbnail(for: entry) {
                 Image(nsImage: image)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous))
             } else {
                 Image(systemName: entry.kind == .screenshot ? "photo" : "film")
                     .font(.nex(size: 20, weight: .medium))
@@ -160,7 +160,7 @@ struct RecentCapturesView: View {
         }
         .frame(width: 104, height: 68)
         .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
         )
     }

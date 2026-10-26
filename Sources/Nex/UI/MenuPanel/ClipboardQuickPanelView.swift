@@ -484,13 +484,13 @@ private struct QuickEntryRow: View, Equatable {
         .padding(.vertical, 6)
         .frame(minHeight: 48)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .fill(rowBackground(isSelected: isSelected,
                                     isBatchSelected: isBatchSelected,
                                     isHovered: isHovered))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
                 .strokeBorder(isBatchSelected ? Theme.accent.opacity(0.38)
                               : isSelected ? Theme.accent.opacity(0.24) : Color.clear,
                               lineWidth: 1)
@@ -539,10 +539,10 @@ private struct QuickEntryRow: View, Equatable {
         case .text:
             HStack(alignment: .center, spacing: 8) {
                 if let color = ClipboardContentType.color(from: entry.text) {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .fill(Color(red: color.red, green: color.green, blue: color.blue, opacity: color.alpha))
                         .frame(width: 26, height: 26)
-                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .overlay(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                             .strokeBorder(Color.primary.opacity(0.12)))
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -563,7 +563,7 @@ private struct QuickEntryRow: View, Equatable {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(maxWidth: 240, maxHeight: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
                 }
                 Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
                     .font(.nex(size: 12))
@@ -581,7 +581,7 @@ private struct QuickEntryRow: View, Equatable {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(maxWidth: 240, maxHeight: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(entry.fileNames.first ?? entry.preview)
                             .font(.nex(size: 12))
@@ -628,7 +628,7 @@ private struct QuickEntryRow: View, Equatable {
                     Image(systemName: "doc.on.doc")
                         .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 24)
-                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
+                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: NexRadius.scaled(6)))
                 }
                 .buttonStyle(.nexPress)
                 .help(text.copy)
@@ -638,7 +638,7 @@ private struct QuickEntryRow: View, Equatable {
                     Image(systemName: "ellipsis")
                         .font(.nex(size: 11, weight: .semibold))
                         .frame(width: 24, height: 24)
-                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 6))
+                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: NexRadius.scaled(6)))
                 }
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
@@ -842,7 +842,7 @@ private struct ClipboardGridCard: View {
         VStack(alignment: .leading, spacing: 8) {
             preview
                 .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84, alignment: .topLeading)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             HStack(spacing: 4) {
                 ClipboardSourceLine(entry: entry)
                 Spacer(minLength: 0)
@@ -884,7 +884,7 @@ private struct ClipboardGridCard: View {
             }
         case .text:
             if let color = ClipboardContentType.color(from: entry.text) {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(Color(red: color.red, green: color.green, blue: color.blue, opacity: color.alpha))
                     .overlay(alignment: .bottomLeading) {
                         Text(entry.text).font(.nex(size: 11, weight: .semibold, design: .monospaced))

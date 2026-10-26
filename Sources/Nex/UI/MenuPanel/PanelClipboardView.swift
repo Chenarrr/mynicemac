@@ -180,7 +180,7 @@ struct PanelClipboardView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(maxWidth: 110, maxHeight: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous))
                 }
                 Text("\(text.imageEntryLabel) · \(entry.imageDimensionsLabel)")
                     .font(.nex(size: 10))
@@ -196,7 +196,7 @@ struct PanelClipboardView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(maxWidth: 110, maxHeight: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous))
                     Text(entry.fileNames.first ?? entry.preview)
                         .font(.nex(size: 11))
                         .lineLimit(2)

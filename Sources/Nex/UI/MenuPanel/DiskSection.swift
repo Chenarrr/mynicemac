@@ -194,7 +194,7 @@ struct DiskSection: View {
             }
         }
         .background(selectorBackground(for: disk))
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
     }
 
     private func selectorBackground(for disk: DiskDeviceReading) -> some ShapeStyle {
