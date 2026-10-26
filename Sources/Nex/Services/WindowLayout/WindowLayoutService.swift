@@ -1296,11 +1296,17 @@ final class WindowLayoutService: ObservableObject {
             if edgeSnapDrag == nil,
                WindowGestureSupport.exceedsDragSlop(from: pressOrigin, to: location) {
                 let now = ProcessInfo.processInfo.systemUptime
-                if edgeSnapResolveAttempts < 4, now - edgeSnapLastResolveAt >= 0.08 {
+                // Right after Nex starts, an app answers Accessibility slowly
+                // at first: keep asking through the drag (about three seconds),
+                // not only in its first moments, or the first drags are lost.
+                if edgeSnapResolveAttempts < 24, now - edgeSnapLastResolveAt >= 0.12 {
                     edgeSnapResolveAttempts += 1
                     edgeSnapLastResolveAt = now
                     edgeSnapDrag = makeEdgeSnapDrag(pointerStart: pressOrigin,
                                                     pressCandidate: pressCandidate)
+                    if edgeSnapDrag == nil {
+                        Self.log.debug("dragged window not resolved yet, attempt \(self.edgeSnapResolveAttempts)")
+                    }
                 }
             }
             updateEdgeSnapDrag(at: location, forceSample: false)
