@@ -246,7 +246,7 @@ private struct NotchActivityView: View {
                             Circle().trim(from: 0, to: left / total)
                                 .stroke(Color.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
-                            Image(systemName: "timer").font(.system(size: 7, weight: .bold))
+                            Image(systemName: "timer").font(.nex(size: 7, weight: .bold))
                         }
                         .frame(width: 16, height: 16)
                     }
@@ -484,7 +484,7 @@ struct NotchPip: View {
             .overlay(alignment: .topTrailing) {
                 if notch.isPinned, notch.isExpanded {
                     Image(systemName: "pin.fill")
-                        .font(.system(size: max(7, size * 0.36), weight: .bold))
+                        .font(.nex(size: max(7, size * 0.36), weight: .bold))
                         .foregroundStyle(.white.opacity(0.75))
                         .rotationEffect(.degrees(35))
                         .transition(.scale.combined(with: .opacity))
@@ -1124,7 +1124,7 @@ private struct NotchMediaModule: View {
             } else {
                 ZStack {
                     Color.white.opacity(0.08)
-                    Image(systemName: "music.note").font(.system(size: side / 3)).foregroundStyle(.white.opacity(0.6))
+                    Image(systemName: "music.note").font(.nex(size: side / 3)).foregroundStyle(.white.opacity(0.6))
                 }
             }
         }
@@ -1147,7 +1147,7 @@ private struct NotchMediaModule: View {
             notch.media(key)
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: size, weight: .semibold))
+                .font(.nex(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size + 10, height: size + 12)
                 .contentShape(Rectangle())

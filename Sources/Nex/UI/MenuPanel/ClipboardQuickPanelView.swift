@@ -547,7 +547,7 @@ private struct QuickEntryRow: View, Equatable {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.preview)
-                        .font(.system(size: entry.contentType == .code ? 11 : 12,
+                        .font(.nex(size: entry.contentType == .code ? 11 : 12,
                                       design: entry.contentType == .code ? .monospaced : .default))
                         .lineLimit(2)
                         .truncationMode(.tail)

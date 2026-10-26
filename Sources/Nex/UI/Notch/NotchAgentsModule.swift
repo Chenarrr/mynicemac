@@ -121,7 +121,7 @@ struct NotchAgentsModule: View {
                 // is allowed is exactly what is read here.
                 ScrollView(.vertical) {
                     Text(approval.detail)
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.nex(size: 11, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.9))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)

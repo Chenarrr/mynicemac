@@ -378,7 +378,7 @@ struct DisplayPowerButton: View {
                     service.toggleDisplay(display)
                 } label: {
                     Image(systemName: display.isActive ? "power" : "power.circle.fill")
-                        .font(.system(size: compact ? 10.5 : 12, weight: .semibold))
+                        .font(.nex(size: compact ? 10.5 : 12, weight: .semibold))
                         .foregroundStyle(display.isActive ? AnyShapeStyle(.secondary)
                                                          : AnyShapeStyle(.green))
                         .frame(width: compact ? 16 : 20, height: 18)

@@ -119,10 +119,10 @@ struct NotchWeatherModule: View {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
                     .symbolRenderingMode(dim ? .monochrome : .multicolor)
-                    .font(.system(size: compact ? 26 : 34))
+                    .font(.nex(size: compact ? 26 : 34))
                     .foregroundStyle(.white.opacity(dim ? 0.5 : 1))
                 Text(temperature)
-                    .font(.system(size: compact ? 32 : 42, weight: .bold).monospacedDigit())
+                    .font(.nex(size: compact ? 32 : 42, weight: .bold).monospacedDigit())
                     .foregroundStyle(.white.opacity(dim ? 0.5 : 1))
                     .contentTransition(.numericText())
             }
