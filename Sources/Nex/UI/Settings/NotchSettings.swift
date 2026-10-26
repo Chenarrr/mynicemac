@@ -20,7 +20,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.agentBridgeOpensNotch) private var agentsOpenNotch = true
     @AppStorage(DefaultsKey.notchMomentAgents) private var agentsDoneMoment = true
     @ObservedObject private var agents = AgentBridge.shared
-    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.solid.rawValue
+    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.auto.rawValue
     @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
     @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3
@@ -172,7 +172,7 @@ struct NotchSettings: View {
                 NexSegmented(options: NotchBackground.allCases.map { ($0.rawValue, $0.title) },
                              selection: $backgroundRaw, minWidth: 120)
             }
-            if backgroundRaw == NotchBackground.glass.rawValue {
+            if backgroundRaw != NotchBackground.solid.rawValue {
                 NexPercentSliderRow(title: "Tint strength", icon: "circle.lefthalf.filled",
                                     subtitle: "How dark the top of the notch is. Higher reads better.",
                                     value: $tint)

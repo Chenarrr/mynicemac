@@ -149,14 +149,20 @@ struct NotchShape: Shape {
 private struct NotchBackgroundView: View {
     let expanded: Bool
     let revision: Int
-    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.solid.rawValue
+    @ObservedObject private var appearance = AppAppearanceController.shared
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.auto.rawValue
     @AppStorage(DefaultsKey.notchTintStrength) private var tint = 1.0
     @AppStorage(DefaultsKey.notchGradientReach) private var reach = 0.6
     @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3
     @AppStorage(DefaultsKey.notchGlassDepth) private var depth = 0.5
 
     var body: some View {
-        let glass = expanded && NotchBackground(rawValue: backgroundRaw) == .glass
+        // Glass where the app wears glass: the Liquid Glass switch decides,
+        // unless the notch was set to one or the other on its own.
+        let style = NotchBackground(rawValue: backgroundRaw) ?? .auto
+        let glassWanted = NexGlass.wanted(reduceTransparency: reduceTransparency) != nil
+        let glass = expanded && style != .solid && (style == .glass ? LiquidGlassSupport.isSupported : glassWanted)
         ZStack {
             if glass {
                 glassLayer

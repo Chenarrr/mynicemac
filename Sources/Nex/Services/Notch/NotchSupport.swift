@@ -121,9 +121,17 @@ enum NotchModuleOrder {
 }
 
 enum NotchBackground: String, CaseIterable, Identifiable {
+    /// Whatever the app wears: glass while Liquid Glass is on.
+    case auto
     case glass, solid
     var id: String { rawValue }
-    var title: String { self == .glass ? "Liquid Glass" : "Solid" }
+    var title: String {
+        switch self {
+        case .glass: "Liquid Glass"
+        case .solid: "Solid"
+        case .auto: "Like the app"
+        }
+    }
 }
 
 /// What the closed notch shows on each side of the camera for an activity,
