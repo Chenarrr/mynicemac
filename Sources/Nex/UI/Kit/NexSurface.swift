@@ -47,17 +47,62 @@ struct NexRimLight<S: Shape>: View {
 }
 
 /// The ink surface: near black with a faint sheen at the top and the rim
-/// light, used by the notch, the Edge Rail, its callout, HUDs and Quick
-/// Switch, so all of them read as one material.
+/// light, used by the Edge Rail, its callout, HUDs and Quick Switch, so all
+/// of them read as one material. With Liquid Glass on it becomes dark glass,
+/// as clear or as solid as Settings › General asks, like every other panel.
+/// What an ink surface is made of: whatever the app wears, or a choice of
+/// its own. Raw values are stored.
+enum NexInkLook: String, CaseIterable, Identifiable {
+    case app, glass, clear, solid
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .app: "Like the app"
+        case .glass: "Liquid Glass"
+        case .clear: "Clear"
+        case .solid: "Solid"
+        }
+    }
+}
+
 struct NexInk<S: Shape>: View {
     let shape: S
     var elevation: NexElevation = .floating
+    var look: NexInkLook = .app
+    @ObservedObject private var appearance = AppAppearanceController.shared
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        shape
-            .fill(Color.black)
+        surface
             .overlay(NexRimLight(shape: shape))
             .shadow(color: .black.opacity(elevation.opacity), radius: elevation.radius, y: elevation.y)
+    }
+
+    @ViewBuilder
+    private var surface: some View {
+#if compiler(>=6.2)
+        if #available(macOS 26.0, *), let style = glassStyle {
+            // Darkened enough that white type reads over any wallpaper.
+            shape.fill(Color.clear)
+                .glassEffect(NexGlass.glass(style), in: shape)
+                .overlay(shape.fill(Color.black.opacity(style == .clear ? 0.28 : 0.42)))
+        } else {
+            shape.fill(Color.black)
+        }
+#else
+        shape.fill(Color.black)
+#endif
+    }
+
+    private var glassStyle: NexGlassStyle? {
+        guard LiquidGlassSupport.isSupported, !reduceTransparency else { return nil }
+        switch look {
+        case .app: return NexGlass.wanted(reduceTransparency: reduceTransparency)
+        case .glass: return .regular
+        case .clear: return .clear
+        case .solid: return nil
+        }
     }
 }
 
