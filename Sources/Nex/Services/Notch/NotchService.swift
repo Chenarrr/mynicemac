@@ -683,6 +683,11 @@ final class NotchService: ObservableObject {
         isPinned = false
         pinnedForApproval = false
         guard isExpanded else { return }
+        // Keys go back to the app in front, not to a page no longer shown.
+        if let panel, panel.isKeyWindow {
+            panel.orderOut(nil)
+            panel.orderFrontRegardless()
+        }
         panel?.ignoresMouseEvents = true
         hitWindow?.ignoresMouseEvents = false
         extraHits.forEach { $0.ignoresMouseEvents = false }
@@ -744,6 +749,8 @@ final class NotchService: ObservableObject {
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, !self.isPinned else { return }
+                // Typing in it: the words stay put while the pointer wanders.
+                if self.panel?.isKeyWindow == true { return }
                 // A leave reported while the notch was still growing or a page
                 // was changing size, with the pointer on it all along.
                 if let frame = self.visibleScreenFrame, frame.contains(NSEvent.mouseLocation) { return }
@@ -1021,12 +1028,14 @@ final class NotchService: ObservableObject {
 
 // MARK: - Windows
 
-/// The big transparent panel the open notch draws in. It never takes key
-/// status, so the app in front keeps typing focus.
+/// The big transparent panel the open notch draws in. It takes the keyboard
+/// only when a click lands in something to type into (Notes, to-dos), and
+/// never activates the app, so the app in front keeps its own focus.
 private final class NotchPanel: NSPanel {
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
+        becomesKeyOnlyIfNeeded = true
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
@@ -1038,7 +1047,7 @@ private final class NotchPanel: NSPanel {
         acceptsMouseMovedEvents = true
     }
 
-    override var canBecomeKey: Bool { false }
+    override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 }
 
