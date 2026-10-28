@@ -205,7 +205,7 @@ struct QuickSwitchView: View {
         let radius = min(112, max(70, 56 + 14 * CGFloat(count)))
         return ZStack {
             NexInk(shape: Circle())
-                .frame(width: radius * 2 + 84, height: radius * 2 + 84)
+                .frame(width: radius * 2 + 76, height: radius * 2 + 76)
                 .environment(\.colorScheme, .dark)
             Circle()
                 .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
@@ -236,16 +236,19 @@ struct QuickSwitchView: View {
                 .offset(x: cos(angle.radians) * radius, y: sin(angle.radians) * radius)
                 .onHover { if $0 { service.hovered = index; service.selection = index } }
             }
-            VStack(spacing: 4) {
+            // One focus: the chosen app's name. What was typed sits small
+            // above it, so a typed "S" never reads as the app picked.
+            VStack(spacing: 3) {
                 Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
                     .font(.nex(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
                 Text(service.candidates.indices.contains(service.selection)
                      ? service.candidates[service.selection].name : " ")
-                    .font(.nex(size: 13, weight: .semibold))
+                    .font(.nex(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
                     .lineLimit(1)
-                    .frame(maxWidth: 120)
+                    .frame(maxWidth: radius * 2 - 70)
                     .contentTransition(.opacity)
             }
             if service.candidates.isEmpty {
