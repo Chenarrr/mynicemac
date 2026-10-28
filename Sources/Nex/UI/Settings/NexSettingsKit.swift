@@ -254,8 +254,9 @@ struct NexPercentSliderRow: View {
     }
 }
 
-/// A segmented control: a quiet track with an accent pill that slides to
-/// the chosen option. Its words are never squeezed into each other: when
+/// A segmented control: a quiet track with a raised neutral pill that
+/// slides to the chosen option, the way the Mac's own segmented controls
+/// show a choice; the accent stays for switches and actions. Its words are never squeezed into each other: when
 /// the row is too narrow it tightens, and if even that does not fit it
 /// becomes a menu.
 struct NexSegmented<Value: Hashable>: View {
@@ -263,6 +264,7 @@ struct NexSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     var minWidth: CGFloat = 0
     @Namespace private var pill
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -283,14 +285,15 @@ struct NexSegmented<Value: Hashable>: View {
                         .font(.nex(size: size, weight: selected ? .semibold : .medium))
                         .lineLimit(1)
                         .fixedSize()
-                        .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.75))
+                        .foregroundStyle(selected ? Color.primary : Color.secondary)
                         .padding(.horizontal, padding)
                         .padding(.vertical, 6)
                         .frame(minWidth: minWidth)
                         .background {
                             if selected {
                                 Capsule()
-                                    .fill(Theme.accent)
+                                    .fill(colorScheme == .dark ? Color.white.opacity(0.2) : Color.white)
+                                    .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.14), radius: 1, y: 0.5)
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }

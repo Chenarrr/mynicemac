@@ -34,7 +34,7 @@ struct AppIconPickerRow: View {
                 )
                 Text(name(option))
                     .font(.caption2)
-                    .foregroundStyle(selected ? Theme.accent : Color.secondary)
+                    .foregroundStyle(selected ? Color.primary : Color.secondary)
             }
         }
         .buttonStyle(.nexPress)

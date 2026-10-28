@@ -1606,8 +1606,8 @@ struct AboutSettings: View {
                             .font(.nex(size: 10, weight: .bold))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1.5)
-                            .background(Color.orange.opacity(0.18))
-                            .foregroundStyle(.orange)
+                            .background(Color.primary.opacity(0.1))
+                            .foregroundStyle(.secondary)
                             .clipShape(Capsule())
                     }
                 }

@@ -184,20 +184,20 @@ struct CommandBarView: View {
                let entry = service.entry(withID: entryID) {
                 Text(entry.title)
                     .font(.nex(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(.primary)
                     .lineLimit(1)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .background(Capsule().fill(Color.primary.opacity(0.1)))
             }
             if case .argument(let entryID) = service.mode,
                let entry = service.entry(withID: entryID) {
                 Text(entry.title)
                     .font(.nex(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(.primary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                    .background(Capsule().fill(Color.primary.opacity(0.1)))
             }
             TextField(fieldPlaceholder, text: $service.query)
                 .textFieldStyle(.plain)
@@ -325,10 +325,10 @@ struct CommandBarView: View {
                     if let existing = service.rowShortcut(for: entry) {
                         Text(existing.displayString)
                             .font(.nex(size: 11, weight: .semibold, design: .rounded))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(.primary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
-                            .background(Capsule().fill(Theme.accent.opacity(0.14)))
+                            .background(Capsule().fill(Color.primary.opacity(0.1)))
                     }
                 }
                 .padding(.horizontal, 17)

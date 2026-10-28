@@ -63,7 +63,7 @@ private struct ShelfPill: View {
                               lineWidth: targeted ? 2 : 1)
         )
         .scaleEffect(targeted ? 1.06 : 1)
-        .shadow(color: targeted ? Theme.accent.opacity(0.32) : Color.black.opacity(0.16),
+        .shadow(color: Color.black.opacity(targeted ? 0.24 : 0.16),
                 radius: targeted ? 12 : 7, x: 0, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
         .onHover { hovered = $0 }

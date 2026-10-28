@@ -620,8 +620,8 @@ private struct MenuPanelHeader: View {
                         .font(.nex(size: 10, weight: .bold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Color.orange.opacity(0.18))
-                        .foregroundStyle(.orange)
+                        .background(Color.primary.opacity(0.1))
+                        .foregroundStyle(.secondary)
                         .clipShape(Capsule())
 
                     Spacer()
@@ -1382,7 +1382,7 @@ struct QuickControlsSection: View {
                 Spacer(minLength: 0)
                 Text("\(enabledCount)/\(categoryItems.count)")
                     .font(.nex(size: 10, weight: .semibold, design: .rounded))
-                    .foregroundStyle(enabledCount > 0 ? Theme.accent : Color.secondary)
+                    .foregroundStyle(.secondary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
             }
@@ -2377,14 +2377,11 @@ struct PanelBetaBadge: View {
         Text(text.uppercased())
             .font(.nex(size: 10, weight: .bold))
             .tracking(0.4)
-            .foregroundStyle(.orange)
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 1.5)
             .background(
-                Capsule(style: .continuous).fill(Color.orange.opacity(0.16))
-            )
-            .overlay(
-                Capsule(style: .continuous).strokeBorder(Color.orange.opacity(0.35), lineWidth: 0.5)
+                Capsule(style: .continuous).fill(Color.primary.opacity(0.1))
             )
             .accessibilityLabel(text)
     }
@@ -2530,8 +2527,7 @@ struct UpdateBanner: View {
     var body: some View {
         switch updates.state {
         case let .available(version):
-            let isBeta = UpdateServiceSupport.SemanticVersion(raw: version)?.isPrerelease ?? false
-            let tintColor: Color = isBeta ? .orange : Theme.accent
+            let tintColor: Color = Theme.accent
 
             Button {
                 appDelegate()?.showUpdatePreview()

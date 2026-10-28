@@ -637,10 +637,10 @@ struct HomebrewSettings: View {
     private func popularityBadge(_ popularity: HomebrewPopularity) -> some View {
         Text(popularity.compactCount)
             .font(.nex(size: 10, weight: .semibold))
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Capsule().fill(Theme.accent.opacity(0.12)))
+            .background(Capsule().fill(Color.primary.opacity(0.1)))
             .help(popularityDescription(popularity))
     }
 

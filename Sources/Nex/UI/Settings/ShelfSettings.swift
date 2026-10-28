@@ -143,9 +143,9 @@ struct ShelfSettings: View {
         HStack(alignment: .top, spacing: 10) {
             Text(number)
                 .font(.nex(size: 11, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: 18, height: 18)
-                .background(Circle().fill(Theme.accent))
+                .background(Circle().fill(Color.primary.opacity(0.12)))
             Text(text)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)

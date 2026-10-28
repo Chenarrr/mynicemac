@@ -465,11 +465,11 @@ private struct FeatureHubRow: View {
                     }
                     if feature.isBeta {
                         Text(l10n.s.betaBadge)
-                            .font(.nex(size: 8, weight: .bold))
-                            .foregroundStyle(Color.white)
+                            .font(.nex(size: 10, weight: .bold))
+                            .foregroundStyle(.secondary)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(Theme.accent))
+                            .background(Capsule().fill(Color.primary.opacity(0.1)))
                             .accessibilityHidden(true)
                     }
                     ForEach(feature.permissions, id: \.self) { permission in

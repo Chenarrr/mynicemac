@@ -673,7 +673,7 @@ private struct SwitcherIconTile: View {
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(Capsule(style: .continuous).fill(Theme.accent))
+                        .background(Capsule(style: .continuous).fill(.black.opacity(0.62)))
                         .offset(x: -2, y: 2)
                 } else if window.isOnHiddenSpace {
                     Image(systemName: "rectangle.stack")
