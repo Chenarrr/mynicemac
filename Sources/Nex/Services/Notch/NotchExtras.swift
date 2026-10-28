@@ -2,6 +2,7 @@ import AppKit
 import CoreLocation
 import EventKit
 import IOBluetooth
+import IOKit
 import SwiftUI
 
 // The notch modules that need data of their own. Each is its own small
@@ -751,19 +752,55 @@ final class NotchBluetooth: ObservableObject {
         }
     }
 
-    /// Major device class 4 is audio, 5 peripherals (keyboard, mouse).
-    nonisolated private static func symbol(for device: IOBluetoothDevice) -> String {
-        let name = (device.name ?? "").lowercased()
-        if name.contains("airpods") { return "airpodspro" }
-        if name.contains("mouse") { return "computermouse.fill" }
-        if name.contains("trackpad") { return "rectangle.and.hand.point.up.left.fill" }
-        if name.contains("keyboard") { return "keyboard.fill" }
+    /// The device's picture from its name first (AirPods Pro, Beats, a Magic
+    /// Mouse), then its class: 4 is audio, 5 peripherals, 2 phones.
+    nonisolated static func symbol(for device: IOBluetoothDevice) -> String {
+        let byClass: String
         switch device.deviceClassMajor {
-        case 4: return "headphones"
-        case 5: return "keyboard.fill"
-        case 2: return "iphone"
-        default: return "dot.radiowaves.left.and.right"
+        case 4: byClass = "headphones"
+        case 5: byClass = "keyboard.fill"
+        case 2: byClass = "iphone"
+        default: byClass = "dot.radiowaves.left.and.right"
         }
+        return NotchDeviceSymbols.drawable(NotchDeviceSymbols.candidates(forName: device.name ?? ""), fallback: byClass)
+    }
+
+    /// A device's battery, when it tells: headphones through their own
+    /// properties (the average of both buds), Magic accessories through the
+    /// I/O registry.
+    nonisolated static func battery(of device: IOBluetoothDevice) -> Int? {
+        func read(_ key: String) -> Int? {
+            guard device.responds(to: NSSelectorFromString(key)),
+                  let value = device.value(forKey: key) as? Int, value > 0, value <= 100 else { return nil }
+            return value
+        }
+        let buds = [read("batteryPercentLeft"), read("batteryPercentRight")].compactMap { $0 }
+        if !buds.isEmpty { return buds.reduce(0, +) / buds.count }
+        if let single = read("batteryPercentSingle") ?? read("batteryPercentCombined") { return single }
+        guard let address = device.addressString else { return nil }
+        return registryBattery(address: address)
+    }
+
+    nonisolated private static func registryBattery(address: String) -> Int? {
+        let wanted = address.replacingOccurrences(of: "-", with: ":").uppercased()
+        for className in ["AppleDeviceManagementHIDEventService", "AppleBluetoothHIDKeyboard", "BNBTrackpadDevice",
+                          "BNBMouseDevice"] {
+            var iterator = io_iterator_t()
+            guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(className), &iterator) == KERN_SUCCESS
+            else { continue }
+            defer { IOObjectRelease(iterator) }
+            while case let service = IOIteratorNext(iterator), service != 0 {
+                defer { IOObjectRelease(service) }
+                func property(_ key: String) -> Any? {
+                    IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+                }
+                guard let percent = property("BatteryPercent") as? Int, percent > 0, percent <= 100,
+                      let found = property("DeviceAddress") as? String,
+                      found.replacingOccurrences(of: "-", with: ":").uppercased() == wanted else { continue }
+                return percent
+            }
+        }
+        return nil
     }
 }
 

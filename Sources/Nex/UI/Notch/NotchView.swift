@@ -231,13 +231,16 @@ private struct NotchActivityView: View {
     private var leading: some View {
         switch notch.closedActivity {
         case .hud:
-            if let hud = notch.hud {
+            // A level's picture, bar and number sit in the row below the camera.
+            if let hud = notch.hud, !hud.isLevel {
+                let device = hud.battery != nil || hud.detail != nil
                 HStack(spacing: 6) {
                     // A moment gets Pip's reaction beside its symbol.
-                    if case .note = hud.kind, pipShown { NotchPip(size: 17, greets: false) }
+                    if case .note = hud.kind, pipShown, !device { NotchPip(size: 17, greets: false) }
                     Image(systemName: hud.symbol)
-                        .font(.nex(size: hud.isLevel ? 15 : 13, weight: .semibold))
-                        .foregroundStyle(hudTint(hud))
+                        .font(.nex(size: device ? 17 : 13, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(hud.muted ? Color.white.opacity(0.45) : hudTint(hud))
                         .contentTransition(.symbolEffect(.replace))
                 }
             }
@@ -326,20 +329,22 @@ private struct NotchActivityView: View {
                 } else if let text = hud.text {
                     // The wing is sized to the words; only a very long title
                     // is cut, and then at the end, never shrunk.
-                    Text(text)
-                        .font(.nex(size: 11, weight: .semibold))
-                        .foregroundStyle(hudTint(hud))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                } else {
-                    // The level as a number that rolls; its bar sits below the camera.
-                    let percent = Int((min(1, max(0, hud.level)) * 100).rounded())
-                    Text(hud.muted ? "Off" : "\(percent)%")
-                        .font(.nex(size: 14, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(hud.muted ? Color.white.opacity(0.5) : Color.white)
-                        .contentTransition(.numericText(value: Double(percent)))
-                        .animation(NotchLevelRow.motion, value: percent)
-                        .lineLimit(1)
+                    HStack(spacing: 7) {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text(text)
+                                .font(.nex(size: 11, weight: .semibold))
+                                .foregroundStyle(hudTint(hud))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                            if let detail = hud.detail {
+                                Text(detail)
+                                    .font(.nex(size: 9, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.55))
+                                    .lineLimit(1)
+                            }
+                        }
+                        if let battery = hud.battery { NotchBatteryRing(level: battery) }
+                    }
                 }
             }
         case .focus:
@@ -471,6 +476,26 @@ private struct NotchLevelRow: View {
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
         .frame(maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+/// A device's battery as a small ring: green, then yellow from a quarter,
+/// red from a tenth.
+private struct NotchBatteryRing: View {
+    let level: Int
+
+    var body: some View {
+        let tint: Color = level <= 10 ? .red : level <= 25 ? .yellow : .green
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.18), lineWidth: 3)
+            Circle().trim(from: 0, to: CGFloat(min(100, max(0, level))) / 100)
+                .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: 14, height: 14)
+        .padding(2)
+        .help("\(level)%")
+        .animation(.easeOut, value: level)
     }
 }
 

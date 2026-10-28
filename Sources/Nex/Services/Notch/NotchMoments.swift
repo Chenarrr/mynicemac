@@ -57,6 +57,8 @@ final class NotchMoments: NSObject {
     private var powerSource: CFRunLoopSource?
     private var onAC: Bool?
     private var connectNote: IOBluetoothUserNotification?
+    /// One per connected device, so its leaving shows too.
+    private var disconnectNotes: [String: IOBluetoothUserNotification] = [:]
     /// Registering reports every device already connected; those are not
     /// news, so the first moments after it are let pass.
     private var connectWatchSince = Date.distantPast
@@ -92,6 +94,8 @@ final class NotchMoments: NSObject {
         } else if !wants(.devices) {
             connectNote?.unregister()
             connectNote = nil
+            disconnectNotes.values.forEach { $0.unregister() }
+            disconnectNotes = [:]
         }
 
         if wants(.events), eventTimer == nil {
@@ -163,16 +167,52 @@ final class NotchMoments: NSObject {
 
     /// IOBluetooth calls this on a thread of its own; the notch's windows may
     /// only be touched on the main thread, so the moment is handed over there.
+    /// The device's own picture, its name and its battery as a ring: what
+    /// the system's Bluetooth menu would show, beside the camera.
     @objc nonisolated private func deviceConnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         let name = device.name ?? "Device"
-        let symbol = name.localizedCaseInsensitiveContains("airpods") ? "airpodspro" : "dot.radiowaves.left.and.right"
+        let symbol = NotchBluetooth.symbol(for: device)
+        let address = device.addressString ?? name
+        // Paired headphones report their battery a moment after connecting.
+        let battery = NotchBluetooth.battery(of: device)
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 let moments = NotchMoments.shared
+                if moments.disconnectNotes[address] == nil {
+                    moments.disconnectNotes[address] = device.register(
+                        forDisconnectNotification: moments, selector: #selector(NotchMoments.deviceDisconnected(_:device:)))
+                }
                 guard Date().timeIntervalSince(moments.connectWatchSince) > 3 else { return }
-                moments.flash(.devices, symbol: symbol, text: name, duration: 3)
+                moments.flashDevice(symbol: symbol, name: name, battery: battery, detail: nil)
+                if battery == nil {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        guard let later = NotchBluetooth.battery(of: device) else { return }
+                        moments.flashDevice(symbol: symbol, name: name, battery: later, detail: nil)
+                    }
+                }
             }
         }
+    }
+
+    @objc nonisolated private func deviceDisconnected(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) {
+        let name = device.name ?? "Device"
+        let symbol = NotchBluetooth.symbol(for: device)
+        let address = device.addressString ?? name
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                let moments = NotchMoments.shared
+                moments.disconnectNotes.removeValue(forKey: address)?.unregister()
+                moments.flashDevice(symbol: symbol, name: name, battery: nil, detail: "Disconnected")
+            }
+        }
+    }
+
+    private func flashDevice(symbol: String, name: String, battery: Int?, detail: String?) {
+        guard Moment.devices.isOn else { return }
+        if detail == nil { PipBrain.shared.reactToMoment(.happy, for: 3, sound: .happy) }
+        NotchService.shared.flash(NotchHUD(kind: .note(symbol: symbol, warn: false), muted: detail != nil, text: name,
+                                           battery: battery, detail: detail),
+                                  duration: 3)
     }
 
     private func checkEvents() {

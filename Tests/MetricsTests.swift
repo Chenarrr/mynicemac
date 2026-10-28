@@ -21768,6 +21768,16 @@ struct MetricsTests {
                 && upPress?.key == .mute && upPress?.isDown == false
                 && VolumeKeyStep.press(data1: 16 << 16 | (0x0a << 8)) == nil,
                "the volume and mute keys are read from the media key's data, play is left alone")
+        expect(NotchDeviceSymbols.candidates(forName: "Sam's AirPods Pro").first == "airpods.pro"
+                && NotchDeviceSymbols.candidates(forName: "AirPods Max").first == "airpods.max"
+                && NotchDeviceSymbols.candidates(forName: "AirPods").first == "airpods"
+                && NotchDeviceSymbols.candidates(forName: "Powerbeats Pro 2").first == "beats.powerbeats.pro.2"
+                && NotchDeviceSymbols.candidates(forName: "Magic Keyboard with Touch ID").first == "keyboard.fill",
+               "a device's picture comes from the most specific words in its name")
+        expect(NotchDeviceSymbols.output(named: "MacBook Air Speakers") == nil
+                && NotchDeviceSymbols.candidates(forName: "Unknown gadget").isEmpty
+                && NotchDeviceSymbols.hasBattery(name: "AirPods Pro") == true,
+               "the Mac's own speakers keep the level's speaker; an unknown name has no picture")
 
         // MARK: App updates
 

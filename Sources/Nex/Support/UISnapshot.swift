@@ -188,7 +188,9 @@ enum UISnapshot {
         let moments: [(String, NotchHUD)] = [
             ("volume", NotchHUD(kind: .volume, level: 0.6, title: "MacBook Air Speakers")),
             ("brightness", NotchHUD(kind: .brightness, level: 0.3, title: "Built-in Retina Display")),
-            ("device", NotchHUD(kind: .note(symbol: "airpodspro", warn: false), text: "HUAWEI FreeBuds Pro 3")),
+            ("device", NotchHUD(kind: .note(symbol: "airpods.pro", warn: false), text: "AirPods Pro", battery: 82)),
+            ("device-gone", NotchHUD(kind: .note(symbol: "airpods.pro", warn: false), muted: true, text: "AirPods Pro",
+                                     detail: "Disconnected")),
             ("event", NotchHUD(kind: .note(symbol: "calendar", warn: false), text: "Quarterly planning with the design team")),
             ("claude", NotchHUD(kind: .note(symbol: "sparkle", warn: true), text: "Claude 92%")),
             ("built", NotchHUD(kind: .build(succeeded: false), text: "12 errors")),

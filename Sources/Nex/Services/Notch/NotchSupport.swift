@@ -449,3 +449,85 @@ enum NotchLevels {
             && defaults.bool(forKey: DefaultsKey.notchSystemHUD)
     }
 }
+
+/// A device's picture, from the words in its name: AirPods, Beats, a Magic
+/// Keyboard, a game controller. Most specific names first, so "AirPods Pro"
+/// never lands on plain "AirPods". Symbols a macOS release lacks fall back to
+/// the next match, then to the device's class.
+enum NotchDeviceSymbols {
+    static let byName: [(words: [String], symbols: [String], battery: Bool)] = [
+        (["macbook"], ["laptopcomputer"], false),
+        (["imac"], ["desktopcomputer"], false),
+        (["mac mini"], ["macmini.fill"], false),
+        (["mac studio"], ["macstudio.fill"], false),
+        (["mac pro"], ["macpro.gen3.fill"], false),
+        (["studio display", "apple display", "display audio"], ["display"], false),
+        (["iphone"], ["iphone"], false),
+        (["ipad"], ["ipad"], false),
+        (["apple watch"], ["applewatch"], false),
+        (["vision pro"], ["visionpro"], false),
+        (["apple tv"], ["appletv.fill", "tv"], false),
+        (["magic keyboard"], ["keyboard.fill"], true),
+        (["magic mouse"], ["magicmouse.fill", "computermouse.fill"], true),
+        (["magic trackpad"], ["magictrackpad.fill", "rectangle.and.hand.point.up.left.fill"], true),
+        (["apple pencil"], ["applepencil"], true),
+        (["airtag"], ["airtag.fill"], true),
+        (["airpods max"], ["airpods.max", "airpodsmax", "headphones"], true),
+        (["airpods pro"], ["airpods.pro", "airpodspro"], true),
+        (["airpods 4"], ["airpods.gen4", "airpods.gen3", "airpods"], true),
+        (["airpods 3"], ["airpods.gen3", "airpods"], true),
+        (["airpods"], ["airpods"], true),
+        (["earpods"], ["earpods"], false),
+        (["homepod mini"], ["homepod.mini.fill", "homepodmini.fill", "homepod.fill"], false),
+        (["homepod"], ["homepod.fill"], false),
+        (["beats fit pro"], ["beats.fitpro", "earbuds"], true),
+        (["studio buds +", "studio buds plus"], ["beats.studiobuds.plus", "beats.studiobuds", "earbuds"], true),
+        (["studio buds"], ["beats.studiobuds", "earbuds"], true),
+        (["solo buds"], ["beats.solobuds", "earbuds"], true),
+        (["powerbeats pro 2"], ["beats.powerbeats.pro.2", "beats.powerbeats.pro", "earbuds"], true),
+        (["powerbeats pro"], ["beats.powerbeats.pro", "earbuds"], true),
+        (["powerbeats"], ["beats.powerbeats", "earbuds"], true),
+        (["beats pill"], ["beats.pill", "hifispeaker.fill"], true),
+        (["beats flex", "beats x", "beatsx", "beats earphones"], ["beats.earphones", "earbuds"], true),
+        (["beats solo", "beats studio", "beats headphones"], ["beats.headphones", "headphones"], true),
+        (["pixel buds", "galaxy buds", "buds"], ["earbuds", "headphones"], true),
+        (["linkbuds", "earbuds", "earphones", "freebuds", "in-ear"], ["earbuds", "headphones"], true),
+        (["wh-", "qc ", "quietcomfort", "momentum", "headphones", "headset", "over-ear"],
+         ["headphones.over.ear", "headphones"], true),
+        (["dualsense", "dualshock", "xbox", "controller", "joy-con", "gamepad"], ["gamecontroller.fill"], true),
+        (["mouse", "mx master", "mx anywhere"], ["computermouse.fill"], true),
+        (["trackpad"], ["rectangle.and.hand.point.up.left.fill"], true),
+        (["keyboard", "keychron", "nuphy"], ["keyboard.fill"], true),
+        (["echo", "speaker", "soundbar", "jbl", "soundcore", "sonos", "bose"], ["hifispeaker.fill"], false),
+        (["microphone", "shure", "mic"], ["mic.fill"], false),
+        (["printer"], ["printer.fill"], false),
+    ]
+
+    /// The symbols to try for a name, best first; empty when nothing matches.
+    static func candidates(forName name: String) -> [String] {
+        let lowered = name.lowercased()
+        return byName.first { entry in entry.words.contains { lowered.contains($0) } }?.symbols ?? []
+    }
+
+    /// Whether a device by this name has a battery worth showing, when known.
+    static func hasBattery(name: String) -> Bool? {
+        let lowered = name.lowercased()
+        return byName.first { entry in entry.words.contains { lowered.contains($0) } }?.battery
+    }
+
+    /// The first of these this Mac draws, or the fallback.
+    static func drawable(_ candidates: [String], fallback: String) -> String {
+        candidates.first { NSImage(systemSymbolName: $0, accessibilityDescription: nil) != nil } ?? fallback
+    }
+
+    /// The picture for a sound output by its name; nil for the Mac's own
+    /// speakers, which keep the level's speaker.
+    static func output(named name: String?) -> String? {
+        guard let name, !name.isEmpty else { return nil }
+        let lowered = name.lowercased()
+        if lowered.contains("macbook") && lowered.contains("speakers") { return nil }
+        if lowered.contains("speakers") && (lowered.contains("mac") || lowered.contains("built-in")) { return nil }
+        let found = candidates(forName: name)
+        return found.isEmpty ? nil : drawable(found, fallback: "hifispeaker.fill")
+    }
+}

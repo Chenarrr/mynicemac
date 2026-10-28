@@ -98,7 +98,8 @@ final class VolumeKeysService {
         let level = device.level, muted = device.muted, name = device.name
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
-                NotchService.shared.flash(NotchHUD(kind: .volume, level: level, muted: muted, title: name),
+                NotchService.shared.flash(NotchHUD(kind: .volume, level: level, muted: muted, title: name,
+                                                   image: NotchDeviceSymbols.output(named: name)),
                                           duration: 1.6)
             }
         }

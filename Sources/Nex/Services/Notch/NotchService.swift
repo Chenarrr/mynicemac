@@ -195,8 +195,9 @@ final class NotchService: ObservableObject {
             let gauges = idleRight != nil || (idleLeft != nil && !pipRests)
             return gauges ? NotchMetrics.idleWing : NotchMetrics.activityWing
         case .hud:
-            if let text = hud?.text, hud?.until == nil { return Self.wing(for: text) }
-            return hud?.isLevel == true ? NotchMetrics.levelWing : NotchMetrics.hudWing
+            // A device's battery ring sits beside its name.
+            if let text = hud?.text, hud?.until == nil { return Self.wing(for: text) + (hud?.battery != nil ? 24 : 0) }
+            return NotchMetrics.hudWing
         case .agents: return NotchMetrics.activityWing
         case .music:
             let title = UserDefaults.standard.string(forKey: DefaultsKey.notchMusicRight) == NotchMusicRight.title.rawValue
@@ -399,8 +400,9 @@ final class NotchService: ObservableObject {
         })
         volumeWatcher.onChange = { [weak self] level, muted in
             MainActor.assumeIsolated {
-                self?.showHUD(NotchHUD(kind: .volume, level: level, muted: muted,
-                                       title: VolumeDevice.defaultOutput()?.name))
+                let name = VolumeDevice.defaultOutput()?.name
+                self?.showHUD(NotchHUD(kind: .volume, level: level, muted: muted, title: name,
+                                       image: NotchDeviceSymbols.output(named: name)))
             }
         }
         syncHUDWatchers()
@@ -1159,9 +1161,14 @@ struct NotchHUD: Equatable {
     var text: String?
     /// Counts down to this moment in the right wing.
     var until: Date?
-    /// What a level belongs to, such as the speakers or the display, shown
-    /// under the camera above its bar.
+    /// What a level belongs to, such as the speakers or the display.
     var title: String?
+    /// A device's battery, as a ring beside its name.
+    var battery: Int?
+    /// A second line under the words, such as "Disconnected".
+    var detail: String?
+    /// The device's own picture in place of the level's speaker.
+    var image: String?
 
     var isLevel: Bool { kind == .volume || kind == .brightness }
 
@@ -1173,6 +1180,7 @@ struct NotchHUD: Equatable {
         case .brightness: return level < 0.5 ? "sun.min.fill" : "sun.max.fill"
         case .volume:
             if muted || level <= 0.001 { return "speaker.slash.fill" }
+            if let image { return image }
             return level < 0.34 ? "speaker.wave.1.fill" : level < 0.67 ? "speaker.wave.2.fill" : "speaker.wave.3.fill"
         }
     }
