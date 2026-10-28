@@ -128,7 +128,7 @@ struct PanelUninstallerView: View {
             .overlay(
                 VStack(spacing: 6) {
                     Image(systemName: "arrow.down.app")
-                        .font(.nex(size: 28, weight: .light))
+                        .font(.nex(size: 28, weight: .regular))
                         .foregroundStyle(dropTargeted ? Theme.accent : .secondary)
                     Text(l10n.s.uninstallerDropTitle)
                         .font(.nex(size: 12, weight: .semibold))

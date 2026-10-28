@@ -94,7 +94,7 @@ struct PanelHomebrewView: View {
     private var missingState: some View {
         VStack(spacing: 10) {
             Image(systemName: "shippingbox")
-                .font(.nex(size: 30, weight: .light))
+                .font(.nex(size: 30, weight: .regular))
                 .foregroundStyle(.secondary)
             Text(l10n.s.homebrewMissingTitle)
                 .font(.nex(size: 13, weight: .semibold))

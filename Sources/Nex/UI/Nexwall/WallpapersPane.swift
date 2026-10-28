@@ -259,7 +259,7 @@ private struct AddTile: View {
         } label: {
             VStack(spacing: 8) {
                 Image(systemName: "plus")
-                    .font(.nex(size: 20, weight: .light))
+                    .font(.nex(size: 20, weight: .regular))
                 Text("Add")
                     .font(.nexSans(12, weight: .medium))
             }
@@ -288,7 +288,7 @@ private struct DropWell: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: "photo.badge.plus")
-                .font(.nex(size: 38, weight: .ultraLight))
+                .font(.nex(size: 38, weight: .regular))
                 .foregroundStyle(NexwallStyle.accent)
             Text("Drop a video or photo")
                 .font(.nexSans(15, weight: .medium))

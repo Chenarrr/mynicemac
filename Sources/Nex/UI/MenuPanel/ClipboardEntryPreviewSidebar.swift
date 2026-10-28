@@ -242,7 +242,7 @@ struct ClipboardEntryPreviewSidebar: View {
 
     private var emptyState: some View {
         Image(systemName: "doc.on.clipboard")
-            .font(.nex(size: 22, weight: .light))
+            .font(.nex(size: 22, weight: .regular))
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

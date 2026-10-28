@@ -559,7 +559,7 @@ struct HomebrewSettings: View {
         VStack(spacing: 12) {
             Spacer()
             Image(systemName: "shippingbox")
-                .font(.nex(size: 44, weight: .light))
+                .font(.nex(size: 44, weight: .regular))
                 .foregroundStyle(.secondary)
             Text(l10n.s.homebrewMissingTitle)
                 .font(.nex(size: 16, weight: .semibold))

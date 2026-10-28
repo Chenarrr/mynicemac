@@ -106,7 +106,7 @@ struct CameraPreviewView: View {
                                             @ViewBuilder extra: () -> Extra) -> some View {
         VStack(spacing: 10) {
             Image(systemName: icon)
-                .font(.nex(size: 26, weight: .light))
+                .font(.nex(size: 26, weight: .regular))
                 .foregroundStyle(.white.opacity(0.55))
             Text(text)
                 .font(.caption)

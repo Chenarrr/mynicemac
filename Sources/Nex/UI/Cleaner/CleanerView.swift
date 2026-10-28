@@ -690,7 +690,7 @@ struct CleanerView: View {
                 VStack(spacing: 10) {
                     Spacer(minLength: 24)
                     Image(systemName: "checkmark.seal")
-                        .font(.nex(size: 34, weight: .light))
+                        .font(.nex(size: 34, weight: .regular))
                         .foregroundStyle(.green)
                     Text(l10n.s.cleanerNothingFound)
                         .font(.nex(size: 13))
