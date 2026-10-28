@@ -311,48 +311,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         if loaded.contains(.keepAwake) { KeepAwakeManager.shared.deactivate(reason: .quit) }
     }
 
-    /// The lifeline when the menu bar icon goes missing. Opening the app again
-    /// from Finder, Spotlight or Launchpad while it's already running lands here:
-    /// force the icon back and pop the panel so there's immediate proof the app is
-    /// alive. Without this, a hidden icon would strand the app running with no way
-    /// in. (A cold launch can't happen while running, so this is the recovery path.)
+    /// Opening Nex while it runs (Finder, Spotlight, Launchpad, the Dock)
+    /// opens the app: its Settings window, brought to the front. The menu bar
+    /// icon comes back too if it went missing.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        // `flag` is always true here: the notch, the wallpaper and the rail are
-        // windows that never close. Only Settings counts as a window to return
-        // to; anything else is the panel's to answer.
-        if let settingsWindow, settingsWindow.isVisible, !settingsWindow.isMiniaturized {
-            NSApp.activate(ignoringOtherApps: true)
-            settingsWindow.makeKeyAndOrderFront(nil)
-            return true
-        }
-        // A deliberate reopen with no windows showing is the user's recovery action.
-        // Rebuild the menu bar item only when it is actually missing: the
-        // pre-rebuild item has a settled frame, so iconIsOnScreen() is trustworthy
-        // here (the not-ready-frame caveat below only applies to a freshly created
-        // item), and a dropped icon reads off-screen/zero, so recovery still gets
-        // its rebuild with fresh placement. A healthy icon is left alone: on
-        // macOS 27 a rebuilt item's window can keep reporting the slot it was
-        // born in (the far right of the status area) while the icon draws at the
-        // user's arranged spot, and that mismatch strands the panel against the
-        // screen edge and survives relaunches.
+        // A healthy icon is left alone: a rebuilt item's window can keep
+        // reporting the slot it was born in while the icon draws elsewhere.
         if !iconIsOnScreen() {
             statusController?.recreateStatusItem()
         }
-        // Decide on the next run-loop turn: a freshly rebuilt status item has no
-        // laid-out on-screen frame yet this turn, so iconIsOnScreen() would read a
-        // not-ready frame and wrongly skip the panel. After layout: pop the panel
-        // when the icon is genuinely on screen, else fall back to the Settings
-        // window. Either way the user ALWAYS gets back in.
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            if self.iconIsOnScreen(), !self.popover.isShown {
-                self.popoverClosedAt = .distantPast
-                self.togglePopover()
-            }
-            if !self.popover.isShown {
-                self.openSettingsWindow()
-            }
-        }
+        openSettingsWindow()
         return true
     }
 
