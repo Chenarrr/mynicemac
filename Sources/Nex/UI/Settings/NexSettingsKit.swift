@@ -160,18 +160,14 @@ struct NexSettingsRow<Control: View>: View {
         self.control = control()
     }
 
+    /// Rows carry no symbol of their own, as in the system's settings: the
+    /// sidebar has the symbols, the rows have words. A real image, such as
+    /// an app's icon, still leads its row, since there it names the thing.
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
-            Group {
-                if let image {
-                    Image(nsImage: image).resizable().frame(width: 22, height: 22)
-                } else {
-                    Image(systemName: icon)
-                        .font(.nex(size: 15))
-                        .foregroundStyle(.secondary)
-                }
+            if let image {
+                Image(nsImage: image).resizable().frame(width: 22, height: 22)
             }
-            .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.nex(size: 14, weight: .medium))
