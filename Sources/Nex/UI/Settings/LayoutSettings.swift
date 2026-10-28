@@ -310,6 +310,7 @@ struct MenuBarLayoutEditor: View {
         DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay) {
             let read = MenuBarItems.read()
             DispatchQueue.main.async {
+                if read.hidden.isEmpty { MenuBarHider.shared.tidy() }
                 layout = read
                 removed = RemovedMenuBarIcon.load()
                 nexOff = NexMenuBarIcon.allCases.filter { $0.isAvailable && !$0.isOn }

@@ -125,6 +125,15 @@ final class MenuBarHider: NSObject {
         if UserDefaults.standard.bool(forKey: DefaultsKey.menuBarHiderEnabled) { install() } else { remove() }
     }
 
+    /// The arrow goes when nothing is left behind the line, however the
+    /// last icon left: dragged out, switched off or its app quit. Never at
+    /// launch: the apps whose icons hide may not have started yet.
+    func tidy() {
+        guard isInstalled, !isRevealed, MenuBarItems.read(withImages: false).hidden.isEmpty else { return }
+        UserDefaults.standard.set(false, forKey: DefaultsKey.menuBarHiderEnabled)
+        remove()
+    }
+
     /// Shows the hidden icons for a moment, then hides them again; or, for
     /// the panel of an icon behind the line, until the panel closes.
     func reveal(untilCollapsed: Bool = false) {
