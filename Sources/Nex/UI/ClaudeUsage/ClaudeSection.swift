@@ -117,6 +117,17 @@ struct ClaudeSection: View {
                     ProgressView().controlSize(.small)
                     Text("Reading usage…").font(.nex(size: 11)).foregroundStyle(.secondary)
                 }
+            } else if state?.error == nil {
+                // Never an empty card: say what is missing and offer the one step.
+                HStack(spacing: 8) {
+                    Text("No reading yet").font(.nex(size: 11)).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Button("Refresh") {
+                        ClaudeCodeCredentialReader.forgetCachedToken()
+                        Task { await store.refresh(account) }
+                    }
+                    .controlSize(.small)
+                }
             }
 
             if let error = state?.error {
