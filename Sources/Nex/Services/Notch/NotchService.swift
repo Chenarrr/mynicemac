@@ -492,7 +492,7 @@ final class NotchService: ObservableObject {
     /// Another notch app drawn over the same strip catches the pointer before
     /// this one can, and the two open over each other. While this notch is on,
     /// that one is asked to quit, now and whenever it launches again.
-    static let otherNotchBundleIDs: Set<String> = ["com.macnotch.app"]
+    static let otherNotchBundleIDs: Set<String> = ["com.macnotch.app", "com.cshariq.sapphire"]
     private var otherNotchObserver: NSObjectProtocol?
 
     private func takeOverOtherNotch() {
