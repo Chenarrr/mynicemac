@@ -794,7 +794,8 @@ private struct NotchTabBar: View {
         let search = showSearch && AppFeature.screenOCR.isAvailable
         let actions = (search ? 1 : 0) + (showGear ? 1 : 0)
         let actionsWidth = actions == 0 ? 0 : CGFloat(actions) * (Self.tab + 2) + 17
-        let stripWidth = min(CGFloat(modules.count) * (Self.tab + 2), maxWidth - 12 - actionsWidth)
+        let stripWidth = min(CGFloat(modules.count) * (Self.tab + 2) + Self.labelWidth(notch.activeModule),
+                             maxWidth - 12 - actionsWidth)
         HStack(spacing: 2) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
@@ -831,20 +832,33 @@ private struct NotchTabBar: View {
         return Button {
             notch.select(module)
         } label: {
-            Image(systemName: module.symbol)
-                .font(.nex(size: 14, weight: .semibold))
-                .foregroundStyle(active ? .white : .white.opacity(0.5))
-                .frame(width: Self.tab, height: Self.tab)
-                .background {
-                    if active {
-                        Circle().fill(.white.opacity(0.17))
-                            .matchedGeometryEffect(id: "tab", in: tabs)
-                    }
+            // The page on show says its name; the others stay symbols.
+            HStack(spacing: 6) {
+                Image(systemName: module.symbol)
+                    .font(.nex(size: 14, weight: .semibold))
+                if active {
+                    Text(module.title)
+                        .font(.nex(size: 12, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .transition(.opacity)
                 }
-                .contentShape(Circle())
+            }
+            .foregroundStyle(active ? .white : .white.opacity(0.6))
+            .frame(minWidth: Self.tab, minHeight: Self.tab)
+            .padding(.horizontal, active ? 11 : 0)
+            .background {
+                if active {
+                    Capsule().fill(.white.opacity(0.17))
+                        .matchedGeometryEffect(id: "tab", in: tabs)
+                }
+            }
+            .contentShape(Capsule())
         }
         .buttonStyle(.nexPress)
         .help(module.title)
+        .accessibilityLabel(module.title)
+        .accessibilityAddTraits(active ? .isSelected : [])
         .contextMenu {
             Button("Hide \(module.title) from the notch") { notch.hide(module) }
                 .disabled(notch.modules.count <= 1)
