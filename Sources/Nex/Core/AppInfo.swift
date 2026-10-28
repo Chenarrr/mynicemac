@@ -6,10 +6,22 @@ enum AppInfo {
     static let name = "Nex"
     static let copyright = "© 2026 Nex"
     static let websiteURL = URL(string: "https://nex.dev")!
-    static let repositoryURL = URL(string: "https://github.com/Chenarrr/mynicemac")!
+    /// Where this copy of Nex comes from: the `NexRepositoryURL` key in its
+    /// Info.plist (build.sh sets it from `NEX_REPOSITORY_URL`), so a fork's
+    /// updates, issues and links point at the fork. Every other link derives
+    /// from this one.
+    static let repositoryURL: URL = {
+        if let value = Bundle.main.object(forInfoDictionaryKey: "NexRepositoryURL") as? String,
+           let url = URL(string: value), url.scheme == "https" { return url }
+        return URL(string: "https://github.com/Chenarrr/mynicemac")!
+    }()
     /// Where a bug report or feature request goes: an issue on the repository,
     /// prefilled by `FeedbackService`. Nothing is posted to any other server.
-    static let newIssueURL = URL(string: "https://github.com/Chenarrr/mynicemac/issues/new")!
+    static var newIssueURL: URL { repositoryURL.appendingPathComponent("issues/new") }
+    /// The repository as GitHub's API names it: owner/name.
+    static var repositoryPath: String {
+        repositoryURL.pathComponents.filter { $0 != "/" }.prefix(2).joined(separator: "/")
+    }
 
     /// The bundle version. The fallback only applies to the bare binary
     /// (e.g. `--selftest`), never the shipped app, which reads its Info.plist.

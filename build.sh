@@ -804,6 +804,11 @@ cp Resources/now-playing.pl "$STAGE/Contents/Resources/now-playing.pl"
 cp Resources/com.nex.app.fan-control.plist \
     "$STAGE/Contents/Library/LaunchDaemons/$FAN_HELPER_ID.plist"
 cp Resources/Info.plist "$STAGE/Contents/Info.plist"
+# A fork points updates, issues and links at itself: NEX_REPOSITORY_URL=https://github.com/you/your-fork
+if [[ -n "${NEX_REPOSITORY_URL:-}" ]]; then
+    /usr/libexec/PlistBuddy -c "Set :NexRepositoryURL $NEX_REPOSITORY_URL" "$STAGE/Contents/Info.plist" 2>/dev/null \
+        || /usr/libexec/PlistBuddy -c "Add :NexRepositoryURL string $NEX_REPOSITORY_URL" "$STAGE/Contents/Info.plist"
+fi
 if [[ -n "$NEXPAD_APP" ]]; then
     NEXPAD_STAGE="$STAGE/Contents/Helpers/Nexpad.app"
     mkdir -p "$STAGE/Contents/Helpers"

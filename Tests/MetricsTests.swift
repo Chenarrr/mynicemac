@@ -3307,8 +3307,8 @@ struct MetricsTests {
                && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.1", lastSeenVersion: nil)
                && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: nil),
                "support prompt never leaks into another release")
-        expect(AppInfo.repositoryURL.absoluteString == "https://github.com/Chenarrr/mynicemac",
-               "the repository link is ours")
+        expect(AppInfo.repositoryURL.scheme == "https" && AppInfo.repositoryPath.split(separator: "/").count == 2,
+               "the repository link is one https address, owner and name")
         expect(AppInfo.newIssueURL.absoluteString.hasPrefix(AppInfo.repositoryURL.absoluteString + "/issues/new"),
                "feedback opens an issue on our repository, not a stranger's server")
         expect(AppInfo.websiteURL.absoluteString == "https://nex.dev", "the website link is ours")

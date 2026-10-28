@@ -98,6 +98,7 @@ Every shortcut can be changed in Settings.
 ./build.sh --test      # run the tests
 ./build.sh --install   # build and replace /Applications/Nex.app (seconds after the first time)
 ./build.sh --clean     # add to any of these to start from nothing
+NEX_REPOSITORY_URL=https://github.com/you/fork ./build.sh --install   # a fork's own updates and issues
 ```
 
 ```

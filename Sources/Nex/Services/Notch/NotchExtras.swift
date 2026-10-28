@@ -668,7 +668,7 @@ final class NotchLyrics: ObservableObject {
         }
         guard let url = components.url else { return }
         var request = URLRequest(url: url, timeoutInterval: 8)
-        request.setValue("Nex (https://github.com/Chenarrr/mynicemac)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Nex (\(AppInfo.repositoryURL.absoluteString))", forHTTPHeaderField: "User-Agent")
         Task {
             var parsed: [Line] = []
             let reply = try? await URLSession.shared.data(for: request)
