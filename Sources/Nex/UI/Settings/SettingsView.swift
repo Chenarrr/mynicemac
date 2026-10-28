@@ -2071,49 +2071,17 @@ private struct SidebarPageRow: View {
     }
 }
 
-/// The capsule at the top centre of the window: the page in view, the
-/// appearance switch and help.
+/// The window's title, where a Mac window shows it: plain words at the top
+/// centre. The theme lives in General and help in Support, as pages, not
+/// as buttons in the title bar.
 private struct SettingsTitlePill: View {
     let pageTitle: String
-    @ObservedObject private var appearance = AppAppearanceController.shared
 
     var body: some View {
-        HStack(spacing: 14) {
-            Text("\(AppInfo.name) Settings")
-                .font(.nex(size: 13, weight: .semibold))
-            Divider().frame(height: 14)
-            Button {
-                withAnimation(appearance.motion.spring) {
-                    let all = AppAppearance.allCases
-                    let index = all.firstIndex(of: appearance.appearance) ?? 0
-                    appearance.appearance = all[(index + 1) % all.count]
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "circle.lefthalf.filled")
-                        .font(.nex(size: 14, weight: .medium))
-                    Text(appearance.appearance.rawValue.capitalized)
-                        .font(.nex(size: 12))
-                        .foregroundStyle(.secondary)
-                        .contentTransition(.opacity)
-                }
-            }
-            .buttonStyle(.nexPress)
-            .help("Switch between System, Light and Dark")
-            Button {
-                SettingsRouter.shared.page = .support
-            } label: {
-                Image(systemName: "questionmark.circle")
-                    .font(.nex(size: 15, weight: .medium))
-            }
-            .buttonStyle(.nexPress)
-            .help("Help")
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 7)
-        .background(Capsule().fill(SettingsShellStyle.sidebarFill))
-        .overlay(Capsule().strokeBorder(SettingsShellStyle.hairline))
-        .shadow(color: .black.opacity(0.1), radius: 8, y: 2)
-        .padding(.top, 8)
+        Text("\(AppInfo.name) Settings")
+            .font(.nex(size: 13, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.top, 15)
+            .accessibilityAddTraits(.isHeader)
     }
 }
