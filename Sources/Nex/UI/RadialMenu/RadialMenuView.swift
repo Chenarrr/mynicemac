@@ -275,10 +275,8 @@ private struct RadialChipView: View {
                                                lineWidth: 0.8))
                 // Its own shadow is what puts the chip ON the glass instead of
                 // in it, the way the system's own round toggles sit on theirs.
-                // Pointed at, that shadow takes the wheel's colour, so which
-                // one is armed is never only a change of tint.
-                .shadow(color: highlighted ? profileColor.opacity(0.45)
-                                           : PanelSurface.raisedShadow(for: colorScheme),
+                // Pointed at, the chip lifts higher.
+                .shadow(color: PanelSurface.raisedShadow(for: colorScheme),
                         radius: highlighted ? 13 : 5,
                         y: highlighted ? 4 : 2)
             icon

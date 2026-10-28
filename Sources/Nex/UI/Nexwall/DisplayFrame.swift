@@ -37,7 +37,6 @@ struct DisplayFrame: View {
                     .frame(width: width * 0.3, height: width * 0.02)
             }
         }
-        .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
         .task(id: entry?.thumbnailURL) {
             guard let url = entry?.thumbnailURL else { still = nil; return }
             still = await Task.detached { NSImage(contentsOf: url) }.value

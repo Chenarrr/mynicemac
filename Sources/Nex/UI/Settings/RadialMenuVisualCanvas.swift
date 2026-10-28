@@ -49,7 +49,6 @@ struct RadialMenuVisualCanvas: View {
             RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .strokeBorder(Color.white.opacity(colorScheme == .light ? 0.12 : 0.14), lineWidth: 0.8)
         )
-        .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0.28), radius: 10, y: 4)
     }
 
     // MARK: - Header Bar
@@ -349,7 +348,7 @@ struct RadialMenuVisualCanvas: View {
                 profileColor: profileColor
             )
             .scaleEffect(1.15)
-            .shadow(color: profileColor.opacity(0.6), radius: 10, y: 4)
+            .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
             .position(dragPosition)
             .allowsHitTesting(false)
         }

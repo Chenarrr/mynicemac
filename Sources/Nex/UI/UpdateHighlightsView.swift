@@ -136,7 +136,6 @@ struct UpdateHighlightsView: View {
                     RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                         .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
                 }
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
 
             VStack(spacing: 4) {
                 HStack(spacing: 7) {
@@ -190,7 +189,6 @@ private struct UpdateHighlightArtwork: View {
                         RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                             .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
                     }
-                    .shadow(color: .black.opacity(0.24), radius: 10, y: 5)
                     .padding(14)
             } else {
                 // No picture for this entry: the mark stands in, the same

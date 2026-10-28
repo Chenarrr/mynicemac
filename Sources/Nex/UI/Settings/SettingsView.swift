@@ -159,7 +159,6 @@ struct SettingsView: View {
         .background(
             RoundedRectangle(cornerRadius: NexRadius.scaled(SettingsShellStyle.sidebarRadius), style: .continuous)
                 .fill(SettingsShellStyle.sidebarFill)
-                .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
         )
         .overlay(
             RoundedRectangle(cornerRadius: NexRadius.scaled(SettingsShellStyle.sidebarRadius), style: .continuous)

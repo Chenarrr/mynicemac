@@ -152,8 +152,6 @@ private struct MediaTile: View {
                 .strokeBorder(usedCount > 0 ? NexwallStyle.accent : NexwallStyle.line,
                               lineWidth: usedCount > 0 ? 2 : 1)
         }
-        .shadow(color: .black.opacity(hovering ? 0.14 : 0.05),
-                radius: hovering ? 14 : 4, y: hovering ? 6 : 2)
         .scaleEffect(hovering ? 1.015 : 1)
         .animation(NexwallStyle.ease, value: hovering)
         .onHover { hovering = $0 }
