@@ -917,9 +917,12 @@ final class NotchService: ObservableObject {
     }
 
     func refreshEvents() {
-        calendarAccess = EKEventStore.authorizationStatus(for: .event)
-        guard calendarAccess == .fullAccess else {
-            events = []
+        // Set only on a change: each set redraws the whole notch, and this
+        // runs in the same moment the notch starts to open.
+        let access = EKEventStore.authorizationStatus(for: .event)
+        if calendarAccess != access { calendarAccess = access }
+        guard access == .fullAccess else {
+            if !events.isEmpty { events = [] }
             return
         }
         // Reading the store can take a while on a big calendar; the notch
