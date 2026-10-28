@@ -25,7 +25,7 @@
   Essentials or with Everything; a feature you remove stops loading.
 - **Yours alone.** No account, no telemetry, everything on device.
 - **Your menu bar, arranged.** Settings › Layout › Menu bar shows every icon in your menu bar as it looks;
-  drag any app's icon, Nex's included, behind the arrow to hide it.
+  drag any app's icon to show it, hide it behind the arrow, take it out, or bring it back.
 
 ## Features
 

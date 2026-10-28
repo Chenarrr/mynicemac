@@ -529,6 +529,8 @@ enum DefaultsKey {
     static let menuBarUsageBarHighThreshold = "menuBarUsageBarHighThreshold" // percent
     static let menuBarHideIconWithMetrics = "menuBarHideIconWithMetrics" // glyph hides while metrics render in the main item
     static let menuBarHiderEnabled = "menuBarHiderEnabled" // the divider that hides icons ⌘-dragged to its left
+    static let menuBarRemovedIcons = "menuBarRemovedIcons" // JSON: icons taken out of the menu bar from Nex, to bring back
+    static let menuBarIconPictures = "menuBarIconPictures" // [app and item: PNG]: how each menu bar icon looked when last in sight
     static let menuBarMetricOrder = "menuBarMetricOrder" // comma-separated MenuBarMetric raw values
     static let menuBarCombineTemperatures = "menuBarCombineTemperatures" // usage/charge + temperature in one block when possible
     static let menuBarSeparateMetrics = "menuBarSeparateMetrics" // one status item per active metric

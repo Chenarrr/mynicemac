@@ -69,6 +69,58 @@ final class MenuBarHider: NSObject {
         }
     }
 
+    /// Takes an icon out of the menu bar: one of Nex's by its own setting,
+    /// any other by ⌘-dragging it off the bar, as by hand. Reports false when
+    /// its app keeps it there. Taken-out icons are kept to bring back.
+    func remove(_ entry: MenuBarEntry, then done: @escaping (Bool) -> Void) {
+        if let own = NexMenuBarIcon(rawValue: entry.name) {
+            own.set(false)
+            return done(true)
+        }
+        guard !entry.isFixed, !entry.isNexMain else { return done(false) }
+        // An icon behind the line comes out first, so there is something to drag.
+        let behindLine = isInstalled && !isRevealed && entry.frame.maxX < 0
+        if behindLine { reveal(untilCollapsed: true) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (behindLine ? 0.45 : 0.05)) { [weak self] in
+            MainActor.assumeIsolated {
+                let layout = MenuBarItems.read(withImages: false)
+                guard let self, let item = (layout.shown + layout.hidden).first(where: { $0.id == entry.id }),
+                      item.frame.minX >= 0 else {
+                    if behindLine { self?.collapse() }
+                    return done(false)
+                }
+                let start = CGPoint(x: item.frame.midX, y: item.frame.midY)
+                DispatchQueue.global(qos: .userInitiated).async {
+                    MenuBarItems.dragOff(from: start)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        MainActor.assumeIsolated {
+                            let still = MenuBarItems.read(withImages: false).shown.contains { $0.id == entry.id }
+                            if behindLine { self.collapse() }
+                            if !still, let bundleID = entry.bundleID {
+                                var removed = RemovedMenuBarIcon.load().filter { !($0.bundleID == bundleID && $0.name == entry.name) }
+                                removed.append(RemovedMenuBarIcon(bundleID: bundleID, name: entry.name, title: entry.title,
+                                                                  png: entry.image.flatMap(Self.png)))
+                                RemovedMenuBarIcon.save(removed)
+                            }
+                            done(!still)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Brings back an icon taken out from Nex.
+    func restore(_ icon: RemovedMenuBarIcon) {
+        RemovedMenuBarIcon.save(RemovedMenuBarIcon.load().filter { $0 != icon })
+        DispatchQueue.global(qos: .userInitiated).async { MenuBarItems.restore(icon) }
+    }
+
+    private static func png(_ image: NSImage) -> Data? {
+        guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        return NSBitmapImageRep(cgImage: cgImage).representation(using: .png, properties: [:])
+    }
+
     func syncWithPreferences() {
         if UserDefaults.standard.bool(forKey: DefaultsKey.menuBarHiderEnabled) { install() } else { remove() }
     }
