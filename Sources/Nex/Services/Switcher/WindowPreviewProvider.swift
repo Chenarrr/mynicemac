@@ -87,7 +87,8 @@ final class WindowPreviewProvider {
         // then bound memory by dropping the least recently used extras.
         pruneCache(keeping: seen)
 
-        captureTask = Task(priority: .userInitiated) { [weak self] in
+        // Detached: captures and bitmap copies stay off the main thread.
+        captureTask = Task.detached(priority: .userInitiated) { [weak self] in
             guard let self else { return }
             // Primary path: window-server captures are synchronous, full
             // resolution and cover minimized/other-Space windows. Verified on
@@ -431,7 +432,7 @@ final class WindowPreviewProvider {
             let items = WindowEnumerator.listWindows(for: pid)
             guard !items.isEmpty else { return }
             warmTask?.cancel()
-            warmTask = Task(priority: .utility) { [weak self] in
+            warmTask = Task.detached(priority: .utility) { [weak self] in
                 guard let self else { return }
                 for item in items {
                     guard !Task.isCancelled, let id = item.previewWindowID else { continue }
