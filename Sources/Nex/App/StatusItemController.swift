@@ -112,12 +112,13 @@ final class StatusItemController {
     /// macOS remembered for it so the rebuilt one is not put straight back out of
     /// sight — while keeping the spot the person arranged, which a brand new
     /// identity would throw away.
-    func recreateStatusItem() {
+    func recreateStatusItem(beforeInstall: (() -> Void)? = nil) {
         // The item goes away first: AppKit writes its placement and remembered
         // visibility back under its own name as it is removed, which would put
         // back whatever was cleared a moment earlier.
         if let statusItem { NSStatusBar.system.removeStatusItem(statusItem) }
         StatusItemPlacementSupport.clearRememberedVisibility(in: .standard)
+        beforeInstall?()
         installStatusItem()
     }
 
@@ -286,6 +287,17 @@ final class StatusItemController {
     /// glyph can also hide entirely while metrics render in the title (user
     /// option); the decision reads the button's actual title, so it must run
     /// AFTER refresh() writes it — refresh() calls this at its end.
+    /// The icon shows while the panel is open, even when hidden by choice.
+    var revealedForPanel = false {
+        didSet {
+            guard revealedForPanel != oldValue else { return }
+            updateIconAppearance()
+        }
+    }
+
+    /// Whether the person asked for the icon to stay out of the menu bar.
+    static var hiddenByChoice: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.menuBarIconHidden) }
+
     private func updateIconAppearance() {
         guard let button = statusItem?.button else { return }
         let defaults = UserDefaults.standard
@@ -315,18 +327,21 @@ final class StatusItemController {
             renderedTitleLength: button.attributedTitle.length,
             mustShowForSignal: signal)
         let keepAwakeActive = keepAwake?.isActive ?? false
+        // Hidden by choice, the icon still comes back while its panel is
+        // open, so the panel has something to hang from.
+        let userHidden = defaults.bool(forKey: DefaultsKey.menuBarIconHidden) && !revealedForPanel
 
         // refresh() runs on every monitor tick and lands here; re-rendering
         // the same image every 2 seconds would be wasted composition, so the
         // image is only touched when some ingredient actually changed.
-        let stateKey = [String(hidden), String(mainItemHidden), String(updateAvailable),
+        let stateKey = [String(hidden), String(mainItemHidden), String(userHidden), String(updateAvailable),
                         String(keepAwakeActive), KeepAwakeIconTint.current.rawValue,
                         KeepAwakeActiveIcon.current.rawValue,
                         String(micBadgeActive)].joined(separator: "|")
         guard stateKey != lastIconStateKey else { return }
         lastIconStateKey = stateKey
 
-        statusItem.isVisible = !mainItemHidden
+        statusItem.isVisible = !mainItemHidden && !userHidden
 
         guard !hidden else {
             // A non-nil image lets macOS apply the inactive-display appearance

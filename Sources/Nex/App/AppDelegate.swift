@@ -114,6 +114,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
         HotkeyManager.shared.onActivate = { KeepAwakeManager.shared.toggle() }
         HotkeyManager.shared.syncWithPreferences()
+        // After every other icon is in the bar, so the line can find them.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            MainActor.assumeIsolated { MenuBarHider.shared.syncWithPreferences() }
+        }
 
         // Keep Awake only comes to life when it is installed, or when a run
         // that had it left the Mac unable to sleep and that has to be undone.
@@ -317,7 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // A healthy icon is left alone: a rebuilt item's window can keep
         // reporting the slot it was born in while the icon draws elsewhere.
-        if !iconIsOnScreen() {
+        if !StatusItemController.hiddenByChoice, !iconIsOnScreen() {
             statusController?.recreateStatusItem()
         }
         openSettingsWindow()
@@ -844,6 +848,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                              animate: Bool = true,
                              activate: Bool = true) {
         guard !popover.isShown else { return }
+        // An icon hidden by choice comes out for its panel; the panel opens
+        // once the icon has a place on the bar to hang from.
+        if button == nil, StatusItemController.hiddenByChoice, !statusController.revealedForPanel {
+            statusController.revealedForPanel = true
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.showPopover(anchor: nil, allowRecentClose: allowRecentClose, animate: animate, activate: activate)
+                if !self.popover.isShown { self.statusController.revealedForPanel = false }
+            }
+            return
+        }
         // The click that just transient-dismissed the popover also lands here;
         // reopening would make the panel look impossible to close.
         guard allowRecentClose || Date().timeIntervalSince(popoverClosedAt) > 0.35 else { return }
@@ -1097,6 +1112,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func popoverDidClose(_ notification: Notification) {
         if !popoverIsSwitchingAnchor && !popover.isShown {
             statusController.setMicBadgeHeld(false)
+            statusController.revealedForPanel = false
         }
         if !popoverIsSwitchingAnchor {
             SystemMonitor.shared.setMenuPanelNeeds(.none)
@@ -1363,6 +1379,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func showPanel(section: PanelSectionID) {
         MenuPanelFocus.shared.focus(section)
         if !popover.isShown { showPopover() }
+    }
+
+    /// Builds the main menu bar icon again, so it takes the place macOS has
+    /// written down for it.
+    func rebuildStatusItem(beforeInstall: (() -> Void)? = nil) {
+        statusController?.recreateStatusItem(beforeInstall: beforeInstall)
     }
 
     func openSettingsWindow() {

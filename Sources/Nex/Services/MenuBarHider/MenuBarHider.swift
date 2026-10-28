@@ -1,0 +1,156 @@
+import AppKit
+
+/// Hides other apps' menu bar icons: ⌘-drag any of them left of the divider
+/// and it goes out of sight; a click on the arrow brings them back for a
+/// moment. The divider is a status item that grows wide enough to push
+/// everything on its left off the bar, which is all the system lets an app
+/// do with icons it does not own.
+@MainActor
+final class MenuBarHider: NSObject {
+    static let shared = MenuBarHider()
+
+    private var arrow: NSStatusItem?
+    private var divider: NSStatusItem?
+    private var collapseWork: DispatchWorkItem?
+    /// The icons left of the divider are on show.
+    private(set) var isRevealed = false
+
+    /// Wide enough to push every icon on its left past any screen's edge.
+    private static let hidingLength: CGFloat = 10_000
+    private static let revealedFor: TimeInterval = 10
+
+    func syncWithPreferences() {
+        if UserDefaults.standard.bool(forKey: DefaultsKey.menuBarHiderEnabled) { install() } else { remove() }
+    }
+
+    /// Shows the hidden icons for a moment, then hides them again.
+    func reveal() {
+        guard divider != nil else { return }
+        isRevealed = true
+        apply()
+        collapseWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.collapse() }
+        }
+        collapseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.revealedFor, execute: work)
+    }
+
+    func collapse() {
+        collapseWork?.cancel()
+        isRevealed = false
+        apply()
+    }
+
+    private func install() {
+        guard arrow == nil else { return }
+        placeOnFirstUse()
+        let arrow = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        arrow.autosaveName = "nex.hider.arrow"
+        arrow.behavior = []
+        arrow.button?.target = self
+        arrow.button?.action = #selector(arrowClicked)
+        arrow.button?.setAccessibilityLabel("Hidden menu bar icons")
+        let divider = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        divider.autosaveName = "nex.hider.divider"
+        divider.behavior = []
+        divider.button?.image = Self.dividerImage
+        divider.button?.toolTip = "⌘-drag icons to the left of this line to hide them"
+        divider.button?.setAccessibilityLabel("Hidden icons divider")
+        self.arrow = arrow
+        self.divider = divider
+        collapse()
+    }
+
+    /// macOS orders the icons by a remembered distance from the right edge,
+    /// and puts an icon with none on the far left. The first time, Nex's own
+    /// icons get theirs written down where they stand, and the line goes just
+    /// past the leftmost icon, so nothing is hidden until one is dragged
+    /// past it. After that macOS keeps wherever the person moves them.
+    private func placeOnFirstUse() {
+        let defaults = UserDefaults.standard
+        let dividerKey = Self.positionKey("nex.hider.divider")
+        guard defaults.object(forKey: dividerKey) == nil, let screen = NSScreen.screens.first,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]
+        else { return }
+        let right = screen.frame.maxX
+        let statusLevel = Int(CGWindowLevelForKey(.statusWindow))
+        var farthest: CGFloat = 0
+        var places: [String: CGFloat] = [:]
+        for window in windows where window[kCGWindowLayer as String] as? Int == statusLevel {
+            guard let bounds = window[kCGWindowBounds as String] as? [String: CGFloat],
+                  let x = bounds["X"], let y = bounds["Y"], let width = bounds["Width"],
+                  y < 40, x >= 0, x < right else { continue }
+            farthest = max(farthest, right - x)
+            if let name = window[kCGWindowName as String] as? String,
+               name == "NexMenuBarItem" || name.hasPrefix("nex.") {
+                places[name] = right - x - width
+            }
+        }
+        defaults.set(farthest + 20, forKey: dividerKey)
+        defaults.set(farthest + 10, forKey: Self.positionKey("nex.hider.arrow"))
+        rebuildNexIcons(at: places)
+    }
+
+    /// Nex's icons are made again, each at the place it stands now: an icon
+    /// made before its place was written has none, and macOS would put it on
+    /// the far left, behind the line. AppKit forgets an icon's place as it is
+    /// taken away, so the place is written between the two.
+    private func rebuildNexIcons(at places: [String: CGFloat]) {
+        let defaults = UserDefaults.standard
+        func keep(_ name: String) {
+            if let place = places[name] { defaults.set(place, forKey: Self.positionKey(name)) }
+        }
+        let icons: [(name: String, key: String, fallback: Bool, sync: () -> Void)] = [
+            ("nex.nexpad", DefaultsKey.nexpadMenuBarButton, false, { NexpadService.shared.syncWithPreferences() }),
+            ("nex.claude-usage", DefaultsKey.claudeMenuBarEnabled, true, { ClaudeUsageService.shared.syncWithPreferences() }),
+            ("nex.displays", DefaultsKey.displayMenuBar, true, { DisplaysStatusItem.shared.sync() }),
+            ("nex.windowlayout", DefaultsKey.windowLayoutMenuBarItem, true, { WindowLayoutService.shared.syncWithPreferences() }),
+            ("nex.battery-care", DefaultsKey.batteryCareMenuBar, false, { BatteryCareStatusItem.shared.sync() }),
+        ]
+        for icon in icons where places[icon.name] != nil && defaults.object(forKey: icon.key) as? Bool ?? icon.fallback {
+            defaults.set(false, forKey: icon.key)
+            icon.sync()
+            keep(icon.name)
+            defaults.set(true, forKey: icon.key)
+            icon.sync()
+        }
+        if places["NexMenuBarItem"] != nil {
+            appDelegate()?.rebuildStatusItem { keep("NexMenuBarItem") }
+        }
+    }
+
+    private static func positionKey(_ name: String) -> String { "NSStatusItem Preferred Position \(name)" }
+
+    private func remove() {
+        collapseWork?.cancel()
+        if let arrow { NSStatusBar.system.removeStatusItem(arrow) }
+        if let divider { NSStatusBar.system.removeStatusItem(divider) }
+        arrow = nil
+        divider = nil
+        isRevealed = false
+    }
+
+    private func apply() {
+        divider?.length = isRevealed ? NSStatusItem.variableLength : Self.hidingLength
+        arrow?.button?.image = NSImage(systemSymbolName: isRevealed ? "chevron.compact.right" : "chevron.compact.left",
+                                       accessibilityDescription: nil)
+        arrow?.button?.toolTip = isRevealed ? "Hide the icons left of the line" : "Show hidden icons"
+    }
+
+    @objc private func arrowClicked() {
+        isRevealed ? collapse() : reveal()
+    }
+
+    /// A short upright line, so the divider is easy to find while revealed.
+    private static let dividerImage: NSImage = {
+        let image = NSImage(size: NSSize(width: 8, height: 16), flipped: false) { rect in
+            NSColor.black.setFill()
+            NSBezierPath(roundedRect: NSRect(x: rect.midX - 0.75, y: 2, width: 1.5, height: rect.height - 4),
+                         xRadius: 0.75, yRadius: 0.75).fill()
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
+}

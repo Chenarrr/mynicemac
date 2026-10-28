@@ -60,6 +60,13 @@ struct LayoutSettings: View {
             }
             switch surface {
             case .panel:
+                NexSettingsGroup("Nex in the menu bar") {
+                    NexSettingsNote("Each icon Nex puts in the menu bar. With the notch and the Edge Rail none is needed: Nex opens from Spotlight and the Dock, and its icon comes back while its panel is open.")
+                    MenuBarIconsEditor()
+                }
+                NexSettingsGroup("Other apps' icons") {
+                    MenuBarHiderRows()
+                }
                 NexSettingsGroup("Pinned rings") {
                     NexSettingsNote("Rings over the panel's tabs, live while it is open. Leave empty for none.")
                     RingListEditor(key: DefaultsKey.panelRingItems, fallback: "", limit: 6)
@@ -103,6 +110,66 @@ struct LayoutSettings: View {
             }
         }
         .onChange(of: "\(railEnabled)\(railItems)") { _, _ in EdgeRailService.shared.syncWithPreferences() }
+    }
+}
+
+// MARK: - Menu bar
+
+/// A switch for every icon Nex can put in the menu bar, whatever page it
+/// otherwise lives on.
+struct MenuBarIconsEditor: View {
+    @AppStorage(DefaultsKey.menuBarIconHidden) private var mainHidden = false
+    @AppStorage(DefaultsKey.nexpadMenuBarButton) private var nexpad = false
+    @AppStorage(DefaultsKey.claudeMenuBarEnabled) private var claude = true
+    @AppStorage(DefaultsKey.displayMenuBar) private var displays = false
+    @AppStorage(DefaultsKey.windowLayoutMenuBarItem) private var windowLayout = true
+    @AppStorage(DefaultsKey.batteryCareMenuBar) private var batteryCare = false
+
+    var body: some View {
+        NexToggleRow(title: "Nex", icon: "", subtitle: "The panel, Keep Awake and the readings",
+                     isOn: Binding { !mainHidden } set: { mainHidden = !$0 })
+        if AppFeature.nexpad.isAvailable {
+            NexToggleRow(title: "Nexpad", icon: "", isOn: synced($nexpad) { NexpadService.shared.syncWithPreferences() })
+        }
+        if AppFeature.claudeUsage.isAvailable {
+            NexToggleRow(title: "Claude usage", icon: "", isOn: synced($claude) { ClaudeUsageService.shared.syncWithPreferences() })
+        }
+        if AppFeature.brightness.isAvailable {
+            NexToggleRow(title: "Displays", icon: "", isOn: synced($displays) { DisplaysStatusItem.shared.sync() })
+        }
+        if AppFeature.windowLayout.isAvailable {
+            NexToggleRow(title: "Window layout", icon: "", isOn: synced($windowLayout) { WindowLayoutService.shared.syncWithPreferences() })
+        }
+        if AppFeature.batteryCare.isAvailable {
+            NexToggleRow(title: "Battery Care", icon: "", isOn: synced($batteryCare) { BatteryCareStatusItem.shared.sync() })
+        }
+    }
+
+    /// The stored switch, and the item following it at once.
+    private func synced(_ value: Binding<Bool>, _ apply: @escaping () -> Void) -> Binding<Bool> {
+        Binding { value.wrappedValue } set: {
+            value.wrappedValue = $0
+            apply()
+        }
+    }
+}
+
+/// The divider that hides other apps' icons, and the way to see them.
+struct MenuBarHiderRows: View {
+    @AppStorage(DefaultsKey.menuBarHiderEnabled) private var enabled = false
+
+    var body: some View {
+        NexToggleRow(title: "Hide icons behind a line", icon: "",
+                     subtitle: "A line and an arrow join the menu bar. ⌘-drag any icon left of the line to hide it; click the arrow to see them for ten seconds.",
+                     isOn: Binding { enabled } set: {
+                         enabled = $0
+                         MenuBarHider.shared.syncWithPreferences()
+                     })
+        if enabled {
+            NexSettingsRow("Hidden icons", icon: "", subtitle: "Out of sight until the arrow is clicked") {
+                Button("Show for a moment") { MenuBarHider.shared.reveal() }
+            }
+        }
     }
 }
 
