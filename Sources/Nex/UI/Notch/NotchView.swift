@@ -801,12 +801,19 @@ private struct NotchTabBar: View {
         let stripWidth = min(CGFloat(modules.count) * (Self.tab + 2) + Self.labelWidth(notch.activeModule),
                              maxWidth - 12 - actionsWidth)
         HStack(spacing: 2) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
-                    ForEach(modules) { tab($0) }
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 2) {
+                        ForEach(modules) { tab($0).id($0) }
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                // The page on show is always in view, its name whole.
+                .onAppear { reader.scrollTo(notch.activeModule, anchor: .center) }
+                .onChange(of: notch.activeModule) { _, module in
+                    withAnimation(AppAppearanceController.shared.motion.spring) { reader.scrollTo(module, anchor: .center) }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
             .frame(width: stripWidth)
             if actions > 0 {
                 Capsule().fill(.white.opacity(0.14)).frame(width: 1, height: 18).padding(.horizontal, 8)
