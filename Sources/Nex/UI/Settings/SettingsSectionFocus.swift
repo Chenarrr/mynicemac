@@ -20,7 +20,7 @@ private struct SettingsSectionAnchorModifier: ViewModifier {
         content
             .id(anchor)
             .overlay {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(Theme.accent.opacity(focusedAnchor == anchor ? 0.10 : 0))
                     .allowsHitTesting(false)
             }

@@ -38,7 +38,7 @@ struct WindowEdgeSnapZonePicker: View {
                     .foregroundStyle(.secondary)
                     .frame(width: compact ? 20 : 24, height: compact ? 20 : 24)
                     .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                             .fill(Color.primary.opacity(0.045))
                     )
             }
@@ -170,11 +170,11 @@ struct WindowGestureModifierPicker: View {
                         .frame(width: compact ? 25 : 30, height: compact ? 22 : 25)
                         .foregroundStyle(selected ? Theme.accent : Color.secondary)
                         .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                                 .fill(selected ? Theme.accent.opacity(0.14) : Color.primary.opacity(0.045))
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                                 .stroke(selected ? Theme.accent.opacity(0.45) : Color.primary.opacity(0.1),
                                         lineWidth: 1)
                         )
@@ -264,7 +264,7 @@ struct WindowGestureHints: View {
         .padding(.vertical, compact ? 4 : 5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(Color.primary.opacity(0.045))
         )
         .accessibilityElement(children: .combine)

@@ -55,17 +55,17 @@ private struct ShelfPill: View {
         }
         .padding(.horizontal, shelf.itemCount > 0 ? 12 : 11)
         .padding(.vertical, 8)
-        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(13)))
-        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(14)))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                 .strokeBorder(targeted ? Theme.accent : Color.white.opacity(0.12),
                               lineWidth: targeted ? 2 : 1)
         )
         .scaleEffect(targeted ? 1.06 : 1)
         .shadow(color: Color.black.opacity(targeted ? 0.24 : 0.16),
                 radius: targeted ? 12 : 7, x: 0, y: 3)
-        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         .onHover { hovered = $0 }
         .accessibilityAddTraits(.isButton)
         .onTapGesture { shelf.expandDocked() }

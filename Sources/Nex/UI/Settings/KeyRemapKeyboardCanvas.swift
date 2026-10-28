@@ -97,12 +97,12 @@ struct KeyRemapKeyboardCanvas: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(fill(remappable: remappable, selected: isSelected,
                                remapped: remapped, pressed: isPressed))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .strokeBorder(border(remappable: remappable, selected: isSelected,
                                          remapped: remapped, pressed: isPressed),
                                   lineWidth: isSelected || isPressed ? 1.5 : 1)

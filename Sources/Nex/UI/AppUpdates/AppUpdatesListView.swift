@@ -252,7 +252,7 @@ struct AppUpdatesListView: View {
         .padding(.vertical, 5)
         .frame(height: compact ? Self.compactRowHeight : nil)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(Color.primary.opacity(0.035))
         )
     }

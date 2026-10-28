@@ -513,7 +513,7 @@ struct CommandBarView: View {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2.5)
                         .background(
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                                 .fill(Theme.accent.opacity(0.12))
                         )
                 } else if let value = entry.answerValue {
@@ -529,7 +529,7 @@ struct CommandBarView: View {
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2.5)
                         .background(
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                                 .fill(Color.primary.opacity(0.06))
                         )
                 }
@@ -651,7 +651,7 @@ struct CommandBarView: View {
             // An app or file icon already has its own shape and padding, so a
             // plate behind it reads as a second frame; only glyphs get one.
             if entry.usesPlateIcon {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(entry.isActive ? Theme.accent.opacity(0.16) : Color.primary.opacity(0.06))
                     .frame(width: 30, height: 30)
                     .overlay(iconContent(entry))
@@ -688,7 +688,7 @@ struct CommandBarView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: 28, height: 28)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             } else {
                 Image(systemName: "photo")
                     .font(.nex(size: 14, weight: .semibold))

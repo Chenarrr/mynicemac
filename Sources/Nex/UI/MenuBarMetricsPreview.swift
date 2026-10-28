@@ -79,7 +79,7 @@ struct MenuBarMetricsPreview: View {
         .frame(height: 32)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(Color.black.opacity(0.82))
         )
     }

@@ -193,7 +193,7 @@ private struct WelcomeStep: View {
     private func featureRow(icon: String, title: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(Theme.spaceGradient)
                     .frame(width: 30, height: 30)
                 Image(systemName: icon)
@@ -375,7 +375,7 @@ private struct PurposeStep: View {
             }
         } label: {
             HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(selected
                           ? AnyShapeStyle(Theme.spaceGradient)
                           : AnyShapeStyle(Color.secondary.opacity(0.16)))

@@ -146,11 +146,11 @@ struct SuperKeySettings: View {
         }
         .frame(minWidth: wide ? 84 : 30, minHeight: 30)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(Color.primary.opacity(0.06))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.12))
         )
     }
@@ -165,13 +165,13 @@ struct SuperKeySettings: View {
                 .frame(minWidth: 30, minHeight: 30)
                 .foregroundStyle(selected ? Theme.accent : Color.secondary)
                 .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .fill(selected
                             ? Theme.accent.opacity(0.14)
                             : Color.primary.opacity(0.04))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .strokeBorder(selected
                             ? Theme.accent.opacity(0.45)
                             : Color.primary.opacity(0.1))

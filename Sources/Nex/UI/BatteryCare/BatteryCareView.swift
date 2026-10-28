@@ -310,10 +310,10 @@ private struct BatteryGlyph: View {
         GeometryReader { geometry in
             let body = CGSize(width: geometry.size.width - 6, height: geometry.size.height)
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.35), lineWidth: 2)
                     .frame(width: body.width, height: body.height)
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(fill)
                     .frame(width: max(4, (body.width - 8) * CGFloat(percent) / 100), height: body.height - 8)
                     .padding(.leading, 4)

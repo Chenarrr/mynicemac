@@ -163,9 +163,9 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
         } label: {
             content()
                 .frame(height: 38)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .strokeBorder(selected ? Theme.accent : Color.primary.opacity(0.12),
                                       lineWidth: selected ? 2.5 : 1)
                 )
@@ -212,7 +212,7 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
                     .font(.nex(size: 9, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(3)
-                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 4))
+                    .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: NexRadius.scaled(4)))
                     .padding(3)
             }
         }
@@ -231,9 +231,9 @@ struct ScreenshotBackdropPopover<Model: BackdropEditing>: View {
                 }
             }
             .frame(height: 38)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.12),
                                   style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
             )

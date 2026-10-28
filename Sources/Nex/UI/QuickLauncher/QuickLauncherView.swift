@@ -272,17 +272,17 @@ struct QuickLauncherView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
             .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .fill(isSelected ? Theme.accent.opacity(0.14)
                           : isHovered ? Color.primary.opacity(0.07)
                           : Color.primary.opacity(0.035))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous)
                     .strokeBorder(isSelected ? Theme.accent.opacity(0.55) : Color.clear,
                                   lineWidth: 1.2)
             )
-            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
         }
         .buttonStyle(.nexPress)
         .accessibilityLabel(title(for: item))

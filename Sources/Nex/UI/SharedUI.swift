@@ -12,11 +12,11 @@ struct KeyCap: View {
             .frame(minWidth: 20, minHeight: 22)
             .padding(.horizontal, 5)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(Color.primary.opacity(0.07))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.14), lineWidth: 1)
             )
     }

@@ -24,7 +24,7 @@ struct DisplayFrame: View {
                     LinearGradient(colors: [Color(hex: 0x3A3D45), Color(hex: 0x181A1F)],
                                    startPoint: .top, endPoint: .bottom)
                 )
-                .clipShape(.rect(cornerRadius: 9))
+                .clipShape(.rect(cornerRadius: NexRadius.scaled(10)))
 
             if showStand {
                 Rectangle()
@@ -58,6 +58,6 @@ struct DisplayFrame: View {
             }
         }
         .frame(width: width, height: height)
-        .clipShape(.rect(cornerRadius: 3))
+        .clipShape(.rect(cornerRadius: NexRadius.scaled(4)))
     }
 }

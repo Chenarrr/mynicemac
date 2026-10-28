@@ -485,13 +485,13 @@ private struct QuickEntryRow: View, Equatable {
         .padding(.vertical, 6)
         .frame(minHeight: 48)
         .background(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(rowBackground(isSelected: isSelected,
                                     isBatchSelected: isBatchSelected,
                                     isHovered: isHovered))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .strokeBorder(isBatchSelected ? Theme.accent.opacity(0.38)
                               : isSelected ? Theme.accent.opacity(0.24) : Color.clear,
                               lineWidth: 1)

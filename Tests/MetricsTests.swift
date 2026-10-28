@@ -19227,7 +19227,7 @@ struct MetricsTests {
         let scratchpadHitTargetContracts = [
             "Image(systemName: \"plus\")\n                    .font(.nex(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
             "Image(systemName: \"ellipsis\")\n                    .font(.nex(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
-            ".fill(selected ? Theme.accent.opacity(0.16) : Color.clear)\n                }\n                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))",
+            ".fill(selected ? Theme.accent.opacity(0.16) : Color.clear)\n                }\n                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))",
             "Image(systemName: service.isPinned ? \"pin.fill\" : \"pin\")\n                    .font(.nex(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
             "Image(systemName: \"xmark.circle.fill\")\n                    .font(.nex(size: 14))\n                    .foregroundStyle(.secondary)\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
         ]

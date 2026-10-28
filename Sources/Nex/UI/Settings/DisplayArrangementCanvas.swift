@@ -50,7 +50,7 @@ struct DisplayArrangementCanvas: View {
     }
 
     private func box(_ display: DisplayArrangement, moving: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
         return shape
             .fill(Color.primary.opacity(moving ? 0.16 : 0.10))
             .overlay(shape.strokeBorder(moving ? Theme.accent : Color.primary.opacity(0.25), lineWidth: moving ? 1.5 : 1))

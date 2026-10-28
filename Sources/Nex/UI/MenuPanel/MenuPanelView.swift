@@ -489,16 +489,16 @@ struct MenuPanelView: View {
                 Image(systemName: "chevron.left").accessibilityLabel("Back")
                     .font(.nex(size: 11, weight: .semibold))
                     .frame(width: 24, height: 24)
-                    .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             }
             .buttonStyle(.nexPress)
             .foregroundStyle(.secondary)
             .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(PanelSurface.cardFill(for: colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7)
             )
 
@@ -591,14 +591,14 @@ struct MenuPanelView: View {
                 .padding(.horizontal, horizontalPadding)
                 .frame(maxWidth: .infinity, minHeight: 28)
                 .background(
-                    RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .fill(PanelSurface.cardFill(for: colorScheme))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.8)
                 )
-                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
         }
         .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
@@ -2204,7 +2204,7 @@ struct UtilityActionButton: View {
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(
-                            RoundedRectangle(cornerRadius: NexRadius.scaled(5), style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                                 .fill(Color.primary.opacity(0.06))
                         )
                 }
@@ -2259,7 +2259,7 @@ struct PanelIconBadge: View {
             .frame(width: 30, height: 30)
             .background(
                 // A plain tile; only a switch that is on wears the accent.
-                RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .fill(filled ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.07)))
             )
             .animation(AppAppearanceController.shared.motion.spring, value: filled)

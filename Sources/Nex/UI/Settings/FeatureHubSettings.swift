@@ -344,7 +344,7 @@ private struct PresetCard: View {
         .padding(9)
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
         .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(Color.secondary.opacity(inUse ? 0.14 : 0.08))
         )
         .accessibilityElement(children: .combine)
@@ -438,7 +438,7 @@ private struct FeatureHubRow: View {
         }
         .padding(.vertical, 1)
         .overlay {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(Theme.accent.opacity(isHighlighted ? 0.10 : 0))
                 .allowsHitTesting(false)
         }
@@ -704,7 +704,7 @@ private struct PermissionPortalRow: View {
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(Color.primary.opacity(0.05))
             )
     }

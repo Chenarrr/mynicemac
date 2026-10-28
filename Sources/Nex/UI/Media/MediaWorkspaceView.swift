@@ -483,7 +483,7 @@ struct MediaWorkspaceView: View {
                     .textSelection(.enabled)
                     .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.045)))
+                    .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous).fill(Color.primary.opacity(0.045)))
             }
             HStack(spacing: 8) {
                 if let outputURL = result.outputURL {
@@ -642,7 +642,7 @@ struct MediaWorkspaceView: View {
     private var imagePreviewSection: some View {
         HStack(spacing: 10) {
             ZStack(alignment: previewAlignment) {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(previewBackgroundColor)
                 if let thumbnail = inputURL.flatMap({ ImageThumbnailer.thumbnail(for: $0, pointSize: compact ? 96 : 128) }) {
                     previewImage(thumbnail)
@@ -663,7 +663,7 @@ struct MediaWorkspaceView: View {
             }
             .frame(width: previewFrameSize.width, height: previewFrameSize.height)
             .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.8)
             )
 
@@ -891,11 +891,11 @@ struct MediaWorkspaceView: View {
             .frame(height: compact ? 28 : 32)
             .foregroundStyle(selected ? Theme.accent : Color.primary.opacity(0.78))
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(selected ? Theme.accent.opacity(0.16) : PanelSurface.controlFill(for: colorScheme))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(selected ? Theme.accent.opacity(0.45) : PanelSurface.border(for: colorScheme),
                                   lineWidth: 0.8)
             )
@@ -947,11 +947,11 @@ struct MediaWorkspaceView: View {
                 .padding(.horizontal, 9)
                 .frame(width: compact ? 62 : 76, height: compact ? 28 : 30, alignment: .leading)
                 .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .fill(PanelSurface.controlFill(for: colorScheme))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.8)
                 )
             Text(suffix)

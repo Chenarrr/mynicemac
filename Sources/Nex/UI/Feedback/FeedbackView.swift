@@ -81,9 +81,9 @@ struct FeedbackView: View {
                             }
                         }
                         .frame(minHeight: 145)
-                        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 9))
+                        .background(.background.secondary, in: RoundedRectangle(cornerRadius: NexRadius.scaled(10)))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 9)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(10))
                                 .strokeBorder(.separator, lineWidth: 1)
                         }
                         Text(String(format: strings.charactersFormat, count))

@@ -170,7 +170,7 @@ private struct AppPickerRow: View {
         .padding(.horizontal, compact ? 5 : 8)
         .padding(.vertical, compact ? 5 : 7)
         .background {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                 .fill(Color.primary.opacity(0.001))
         }
     }

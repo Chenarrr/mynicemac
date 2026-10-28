@@ -428,11 +428,11 @@ struct SwitcherView: View {
                    height: SwitcherIconRowLayout.simpleTitleHeight,
                    alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                     .fill(SwitcherIconStyle.surfaceRaised)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                     .strokeBorder(SwitcherIconStyle.stroke, lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.18), radius: 8, x: 0, y: 4)
@@ -681,7 +681,7 @@ private struct SwitcherIconTile: View {
                         .font(.nex(size: 9, weight: .bold))
                         .foregroundStyle(Color.white)
                         .frame(width: 18, height: 16)
-                        .background(RoundedRectangle(cornerRadius: 5).fill(Theme.accent))
+                        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(6)).fill(Theme.accent))
                         .offset(x: 1, y: -1)
                 } else if window.isMinimized || window.isFullscreen {
                     Circle()
@@ -751,7 +751,7 @@ private struct SwitcherWindowPreviewTile: View {
                     Image(decorative: preview, scale: 2)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                         .padding(5)
                 } else if window.isAppEntry, let icon = window.appIcon {
                     Image(nsImage: icon)
@@ -871,7 +871,7 @@ private struct SwitcherWindowPreviewTile: View {
             .foregroundStyle(Color.white.opacity(0.9))
             .frame(width: 20, height: 18)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(Color.black.opacity(0.46))
             )
             .accessibilityHidden(true)
@@ -923,7 +923,7 @@ private struct WindowCard: View {
                     Image(decorative: preview, scale: 2)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                         .padding(5)
                 } else if window.isAppEntry {
                     appEntryMark
@@ -1058,7 +1058,7 @@ private struct WindowCard: View {
             .foregroundStyle(Color.white.opacity(0.9))
             .frame(width: 22, height: 20)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(Color.black.opacity(0.46))
             )
             .accessibilityHidden(true)

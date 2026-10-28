@@ -1734,9 +1734,9 @@ struct ReleaseNotesSettings: View {
                 Image(nsImage: nsImage)
                     .resizable()
                     .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                             .stroke(.quaternary, lineWidth: 1)
                     )
                     .accessibilityLabel(image.alt)
@@ -1989,11 +1989,11 @@ private struct SidebarSearchField: View {
         .padding(.vertical, 8)
         .padding(.horizontal, 11)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                 .fill(SettingsShellStyle.track)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                 .strokeBorder(isFocused.wrappedValue ? Theme.accent.opacity(0.6) : SettingsShellStyle.hairline)
         )
         .animation(AppAppearanceController.shared.motion.spring, value: query.isEmpty)
@@ -2055,11 +2055,11 @@ private struct SidebarPageRow: View {
             .padding(.vertical, 7 * AppAppearanceController.shared.density.scale)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                         .fill(Color.primary.opacity(0.09))
                         .matchedGeometryEffect(id: "sidebarSelection", in: namespace)
                 } else if hovered {
-                    RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                         .fill(Color.primary.opacity(0.05))
                 }
             }

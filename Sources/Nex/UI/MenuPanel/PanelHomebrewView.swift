@@ -391,10 +391,10 @@ struct PanelHomebrewView: View {
         .padding(.horizontal, 7)
         .padding(.vertical, 6)
         .background(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(selected(package) ? Theme.accent.opacity(0.14) : Color.primary.opacity(0.035))
         )
-        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
         .contextMenu {
             packageContextMenu(package)
         }

@@ -119,9 +119,9 @@ struct WallpaperSettings: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
-            .background(SettingsShellStyle.cardFill, in: .rect(cornerRadius: NexRadius.scaled(9)))
+            .background(SettingsShellStyle.cardFill, in: .rect(cornerRadius: NexRadius.scaled(10)))
             .overlay {
-                RoundedRectangle(cornerRadius: NexRadius.scaled(9)).strokeBorder(SettingsShellStyle.edge)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10)).strokeBorder(SettingsShellStyle.edge)
             }
             if !model.library.allTags.isEmpty {
                 Menu {

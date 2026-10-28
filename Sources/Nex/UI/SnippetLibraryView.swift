@@ -147,7 +147,7 @@ struct SnippetLibraryView: View {
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 1)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                                         .fill(Color.primary.opacity(selected ? 0.12 : 0.07))
                                 )
                         }
@@ -166,9 +166,9 @@ struct SnippetLibraryView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(selected ? Theme.accent.opacity(0.18) : .clear)
             )
         }

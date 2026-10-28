@@ -169,10 +169,10 @@ struct ScratchpadView: View {
                 .frame(height: 24)
                 .foregroundStyle(selected ? Color.primary : Color.secondary)
                 .background {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .fill(selected ? Theme.accent.opacity(0.16) : Color.clear)
                 }
-                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
         }
         .buttonStyle(.nexPress)
         .onHover { hovering in

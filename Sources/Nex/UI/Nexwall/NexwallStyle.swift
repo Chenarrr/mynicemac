@@ -88,7 +88,7 @@ struct Tag: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .overlay {
-                RoundedRectangle(cornerRadius: 4)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(4))
                     .strokeBorder(tint.opacity(0.45), lineWidth: 1)
             }
     }

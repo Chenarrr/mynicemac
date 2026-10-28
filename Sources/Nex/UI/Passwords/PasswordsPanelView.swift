@@ -147,7 +147,7 @@ struct PasswordsPanelView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                     .fill(selected ? Theme.accent.opacity(0.16) : Color.clear)
             )
             .contentShape(Rectangle())

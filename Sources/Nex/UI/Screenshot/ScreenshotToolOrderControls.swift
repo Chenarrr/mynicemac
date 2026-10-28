@@ -128,7 +128,7 @@ struct ScreenshotToolOrderControls: View {
             }
             .frame(width: 62, height: 22)
             .background(.quaternary,
-                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
         }
         .menuStyle(.borderlessButton)
         .fixedSize()

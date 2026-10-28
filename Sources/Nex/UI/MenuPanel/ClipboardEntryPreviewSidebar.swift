@@ -205,7 +205,7 @@ struct ClipboardEntryPreviewSidebar: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 20, height: 20)
-                                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(3), style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous))
                         } else {
                             Image(nsImage: AppIconCache.icon(forPath: path))
                                 .resizable()

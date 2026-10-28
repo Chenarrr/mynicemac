@@ -288,7 +288,7 @@ private struct NotchActivityView: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 20, height: 20)
-                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(5), style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
                 } else {
                     musicIcon
                 }
@@ -1581,7 +1581,7 @@ private struct NotchClipboardModule: View {
             }
         }
         .frame(width: 38, height: 38)
-        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(9), style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
     }
 
     /// What a clip drags out as: its text, its image file or its files.

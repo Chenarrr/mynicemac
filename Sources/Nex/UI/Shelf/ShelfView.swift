@@ -221,14 +221,14 @@ struct ShelfView: View {
             .font(.nex(size: 12, weight: .semibold))
             .frame(width: 42, height: 28)
             .background(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(tint.opacity(hovered ? 0.20 : 0.07))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .strokeBorder(tint.opacity(hovered ? 0.34 : 0.12), lineWidth: 0.8)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
     }
 
     private var title: String {

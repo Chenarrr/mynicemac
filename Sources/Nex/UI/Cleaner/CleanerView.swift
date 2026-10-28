@@ -287,7 +287,7 @@ struct CleanerView: View {
         }
         .padding(11)
         .frame(maxWidth: 380)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous).fill(Color.primary.opacity(0.05)))
     }
 
     /// Collapsed summary: Off until the automation is armed, then the next
@@ -366,7 +366,7 @@ struct CleanerView: View {
             }
         }
         .frame(maxWidth: 380)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous).fill(Color.primary.opacity(0.05)))
     }
 
     // MARK: Automatic cleanup
@@ -496,7 +496,7 @@ struct CleanerView: View {
                 }
             }
             .frame(maxWidth: 380)
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.05)))
+            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous).fill(Color.primary.opacity(0.05)))
             .modifier(ScheduleChangeSync(notify: $scheduleNotify,
                                          frequency: $scheduleFrequencyRaw,
                                          hour: $scheduleHour,
@@ -525,7 +525,7 @@ struct CleanerView: View {
         }
         .padding(11)
         .frame(maxWidth: 380)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous).fill(Color.primary.opacity(0.05)))
         .modifier(ScheduleChangeSync(notify: $scheduleNotify,
                                      frequency: $scheduleFrequencyRaw,
                                      hour: $scheduleHour,

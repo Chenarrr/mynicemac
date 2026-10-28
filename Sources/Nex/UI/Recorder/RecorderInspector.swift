@@ -115,17 +115,17 @@ struct RecorderInspector: View {
             .padding(.horizontal, 5)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                     .fill(selected ? Theme.accent.opacity(0.1)
                                    : Color.white.opacity(hovered ? 0.07 : 0.035))
             )
             .overlay {
-                RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
                     .strokeBorder(selected ? Theme.accent.opacity(0.72)
                                            : Color.white.opacity(hovered ? 0.14 : 0.07),
                                   lineWidth: selected ? 1.25 : 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.nex(size: 12, weight: .semibold))
@@ -139,11 +139,11 @@ struct RecorderInspector: View {
 
     private func lookPreview(_ look: RecorderEditDocument.Look, icon: String) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(look == .studio
                       ? AnyShapeStyle(Theme.accent.opacity(0.85))
                       : AnyShapeStyle(Color.black.opacity(look == .raw ? 0.82 : 0.62)))
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                 .fill(Color(white: look == .raw ? 0.55 : 0.78).opacity(0.82))
                 .frame(width: 31, height: 20)
                 .overlay(alignment: .bottomTrailing) {
@@ -156,7 +156,7 @@ struct RecorderInspector: View {
         }
         .frame(width: 48, height: 36)
         .overlay {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
         }
     }
@@ -170,13 +170,13 @@ struct RecorderInspector: View {
                 showsBackdropPopover = true
             } label: {
                 HStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .fill(LinearGradient(
                             colors: BackdropPickerAssets.previewColors(for: model.backdropStyle),
                             startPoint: .topLeading, endPoint: .bottomTrailing))
                         .frame(width: 26, height: 20)
                         .overlay {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                                 .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
                         }
                     Text(model.showsBackdrop
@@ -538,7 +538,7 @@ struct RecorderInspector: View {
             ForEach(rows.indices, id: \.self) { row in
                 HStack(spacing: 4) {
                     ForEach(rows[row], id: \.rawValue) { anchor in
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                             .fill(selected == anchor
                                   ? Theme.accent.opacity(0.85)
                                   : Color.white.opacity(0.08))
@@ -659,7 +659,7 @@ struct RecorderInspector: View {
                     }
                     .padding(11)
                     .background(Color.white.opacity(0.035),
-                                in: RoundedRectangle(cornerRadius: NexRadius.scaled(11), style: .continuous))
+                                in: RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
                 }
             }
         }

@@ -826,7 +826,7 @@ private struct MenuFold<Body: View>: View {
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
-                .background(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous)
+                .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .fill(Color.primary.opacity(hovering ? 0.06 : 0)))
                 .contentShape(Rectangle())
             }

@@ -189,9 +189,9 @@ struct RecorderEditorView: View {
                 .padding(.horizontal, 9)
                 .frame(height: 30)
                 .background(Color.white.opacity(0.055),
-                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                         .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
                 }
         }
@@ -689,9 +689,9 @@ private struct RecorderAudioLane: View {
         }
         .padding(.horizontal, 8)
         .background(tint.opacity(isKept ? 0.11 : 0.04),
-                    in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .strokeBorder(tint.opacity(isKept ? 0.28 : 0.1), lineWidth: 1)
         }
     }
@@ -729,13 +729,13 @@ private struct RecorderToolbarButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? 0 : 10)
             .frame(width: compact ? 30 : nil, height: 30)
             .background(Color.white.opacity(configuration.isPressed ? 0.11 : 0.055),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(Color.white.opacity(configuration.isPressed ? 0.15 : 0.08),
                                   lineWidth: 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
     }
 }
 
@@ -872,7 +872,7 @@ private struct Filmstrip: View {
                     .frame(width: max(0, width - endX))
                     .offset(x: endX)
                     .allowsHitTesting(false)
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                     .strokeBorder(Theme.accent.opacity(0.9), lineWidth: 2)
                     .frame(width: endX - startX)
                     .offset(x: startX)
@@ -887,7 +887,7 @@ private struct Filmstrip: View {
 
                 playhead(at: position(model.sourceTime, width: width), height: height)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
             .coordinateSpace(.named(coordinateSpace))
         }
     }
@@ -909,7 +909,7 @@ private struct Filmstrip: View {
     }
 
     private func handle(height: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
             .fill(Theme.accent)
             .frame(width: handleWidth, height: height)
             .overlay {

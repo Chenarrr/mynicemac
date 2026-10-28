@@ -401,7 +401,7 @@ private struct DockPreviewCard: View {
                     Image(decorative: preview, scale: 2)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
                         .padding(DockPreviewSupport.cardThumbnailInset)
                 } else if let icon = window.appIcon {
                     // Drawn as a watermark, not as content. Every card in a
@@ -577,7 +577,7 @@ private struct DockPreviewCard: View {
             .foregroundStyle(Color.white.opacity(0.9))
             .frame(width: 19, height: 17)
             .background(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                     .fill(Color.black.opacity(0.46))
             )
             .accessibilityHidden(true)

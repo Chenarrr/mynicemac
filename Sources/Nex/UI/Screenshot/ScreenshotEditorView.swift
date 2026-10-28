@@ -405,9 +405,9 @@ struct ScreenshotEditorView: View {
                         .offset(x: crossX - 3.5, y: crossY - 3.5)
                 }
                 .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                         .strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5)
                 )
                 .shadow(color: .black.opacity(0.45), radius: 8, y: 3)
@@ -532,9 +532,9 @@ struct ScreenshotEditorView: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
                 .background(.black.opacity(0.35),
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1)
                 )
                 .offset(x: (annotation.rect.minX + pad) * zoom - 6,
@@ -579,12 +579,12 @@ struct ScreenshotEditorView: View {
                     .font(.nex(size: 13, weight: .medium))
                     .frame(width: 33, height: 29)
                     .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                             .fill(toolOptionsShown
                                     ? Theme.accent.opacity(0.22) : .clear)
                     )
                     .foregroundStyle(toolOptionsShown ? Theme.accent : Color.secondary)
-                    .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
             }
             .buttonStyle(.borderless)
             .screenshotSafeHelp(strings.toolShortcutsTitle)
@@ -597,9 +597,9 @@ struct ScreenshotEditorView: View {
             }
         }
         .padding(5)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(15), style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.18), radius: 16, y: 5)
@@ -621,13 +621,13 @@ struct ScreenshotEditorView: View {
                 .symbolEffect(.bounce, value: isActive)
                 .frame(width: 33, height: 29)
                 .background(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                         .fill(isActive
                                 ? Theme.accent.opacity(0.22)
                                 : isHovered ? Color.primary.opacity(0.08) : .clear)
                 )
                 .foregroundStyle(isActive ? Theme.accent : Color.primary.opacity(0.85))
-                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
                 .scaleEffect(isHovered && !isActive ? 1.06 : 1)
                 .overlay(alignment: .topTrailing) {
                     if let shortcutNumber {
@@ -1008,7 +1008,7 @@ struct ScreenshotEditorView: View {
                 .frame(width: 15, height: height)
                 .frame(width: 25, height: 24)
                 .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .fill(selected ? Theme.accent.opacity(0.18) : .clear)
                 )
         }
@@ -1025,13 +1025,13 @@ struct ScreenshotEditorView: View {
                 .font(.nex(size: 13, weight: .medium))
                 .frame(width: 25, height: 24)
                 .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous)
                         .fill(model.annotationShadowsEnabled
                                 ? Theme.accent.opacity(0.20) : .clear)
                 )
                 .foregroundStyle(model.annotationShadowsEnabled
                                     ? Theme.accent : Color.primary.opacity(0.65))
-                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
         }
         .buttonStyle(.borderless)
         .screenshotSafeHelp(strings.shadowLabel)
@@ -1055,11 +1055,11 @@ struct ScreenshotEditorView: View {
                         .font(.nex(size: 12, weight: .medium))
                         .foregroundStyle(Color.primary.opacity(0.85))
                 case .preset, .solid, .gradient:
-                    RoundedRectangle(cornerRadius: 4.5, style: .continuous)
+                    RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                         .fill(fillPreview(for: model.backdropStyle))
                         .frame(width: 21, height: 14)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 4.5, style: .continuous)
+                            RoundedRectangle(cornerRadius: NexRadius.scaled(4), style: .continuous)
                                 .strokeBorder(.white.opacity(0.7), lineWidth: 1)
                         )
                 }
@@ -1071,10 +1071,10 @@ struct ScreenshotEditorView: View {
         .padding(.horizontal, 7)
         .frame(height: 24)
         .background(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
                 .fill(backdropButtonHovered ? Color.primary.opacity(0.10) : .clear)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
         .onHover { inside in backdropButtonHovered = inside }
         .accessibilityAddTraits(.isButton)
         .onTapGesture { backdropPopoverShown.toggle() }
@@ -1134,7 +1134,7 @@ struct ScreenshotEditorView: View {
             }
         }
         .padding(4)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
         .screenshotSafeHelp("⌃ scroll · ⌘+ ⌘-")
     }
@@ -1147,9 +1147,9 @@ struct ScreenshotEditorView: View {
             label()
                 .frame(width: 30, height: 20)
                 .background(active ? Theme.accent : .clear,
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
                 .foregroundStyle(active ? Color.white : Color.primary.opacity(0.85))
-                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(6), style: .continuous))
         }
         .buttonStyle(.borderless)
         .screenshotSafeHelp(help)
