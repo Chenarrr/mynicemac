@@ -27,6 +27,12 @@ enum WindowActivationPolicy {
         _ = retention.retain()
         guard !promoted, NSApp.activationPolicy() != .regular else { return }
         promoted = NSApp.setActivationPolicy(.regular)
+        // The Dock tile is new: an icon set while the app had none shows
+        // the bundle's instead, so the chosen one is set again on the tile.
+        guard promoted else { return }
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { AppIconVariant.applyStored() }
+        }
     }
 
     static func release() {
