@@ -383,7 +383,7 @@ struct CommandBarView: View {
             }
             .onChange(of: service.activeCategory) { _, category in
                 // The arrow keys can walk past the edge of the row.
-                withAnimation(.easeOut(duration: 0.12)) {
+                withAnimation(AppAppearanceController.shared.motion.spring) {
                     chips.scrollTo(category?.rawValue ?? Self.homeChipID)
                 }
             }

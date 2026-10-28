@@ -435,7 +435,7 @@ private struct MenuBarMetricOrderDropDelegate: DropDelegate {
               let from = order.firstIndex(of: dragging),
               let to = order.firstIndex(of: target) else { return }
 
-        withAnimation(.easeInOut(duration: 0.12)) {
+        withAnimation(AppAppearanceController.shared.motion.spring) {
             order.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
         }
         MenuBarMetric.setOrder(order)
@@ -576,7 +576,7 @@ private struct PanelOrderDropDelegate: DropDelegate {
               let from = order.firstIndex(of: dragging),
               let to = order.firstIndex(of: target) else { return }
 
-        withAnimation(.easeInOut(duration: 0.12)) {
+        withAnimation(AppAppearanceController.shared.motion.spring) {
             order.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
         }
         PanelLayout.setOrder(order)

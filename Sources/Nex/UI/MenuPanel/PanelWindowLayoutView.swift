@@ -70,7 +70,7 @@ struct PanelWindowLayoutView: View {
             // handful of layouts, so actions can be hidden from the grid.
             // Hiding never touches an assigned shortcut.
             Button {
-                withAnimation(.easeOut(duration: 0.15)) { editingActions.toggle() }
+                withAnimation(AppAppearanceController.shared.motion.spring) { editingActions.toggle() }
             } label: {
                 Image(systemName: editingActions ? "checkmark.circle.fill" : "slider.horizontal.3")
                     .font(.nex(size: 14))
@@ -241,7 +241,7 @@ struct PanelWindowLayoutView: View {
                     ForEach(shown) { action in
                         Button {
                             if editingActions {
-                                withAnimation(.easeOut(duration: 0.15)) { toggleHidden(action) }
+                                withAnimation(AppAppearanceController.shared.motion.spring) { toggleHidden(action) }
                             } else {
                                 service.apply(action)
                             }

@@ -103,7 +103,7 @@ struct ClipboardQuickPanelView: View {
     private func saveNote() {
         guard history.addNote(noteDraft) else { return }
         noteDraft = ""
-        withAnimation(.easeOut(duration: 0.12)) { isAddingNote = false }
+        withAnimation(AppAppearanceController.shared.motion.spring) { isAddingNote = false }
     }
 
     private var toolbar: some View {
@@ -135,7 +135,7 @@ struct ClipboardQuickPanelView: View {
             .buttonStyle(.nexPress)
             .help(gridMode ? "Show as a list" : "Show as cards")
             Button {
-                withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
+                withAnimation(AppAppearanceController.shared.motion.spring) { isAddingNote.toggle() }
             } label: {
                 Image(systemName: isAddingNote ? "minus" : "plus")
                     .font(.nex(size: 11, weight: .semibold))
@@ -519,7 +519,7 @@ private struct QuickEntryRow: View, Equatable {
             // A row arriving under a pointer that has not moved since the
             // arrow keys took over is not a hover.
             if hovering, NSEvent.mouseLocation == history.keyboardSelectionPointer { return }
-            withAnimation(.easeOut(duration: 0.1)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 hoveredEntryID = hovering ? entry.id : (hoveredEntryID == entry.id ? nil : hoveredEntryID)
             }
             previewFollowTask?.cancel()

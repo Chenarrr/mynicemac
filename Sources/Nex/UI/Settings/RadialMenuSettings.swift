@@ -692,7 +692,7 @@ private struct RadialItemDropDelegate: DropDelegate {
 
     func dropEntered(info: DropInfo) {
         guard let dragging, dragging != target else { return }
-        withAnimation(.easeInOut(duration: 0.12)) {
+        withAnimation(AppAppearanceController.shared.motion.spring) {
             moveHandler(dragging, target)
         }
     }

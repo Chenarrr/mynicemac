@@ -86,7 +86,7 @@ struct PanelClipboardView: View {
                 .help(text.clearRecent)
                 .disabled(history.recentEntries.isEmpty)
                 Button {
-                    withAnimation(.easeOut(duration: 0.12)) { isAddingNote.toggle() }
+                    withAnimation(AppAppearanceController.shared.motion.spring) { isAddingNote.toggle() }
                 } label: {
                     Image(systemName: isAddingNote ? "minus" : "plus")
                         .font(.nex(size: 11, weight: .semibold))

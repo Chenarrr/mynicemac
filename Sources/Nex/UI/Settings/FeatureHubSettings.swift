@@ -106,7 +106,7 @@ struct FeatureHubSettings: View {
                                     set: { if !$0 { confirmingPreset = nil } }),
                presenting: confirmingPreset) { preset in
             Button(hub.presetConfirmApply) {
-                withAnimation(.easeOut(duration: 0.22)) {
+                withAnimation(AppAppearanceController.shared.motion.spring) {
                     FeatureRuntime.shared.apply(preset)
                 }
             }
@@ -147,7 +147,7 @@ struct FeatureHubSettings: View {
             proxy.scrollTo(feature, anchor: .center)
             highlightedFeature = feature
         } else {
-            withAnimation(.easeInOut(duration: 0.3)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 proxy.scrollTo(feature, anchor: .center)
                 highlightedFeature = feature
             }
@@ -158,7 +158,7 @@ struct FeatureHubSettings: View {
         if reduceMotion {
             highlightedFeature = nil
         } else {
-            withAnimation(.easeOut(duration: 0.25)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 highlightedFeature = nil
             }
         }
@@ -510,7 +510,7 @@ private struct FeatureHubRow: View {
         guard !working else { return }
         working = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-            withAnimation(.easeOut(duration: 0.22)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 FeatureRuntime.shared.setAvailable(feature, install)
             }
             working = false

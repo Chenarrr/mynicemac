@@ -139,14 +139,14 @@ struct ScreenshotToolOrderControls: View {
         guard let index = order.firstIndex(of: tool) else { return }
         let destination = index + offset
         guard order.indices.contains(destination) else { return }
-        withAnimation(.easeInOut(duration: 0.14)) {
+        withAnimation(AppAppearanceController.shared.motion.spring) {
             order.swapAt(index, destination)
             persist(order)
         }
     }
 
     private func assign(_ number: Int?, to tool: ScreenshotSupport.Tool) {
-        withAnimation(.easeInOut(duration: 0.14)) {
+        withAnimation(AppAppearanceController.shared.motion.spring) {
             persist(ScreenshotSupport.Tool.assigningShortcut(
                 number,
                 to: tool,

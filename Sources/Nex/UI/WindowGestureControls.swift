@@ -117,7 +117,7 @@ struct WindowEdgeSnapZonePicker: View {
         }
         .buttonStyle(.nexPress)
         .onHover { inside in
-            withAnimation(.easeInOut(duration: 0.1)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 hoveredZone = inside ? zone : (hoveredZone == zone ? nil : hoveredZone)
             }
         }

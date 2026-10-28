@@ -112,7 +112,7 @@ struct PasswordsPanelView: View {
             }
             .frame(height: 300)
             .onChange(of: panel.selectedID) { _, id in
-                if let id { withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(id, anchor: .center) } }
+                if let id { withAnimation(AppAppearanceController.shared.motion.spring) { proxy.scrollTo(id, anchor: .center) } }
             }
         }
     }

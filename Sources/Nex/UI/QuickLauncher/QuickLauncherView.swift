@@ -121,7 +121,7 @@ struct QuickLauncherView: View {
                         closeButton
                     } else {
                         Button {
-                            withAnimation(.easeOut(duration: 0.15)) {
+                            withAnimation(AppAppearanceController.shared.motion.spring) {
                                 launcher.isEditing.toggle()
                             }
                         } label: {
@@ -200,7 +200,7 @@ struct QuickLauncherView: View {
                 // has any); a tiny gear badge alone is too small a target and
                 // sits outside the tile's hit area.
                 if hasQuickOptions(item) {
-                    withAnimation(.easeOut(duration: 0.15)) {
+                    withAnimation(AppAppearanceController.shared.motion.spring) {
                         launcher.editingOptionsItem = optionsItem == item ? nil : item
                     }
                 }
@@ -220,7 +220,7 @@ struct QuickLauncherView: View {
                         )
                     if launcher.isEditing {
                         Button {
-                            withAnimation(.easeOut(duration: 0.15)) {
+                            withAnimation(AppAppearanceController.shared.motion.spring) {
                                 launcher.setHidden(item, true)
                             }
                         } label: {
@@ -302,7 +302,7 @@ struct QuickLauncherView: View {
             FlowLayoutLite(spacing: 6) {
                 ForEach(launcher.hiddenItems) { item in
                     Button {
-                        withAnimation(.easeOut(duration: 0.15)) {
+                        withAnimation(AppAppearanceController.shared.motion.spring) {
                             launcher.setHidden(item, false)
                         }
                     } label: {
@@ -367,7 +367,7 @@ struct QuickLauncherView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button {
-                    withAnimation(.easeOut(duration: 0.15)) { launcher.editingOptionsItem = nil }
+                    withAnimation(AppAppearanceController.shared.motion.spring) { launcher.editingOptionsItem = nil }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.nex(size: 12))

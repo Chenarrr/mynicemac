@@ -180,7 +180,7 @@ struct SwitcherView: View {
             .scrollDisabled(switcher.grid.rows <= switcher.grid.visibleRows)
             .onChange(of: switcher.selectedIndex) { _, newIndex in
                 guard switcher.windows.indices.contains(newIndex) else { return }
-                withAnimation(.easeOut(duration: 0.15)) {
+                withAnimation(AppAppearanceController.shared.motion.spring) {
                     proxy.scrollTo(switcher.windows[newIndex].id, anchor: nil)
                 }
             }
@@ -331,7 +331,7 @@ struct SwitcherView: View {
                                height: SwitcherIconRowLayout.previewCardHeight)
                         .onChange(of: switcher.selectedIndex) { _, newIndex in
                             guard switcher.windows.indices.contains(newIndex) else { return }
-                            withAnimation(.easeOut(duration: 0.15)) {
+                            withAnimation(AppAppearanceController.shared.motion.spring) {
                                 proxy.scrollTo(switcher.windows[newIndex].id, anchor: .center)
                             }
                         }
@@ -416,7 +416,7 @@ struct SwitcherView: View {
                     }
                     .onChange(of: switcher.selectedIndex) { _, newIndex in
                         guard switcher.windows.indices.contains(newIndex) else { return }
-                        withAnimation(.easeOut(duration: 0.15)) {
+                        withAnimation(AppAppearanceController.shared.motion.spring) {
                             proxy.scrollTo(switcher.windows[newIndex].id, anchor: .center)
                         }
                     }

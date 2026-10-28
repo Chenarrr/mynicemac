@@ -86,7 +86,7 @@ struct ScratchpadView: View {
                 }
                 .onChange(of: service.selectedPadID) { _, selected in
                     guard let selected else { return }
-                    withAnimation(.easeOut(duration: 0.15)) {
+                    withAnimation(AppAppearanceController.shared.motion.spring) {
                         proxy.scrollTo(selected, anchor: .center)
                     }
                 }
@@ -314,9 +314,9 @@ struct ScratchpadView: View {
                          copied ? text.copied : text.copyAll,
                          tint: copied ? .green : nil) {
                 service.copyAll()
-                withAnimation(.easeOut(duration: 0.15)) { copied = true }
+                withAnimation(AppAppearanceController.shared.motion.spring) { copied = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                    withAnimation(.easeOut(duration: 0.2)) { copied = false }
+                    withAnimation(AppAppearanceController.shared.motion.spring) { copied = false }
                 }
             }
             footerButton("square.and.arrow.down", text.exportAction) {

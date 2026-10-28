@@ -1416,7 +1416,7 @@ private struct NotchShelfModule: View {
                                 }
                             }
                             .onHover { inside in
-                                withAnimation(.easeOut(duration: 0.12)) { hovered = inside ? item.id : (hovered == item.id ? nil : hovered) }
+                                withAnimation(AppAppearanceController.shared.motion.spring) { hovered = inside ? item.id : (hovered == item.id ? nil : hovered) }
                             }
                             .contextMenu {
                                 Button("Remove from the shelf") { shelf.removeItem(item.id) }

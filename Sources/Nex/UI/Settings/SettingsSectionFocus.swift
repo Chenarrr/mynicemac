@@ -73,7 +73,7 @@ private struct SettingsSectionFocusModifier: ViewModifier {
                     if reduceMotion {
                         focusedAnchor = nil
                     } else {
-                        withAnimation(.easeOut(duration: 0.25)) {
+                        withAnimation(AppAppearanceController.shared.motion.spring) {
                             focusedAnchor = nil
                         }
                     }
@@ -87,7 +87,7 @@ private struct SettingsSectionFocusModifier: ViewModifier {
             proxy.scrollTo(anchor)
             focusedAnchor = anchor
         } else {
-            withAnimation(.easeInOut(duration: 0.3)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 proxy.scrollTo(anchor)
                 focusedAnchor = anchor
             }

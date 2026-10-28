@@ -159,7 +159,7 @@ private struct DockPreviewPanelContent: View {
                     guard let selectedWindowID,
                           let selected = windows.first(where: { $0.windowID == selectedWindowID })
                     else { return }
-                    withAnimation(.easeOut(duration: 0.15)) {
+                    withAnimation(AppAppearanceController.shared.motion.spring) {
                         proxy.scrollTo(selected.id, anchor: .center)
                     }
                 }

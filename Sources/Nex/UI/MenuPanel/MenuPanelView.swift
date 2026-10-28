@@ -1372,7 +1372,7 @@ struct QuickControlsSection: View {
         let enabledCount = categoryItems.filter(isEnabled).count
         return Button {
             guard !editing else { return }
-            withAnimation(.easeOut(duration: 0.15)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 setExpanded(category, !isExpanded(category))
             }
         } label: {

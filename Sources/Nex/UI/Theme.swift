@@ -304,7 +304,7 @@ struct BrandMark: View {
         .frame(width: width, height: height)
         .onAppear {
             guard animated, !reduceMotion else { return }
-            withAnimation(.easeOut(duration: 0.38)) { entered = true }
+            withAnimation(AppAppearanceController.shared.motion.spring) { entered = true }
         }
         .animation(.spring(response: 0.42, dampingFraction: 0.62).delay(0.22),
                    value: entered)

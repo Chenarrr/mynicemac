@@ -99,7 +99,7 @@ struct RecorderInspector: View {
         let selected = model.document.matches(look)
         let hovered = hoveredLook == look
         return Button {
-            withAnimation(.easeOut(duration: 0.16)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 model.applyLook(look)
             }
         } label: {

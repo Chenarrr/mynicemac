@@ -186,7 +186,7 @@ struct ScreenshotEditorView: View {
         .scaleEffect(appeared ? 1 : 0.965)
         .opacity(appeared ? 1 : 0)
         .onAppear {
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 appeared = true
             }
         }
@@ -641,7 +641,7 @@ struct ScreenshotEditorView: View {
         }
         .buttonStyle(.borderless)
         .onHover { inside in
-            withAnimation(.spring(response: 0.2, dampingFraction: 0.8)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 hoveredTool = inside ? tool : (hoveredTool == tool ? nil : hoveredTool)
             }
         }
@@ -968,7 +968,7 @@ struct ScreenshotEditorView: View {
     private func colorDot(_ colorID: ScreenshotSupport.ColorID) -> some View {
         let selected = model.color == colorID
         return Button {
-            withAnimation(.spring(response: 0.22, dampingFraction: 0.7)) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
                 model.color = colorID
             }
         } label: {

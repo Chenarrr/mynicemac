@@ -285,8 +285,8 @@ private struct NexSwitch: View {
                 NexHaptic.align()
             }
             .simultaneousGesture(DragGesture(minimumDistance: 0)
-                .onChanged { _ in withAnimation(.spring(response: 0.2, dampingFraction: 1)) { pressed = true } }
-                .onEnded { _ in withAnimation(.spring(response: 0.2, dampingFraction: 1)) { pressed = false } })
+                .onChanged { _ in withAnimation(AppAppearanceController.shared.motion.spring) { pressed = true } }
+                .onEnded { _ in withAnimation(AppAppearanceController.shared.motion.spring) { pressed = false } })
             .animation(appearance.motion.spring, value: on)
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)

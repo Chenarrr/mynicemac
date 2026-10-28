@@ -90,7 +90,7 @@ struct OnboardingView: View {
     private var navigationBar: some View {
         HStack {
             Button(l10n.s.obBack) {
-                withAnimation(.easeInOut(duration: 0.2)) { index = max(0, index - 1) }
+                withAnimation(AppAppearanceController.shared.motion.spring) { index = max(0, index - 1) }
             }
             .disabled(index == 0)
 
@@ -117,7 +117,7 @@ struct OnboardingView: View {
                             with: selectedFeatures,
                             enabling: selectedPreset?.enableKeys ?? [])
                     }
-                    withAnimation(.easeInOut(duration: 0.2)) { index += 1 }
+                    withAnimation(AppAppearanceController.shared.motion.spring) { index += 1 }
                 }
             }
             .keyboardShortcut(.defaultAction)

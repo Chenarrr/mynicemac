@@ -128,7 +128,7 @@ struct EdgeRailCallout: View {
 
     private func pop() {
         shown = false
-        withAnimation(.spring(response: 0.26, dampingFraction: 0.7)) { shown = true }
+        withAnimation(AppAppearanceController.shared.motion.spring) { shown = true }
     }
 
     /// The little arrow that points at the ring, of the card's own material.
