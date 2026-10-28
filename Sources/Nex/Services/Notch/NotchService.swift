@@ -18,6 +18,10 @@ final class NotchService: ObservableObject {
     static let shared = NotchService()
 
     @Published private(set) var isExpanded = false
+    /// The open notch's pages, a run loop turn behind `isExpanded`: the
+    /// shape starts to open in one frame, and the heavier pages are built
+    /// while it is already on its way.
+    @Published private(set) var showsContent = false
     /// Opened by a click, or kept open with a click on Pip: the pointer
     /// leaving and clicks elsewhere leave it open. Pip, Esc or the notch's
     /// own click let it go.
@@ -654,6 +658,12 @@ final class NotchService: ObservableObject {
             NexHaptic.align()
         }
         withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = true }
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.isExpanded, !self.showsContent else { return }
+                withAnimation(AppAppearanceController.shared.motion.spring) { self.showsContent = true }
+            }
+        }
         refreshNowPlaying()
         refreshEvents()
         updateMonitorNeeds()
@@ -694,9 +704,13 @@ final class NotchService: ObservableObject {
         hitWindow?.ignoresMouseEvents = false
         extraHits.forEach { $0.ignoresMouseEvents = false }
         if animated {
-            withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = false }
+            withAnimation(AppAppearanceController.shared.motion.spring) {
+                isExpanded = false
+                showsContent = false
+            }
         } else {
             isExpanded = false
+            showsContent = false
         }
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         outsideClickMonitor = nil
@@ -997,6 +1011,7 @@ final class NotchService: ObservableObject {
         isPlaying = true
         activeModule = module
         isExpanded = expanded
+        showsContent = expanded
     }
 
     /// The closed notch for an offscreen render, showing one activity or

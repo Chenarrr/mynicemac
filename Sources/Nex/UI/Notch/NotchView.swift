@@ -9,6 +9,9 @@ struct NotchRootView: View {
     @EnvironmentObject private var notch: NotchService
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
+    @AppStorage(DefaultsKey.notchShadow) private var shadow = true
+    @AppStorage(DefaultsKey.notchBackground) private var backgroundRaw = NotchBackground.auto.rawValue
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     // Shelf, Clipboard and Claude Code pages grow with what they hold.
     @ObservedObject private var shelf = ShelfService.shared
     @ObservedObject private var clips = ClipboardHistoryService.shared
@@ -22,23 +25,38 @@ struct NotchRootView: View {
         let wing = notch.drawnWing
         let drop = notch.levelDrop
         let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height + drop)
-        let size = notch.isExpanded ? open : closed
-        let radius = notch.isExpanded ? NotchMetrics.expandedCornerRadius : NotchMetrics.closedCornerRadius
+        let expanded = notch.isExpanded
+        let size = expanded ? open : closed
+        let outline = NotchOutline(width: size.width, height: size.height,
+                                   bottomRadius: expanded ? NotchMetrics.expandedCornerRadius : NotchMetrics.closedCornerRadius,
+                                   shoulder: expanded ? 14 : 6)
+        let glass = expanded && NotchBackgroundView.showsGlass(backgroundRaw, reduceTransparency: reduceTransparency)
 
-        VStack(spacing: 0) {
+        // Everything inside is laid out once, at its final size; only the
+        // outline it is cut by moves. The black body and its shadow move in
+        // the window server, so a busy moment in the app never stalls them.
+        ZStack(alignment: .top) {
             ZStack(alignment: .top) {
-                NotchBackgroundView(expanded: notch.isExpanded, revision: notch.preferencesRevision)
-                    .clipShape(NotchShape(bottomRadius: radius, shoulder: notch.isExpanded ? 14 : 6))
-                if notch.isExpanded {
+                // Where the notch is, for the pointer: it moves at once.
+                Color.clear
+                    .frame(width: size.width, height: size.height)
+                    .background(NotchVisibleFrame())
+                    .transaction { $0.animation = nil }
+                if glass {
+                    NotchBackgroundView(expanded: true, revision: notch.preferencesRevision)
+                        .frame(width: open.width, height: open.height)
+                        .transition(.opacity.animation(.easeOut(duration: 0.22)))
+                }
+                if expanded, notch.showsContent {
                     // The shape opens first; the content follows a beat later
-                    // and leaves first, so nothing is squeezed mid-morph.
+                    // and leaves first.
                     NotchExpandedView(barHeight: notchSize.height, cameraWidth: notchSize.width)
+                        .frame(width: open.width, height: open.height)
                         .transition(.asymmetric(
                             insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
-                                .combined(with: .modifier(active: NotchBlur(radius: 8), identity: NotchBlur(radius: 0)))
-                                .animation(appearance.motion.spring?.delay(0.06)),
+                                .animation(appearance.motion.spring?.delay(0.03)),
                             removal: .opacity.animation(.easeOut(duration: 0.1))))
-                } else if notch.hasLiveActivity {
+                } else if !expanded, notch.hasLiveActivity {
                     VStack(spacing: 0) {
                         NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height, wing: wing)
                         if drop > 0, let hud = notch.hud {
@@ -48,33 +66,31 @@ struct NotchRootView: View {
                                     .animation(appearance.motion.spring?.delay(0.04)))
                         }
                     }
+                    .frame(width: closed.width, alignment: .top)
                     .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
-            .frame(width: size.width, height: size.height)
-            .background(NotchVisibleFrame())
-            .shadow(color: .black.opacity(notch.isExpanded && UserDefaults.standard.bool(forKey: DefaultsKey.notchShadow) ? 0.35 : 0),
-                    radius: 18, y: 8)
-            .animation(appearance.motion.spring, value: notch.isExpanded)
-            .animation(appearance.motion.spring, value: notch.hasLiveActivity)
-            .animation(appearance.motion.spring, value: wing)
-            .animation(appearance.motion.spring, value: drop)
-            .animation(appearance.motion.spring, value: open)
+            .frame(width: panel.width, height: max(open.height, closed.height), alignment: .top)
+            .animation(appearance.motion.morph) { $0.clipShape(outline) }
             .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
                 notch.acceptDrop(providers)
             }
-            if notch.isExpanded, floatingTabs {
+            if expanded, notch.showsContent, floatingTabs {
                 NotchTabBar(maxWidth: panel.width - 24)
                     .background(NotchVisibleFrame())
-                    .padding(.top, NotchMetrics.tabBarGap)
+                    .padding(.top, open.height + NotchMetrics.tabBarGap)
                     .transition(.asymmetric(
                         insertion: .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.94, anchor: .top))
                             .animation(appearance.motion.spring?.delay(0.08)),
                         removal: .opacity.animation(.easeOut(duration: 0.08))))
             }
-            Spacer(minLength: 0)
         }
-        .frame(width: panel.width, height: panel.height)
+        .frame(width: panel.width, height: panel.height, alignment: .top)
+        .background(alignment: .top) {
+            NotchSurface(outline: outline, filled: !glass, shadowOpacity: expanded && shadow ? 0.35 : 0,
+                         spring: appearance.motion.morphSpring)
+                .frame(width: panel.width, height: panel.height)
+        }
         .coordinateSpace(name: NotchVisibleFrame.space)
         .onPreferenceChange(NotchVisibleFrame.Key.self) { frame in
             MainActor.assumeIsolated { notch.setVisibleFrame(frame) }
@@ -99,13 +115,6 @@ private struct NotchVisibleFrame: View {
             Color.clear.preference(key: Key.self, value: proxy.frame(in: .named(Self.space)))
         }
     }
-}
-
-/// The open notch's content comes into focus as it arrives, the way the
-/// Dynamic Island's does, instead of only fading.
-private struct NotchBlur: ViewModifier {
-    let radius: CGFloat
-    func body(content: Content) -> some View { content.blur(radius: radius) }
 }
 
 /// A notch outline: square top edge flush with the screen, small concave
@@ -157,12 +166,16 @@ private struct NotchBackgroundView: View {
     @AppStorage(DefaultsKey.notchClearBottom) private var clearBottom = 0.3
     @AppStorage(DefaultsKey.notchGlassDepth) private var depth = 0.5
 
-    var body: some View {
-        // Glass where the app wears glass: the Liquid Glass switch decides,
-        // unless the notch was set to one or the other on its own.
-        let style = NotchBackground(rawValue: backgroundRaw) ?? .auto
+    /// Glass where the app wears glass: the Liquid Glass switch decides,
+    /// unless the notch was set to one or the other on its own.
+    static func showsGlass(_ raw: String, reduceTransparency: Bool) -> Bool {
+        let style = NotchBackground(rawValue: raw) ?? .auto
         let glassWanted = NexGlass.wanted(reduceTransparency: reduceTransparency) != nil
-        let glass = expanded && style != .solid && (style == .glass ? LiquidGlassSupport.isSupported : glassWanted)
+        return style != .solid && (style == .glass ? LiquidGlassSupport.isSupported : glassWanted)
+    }
+
+    var body: some View {
+        let glass = expanded && Self.showsGlass(backgroundRaw, reduceTransparency: reduceTransparency)
         ZStack {
             if glass {
                 glassLayer
