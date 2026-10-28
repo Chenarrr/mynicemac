@@ -111,6 +111,12 @@ extension View {
         modifier(PanelCardModifier())
     }
 
+    /// Rows inside lose their own cards and share this one, split by thin
+    /// lines, the way the system groups a list of settings.
+    func panelGroup() -> some View {
+        environment(\.panelGrouped, true).modifier(PanelCardModifier(padding: 0))
+    }
+
     /// A restrained glass base for the menu panel: still translucent, but with a
     /// stable tint so text and controls do not depend too much on the wallpaper.
     /// It reaches the popover's arrow; see PanelGlassSurface.
@@ -119,18 +125,35 @@ extension View {
     }
 }
 
+private struct PanelGroupedKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Set by `panelGroup()`: a row's own card gives way to the group's.
+    var panelGrouped: Bool {
+        get { self[PanelGroupedKey.self] }
+        set { self[PanelGroupedKey.self] = newValue }
+    }
+}
+
 private struct PanelCardModifier: ViewModifier {
+    var padding: CGFloat = 10
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.panelGrouped) private var grouped
     @ObservedObject private var appearance = AppAppearanceController.shared
 
     /// Cards sit on the panel's glass, so they stay plain fills: glass on
     /// glass is what the system's own guidelines rule out.
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
-        content
-            .padding(10 * appearance.density.scale)
-            .background(shape.fill(PanelSurface.cardFill(for: colorScheme)))
-            .overlay(shape.strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
+        if grouped && padding > 0 {
+            content.padding(.horizontal, 10 * appearance.density.scale)
+                .padding(.vertical, 8 * appearance.density.scale)
+        } else {
+            content
+                .padding(padding * appearance.density.scale)
+                .background(shape.fill(PanelSurface.cardFill(for: colorScheme)))
+                .overlay(shape.strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
+        }
     }
 }
 

@@ -1348,14 +1348,18 @@ struct QuickControlsSection: View {
             VStack(alignment: .leading, spacing: 7) {
                 categoryHeader(category, items: categoryItems, editing: editing)
                 if editing || isExpanded(category) {
-                    ForEach(categoryItems) { item in
-                        PanelReorderableItem(item: item,
-                                             isEnabled: editing,
-                                             order: itemOrderBinding,
-                                             dragging: $draggingItem) {
-                            itemView(item, editing: editing)
+                    VStack(spacing: 0) {
+                        ForEach(Array(categoryItems.enumerated()), id: \.element) { index, item in
+                            if index > 0 { Divider().padding(.leading, 10) }
+                            PanelReorderableItem(item: item,
+                                                 isEnabled: editing,
+                                                 order: itemOrderBinding,
+                                                 dragging: $draggingItem) {
+                                itemView(item, editing: editing)
+                            }
                         }
                     }
+                    .panelGroup()
                 }
             }
         }
@@ -2042,9 +2046,10 @@ struct QuickControlsSection: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.leading, 31)
-        .padding(.trailing, 4)
-        .padding(.bottom, 2)
+        // Lined up under the row above: its words, and its switch.
+        .padding(.leading, 49)
+        .padding(.trailing, 10)
+        .padding(.bottom, 8)
     }
 
     private var switcherPermissionAction: (() -> Void)? {
