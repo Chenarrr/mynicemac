@@ -61,6 +61,7 @@ struct EdgeRailView: View {
                     .onHover { inside in
                         if inside { rail.hover(gauge) } else if rail.hovered == gauge { rail.hover(nil) }
                     }
+                    .accessibilityAddTraits(.isButton)
                     .onTapGesture { RingStore.shared.activate(gauge) }
                     .contextMenu { EdgeRailMenu(gauge: gauge) }
             }

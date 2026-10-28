@@ -157,6 +157,7 @@ private struct MediaTile: View {
         .scaleEffect(hovering ? 1.015 : 1)
         .animation(NexwallStyle.ease, value: hovering)
         .onHover { hovering = $0 }
+        .accessibilityAddTraits(.isButton)
         .onTapGesture { model.assignToAllDisplays(entryID: entry.id) }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(entry.displayName), \(entry.kind.label), \(entry.sourceLabel)")

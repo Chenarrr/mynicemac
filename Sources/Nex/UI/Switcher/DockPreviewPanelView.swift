@@ -480,6 +480,7 @@ private struct DockPreviewCard: View {
         .contextMenu {
             cardContextMenu
         }
+        .accessibilityAddTraits(.isButton)
         .onTapGesture {
             guard !suppressNextCommit else { return }
             onCommit()

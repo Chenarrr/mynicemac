@@ -211,6 +211,7 @@ struct ClipboardQuickPanelView: View {
             ForEach(shown) { entry in
                 ClipboardGridCard(entry: entry, isSelected: history.selectedQuickEntryID == entry.id)
                     .id(entry.id)
+                    .accessibilityAddTraits(.isButton)
                     .onTapGesture { history.copyQuickEntry(entry) }
                     .contextMenu {
                         Button(entry.isPinned ? text.unpin : text.pin) { history.togglePin(entry) }
@@ -530,6 +531,7 @@ private struct QuickEntryRow: View, Equatable {
                 previewEntryID = id
             }
         }
+        .accessibilityAddTraits(.isButton)
         .onTapGesture { activate(entry) }
     }
 

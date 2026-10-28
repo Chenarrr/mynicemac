@@ -616,6 +616,7 @@ private struct SwitcherWindowTitleChip: View {
                               lineWidth: isSelected ? 1.15 : 1)
         )
         .contentShape(Capsule(style: .continuous))
+        .accessibilityAddTraits(.isButton)
         .onTapGesture(perform: onSelect)
         .onHover(perform: onHover)
         .accessibilityLabel(window.spokenLabel(noOpenWindow: l10n.s.switcherNoOpenWindow,
@@ -711,6 +712,7 @@ private struct SwitcherIconTile: View {
                 .strokeBorder(isSelected ? Theme.accent.opacity(0.92) : Color.clear, lineWidth: 1.5)
         )
         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(16), style: .continuous))
+        .accessibilityAddTraits(.isButton)
         .onTapGesture(perform: onCommit)
         .scaleEffect(isSelected ? 1 : 0.96)
         .animation(.spring(response: 0.24, dampingFraction: 0.82), value: isSelected)
@@ -814,6 +816,7 @@ private struct SwitcherWindowPreviewTile: View {
                               lineWidth: isSelected ? 1.25 : 1)
         )
         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
+        .accessibilityAddTraits(.isButton)
         .onTapGesture {
             guard !suppressNextCommit else { return }
             onCommit()
@@ -1003,6 +1006,7 @@ private struct WindowCard: View {
                 .strokeBorder(isSelected ? Theme.accent : Color.clear, lineWidth: 2)
         )
         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous))
+        .accessibilityAddTraits(.isButton)
         .onTapGesture {
             guard !suppressNextCommit else { return }
             onCommit()

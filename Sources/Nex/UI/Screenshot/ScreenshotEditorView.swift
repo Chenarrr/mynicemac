@@ -1076,6 +1076,7 @@ struct ScreenshotEditorView: View {
         )
         .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         .onHover { inside in backdropButtonHovered = inside }
+        .accessibilityAddTraits(.isButton)
         .onTapGesture { backdropPopoverShown.toggle() }
         .screenshotSafeHelp(strings.backdropLabel)
         .accessibilityLabel(strings.backdropLabel)

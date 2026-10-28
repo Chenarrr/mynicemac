@@ -56,6 +56,7 @@ struct DiskToolView: View {
                         .buttonStyle(.borderless).help(t.text(.moveToTrash))
                 }
                 .contentShape(Rectangle())
+                .accessibilityAddTraits(.isButton)
                 .onTapGesture { if entry.isDirectory { disk.scan(entry.url) } }
             }
             .overlay { if disk.entries.isEmpty && !disk.scanning { Text(t.text(.empty)).foregroundStyle(.secondary) } }

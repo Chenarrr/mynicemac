@@ -105,6 +105,7 @@ struct PipSettings: View {
         NexSettingsGroup {
             VStack(spacing: 14) {
                 PipView(size: 96, mood: preview ?? brain.mood, level: 0.6)
+                    .accessibilityAddTraits(.isButton)
                     .onTapGesture { preview == nil ? brain.poke() : nil }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 10)

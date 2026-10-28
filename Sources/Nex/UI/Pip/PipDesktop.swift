@@ -118,6 +118,7 @@ private struct PipDesktopView: View {
             .onTapGesture(count: 2) {
                 if AppFeature.notch.isAvailable { NotchService.shared.expand(pinned: true) }
             }
+            .accessibilityAddTraits(.isButton)
             .onTapGesture { brain.poke() }
             .contextMenu {
                 Button(AppFeature.notch.isAvailable ? "Back to the notch" : "Put Pip away") {

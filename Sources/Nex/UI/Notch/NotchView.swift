@@ -547,6 +547,7 @@ struct NotchPip: View {
                 }
             }
             .contentShape(Rectangle())
+            .accessibilityAddTraits(.isButton)
             .onTapGesture {
                 withAnimation(AppAppearanceController.shared.motion.spring) { notch.togglePin() }
                 brain.react(notch.isPinned ? .happy : .idle, for: 0.8)
@@ -1054,6 +1055,7 @@ private struct NotchRingsCard: View {
                             .onHover { inside in
                                 if inside { hovered = gauge } else if hovered == gauge { hovered = nil }
                             }
+                            .accessibilityAddTraits(.isButton)
                             .onTapGesture { store.activate(gauge) }
                             .contextMenu {
                                 Button("Remove \(gauge.title) from the notch") {
@@ -1151,6 +1153,7 @@ private struct NotchMediaModule: View {
             if let playing = notch.nowPlaying {
                 HStack(spacing: 14) {
                     artwork
+                        .accessibilityAddTraits(.isButton)
                         .onTapGesture { notch.openPlayer() }
                     VStack(alignment: .leading, spacing: large ? 8 : 6) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -1555,6 +1558,7 @@ private struct NotchClipboardModule: View {
         .padding(8)
         .background(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous).fill(.white.opacity(0.06)))
         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous))
+        .accessibilityAddTraits(.isButton)
         .onTapGesture { notch.paste(entry) }
         .help("Click to paste, or drag it into any app")
         .onDrag { Self.provider(for: entry) }

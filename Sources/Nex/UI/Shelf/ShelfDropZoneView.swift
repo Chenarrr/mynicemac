@@ -67,6 +67,7 @@ private struct ShelfPill: View {
                 radius: targeted ? 12 : 7, x: 0, y: 3)
         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(13), style: .continuous))
         .onHover { hovered = $0 }
+        .accessibilityAddTraits(.isButton)
         .onTapGesture { shelf.expandDocked() }
         .help(l10n.s.shelfOpenNow)
         .animation(.easeOut(duration: 0.13), value: targeted)

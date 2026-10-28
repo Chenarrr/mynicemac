@@ -455,6 +455,7 @@ struct MenuPanelView: View {
                 RingView(gauge: gauge, diameter: 28, thickness: 3)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
+                    .accessibilityAddTraits(.isButton)
                     .onTapGesture { RingStore.shared.activate(gauge) }
                     .help(gauge.title)
                     .contextMenu {
