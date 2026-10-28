@@ -83,10 +83,12 @@ struct NexInk<S: Shape>: View {
     private var surface: some View {
 #if compiler(>=6.2)
         if #available(macOS 26.0, *), let style = glassStyle {
-            // Darkened enough that white type reads over any wallpaper.
+            // Darkened enough that white type reads over any wallpaper: clear
+            // glass gets at least the 35% dimming the system's guidelines ask
+            // for over bright content.
             shape.fill(Color.clear)
                 .glassEffect(NexGlass.glass(style), in: shape)
-                .overlay(shape.fill(Color.black.opacity(style == .clear ? 0.28 : 0.42)))
+                .overlay(shape.fill(Color.black.opacity(style == .clear ? 0.35 : 0.42)))
         } else {
             shape.fill(Color.black)
         }

@@ -182,7 +182,8 @@ private struct NotchBackgroundView: View {
                 LinearGradient(stops: [
                     .init(color: .black.opacity(tint), location: 0),
                     .init(color: .black.opacity(tint * 0.92), location: max(0.05, reach * 0.7)),
-                    .init(color: .black.opacity(depth * 0.7 * (1 - clearBottom)), location: 1),
+                    // Never lighter than the 35% dimming white type needs over a bright wallpaper.
+                    .init(color: .black.opacity(max(0.35, depth * 0.7 * (1 - clearBottom))), location: 1),
                 ], startPoint: .top, endPoint: .bottom)
             } else {
                 Color.black
