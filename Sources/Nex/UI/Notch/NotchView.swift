@@ -210,6 +210,8 @@ private struct NotchActivityView: View {
                 .frame(width: wing, height: height, alignment: .trailing)
         }
         .padding(.horizontal, 2)
+        // Empty wings (a level, whose row sits below) still keep the camera's band.
+        .frame(height: height)
     }
 
     /// Everything sits at the outer ends of the wings, clear of the rounded
@@ -432,33 +434,42 @@ private struct NotchKeepAwakeTime: View {
 private struct NotchLevelRow: View {
     let hud: NotchHUD
 
-    /// Quick enough to keep up with a held key, soft enough that a sixty-fourth
-    /// of a step still glides.
-    static let motion = Animation.smooth(duration: 0.18)
+    /// A soft spring that keeps up with a held key and lets a sixty-fourth of
+    /// a step still glide.
+    static let motion = Animation.spring(response: 0.3, dampingFraction: 0.8)
 
     var body: some View {
         let level = min(1, max(0, hud.level))
-        VStack(spacing: 9) {
-            if let title = hud.title {
-                Text(title)
-                    .font(.nex(size: 12, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.6))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
+        let percent = Int((level * 100).rounded())
+        // The device's picture, the bar and the number, in one row.
+        HStack(spacing: 12) {
+            Image(systemName: hud.symbol)
+                .font(.nex(size: 20, weight: .medium))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.white.opacity(0.85))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 34)
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.16))
+                    Capsule().fill(Color.gray.opacity(0.3))
                     Capsule().fill(hud.muted ? Color.white.opacity(0.32) : Color.white)
-                        .frame(width: max(8, geometry.size.width * level))
+                        .frame(width: max(10, geometry.size.width * level))
                 }
+                .clipShape(Capsule())
             }
-            .frame(height: 8)
+            .frame(height: 10)
             .animation(Self.motion, value: level)
             .animation(Self.motion, value: hud.muted)
+            Text(hud.muted ? "Off" : "\(percent)%")
+                .font(.nex(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.6))
+                .contentTransition(.numericText(value: Double(percent)))
+                .animation(Self.motion, value: percent)
+                .frame(width: 40, alignment: .trailing)
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 14)
+        .help(hud.title ?? "")
+        .padding(.horizontal, 16)
+        .padding(.bottom, 12)
         .frame(maxHeight: .infinity, alignment: .bottom)
     }
 }
