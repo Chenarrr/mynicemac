@@ -100,6 +100,22 @@ enum NexMotion: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The notch growing and shrinking: a touch of bounce, the way a phone's
+    /// island moves, finished the moment it looks still instead of when the
+    /// spring's last hundredth of a point dies away.
+    var morph: Animation? {
+        morphSpring.map { Animation(NexSettlingSpring(response: $0.response, dampingFraction: $0.dampingFraction)) }
+    }
+
+    /// The same spring for Core Animation, which runs it outside the app.
+    var morphSpring: (response: Double, dampingFraction: Double)? {
+        switch self {
+        case .off: nil
+        case .fast: (0.32, 0.86)
+        case .standard: (0.42, 0.82)
+        }
+    }
+
     /// The spring new code animates with, already matched to the choice.
     var spring: Animation? {
         switch self {
@@ -109,6 +125,38 @@ enum NexMotion: String, CaseIterable, Identifiable {
         case .fast: .spring(response: 0.18, dampingFraction: 1)
         case .standard: .spring(response: 0.26, dampingFraction: 1)
         }
+    }
+}
+
+/// A spring that stops as soon as what is left of its swing, distance and
+/// speed together, is under a two-thousandth of the move: the eye sees no
+/// difference, and the frames that would have gone on drawing it are saved.
+struct NexSettlingSpring: CustomAnimation {
+    let response: Double
+    let dampingFraction: Double
+
+    private var base: Animation { .spring(response: response, dampingFraction: dampingFraction, blendDuration: 0) }
+
+    func animate<V: VectorArithmetic>(value: V, time: TimeInterval, context: inout AnimationContext<V>) -> V? {
+        guard let current = base.animate(value: value, time: time, context: &context) else { return nil }
+        if let speed = base.velocity(value: value, time: time, context: context) {
+            let stiffness = pow(2 * .pi / max(response, 0.0001), 2)
+            var remaining = value
+            remaining -= current
+            let swing = remaining.magnitudeSquared + speed.magnitudeSquared / stiffness
+            if swing <= value.magnitudeSquared / 4_000_000 { return nil }
+        }
+        return current
+    }
+
+    func velocity<V: VectorArithmetic>(value: V, time: TimeInterval, context: AnimationContext<V>) -> V? {
+        base.velocity(value: value, time: time, context: context)
+    }
+
+    func shouldMerge<V: VectorArithmetic>(previous: Animation, value: V, time: TimeInterval,
+                                          context: inout AnimationContext<V>) -> Bool {
+        let unwrapped = (previous.base as? NexSettlingSpring)?.base ?? previous
+        return base.shouldMerge(previous: unwrapped, value: value, time: time, context: &context)
     }
 }
 
