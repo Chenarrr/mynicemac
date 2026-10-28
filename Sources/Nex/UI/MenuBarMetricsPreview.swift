@@ -183,7 +183,7 @@ struct MenuBarMetricsPreview: View {
                 .font(.system(size: MenuBarRenderer.statusFontSize(stacked: stacked),
                               weight: .medium,
                               design: .monospaced))
-                .foregroundStyle(.white.opacity(0.28))
+                .foregroundStyle(.white.opacity(0.6))
                 .padding(.horizontal, 5)
         }
     }

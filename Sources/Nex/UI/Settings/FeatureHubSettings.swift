@@ -54,7 +54,7 @@ struct FeatureHubSettings: View {
                         Text(String(format: hub.activeCountFormat,
                                     features.availableCount, features.installableCount))
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                         Spacer(minLength: 8)
                         Button(hub.installAllButton) {
                             FeatureRuntime.shared.setAllAvailable(true)
@@ -323,7 +323,7 @@ private struct PresetCard: View {
                 Spacer(minLength: 4)
                 Text("\(count)")
                     .font(.nex(size: 11, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             Text(caption)
                 .font(.caption2)
@@ -480,8 +480,8 @@ private struct FeatureHubRow: View {
                             .accessibilityHidden(true)
                     }
                     Text(energyLabel)
-                        .font(.nex(size: 9))
-                        .foregroundStyle(.tertiary)
+                        .font(.nex(size: 10))
+                        .foregroundStyle(.secondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
                         .background(Capsule().fill(Color.secondary.opacity(0.12)))
@@ -644,7 +644,7 @@ private struct PermissionPortalRow: View {
                 NexSettingsNote(permission.explainer(hub))
                 Text(usedByLine)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 if status == .granted, activeFeatures.isEmpty {
                     unusedCard
                 }

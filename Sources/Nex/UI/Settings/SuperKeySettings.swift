@@ -116,7 +116,7 @@ struct SuperKeySettings: View {
                        wide: true)
                 Text(text.holdHint)
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             Image(systemName: "arrow.right")
                 .font(.nex(size: 11, weight: .semibold))

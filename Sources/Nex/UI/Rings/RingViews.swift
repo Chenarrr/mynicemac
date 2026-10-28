@@ -77,7 +77,7 @@ struct RingCard: View {
                     HStack {
                         Text(row.label).lineLimit(1)
                         Spacer(minLength: 12)
-                        Text(row.value).foregroundStyle(.white.opacity(0.55))
+                        Text(row.value).foregroundStyle(.white.opacity(0.6))
                     }
                     .font(.nex(size: 11))
                     if let fraction = row.fraction {
@@ -170,7 +170,7 @@ struct RingListEditor: View {
             if chosen.wrappedValue.isEmpty {
                 Text("No rings yet; add one below")
                     .font(.nex(size: 12))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.white.opacity(0.6))
                     .frame(height: 44)
             }
         }

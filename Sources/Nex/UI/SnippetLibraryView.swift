@@ -188,7 +188,7 @@ struct SnippetLibraryView: View {
         HStack(spacing: 6) {
             Text(text.libraryFooterHint)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             Spacer()
             Button(text.manageButton) {
                 openSnippetSettings()

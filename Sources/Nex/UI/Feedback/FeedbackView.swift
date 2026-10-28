@@ -74,7 +74,7 @@ struct FeedbackView: View {
                                 .padding(6)
                             if message.isEmpty {
                                 Text(kind == .bug ? strings.bugPlaceholder : strings.featurePlaceholder)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                                     .padding(.horizontal, 11)
                                     .padding(.top, 6)
                                     .allowsHitTesting(false)
@@ -179,7 +179,7 @@ struct FeedbackView: View {
 
     private func diagnosticRow(_ label: String, _ value: String) -> some View {
         GridRow {
-            Text(label).foregroundStyle(.tertiary)
+            Text(label).foregroundStyle(.secondary)
             Text(value).textSelection(.enabled)
         }
     }

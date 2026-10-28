@@ -351,7 +351,7 @@ struct CleanerView: View {
                         Text(String(format: whatsAppStrings.nextRunFormat,
                                     Self.nextRunFormatter.string(from: next)))
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                     Button(whatsAppStrings.manageButton) {
                         SettingsRouter.shared.cleanerTool = "whatsApp"
@@ -606,7 +606,7 @@ struct CleanerView: View {
                 if lastAutoRun > 0 {
                     Text(lastRunLine)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
         }
     }
@@ -673,7 +673,7 @@ struct CleanerView: View {
             SparkleGlyph(animating: true, size: compact ? 40 : 54)
             Text(message).foregroundStyle(.secondary)
             if let detail {
-                Text(detail).font(.caption).foregroundStyle(.tertiary)
+                Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: compact ? 24 : 0)
         }
@@ -782,7 +782,7 @@ struct CleanerView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.name).font(.nex(size: 12)).lineLimit(1).truncationMode(.middle)
                 Text(prettyPath(item.url))
-                    .font(.nex(size: 10)).foregroundStyle(.tertiary)
+                    .font(.nex(size: 10)).foregroundStyle(.secondary)
                     .lineLimit(1).truncationMode(.head)
             }
             Spacer()
@@ -830,7 +830,7 @@ struct CleanerView: View {
             Text(String(format: l10n.s.uninstallerFreedFormat, Self.byteString(freed)))
                 .font(.nex(size: 13)).foregroundStyle(.secondary)
             Text(l10n.s.cleanerDoneNote)
-                .font(.caption).foregroundStyle(.tertiary)
+                .font(.caption).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 340)
             if failed > 0 {

@@ -119,7 +119,7 @@ struct FanControlCardContent: View {
             if controlsCanAppear {
                 Text(strings.safetyCaption)
                     .font(.nex(size: 10))
-                    .foregroundStyle(Color.secondary.opacity(0.84))
+                    .foregroundStyle(Color.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -544,7 +544,7 @@ struct WhatsAppDownloadsSettings: View {
             HStack {
                 Text(text.trashNote)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button(String(format: text.cleanSelectedFormat,
                               manager.selectedCount, byteString(manager.selectedBytes))) {
@@ -575,7 +575,7 @@ struct WhatsAppDownloadsSettings: View {
                     .truncationMode(.middle)
                 Text("\(categoryName(candidate.category)) · \(Self.shortDate.string(from: candidate.downloadedAt))")
                     .font(.nex(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             Text(byteString(candidate.size))

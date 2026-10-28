@@ -161,7 +161,7 @@ private struct SnippetRow: View {
             Spacer(minLength: 8)
             Text(modeLabel)
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             Toggle("", isOn: Binding(get: { snippet.enabled }, set: toggle))
                 .labelsHidden()
                 .toggleStyle(.nexSwitch)

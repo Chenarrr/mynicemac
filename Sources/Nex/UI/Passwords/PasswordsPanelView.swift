@@ -42,7 +42,7 @@ struct PasswordsPanelView: View {
                     .focused($searchFocused)
                 if !panel.query.isEmpty {
                     Button { panel.query = "" } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                        Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search").foregroundStyle(.tertiary)
                     }
                     .buttonStyle(.nexPress)
                 }
@@ -174,7 +174,7 @@ struct PasswordsPanelView: View {
             if store.state == .unlocked {
                 Text(String(format: strings.itemsCountFormat, store.items.count))
                     .font(.nex(size: 11))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 16)

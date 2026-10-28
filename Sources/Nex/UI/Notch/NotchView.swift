@@ -351,8 +351,8 @@ private struct NotchActivityView: View {
                                 .truncationMode(.tail)
                             if let detail = hud.detail {
                                 Text(detail)
-                                    .font(.nex(size: 9, weight: .medium))
-                                    .foregroundStyle(.white.opacity(0.55))
+                                    .font(.nex(size: 10, weight: .medium))
+                                    .foregroundStyle(.white.opacity(0.6))
                                     .lineLimit(1)
                             }
                         }
@@ -1083,7 +1083,7 @@ private struct NotchTodosMini: View {
                         .buttonStyle(.nexPress).font(.nex(size: 11)).foregroundStyle(Theme.accent)
                         .lineLimit(1)
                 } else if reminders.items.isEmpty {
-                    Text("All done").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.5))
+                    Text("All done").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.6))
                 }
                 ForEach(reminders.items.prefix(3), id: \.calendarItemIdentifier) { item in
                     HStack(spacing: 6) {
@@ -1165,7 +1165,7 @@ private struct NotchMediaModule: View {
                         .foregroundStyle(.white.opacity(0.85))
                     Text("Nothing playing")
                         .font(.nex(size: 12, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(.white.opacity(0.6))
                     NotchChip(title: "Play", symbol: "play.fill") { notch.media(.playPause) }
                         .help("Resume the last player")
                 }
@@ -1279,13 +1279,13 @@ private struct NotchWeekCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(event.title ?? "Event").font(.nex(size: 11, weight: .semibold)).lineLimit(1)
                     Text(event.startDate, format: .relative(presentation: .named))
-                        .font(.nex(size: 10)).foregroundStyle(.white.opacity(0.55))
+                        .font(.nex(size: 10)).foregroundStyle(.white.opacity(0.6))
                 }
             }
         } else {
             Label("No more events today", systemImage: "calendar.badge.checkmark")
                 .font(.nex(size: 11))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.6))
         }
     }
 }
@@ -1327,7 +1327,7 @@ private struct NotchCalendarModule: View {
                             Spacer()
                             Text(event.startDate, format: .dateTime.hour().minute())
                                 .font(.nex(size: 11).monospacedDigit())
-                                .foregroundStyle(.white.opacity(0.55))
+                                .foregroundStyle(.white.opacity(0.6))
                         }
                     }
                 }
@@ -1362,7 +1362,7 @@ private struct NotchShelfModule: View {
                         .font(.nex(size: 15, weight: .semibold))
                     Text("Drag files here to keep them for later")
                         .font(.nex(size: 11))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(.white.opacity(0.6))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
@@ -1462,7 +1462,7 @@ private struct NotchClipboardModule: View {
                 Text("Clipboard").font(.nex(size: 15, weight: .bold))
                 Text(count == 1 ? "1 item" : "\(count) items")
                     .font(.nex(size: 11).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.white.opacity(0.6))
                     .contentTransition(.numericText())
             }
             Spacer()
@@ -1520,7 +1520,7 @@ private struct NotchClipboardModule: View {
                     Text(entry.copiedAt, format: .relative(presentation: .numeric, unitsStyle: .abbreviated))
                 }
                 .font(.nex(size: 10, weight: .medium))
-                .foregroundStyle(.white.opacity(0.45))
+                .foregroundStyle(.white.opacity(0.6))
                 .lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -1598,7 +1598,7 @@ private struct NotchSystemModule: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Devices").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
                     if snapshot.peripheralBatteries.isEmpty {
-                        Text("No devices").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.4))
+                        Text("No devices").font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))
                     }
                     ForEach(snapshot.peripheralBatteries.prefix(4)) { device in
                         HStack {
@@ -1682,7 +1682,7 @@ private struct NotchFocusMini: View {
                 (Text("\(notch.focus.minutes)m · \(notch.focus.sessionsToday * notch.focus.minutes)m today  ")
                     + Text(Image(systemName: "flame.fill")) + Text(" \(notch.focus.streak)"))
                     .font(.nex(size: 11).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
                     .help("Session length · minutes focused today · days in a row")
             }
@@ -1724,7 +1724,7 @@ private struct NotchFocusModule: View {
                                 .contentTransition(.numericText(countsDown: true))
                             Text(running ? "focusing" : "ready")
                                 .font(.nex(size: 10, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.45))
+                                .foregroundStyle(.white.opacity(0.6))
                         }
                     }
                     .frame(width: ring, height: ring)
@@ -1772,7 +1772,7 @@ private struct NotchFocusModule: View {
                 .contentTransition(.numericText())
             Text(caption)
                 .font(.nex(size: 11, weight: .medium))
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.white.opacity(0.6))
         }
     }
 }

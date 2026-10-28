@@ -389,7 +389,7 @@ private struct DisplayMenuCard: View {
                     Text("More space")
                 }
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
         }
     }

@@ -39,7 +39,7 @@ struct ClipboardSettings: View {
                         }
                     Text(text.localNote)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     if enabled, history.isRunning {
                         Label(text.active, systemImage: "checkmark.circle.fill")
                             .font(.caption)
@@ -224,7 +224,7 @@ struct ClipboardSettings: View {
                     Text(text.pinned)
                         .foregroundStyle(.secondary)
                     Text("·")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     Text("\(history.recentEntries.count)")
                     Text(text.recent)
                         .foregroundStyle(.secondary)

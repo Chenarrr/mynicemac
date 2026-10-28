@@ -33,7 +33,7 @@ struct QuickToolsSettings: View {
                     NexSettingsNote(l10n.s.launcherCaption)
                     Text(l10n.s.launcherEditHint)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $launcherShortcutEnabled)
                         .onChange(of: launcherShortcutEnabled) { _, _ in
                             QuickLauncherService.shared.syncWithPreferences()

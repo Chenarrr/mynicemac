@@ -335,12 +335,12 @@ struct QuickLauncherView: View {
                 .font(.nex(size: 9))
                 .foregroundStyle(.tertiary)
             Text(GlobalShortcutRole.quickLauncher.savedShortcut.displayString)
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
             Spacer()
             Text("Esc")
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
         }
     }
 

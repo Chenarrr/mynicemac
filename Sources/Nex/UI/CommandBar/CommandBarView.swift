@@ -233,7 +233,7 @@ struct CommandBarView: View {
                 .font(.nex(size: 10, weight: .semibold, design: .rounded))
                 .padding(.leading, 4)
         }
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
         .lineLimit(1)
         .fixedSize()
     }
@@ -244,7 +244,7 @@ struct CommandBarView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(text.actionsTitle)
                 .font(.nex(size: 11, weight: .bold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)
                 .padding(.top, 10)
                 .padding(.bottom, 2)
@@ -400,7 +400,7 @@ struct CommandBarView: View {
                     Text(text.tryTheseLabel)
                         .font(.nex(size: 10, weight: .bold))
                         .tracking(0.5)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     ForEach(CommandBarView.examples(text), id: \.self) { example in
                         Button {
                             service.query = example
@@ -484,7 +484,7 @@ struct CommandBarView: View {
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
             .font(.nex(size: 11, weight: .bold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
             .padding(.top, 6)
@@ -743,7 +743,7 @@ struct CommandBarView: View {
             }
             Text(text.argumentHint)
                 .font(.nex(size: 11))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 17)
                 .padding(.bottom, 12)
@@ -794,27 +794,27 @@ struct CommandBarView: View {
                 .foregroundStyle(.tertiary)
             Text(GlobalShortcut.saved(for: DefaultsKey.commandBarShortcut,
                                       fallback: .commandBarDefault).displayString)
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
             Spacer()
             if service.canOpenActions {
                 Text("⌘K")
-                    .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.tertiary)
+                    .font(.nex(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
                 Text(text.actionsHint)
-                    .font(.nex(size: 9))
-                    .foregroundStyle(.tertiary)
+                    .font(.nex(size: 10))
+                    .foregroundStyle(.secondary)
                     .padding(.trailing, 4)
             }
             Text(service.isShowingSuggestions && !service.categoryChips.isEmpty ? "⌃P ⌃N ↑↓ ←→" : "⌃P ⌃N ↑↓")
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
             Image(systemName: "return")
                 .font(.nex(size: 8))
                 .foregroundStyle(.tertiary)
             Text("Esc")
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

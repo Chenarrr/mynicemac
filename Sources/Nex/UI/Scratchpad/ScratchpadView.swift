@@ -288,7 +288,7 @@ struct ScratchpadView: View {
                         // the exact spot of the first line and never takes clicks.
                         Text(text.placeholder)
                             .font(.system(size: PlainTextEditor.fontSize))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .padding(.leading,
                                      Self.editorInset.width + PlainTextEditor.lineFragmentPadding)
                             .padding(.top, Self.editorInset.height)

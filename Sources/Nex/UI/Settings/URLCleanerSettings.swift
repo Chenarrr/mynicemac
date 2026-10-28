@@ -32,7 +32,7 @@ struct URLCleanerSettings: View {
                     }
                 Text(l10n.s.urlCleanerLocalNote)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 if enabled, cleaner.isRunning {
                     Label(l10n.s.urlCleanerActiveNow, systemImage: "checkmark.circle.fill")
                         .font(.caption)
@@ -118,7 +118,7 @@ struct URLCleanerSettings: View {
                 if output.isEmpty {
                     Text(message ?? l10n.s.urlCleanerOutputPlaceholder)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 } else {
                     Text(output)
                         .font(.system(.caption, design: .monospaced))
@@ -178,7 +178,7 @@ struct URLCleanerSettings: View {
             }
             Text(l10n.s.urlCleanerRulesMatchCaption)
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
     }
 

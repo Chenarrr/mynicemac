@@ -45,7 +45,7 @@ struct NotchAgentsModule: View {
                         .lineLimit(1)
                     Text("Claude Code")
                         .font(.nex(size: 11))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.white.opacity(0.6))
                     VStack(alignment: .leading, spacing: 5) {
                         ForEach(Array(session.steps.suffix(short ? 2 : 4).enumerated()), id: \.offset) { _, step in
                             stepRow(step.tool, done: step.done, running: session.state == .working)
@@ -131,8 +131,8 @@ struct NotchAgentsModule: View {
                 .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous).fill(.white.opacity(0.06)))
                 if !approval.rules.isEmpty, !short {
                     Text("Always adds: " + approval.rules.joined(separator: ", "))
-                        .font(.nex(size: 9))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .font(.nex(size: 10))
+                        .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(2)
                 }
                 HStack(spacing: 6) {
@@ -179,8 +179,8 @@ struct NotchAgentsModule: View {
             TimelineView(.periodic(from: .now, by: 10)) { context in
                 Text(Self.ago(session.updated, now: context.date))
             }
-                .font(.nex(size: 9).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.4))
+                .font(.nex(size: 10).monospacedDigit())
+                .foregroundStyle(.white.opacity(0.6))
                 .lineLimit(1)
         }
     }

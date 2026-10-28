@@ -985,7 +985,7 @@ private struct WindowCard: View {
                             .font(.nex(size: 11, weight: .medium))
                             .lineLimit(1)
                             .truncationMode(.middle)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .frame(height: SwitcherGridCard.titleHeight, alignment: .top)

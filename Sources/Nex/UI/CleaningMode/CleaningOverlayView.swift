@@ -57,7 +57,7 @@ struct CleaningOverlayView: View {
 
             Text(l10n.s.cleaningOverlayMouseHint)
                 .font(.nex(size: 12))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.white.opacity(0.6))
         }
         .padding(44)
         .frame(maxWidth: 460)

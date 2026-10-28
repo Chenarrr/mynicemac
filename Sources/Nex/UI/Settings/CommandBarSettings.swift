@@ -58,7 +58,7 @@ struct CommandBarSettings: View {
                     Label(text.privacyNote, systemImage: "lock.laptopcomputer")
                     HStack(spacing: 6) {
                         Text(text.tryTheseLabel)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                         ForEach(examples, id: \.self) { example in
                             Text(example)
                                 .font(.nex(size: 11, design: .rounded))

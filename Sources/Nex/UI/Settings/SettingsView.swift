@@ -194,7 +194,7 @@ struct SettingsView: View {
         if searchResults.groups.isEmpty {
             Text(l10n.s.settingsSearchPlaceholder)
                 .font(.nex(size: 12))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(10)
         }
         ForEach(searchResults.groups) { group in
@@ -597,7 +597,7 @@ struct UpdatesView: View {
             if let lastChecked = updates.lastChecked {
                 Text("\(l10n.s.updateLastChecked) \(Self.format(lastChecked))")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -1615,7 +1615,7 @@ struct AboutSettings: View {
                     // Dev-only: which source commit this build came from. Never shipped.
                     Text(commit)
                         .font(.caption2.monospaced())
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
             }
@@ -1634,7 +1634,7 @@ struct AboutSettings: View {
             }
             Text(AppInfo.copyright)
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
@@ -1808,7 +1808,7 @@ struct SupportSettings: View {
 
                 Text(l10n.s.donateThanks)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 28)

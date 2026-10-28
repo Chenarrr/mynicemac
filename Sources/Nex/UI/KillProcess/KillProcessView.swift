@@ -178,11 +178,11 @@ struct KillProcessView: View {
                     Text(entry.name).font(.nex(size: 13)).lineLimit(1).truncationMode(.middle)
                     if entry.groupedCount > 1 {
                         Text(String(format: strings.processCountFormat, entry.groupedCount))
-                            .font(.nex(size: 10)).foregroundStyle(.tertiary)
+                            .font(.nex(size: 10)).foregroundStyle(.secondary)
                     }
                 }
                 Text(entry.path)
-                    .font(.nex(size: 11)).foregroundStyle(.tertiary)
+                    .font(.nex(size: 11)).foregroundStyle(.secondary)
                     .lineLimit(1).truncationMode(.head)
             }
             Spacer()

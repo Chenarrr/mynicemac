@@ -73,7 +73,7 @@ struct KeyboardDebounceSettings: View {
                 if keyWindows.isEmpty {
                     Text(l10n.s.keyDebounceNoOverrides)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 } else {
                     ForEach(keyWindows) { row in
                         HStack(spacing: 8) {

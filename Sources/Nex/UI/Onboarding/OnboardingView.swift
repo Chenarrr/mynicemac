@@ -261,7 +261,7 @@ private struct PurposeStep: View {
                 Text(String(format: hub.activeCountFormat,
                             selectedFeatures.count, FeatureRuntime.shared.installableCount))
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 28)
 
@@ -473,7 +473,7 @@ private struct SelectedPermissionsStep: View {
                                 Text(String(format: hub.usedByFormat,
                                             featureNames(for: permission)))
                                     .font(.caption)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -510,7 +510,7 @@ private struct SelectedPermissionsStep: View {
 
             Text(l10n.s.permissionRestartNote)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
 

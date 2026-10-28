@@ -176,7 +176,7 @@ struct ShelfView: View {
         HStack(spacing: 8) {
             Text(l10n.s.shelfHint)
                 .font(.nex(size: 10))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
             Spacer(minLength: 8)
             shareButton

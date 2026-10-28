@@ -53,7 +53,7 @@ private struct DictationPillView: View {
                     .contentTransition(.opacity)
                 Text(dictation.handsFree ? "Tap right ⌃ to finish · Esc to cancel" : "Let go to type · Esc to cancel")
                     .font(.nex(size: 10))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.white.opacity(0.6))
             }
             Spacer(minLength: 0)
             levelBars

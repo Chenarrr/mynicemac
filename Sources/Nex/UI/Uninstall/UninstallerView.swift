@@ -72,7 +72,7 @@ struct UninstallerView: View {
 
             Text(l10n.s.uninstallerEmptyNote)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
 
             if !permissions.fullDiskAccess {
                 FullDiskAccessNote().frame(width: 360)
@@ -174,7 +174,7 @@ struct UninstallerView: View {
                             .foregroundStyle(.orange)
                     }
                     Text(prettyPath(item.url))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
