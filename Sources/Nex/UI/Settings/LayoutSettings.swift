@@ -33,6 +33,8 @@ struct LayoutSettings: View {
     @AppStorage("layoutSettingsSurface") private var surfaceRaw = Surface.menuBar.rawValue
     @AppStorage(DefaultsKey.edgeRailEnabled) private var railEnabled = false
     @AppStorage(DefaultsKey.edgeRailItems) private var railItems = RingGauge.railDefault
+    /// Bumped by a starter or an import, so every editor reads the new layout.
+    @State private var revision = 0
 
     var body: some View {
         NexSettingsPage(title: "Layout", subtitle: "What sits where, what each thing does, and how it looks") {
@@ -42,12 +44,12 @@ struct LayoutSettings: View {
                     HStack(spacing: 8) {
                         Menu("Starter") {
                             ForEach(LayoutPreset.allCases) { preset in
-                                Button(preset.title) { preset.apply() }
+                                Button(preset.title) { preset.apply(); revision += 1 }
                             }
                         }
                         .fixedSize()
                         Button("Export…") { LayoutPreset.export() }
-                        Button("Import…") { LayoutPreset.importFile() }
+                        Button("Import…") { LayoutPreset.importFile(); revision += 1 }
                     }
                 }
             }
@@ -58,6 +60,7 @@ struct LayoutSettings: View {
                              selection: Binding { surface.rawValue } set: { surfaceRaw = $0 })
                     .frame(maxWidth: .infinity, alignment: .center)
             }
+            Group {
             switch surface {
             case .menuBar:
                 NexSettingsGroup("Menu bar") {
@@ -100,6 +103,8 @@ struct LayoutSettings: View {
             case .wheel:
                 RadialMenuSettings(embedded: true)
             }
+            }
+            .id(revision)
         }
         .onChange(of: "\(railEnabled)\(railItems)") { _, _ in EdgeRailService.shared.syncWithPreferences() }
     }
@@ -461,7 +466,9 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
         [DefaultsKey.panelSectionOrder, DefaultsKey.panelRingItems, DefaultsKey.notchModuleOrder, DefaultsKey.notchHiddenModules,
          DefaultsKey.notchHomeCards, DefaultsKey.notchRingItems, DefaultsKey.edgeRailItems, DefaultsKey.ringPrefs,
          DefaultsKey.ringColorMode, DefaultsKey.ringColors, DefaultsKey.notchActivityOrder, DefaultsKey.notchIdleLeft,
-         DefaultsKey.notchIdleRight, DefaultsKey.notchClosedClick]
+         DefaultsKey.notchIdleRight, DefaultsKey.notchClosedClick, DefaultsKey.edgeRailEnabled,
+         DefaultsKey.nexpadMenuBarButton, DefaultsKey.claudeMenuBarEnabled, DefaultsKey.displayMenuBar,
+         DefaultsKey.windowLayoutMenuBarItem, DefaultsKey.batteryCareMenuBar]
             + PanelSectionID.allCases.map(\.visibilityKey)
     }
 
@@ -497,6 +504,40 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Nex's own menu bar icons; the notch and the rail carry the rest.
+    private var menuBarIcons: [NexMenuBarIcon] {
+        switch self {
+        case .minimal: []
+        case .developer: [.claude]
+        case .creator: [.displays]
+        }
+    }
+
+    private var panelRings: [RingGauge] {
+        switch self {
+        case .minimal: [.battery, .cpu]
+        case .developer: [.claude, .cpu, .memory, .network]
+        case .creator: [.battery, .disk, .media]
+        }
+    }
+
+    private var notchRings: [RingGauge] {
+        switch self {
+        case .minimal: [.battery, .cpu, .memory]
+        case .developer: [.claude, .codex, .cpu, .memory]
+        case .creator: [.battery, .disk, .focus]
+        }
+    }
+
+    /// The wheel's first profile takes this set of actions.
+    private var wheel: RadialMenuProfilePreset {
+        switch self {
+        case .minimal: .general
+        case .developer: .tools
+        case .creator: .media
+        }
+    }
+
     private var activities: [NotchActivityKind] {
         switch self {
         case .minimal: [.focus, .music]
@@ -518,6 +559,20 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
         NotchActivityKind.setOrder(activities, defaults)
         defaults.set(self == .developer ? RingGauge.clock.rawValue : "", forKey: DefaultsKey.notchIdleLeft)
         defaults.set(self == .developer ? RingGauge.battery.rawValue : "", forKey: DefaultsKey.notchIdleRight)
+        defaults.set(RingGauge.serialize(panelRings), forKey: DefaultsKey.panelRingItems)
+        defaults.set(RingGauge.serialize(notchRings), forKey: DefaultsKey.notchRingItems)
+        // A rail with nothing on it is no help: minimal keeps the screen's edge clear.
+        defaults.set(self != .minimal && AppFeature.edgeRail.isAvailable, forKey: DefaultsKey.edgeRailEnabled)
+        for icon in NexMenuBarIcon.allCases where icon.isAvailable {
+            icon.set(menuBarIcons.contains(icon))
+        }
+        if AppFeature.radialMenu.isAvailable {
+            var profiles = RadialMenuSupport.decodeProfiles(defaults.data(forKey: DefaultsKey.radialMenuProfiles))
+            let made = wheel.createProfile()
+            if profiles.isEmpty { profiles = [made] } else { profiles[0].items = made.items }
+            defaults.set(RadialMenuSupport.encodeProfiles(profiles), forKey: DefaultsKey.radialMenuProfiles)
+            RadialMenuService.shared.syncWithPreferences()
+        }
         Self.applied()
     }
 
