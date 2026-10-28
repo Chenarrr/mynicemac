@@ -7,14 +7,13 @@ import UniformTypeIdentifiers
 /// ponytail: English only, like the rest of what this fork adds.
 struct LayoutSettings: View {
     enum Surface: String, CaseIterable, Identifiable {
-        case menuBar, panel, notch, closed, rail, wheel
+        case menuBar, panel, notch, rail, wheel
         var id: String { rawValue }
         var title: String {
             switch self {
             case .menuBar: "Menu bar"
             case .panel: "Panel"
             case .notch: "Notch"
-            case .closed: "Closed notch"
             case .rail: "Edge Rail"
             case .wheel: "Wheel"
             }
@@ -24,7 +23,7 @@ struct LayoutSettings: View {
         var isAvailable: Bool {
             switch self {
             case .menuBar, .panel: true
-            case .notch, .closed: AppFeature.notch.isAvailable
+            case .notch: AppFeature.notch.isAvailable
             case .rail: AppFeature.edgeRail.isAvailable
             case .wheel: AppFeature.radialMenu.isAvailable
             }
@@ -66,32 +65,31 @@ struct LayoutSettings: View {
                     MenuBarLayoutEditor()
                 }
             case .panel:
+                NexSettingsGroup("Tabs") {
+                    NexSettingsNote("The panel's tabs, left to right. Drag one to move it, click it to remove it, click a dashed one to add it.")
+                    PanelTabsEditor()
+                }
                 NexSettingsGroup("Pinned rings") {
                     NexSettingsNote("Rings over the panel's tabs, live while it is open. Leave empty for none.")
                     RingListEditor(key: DefaultsKey.panelRingItems, fallback: "", limit: 6)
                 }
-                NexSettingsGroup("Menu bar panel") {
-                    NexSettingsNote("The panel's tabs, left to right. Drag to move, the eye to hide. Right-click a tab in the panel for the same.")
-                    PanelOrderEditor()
-                }
             case .notch:
-                NexSettingsGroup("Tabs") {
-                    NexSettingsNote("Left to right. Drag one to move it.")
+                NexSettingsGroup("Open notch: tabs") {
+                    NexSettingsNote("Left to right. Drag one to move it, click it to remove it, click a dashed one to add it.")
                     NotchTabsEditor()
                 }
-                NexSettingsGroup("Home") {
+                NexSettingsGroup("Open notch: Home") {
                     NexSettingsNote("Up to four cards.")
                     NotchHomeEditor()
                 }
-                NexSettingsGroup("Rings card") {
+                NexSettingsGroup("Open notch: rings card") {
                     RingListEditor(key: DefaultsKey.notchRingItems, fallback: RingGauge.notchDefault, limit: 6)
                 }
-            case .closed:
-                NexSettingsGroup("Live activities") {
+                NexSettingsGroup("Closed notch: live activities") {
                     NexSettingsNote("Shown beside the camera while they run. When two run, the first one wins.")
                     NotchActivitiesEditor()
                 }
-                NexSettingsGroup("Idle and click") {
+                NexSettingsGroup("Closed notch: idle and click") {
                     NotchIdleAndClickRows()
                 }
             case .rail:
@@ -100,12 +98,7 @@ struct LayoutSettings: View {
                     RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
                 }
             case .wheel:
-                NexSettingsGroup("Wheel") {
-                    NexSettingsNote("The wheel around the pointer has its own editor, with profiles, a shortcut and a mouse button each.")
-                    Button("Open the wheel editor") { SettingsRouter.shared.page = .radialMenu }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                }
+                RadialMenuSettings(embedded: true)
             }
         }
         .onChange(of: "\(railEnabled)\(railItems)") { _, _ in EdgeRailService.shared.syncWithPreferences() }
@@ -330,6 +323,29 @@ struct MenuBarLayoutEditor: View {
         if let url = URL(string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension") {
             NSWorkspace.shared.open(url)
         }
+    }
+}
+
+// MARK: - Panel
+
+/// The panel's tabs as chips: in order, drag to move, click to remove; the
+/// dashed ones are added with a click.
+struct PanelTabsEditor: View {
+    @ObservedObject private var l10n = L10n.shared
+    @State private var revision = 0
+
+    var body: some View {
+        let available = PanelLayout.order.filter(\.isAvailable)
+        NexChipEditor(shown: Binding {
+            _ = revision
+            return available.filter(PanelLayout.isShown)
+        } set: { shown in
+            let rest = available.filter { !shown.contains($0) }
+            PanelLayout.setOrder(shown + rest + PanelLayout.order.filter { !$0.isAvailable })
+            for id in available { PanelLayout.setShown(shown.contains(id), for: id) }
+            revision += 1
+        }, all: available, minimum: 1, title: { $0.title(l10n.s) }, symbol: \.symbolName) { _ in EmptyView() }
+            .padding(.horizontal, 14)
     }
 }
 

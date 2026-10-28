@@ -56,111 +56,19 @@ struct RadialMenuSettings: View {
         return currentProfileItems.first { $0.id == openSubmenuID }
     }
 
+    /// Inside another page (Settings › Layout › Wheel): the same editor,
+    /// without a page of its own around it.
+    var embedded = false
+
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.radialMenu), subtitle: SettingsPageSubtitles.pageSubtitle(.radialMenu)) {
-            NexSettingsGroup {
-                NexToggleRow(title: text.enableLabel, icon: "circle.circle", subtitle: text.hubDescription, isOn: $enabled)
-                if service.registrationFailed {
-                    NexSettingsNote(l10n.s.shortcutInvalid, color: .orange)
+        Group {
+            if embedded {
+                groups
+            } else {
+                NexSettingsPage(title: SettingsPageSubtitles.title(.radialMenu),
+                                subtitle: SettingsPageSubtitles.pageSubtitle(.radialMenu)) {
+                    groups
                 }
-                NexSettingsRow(text.activationModeLabel, icon: "hand.point.up.left", subtitle: text.activationModeCaption) {
-                    Picker("", selection: $activationModeRaw) {
-                        Text(text.activationModePressOrHold)
-                            .tag(RadialMenuActivationMode.pressOrHold.rawValue)
-                        Text(text.activationModePress)
-                            .tag(RadialMenuActivationMode.press.rawValue)
-                        Text(text.activationModeHold)
-                            .tag(RadialMenuActivationMode.hold.rawValue)
-                    }
-                        .labelsHidden()
-                        .frame(width: 200)
-                    .disabled(!enabled)
-                }
-                NexSettingsRow(text.positionLabel, icon: "scope") {
-                    NexSegmented(options: [(true, text.positionPointer), (false, text.positionCenter)], selection: $atPointer)
-                }
-                Button(text.tryButton) {
-                    RadialMenuService.shared.presentPreview(for: selectedProfile)
-                }
-            } header: {
-                Text(text.pageTitle)
-            }
-
-            if RadialMenuSupport.needsAccessibility(profiles), !permissions.accessibility {
-                NexSettingsGroup {
-                    PermissionRow(kind: .accessibility)
-                    Text(RadialMenuSupport.usesWindowLayout(currentProfileItems)
-                         ? FeatureStrings.windowLayout(l10n.language).missingPermission
-                         : text.permissionCaption)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            NexSettingsGroup {
-                profileManagementRow
-                profileConfigurationRows
-            } header: {
-                Text(text.profilesHeader)
-            }
-
-            NexSettingsGroup {
-                RadialMenuVisualCanvas(
-                    items: level,
-                    profileColor: selectedProfile.color.color(for: colorScheme),
-                    text: text,
-                    openSubmenu: openSubmenu,
-                    onSelect: { item in editing = item },
-                    onReorder: { moved, target in swap(moved, with: target) },
-                    onRemove: { item in remove(id: item.id) },
-                    onOpenSubmenu: { item in openSubmenuID = item.id },
-                    onBack: { openSubmenuID = nil; dragging = nil },
-                    onAdd: { editing = RadialMenuItem(kind: .app) },
-                    onReset: canResetProfile ? { resetToPresetDefaults() } : nil
-                )
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-
-                NexSettingsNote(text.canvasHint)
-
-                if level.count < RadialMenuSupport.maxItemsPerWheel {
-                    Button {
-                        editing = RadialMenuItem(kind: .app)
-                    } label: {
-                        Label(text.addButton, systemImage: "plus")
-                    }
-                }
-
-                DisclosureGroup(showList ? text.hideListButton : text.showListButton, isExpanded: $showList) {
-                    if let openSubmenu {
-                        Button {
-                            openSubmenuID = nil
-                            dragging = nil
-                        } label: {
-                            Label("\(text.backButton)  \(openSubmenu.displayName(text))",
-                                  systemImage: "chevron.backward")
-                        }
-                        .buttonStyle(.nexPress)
-                        .foregroundStyle(Theme.accent)
-                    }
-                    if level.isEmpty {
-                        NexSettingsNote(text.emptyCaption)
-                    }
-                    ForEach(level) { item in
-                        RadialItemRow(item: item,
-                                      text: text,
-                                      dragging: $dragging,
-                                      edit: {
-                                          editing = item
-                                      },
-                                      remove: { remove(id: item.id) },
-                                      openChildren: item.kind == .submenu ? { openSubmenuID = item.id } : nil,
-                                      moveHandler: { moved, target in move(moved, before: target) })
-                    }
-                }
-            } header: {
-                Text(text.actionsHeader)
-            } footer: {
-                NexSettingsNote(level.count >= RadialMenuSupport.maxItemsPerWheel ? text.limitCaption : text.hubDescription)
             }
         }
         .onAppear {
@@ -187,6 +95,114 @@ struct RadialMenuSettings: View {
         .onChange(of: enabled) { _, on in
             RadialMenuService.shared.syncWithPreferences()
             requestAccessibilityIfNeeded(on)
+        }
+    }
+
+    @ViewBuilder
+    private var groups: some View {
+        NexSettingsGroup {
+            NexToggleRow(title: text.enableLabel, icon: "circle.circle", subtitle: text.hubDescription, isOn: $enabled)
+            if service.registrationFailed {
+                NexSettingsNote(l10n.s.shortcutInvalid, color: .orange)
+            }
+            NexSettingsRow(text.activationModeLabel, icon: "hand.point.up.left", subtitle: text.activationModeCaption) {
+                Picker("", selection: $activationModeRaw) {
+                    Text(text.activationModePressOrHold)
+                        .tag(RadialMenuActivationMode.pressOrHold.rawValue)
+                    Text(text.activationModePress)
+                        .tag(RadialMenuActivationMode.press.rawValue)
+                    Text(text.activationModeHold)
+                        .tag(RadialMenuActivationMode.hold.rawValue)
+                }
+                    .labelsHidden()
+                    .frame(width: 200)
+                .disabled(!enabled)
+            }
+            NexSettingsRow(text.positionLabel, icon: "scope") {
+                NexSegmented(options: [(true, text.positionPointer), (false, text.positionCenter)], selection: $atPointer)
+            }
+            Button(text.tryButton) {
+                RadialMenuService.shared.presentPreview(for: selectedProfile)
+            }
+        } header: {
+            Text(text.pageTitle)
+        }
+
+        if RadialMenuSupport.needsAccessibility(profiles), !permissions.accessibility {
+            NexSettingsGroup {
+                PermissionRow(kind: .accessibility)
+                Text(RadialMenuSupport.usesWindowLayout(currentProfileItems)
+                     ? FeatureStrings.windowLayout(l10n.language).missingPermission
+                     : text.permissionCaption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+
+        NexSettingsGroup {
+            profileManagementRow
+            profileConfigurationRows
+        } header: {
+            Text(text.profilesHeader)
+        }
+
+        NexSettingsGroup {
+            RadialMenuVisualCanvas(
+                items: level,
+                profileColor: selectedProfile.color.color(for: colorScheme),
+                text: text,
+                openSubmenu: openSubmenu,
+                onSelect: { item in editing = item },
+                onReorder: { moved, target in swap(moved, with: target) },
+                onRemove: { item in remove(id: item.id) },
+                onOpenSubmenu: { item in openSubmenuID = item.id },
+                onBack: { openSubmenuID = nil; dragging = nil },
+                onAdd: { editing = RadialMenuItem(kind: .app) },
+                onReset: canResetProfile ? { resetToPresetDefaults() } : nil
+            )
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+
+            NexSettingsNote(text.canvasHint)
+
+            if level.count < RadialMenuSupport.maxItemsPerWheel {
+                Button {
+                    editing = RadialMenuItem(kind: .app)
+                } label: {
+                    Label(text.addButton, systemImage: "plus")
+                }
+            }
+
+            DisclosureGroup(showList ? text.hideListButton : text.showListButton, isExpanded: $showList) {
+                if let openSubmenu {
+                    Button {
+                        openSubmenuID = nil
+                        dragging = nil
+                    } label: {
+                        Label("\(text.backButton)  \(openSubmenu.displayName(text))",
+                              systemImage: "chevron.backward")
+                    }
+                    .buttonStyle(.nexPress)
+                    .foregroundStyle(Theme.accent)
+                }
+                if level.isEmpty {
+                    NexSettingsNote(text.emptyCaption)
+                }
+                ForEach(level) { item in
+                    RadialItemRow(item: item,
+                                  text: text,
+                                  dragging: $dragging,
+                                  edit: {
+                                      editing = item
+                                  },
+                                  remove: { remove(id: item.id) },
+                                  openChildren: item.kind == .submenu ? { openSubmenuID = item.id } : nil,
+                                  moveHandler: { moved, target in move(moved, before: target) })
+                }
+            }
+        } header: {
+            Text(text.actionsHeader)
+        } footer: {
+            NexSettingsNote(level.count >= RadialMenuSupport.maxItemsPerWheel ? text.limitCaption : text.hubDescription)
         }
     }
 
