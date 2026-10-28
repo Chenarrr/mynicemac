@@ -30,10 +30,11 @@ enum WindowActivationPolicy {
         // The Dock tile is new: an icon set while the app had none shows
         // the bundle's instead, so the chosen one is set again on the tile.
         guard promoted else { return }
-        DispatchQueue.main.async {
-            MainActor.assumeIsolated { AppIconVariant.applyStored() }
-        }
+        DispatchQueue.main.async { onPromoted?() }
     }
+
+    /// Runs once the app has a Dock tile again.
+    static var onPromoted: (() -> Void)?
 
     static func release() {
         guard retention.release(), promoted else { return }
