@@ -188,7 +188,7 @@ struct PanelHomebrewView: View {
                 Button {
                     search()
                 } label: {
-                    Image(systemName: "magnifyingglass")
+                    Image(systemName: "magnifyingglass").accessibilityLabel("Search")
                         .frame(width: 20, height: 18)
                 }
                 .buttonStyle(.borderedProminent)

@@ -616,7 +616,7 @@ struct ScreenshotEditorView: View {
             commitEditingTextIfNeeded()
             model.tool = tool
         } label: {
-            Image(systemName: tool.screenshotSymbolName)
+            Image(systemName: tool.screenshotSymbolName).accessibilityLabel(String(describing: tool).capitalized)
                 .font(.nex(size: 14, weight: .medium))
                 .symbolEffect(.bounce, value: isActive)
                 .frame(width: 33, height: 29)
@@ -699,7 +699,7 @@ struct ScreenshotEditorView: View {
                 commitEditingTextIfNeeded()
                 model.undo()
             } label: {
-                Image(systemName: "arrow.uturn.backward")
+                Image(systemName: "arrow.uturn.backward").accessibilityLabel("Undo")
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.borderless)
@@ -708,7 +708,7 @@ struct ScreenshotEditorView: View {
                 commitEditingTextIfNeeded()
                 model.redo()
             } label: {
-                Image(systemName: "arrow.uturn.forward")
+                Image(systemName: "arrow.uturn.forward").accessibilityLabel("Redo")
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.borderless)

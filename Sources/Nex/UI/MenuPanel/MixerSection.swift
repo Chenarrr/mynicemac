@@ -802,7 +802,7 @@ private struct MixerRow: View {
                         Button {
                             mixer.toggleMute(app)
                         } label: {
-                            Image(systemName: app.volume <= 0.001 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                            Image(systemName: app.volume <= 0.001 ? "speaker.slash.fill" : "speaker.wave.2.fill").accessibilityLabel(app.volume <= 0.001 ? "Unmute" : "Mute")
                                 .font(.nex(size: 10))
                                 .foregroundStyle(app.volume <= 0.001
                                                  ? PanelMetricColor.red(for: colorScheme)

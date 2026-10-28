@@ -724,7 +724,7 @@ struct CleanerView: View {
             }
             Spacer()
             Button { cleaner.reset() } label: {
-                Image(systemName: "xmark.circle.fill").font(.nex(size: 16)).foregroundStyle(.secondary)
+                Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search").font(.nex(size: 16)).foregroundStyle(.secondary)
             }
             .buttonStyle(.nexPress)
         }

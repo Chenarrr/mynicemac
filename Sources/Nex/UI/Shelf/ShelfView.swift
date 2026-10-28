@@ -128,7 +128,7 @@ struct ShelfView: View {
 
     private var pinButton: some View {
         Button { shelf.togglePin() } label: {
-            Image(systemName: shelf.isPinned ? "pin.fill" : "pin")
+            Image(systemName: shelf.isPinned ? "pin.fill" : "pin").accessibilityLabel(shelf.isPinned ? "Let the shelf close" : "Keep the shelf open")
                 .font(.nex(size: 12, weight: .semibold))
                 .frame(width: 30, height: 30)
                 .background(

@@ -171,7 +171,7 @@ struct ScreenRecordingCaptureSettings: View {
                 Button {
                     saveFolder = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear")
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.borderless)
@@ -321,14 +321,14 @@ private struct RecorderSharedLinksView: View {
             Button {
                 sharing.copy(record.url)
             } label: {
-                Image(systemName: "doc.on.doc")
+                Image(systemName: "doc.on.doc").accessibilityLabel("Copy")
             }
             .buttonStyle(.borderless)
             .screenshotSafeHelp(strings.copyLink)
             Button {
                 NSWorkspace.shared.open(record.url)
             } label: {
-                Image(systemName: "arrow.up.forward.app")
+                Image(systemName: "arrow.up.forward.app").accessibilityLabel("Open")
             }
             .buttonStyle(.borderless)
             .screenshotSafeHelp(strings.openLink)

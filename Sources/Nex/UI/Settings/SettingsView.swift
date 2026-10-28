@@ -513,7 +513,7 @@ struct GeneralSettings: View {
                                     Button {
                                         musicBlockReplacementPath = ""
                                     } label: {
-                                        Image(systemName: "xmark.circle.fill")
+                                        Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear")
                                     }
                                     .buttonStyle(.nexPress)
                                     .foregroundStyle(.secondary)

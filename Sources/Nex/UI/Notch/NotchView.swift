@@ -1102,7 +1102,7 @@ private struct NotchTodosMini: View {
                 ForEach(reminders.items.prefix(3), id: \.calendarItemIdentifier) { item in
                     HStack(spacing: 6) {
                         Button { reminders.complete(item) } label: {
-                            Image(systemName: "circle").font(.nex(size: 12))
+                            Image(systemName: "circle").accessibilityLabel("Mark as done").font(.nex(size: 12))
                                 .foregroundStyle(Color(nsColor: item.calendar.color))
                         }
                         .buttonStyle(.nexPress)
@@ -1221,7 +1221,7 @@ private struct NotchMediaModule: View {
         Button {
             notch.media(key)
         } label: {
-            Image(systemName: symbol)
+            Image(systemName: symbol).accessibilityLabel(key == .playPause ? (notch.isPlaying ? "Pause" : "Play") : key == .previousTrack ? "Previous track" : "Next track")
                 .font(.nex(size: size, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size + 10, height: size + 12)

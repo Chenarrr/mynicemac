@@ -153,7 +153,7 @@ struct UninstallerView: View {
                 Text(l10n.s.uninstallerFoundTitle).font(.caption2).foregroundStyle(.secondary)
             }
             Button { uninstaller.reset() } label: {
-                Image(systemName: "xmark.circle.fill").font(.nex(size: 16)).foregroundStyle(.secondary)
+                Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search").font(.nex(size: 16)).foregroundStyle(.secondary)
             }
             .buttonStyle(.nexPress)
             .disabled(uninstaller.isRemovingWithHomebrew)

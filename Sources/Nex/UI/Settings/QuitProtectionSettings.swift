@@ -192,7 +192,7 @@ struct QuitProtectionSettings: View {
                             Button {
                                 service.removeException(bundleID, for: shortcut)
                             } label: {
-                                Image(systemName: "minus.circle.fill")
+                                Image(systemName: "minus.circle.fill").accessibilityLabel("Remove")
                                     .foregroundStyle(.secondary)
                             }
                             .buttonStyle(.nexPress)

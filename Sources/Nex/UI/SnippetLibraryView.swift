@@ -47,7 +47,7 @@ struct SnippetLibraryView: View {
                 Button {
                     library.query = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search")
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.nexPress)

@@ -1068,7 +1068,7 @@ private struct WindowCard: View {
                 suppressNextCommit = false
             }
         } label: {
-            Image(systemName: "xmark.circle.fill")
+            Image(systemName: "xmark.circle.fill").accessibilityLabel("Close window")
                 .font(.nex(size: 19, weight: .medium))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white.opacity(isCloseHovering ? 0.95 : 0.72),

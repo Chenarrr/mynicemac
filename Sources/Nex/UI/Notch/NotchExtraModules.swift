@@ -28,7 +28,7 @@ struct NotchTodosModule: View {
                             ForEach(reminders.items, id: \.calendarItemIdentifier) { item in
                                 HStack(spacing: 8) {
                                     Button { reminders.complete(item) } label: {
-                                        Image(systemName: "circle")
+                                        Image(systemName: "circle").accessibilityLabel("Mark as done")
                                             .font(.nex(size: 14))
                                             .foregroundStyle(Color(nsColor: item.calendar.color))
                                     }

@@ -205,7 +205,7 @@ struct PanelUninstallerView: View {
                     .foregroundStyle(.secondary)
             }
             Button { uninstaller.reset() } label: {
-                Image(systemName: "xmark.circle.fill")
+                Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search")
                     .font(.nex(size: 14))
                     .foregroundStyle(.secondary)
             }

@@ -485,7 +485,7 @@ struct MenuPanelView: View {
                 selectedSection = kind.panelSection
                 MenuPanelFocus.shared.clearMetricFocus()
             } label: {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.left").accessibilityLabel("Back")
                     .font(.nex(size: 11, weight: .semibold))
                     .frame(width: 24, height: 24)
                     .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(7), style: .continuous))
@@ -2640,7 +2640,7 @@ struct KeepAwakeCard: View {
                         activeBinding.wrappedValue.toggle()
                         NexHaptic.level()
                     } label: {
-                        Image(systemName: awake.isActive ? "cup.and.saucer.fill" : "moon.zzz.fill")
+                        Image(systemName: awake.isActive ? "cup.and.saucer.fill" : "moon.zzz.fill").accessibilityLabel("Keep awake")
                             .font(.nex(size: 19, weight: .semibold))
                             .contentTransition(.symbolEffect(.replace))
                             .symbolEffect(.bounce, value: awake.isActive)

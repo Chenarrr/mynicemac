@@ -590,7 +590,7 @@ private struct DockPreviewCard: View {
                 suppressNextCommit = false
             }
         } label: {
-            Image(systemName: "xmark.circle.fill")
+            Image(systemName: "xmark.circle.fill").accessibilityLabel("Close window")
                 .font(.nex(size: 13, weight: .medium))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white.opacity(isCloseHovering ? 0.95 : 0.72),
@@ -614,7 +614,7 @@ private struct DockPreviewCard: View {
                 suppressNextCommit = false
             }
         } label: {
-            Image(systemName: window.isMinimized ? "plus.circle.fill" : "minus.circle.fill")
+            Image(systemName: window.isMinimized ? "plus.circle.fill" : "minus.circle.fill").accessibilityLabel(window.isMinimized ? "Restore window" : "Minimize window")
                 .font(.nex(size: 13, weight: .medium))
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(Color.white.opacity(isMinimizeHovering ? 0.95 : 0.72),

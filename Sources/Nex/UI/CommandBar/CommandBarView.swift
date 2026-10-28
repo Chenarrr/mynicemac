@@ -210,7 +210,7 @@ struct CommandBarView: View {
                 Button {
                     service.query = ""
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(systemName: "xmark.circle.fill").accessibilityLabel("Clear search")
                         .font(.nex(size: 13))
                         .foregroundStyle(.tertiary)
                 }

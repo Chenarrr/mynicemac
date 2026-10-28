@@ -96,7 +96,7 @@ struct ShelfSettings: View {
                                 Button {
                                     shelf.removeAutomaticExclusion(bundleID)
                                 } label: {
-                                    Image(systemName: "minus.circle.fill")
+                                    Image(systemName: "minus.circle.fill").accessibilityLabel("Remove")
                                         .foregroundStyle(.secondary)
                                 }
                                 .buttonStyle(.nexPress)

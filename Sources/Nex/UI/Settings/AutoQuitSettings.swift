@@ -50,7 +50,7 @@ struct AutoQuitSettings: View {
                                 Button {
                                     service.removeException(bundleID)
                                 } label: {
-                                    Image(systemName: "minus.circle.fill")
+                                    Image(systemName: "minus.circle.fill").accessibilityLabel("Remove")
                                         .foregroundStyle(.secondary)
                                 }
                                 .buttonStyle(.nexPress)

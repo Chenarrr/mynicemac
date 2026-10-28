@@ -779,7 +779,7 @@ struct MediaWorkspaceView: View {
                         Button {
                             imageWatermarkLogoPath = ""
                         } label: {
-                            Image(systemName: "xmark.circle.fill")
+                            Image(systemName: "xmark.circle.fill").accessibilityLabel("Remove logo")
                         }
                         .buttonStyle(.nexPress)
                     }
