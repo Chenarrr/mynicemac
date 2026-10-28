@@ -30,7 +30,7 @@ struct PasswordsUnlockView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "lock.fill").foregroundStyle(.secondary)
-                Text(strings.locked).font(.system(size: compact ? 12 : 13, weight: .semibold))
+                Text(strings.locked).font(.nex(size: compact ? 12 : 13, weight: .semibold))
             }
             if OnePasswordCLI.path == nil {
                 Text(sourceStrings.onePasswordMissing)
@@ -62,7 +62,7 @@ struct PasswordsUnlockView: View {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.secondary)
                 Text(repromptFor == nil ? strings.locked : strings.repromptTitle)
-                    .font(.system(size: compact ? 12 : 13, weight: .semibold))
+                    .font(.nex(size: compact ? 12 : 13, weight: .semibold))
             }
             if repromptFor == nil, !store.canUnlock {
                 Text(strings.signInAgain)

@@ -24,7 +24,7 @@ struct VirtualDisplaysView: View {
         if VirtualDisplayService.isSupported {
             VStack(alignment: .leading, spacing: 6) {
                 Text("VIRTUAL DISPLAYS")
-                    .font(.nex(size: 9, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
 
                 ForEach(service.specs) { spec in
@@ -35,14 +35,14 @@ struct VirtualDisplaysView: View {
                             .frame(width: 16)
                         Text(spec.name).font(.nex(size: 11))
                         Text("\(spec.width)×\(spec.height)\(spec.hiDPI ? " HiDPI" : "")")
-                            .font(.nex(size: 9))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.secondary)
                         Spacer()
                         if let id = service.liveDisplayIDs[spec.id] {
                             DisplayStreamButton(displayID: id, name: spec.name)
                         }
                         if !service.isLive(spec) {
-                            Text("off").font(.nex(size: 9)).foregroundStyle(.orange)
+                            Text("off").font(.nex(size: 10)).foregroundStyle(.orange)
                         }
                         Button {
                             service.remove(spec)
@@ -84,7 +84,7 @@ struct VirtualDisplaysView: View {
                 }
 
                 if let error = service.lastError {
-                    Text(error).font(.nex(size: 9)).foregroundStyle(.orange)
+                    Text(error).font(.nex(size: 10)).foregroundStyle(.orange)
                 }
             }
         }

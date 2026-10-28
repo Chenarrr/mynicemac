@@ -27,7 +27,7 @@ struct HoverPreview: View {
                     .aspectRatio(contentMode: .fill)
             } else {
                 Image(systemName: entry.kind == .video ? "film" : "photo")
-                    .font(.system(size: height * 0.22, weight: .ultraLight))
+                    .font(.system(size: height * 0.22, weight: .regular))
                     .foregroundStyle(NexwallStyle.dim)
             }
 

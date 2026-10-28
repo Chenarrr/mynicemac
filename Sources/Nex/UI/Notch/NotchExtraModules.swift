@@ -563,7 +563,7 @@ struct NotchTrackProgress: View {
                 if let position, let duration = snapshot.duration, duration > 0 {
                     let shown = scrub.map { $0 * duration } ?? position
                     HStack(spacing: 6) {
-                        Text(Self.clock(shown)).font(.nex(size: 9).monospacedDigit())
+                        Text(Self.clock(shown)).font(.nex(size: 10).monospacedDigit())
                         // Drag or click anywhere on the bar to jump there.
                         GeometryReader { geometry in
                             ZStack(alignment: .leading) {
@@ -587,7 +587,7 @@ struct NotchTrackProgress: View {
                         }
                         .frame(height: 14)
                         .animation(.easeOut(duration: 0.12), value: hovering)
-                        Text("-" + Self.clock(max(0, duration - shown))).font(.nex(size: 9).monospacedDigit())
+                        Text("-" + Self.clock(max(0, duration - shown))).font(.nex(size: 10).monospacedDigit())
                     }
                     .foregroundStyle(.white.opacity(0.55))
                 }

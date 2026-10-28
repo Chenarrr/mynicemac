@@ -52,7 +52,7 @@ struct AppUpdatesListView: View {
             }
             if let error = updates.lastError, !error.isEmpty {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: compact ? 10 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .foregroundStyle(.orange)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ struct AppUpdatesListView: View {
             // mark alone says whose card it is.
             BrandMark(width: 12, tint: .secondary)
             Text(lastCheckLine)
-                .font(.system(size: compact ? 10.5 : 12))
+                .font(.nex(size: compact ? 10.5 : 12))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             Button {
@@ -81,10 +81,10 @@ struct AppUpdatesListView: View {
                         ProgressView().controlSize(.mini)
                         Text(text.checking)
                     }
-                    .font(.system(size: compact ? 10.5 : 12, weight: .medium))
+                    .font(.nex(size: compact ? 10.5 : 12, weight: .medium))
                 } else {
                     Label(text.checkNow, systemImage: "arrow.clockwise")
-                        .font(.system(size: compact ? 10.5 : 12, weight: .medium))
+                        .font(.nex(size: compact ? 10.5 : 12, weight: .medium))
                 }
             }
             .buttonStyle(.bordered)
@@ -112,16 +112,16 @@ struct AppUpdatesListView: View {
             if updates.hasCheckedThisSession, !updates.isChecking {
                 Label(coverageIncomplete ? text.partialUpToDate : text.upToDate,
                       systemImage: coverageIncomplete ? "info.circle" : "checkmark.circle.fill")
-                    .font(.system(size: compact ? 11 : 12, weight: .medium))
+                    .font(.nex(size: compact ? 11 : 12, weight: .medium))
                     .foregroundStyle(coverageIncomplete ? Color.secondary : Color.green)
             }
             Text(text.coverageNote)
-                .font(.system(size: compact ? 9.5 : 11))
+                .font(.nex(size: compact ? 10 : 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if updates.hasCheckedThisSession, !updates.packageManagerAvailable {
                 Text(text.packageMissing)
-                    .font(.system(size: compact ? 9.5 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -132,24 +132,24 @@ struct AppUpdatesListView: View {
     private var incompleteCheck: some View {
         VStack(alignment: .leading, spacing: 3) {
             Label(text.incompleteCheck, systemImage: "exclamationmark.triangle.fill")
-                .font(.system(size: compact ? 10.5 : 11.5, weight: .medium))
+                .font(.nex(size: compact ? 10.5 : 11.5, weight: .medium))
                 .foregroundStyle(.orange)
             if !updates.uncheckedAppNames.isEmpty {
                 Text(updates.uncheckedAppNames.joined(separator: ", "))
-                    .font(.system(size: compact ? 9.5 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(compact ? 3 : nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .help(updates.uncheckedAppNames.joined(separator: ", "))
             }
             Text(text.onlineUnavailable)
-                .font(.system(size: compact ? 9.5 : 11))
+                .font(.nex(size: compact ? 10 : 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if storeCoverageIncomplete {
                 Button(text.openAppStore) { updates.openAppStoreUpdates() }
                     .buttonStyle(.link)
-                    .font(.system(size: compact ? 10 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
             }
         }
     }
@@ -165,7 +165,7 @@ struct AppUpdatesListView: View {
             Spacer(minLength: 0)
         }
         .buttonStyle(.link)
-        .font(.system(size: compact ? 10 : 11))
+        .font(.nex(size: compact ? 10 : 11))
     }
 
     @ViewBuilder
@@ -220,7 +220,7 @@ struct AppUpdatesListView: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
                     Text(item.name)
-                        .font(.system(size: compact ? 11.5 : 12.5, weight: .medium))
+                        .font(.nex(size: compact ? 11.5 : 12.5, weight: .medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(sourceBadge(for: item))
@@ -231,7 +231,7 @@ struct AppUpdatesListView: View {
                         .background(Capsule().fill(Theme.accent.opacity(0.12)))
                 }
                 Text(item.versionSummary)
-                    .font(.system(size: compact ? 9.5 : 10.5))
+                    .font(.nex(size: compact ? 10 : 10.5))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -241,7 +241,7 @@ struct AppUpdatesListView: View {
                 updates.update(item)
             } label: {
                 Text(actionTitle(for: item))
-                    .font(.system(size: compact ? 10 : 11, weight: .medium))
+                    .font(.nex(size: compact ? 10 : 11, weight: .medium))
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
@@ -297,7 +297,7 @@ struct AppUpdatesListView: View {
                 updates.updateSelected()
             } label: {
                 Text(String(format: text.updateSelectedFormat, updates.selectedCount))
-                    .font(.system(size: compact ? 11 : 12, weight: .semibold))
+                    .font(.nex(size: compact ? 11 : 12, weight: .semibold))
                     .frame(maxWidth: compact ? .infinity : nil)
             }
             .buttonStyle(.borderedProminent)

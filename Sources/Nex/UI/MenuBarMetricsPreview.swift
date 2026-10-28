@@ -114,7 +114,7 @@ struct MenuBarMetricsPreview: View {
                 .fixedSize(horizontal: true, vertical: false)
         case let .symbol(name):
             Image(systemName: name)
-                .font(.system(size: stacked ? 8.8 : 10.8, weight: .semibold))
+                .font(.nex(size: stacked ? 8.8 : 10.8, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: stacked ? 9.2 : 11.4, height: stacked ? 9.2 : 11.4)
         case let .largeSymbol(name):

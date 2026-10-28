@@ -820,6 +820,12 @@ private struct NotchTabBar: View {
         .environment(\.colorScheme, .dark)
     }
 
+    /// What the active tab's name adds to the strip.
+    private static func labelWidth(_ module: NotchModule) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: NexType.snapped(12, weight: .semibold) * NexType.factor, weight: .semibold)
+        return ceil((module.title as NSString).size(withAttributes: [.font: font]).width) + 6 + 22
+    }
+
     private func tab(_ module: NotchModule) -> some View {
         let active = notch.activeModule == module
         return Button {

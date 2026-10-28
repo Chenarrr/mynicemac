@@ -50,12 +50,12 @@ struct FullDiskAccessNote: View {
                 Image(systemName: "info.circle")
                     .foregroundStyle(.secondary)
                 Text(reason ?? l10n.s.uninstallerFDANote)
-                    .font(compact ? .system(size: 10) : .caption)
+                    .font(compact ? .nex(size: 10) : .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(l10n.s.uninstallerFDAHint)
-                .font(compact ? .system(size: 9) : .caption2)
+                .font(compact ? .nex(size: 10) : .caption2)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: compact ? 7 : 8) {
@@ -64,7 +64,7 @@ struct FullDiskAccessNote: View {
                 Button(l10n.s.uninstallerFDARelaunch) { appDelegate()?.relaunchApp() }
             }
             .controlSize(.small)
-            .font(compact ? .system(size: 11) : nil)
+            .font(compact ? .nex(size: 11) : nil)
         }
         .padding(compact ? 9 : 11)
         .background(
@@ -92,12 +92,12 @@ struct UninstallFailureNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 5 : 7) {
             Text(l10n.s.uninstallerSomeFailed)
-                .font(compact ? .system(size: 10) : .caption)
+                .font(compact ? .nex(size: 10) : .caption)
                 .foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(items.prefix(Self.namesShown)) { item in
                 Text(item.name)
-                    .font(compact ? .system(size: 10) : .caption2)
+                    .font(compact ? .nex(size: 10) : .caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -105,8 +105,8 @@ struct UninstallFailureNote: View {
             if items.count > Self.namesShown {
                 Text(String(format: l10n.s.uninstallerFailedMoreFormat,
                             items.count - Self.namesShown))
-                    .font(compact ? .system(size: 10) : .caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(compact ? .nex(size: 10) : .caption2)
+                    .foregroundStyle(.secondary)
             }
             if !permissions.fullDiskAccess,
                UninstallerSupport.failureNeedsFullDiskAccess(paths: items.map(\.url.path)) {

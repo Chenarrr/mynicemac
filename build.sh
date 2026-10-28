@@ -297,6 +297,7 @@ if (( TEST )); then
         Sources/Nex/Core/QuitProtectionSupport.swift
         Sources/Nex/Core/QuitProtectionStrings.swift
         Sources/Nex/Core/Defaults.swift
+        Sources/Nex/UI/Kit/NexType.swift
         Sources/Nex/Core/FeatureCatalog.swift
         Sources/Nex/Core/FeaturePresets.swift
         Sources/Nex/Core/FeatureHubStrings.swift

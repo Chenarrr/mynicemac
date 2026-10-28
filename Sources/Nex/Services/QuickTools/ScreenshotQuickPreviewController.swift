@@ -490,7 +490,7 @@ private struct ScreenshotQuickPreviewView: View {
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.url.absoluteString)
-                    .font(.system(size: 11, design: .rounded))
+                    .font(.nex(size: 11, design: .rounded))
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
@@ -580,7 +580,7 @@ private struct ScreenshotQuickPreviewView: View {
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
-                .font(.system(size: 11, weight: .medium))
+                .font(.nex(size: 11, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.78)
         }

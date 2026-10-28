@@ -21760,6 +21760,10 @@ struct MetricsTests {
                 && VolumeKeyStep.stepped(1, up: true, fine: false) == 1
                 && VolumeKeyStep.stepped(0, up: false, fine: true) == 0,
                "Shift and Option step a sixty-fourth, and the ends hold")
+        expect(NexType.snapped(14) == 13 && NexType.snapped(14, weight: .semibold) == 15
+                && NexType.snapped(10.5) == 10 && NexType.snapped(24, weight: .bold) == 26
+                && NexType.scale.filter { $0 >= 10 && $0 <= 26 } == [10, 11, 12, 13, 15, 17, 20, 22, 26],
+               "text lands on the Mac's own steps; halfway, bold goes up and regular down")
         let downPress = VolumeKeyStep.press(data1: (0 << 16) | (0x0a << 8))
         let heldPress = VolumeKeyStep.press(data1: (1 << 16) | (0x0a << 8) | 1)
         let upPress = VolumeKeyStep.press(data1: (7 << 16) | (0x0b << 8))

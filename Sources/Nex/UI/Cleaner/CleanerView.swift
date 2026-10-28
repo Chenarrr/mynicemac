@@ -142,7 +142,7 @@ struct CleanerView: View {
 
         var body: some View {
             Image(systemName: "sparkles")
-                .font(.system(size: size, weight: .light))
+                .font(.system(size: size, weight: .regular))
                 .foregroundStyle(.secondary)
                 .symbolEffect(.variableColor.iterative.reversing,
                               options: .repeating, isActive: animating)
@@ -239,7 +239,7 @@ struct CleanerView: View {
             if !compact { Spacer() }
             SparkleGlyph(size: compact ? 34 : 46)
             Text(l10n.s.cleanerIntroTitle)
-                .font(.system(size: compact ? 15 : 17, weight: .semibold))
+                .font(.nex(size: compact ? 15 : 17, weight: .semibold))
             Text(l10n.s.cleanerIntroCaption)
                 .font(.nex(size: 12))
                 .foregroundStyle(.secondary)
@@ -824,9 +824,9 @@ struct CleanerView: View {
         VStack(spacing: 16) {
             Spacer(minLength: compact ? 20 : 0)
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: compact ? 40 : 54))
+                .font(.nex(size: compact ? 40 : 54))
                 .foregroundStyle(.green)
-            Text(l10n.s.uninstallerDoneTitle).font(.system(size: compact ? 17 : 20, weight: .bold))
+            Text(l10n.s.uninstallerDoneTitle).font(.nex(size: compact ? 17 : 20, weight: .bold))
             Text(String(format: l10n.s.uninstallerFreedFormat, Self.byteString(freed)))
                 .font(.nex(size: 13)).foregroundStyle(.secondary)
             Text(l10n.s.cleanerDoneNote)

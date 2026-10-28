@@ -456,7 +456,7 @@ private struct FeatureHubRow: View {
                         .foregroundStyle(installed ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                     if feature.isNew {
                         Text("New")
-                            .font(.nex(size: 8, weight: .bold))
+                            .font(.nex(size: 10, weight: .bold))
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)

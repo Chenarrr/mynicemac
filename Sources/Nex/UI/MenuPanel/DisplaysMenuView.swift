@@ -501,7 +501,7 @@ private struct DisplayMenuCard: View {
 
     private func tag(_ text: String) -> some View {
         Text(text)
-            .font(.nex(size: 9, weight: .semibold))
+            .font(.nex(size: 10, weight: .semibold))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)

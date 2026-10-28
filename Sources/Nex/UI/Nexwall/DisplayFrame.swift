@@ -53,7 +53,7 @@ struct DisplayFrame: View {
                     .aspectRatio(contentMode: .fill)
             } else {
                 Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(size: width * 0.16, weight: .ultraLight))
+                    .font(.system(size: width * 0.16, weight: .regular))
                     .foregroundStyle(Color(hex: 0x52525B))
             }
         }

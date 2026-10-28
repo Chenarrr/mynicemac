@@ -69,7 +69,7 @@ struct DisplayArrangementCanvas: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text("\(Int(display.bounds.width)) × \(Int(display.bounds.height))")
-                        .font(.nex(size: 9).monospacedDigit())
+                        .font(.nex(size: 10).monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
                 .padding(6)

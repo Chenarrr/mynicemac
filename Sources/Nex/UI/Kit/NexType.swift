@@ -22,13 +22,20 @@ enum NexTextSize: String, CaseIterable, Identifiable {
     }
 }
 
-/// The type scale every view draws from. A size asked for between two steps
-/// lands on the nearer one, so the app never mixes 12.8 and 13 on one screen.
+/// The type scale every view draws from: the steps of the Mac's own text
+/// styles (10, 11, 12, 13, 15, 17, 22, 26) with room for big readouts, and
+/// 8 and 9 for symbols tucked into small shapes. A size between two steps
+/// lands on the nearer one; halfway, bold type goes up and regular down, so
+/// a 14 pt heading reads as 15 and 14 pt body text as 13.
 enum NexType {
-    static let scale: [CGFloat] = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 22, 24, 28, 30, 34, 44, 54]
+    static let scale: [CGFloat] = [8, 9, 10, 11, 12, 13, 15, 17, 20, 22, 26, 28, 34, 44, 54]
 
-    static func snapped(_ size: CGFloat) -> CGFloat {
-        scale.min { abs($0 - size) < abs($1 - size) } ?? size
+    static func snapped(_ size: CGFloat, weight: Font.Weight? = nil) -> CGFloat {
+        let heavy = [Font.Weight.semibold, .bold, .heavy, .black].contains(weight ?? .regular)
+        return scale.min {
+            let a = abs($0 - size), b = abs($1 - size)
+            return a == b ? (heavy ? $0 > $1 : $0 < $1) : a < b
+        } ?? size
     }
 
     /// Read when a view draws; the root view rebuilds on a change, so the
@@ -42,6 +49,6 @@ extension Font {
     /// The app's font: the system face at a step of the type scale, sized by
     /// the person's text size choice. Same arguments as `.system(size:)`.
     static func nex(size: CGFloat, weight: Font.Weight? = nil, design: Font.Design? = nil) -> Font {
-        .system(size: NexType.snapped(size) * NexType.factor, weight: weight ?? .regular, design: design ?? .default)
+        .system(size: NexType.snapped(size, weight: weight) * NexType.factor, weight: weight ?? .regular, design: design ?? .default)
     }
 }

@@ -294,7 +294,7 @@ struct RadialMenuVisualCanvas: View {
                     .font(.nex(size: 13, weight: .bold))
                     .foregroundStyle(profileColor)
                 Text(items[target].displayName(text))
-                    .font(.nex(size: 9, weight: .semibold))
+                    .font(.nex(size: 10, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -309,7 +309,7 @@ struct RadialMenuVisualCanvas: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                 Text(kindLabel(for: item))
-                    .font(.nex(size: 8, weight: .medium))
+                    .font(.nex(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.6))
             }
             .padding(.horizontal, 6)
@@ -319,7 +319,7 @@ struct RadialMenuVisualCanvas: View {
                     .font(.nex(size: 12, weight: .bold))
                     .foregroundStyle(profileColor)
                 Text(text.backButton)
-                    .font(.nex(size: 9, weight: .medium))
+                    .font(.nex(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
         } else if items.isEmpty {
@@ -328,7 +328,7 @@ struct RadialMenuVisualCanvas: View {
                     .font(.nex(size: 14, weight: .bold))
                     .foregroundStyle(profileColor)
                 Text(text.addButton)
-                    .font(.nex(size: 8, weight: .medium))
+                    .font(.nex(size: 10, weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
             }
         } else {

@@ -163,17 +163,17 @@ private struct RadialNowPlayingCard: View {
                 artwork
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.nex(size: 13, weight: .semibold))
                         .lineLimit(2)
                     if let album = snapshot.album {
                         Text(album)
-                            .font(.system(size: 11))
+                            .font(.nex(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                     if let artist = snapshot.artist {
                         Text(artist)
-                            .font(.system(size: 10.5))
+                            .font(.nex(size: 10.5))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -185,11 +185,11 @@ private struct RadialNowPlayingCard: View {
                                 .frame(width: 14, height: 14)
                         }
                         Text(String(format: text.mediaOpenAppFormat, appName))
-                            .font(.system(size: 9.5, weight: .medium))
+                            .font(.nex(size: 10, weight: .medium))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         Image(systemName: "arrow.up.forward.app")
-                            .font(.system(size: 8.5, weight: .semibold))
+                            .font(.nex(size: 8.5, weight: .semibold))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.top, 2)
@@ -231,7 +231,7 @@ private struct RadialNowPlayingCard: View {
                             .frame(width: 42, height: 42)
                     } else {
                         Image(systemName: "music.note")
-                            .font(.system(size: 24, weight: .semibold))
+                            .font(.nex(size: 24, weight: .semibold))
                             .foregroundStyle(.white)
                     }
                 }

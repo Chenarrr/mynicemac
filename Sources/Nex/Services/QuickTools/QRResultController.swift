@@ -140,15 +140,15 @@ private struct QRResultView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 7) {
                 Image(systemName: "qrcode")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.nex(size: 14, weight: .semibold))
                     .foregroundStyle(Color.accentColor)
                 Text(strings.qrResultTitle)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
             }
 
             ScrollView(.vertical) {
                 Text(payload)
-                    .font(.system(size: 12.5))
+                    .font(.nex(size: 12.5))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)

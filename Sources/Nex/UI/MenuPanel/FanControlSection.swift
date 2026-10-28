@@ -169,7 +169,7 @@ struct FanControlCardContent: View {
                     Text(strings.title)
                         .font(.nex(size: 12, weight: .semibold))
                     Text(betaLabel)
-                        .font(.nex(size: 7.5, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 4)
                         .padding(.vertical, 1)

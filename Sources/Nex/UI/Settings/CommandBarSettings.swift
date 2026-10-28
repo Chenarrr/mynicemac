@@ -547,7 +547,7 @@ private struct CommandBarLinkEditor: View {
                                     Text(placeholder.token)
                                         .font(.nex(size: 11, weight: .semibold, design: .rounded))
                                     Text(meaning(of: placeholder))
-                                        .font(.nex(size: 9))
+                                        .font(.nex(size: 10))
                                         .foregroundStyle(.secondary)
                                 }
                                 .padding(.horizontal, 8)

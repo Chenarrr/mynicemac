@@ -1603,7 +1603,7 @@ struct AboutSettings: View {
                         .foregroundStyle(.secondary)
                     if AppInfo.isBeta {
                         Text(l10n.s.betaBadgeLabel)
-                            .font(.nex(size: 9, weight: .bold))
+                            .font(.nex(size: 10, weight: .bold))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1.5)
                             .background(Color.orange.opacity(0.18))
@@ -2043,7 +2043,7 @@ private struct SidebarPageRow: View {
                 Spacer(minLength: 0)
                 if let badge {
                     Text(badge)
-                        .font(.nex(size: 9, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)

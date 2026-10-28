@@ -34,7 +34,7 @@ struct WindowEdgeSnapZonePicker: View {
                 disabledZonesStorage = ""
             } label: {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .frame(width: compact ? 20 : 24, height: compact ? 20 : 24)
                     .background(
@@ -74,7 +74,7 @@ struct WindowEdgeSnapZonePicker: View {
                     .fill(Color.primary.opacity(0.018))
                     .overlay {
                         Image(systemName: "cursorarrow.motionlines")
-                            .font(.system(size: compact ? 11 : 14, weight: .medium))
+                            .font(.nex(size: compact ? 11 : 14, weight: .medium))
                             .foregroundStyle(.quaternary)
                     }
                     .frame(maxWidth: .infinity)
@@ -102,13 +102,13 @@ struct WindowEdgeSnapZonePicker: View {
                         ? Theme.accent.opacity(hovered ? 0.65 : 0.42)
                         : Color.primary.opacity(hovered ? 0.2 : 0.09))
                 Image(systemName: zone.action.symbolName)
-                    .font(.system(size: compact ? 10 : 13, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 13, weight: .semibold))
                     .foregroundStyle(selected ? Theme.accent : Color.secondary.opacity(0.45))
             }
             .overlay(alignment: .topTrailing) {
                 if !selected {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: compact ? 7 : 9, weight: .semibold))
+                        .font(.nex(size: compact ? 7 : 9, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .padding(compact ? 3 : 4)
                 }
@@ -156,7 +156,7 @@ struct WindowGestureModifierPicker: View {
         HStack(spacing: compact ? 5 : 7) {
             if let title {
                 Text(title)
-                    .font(compact ? .system(size: 10, weight: .medium) : .body)
+                    .font(compact ? .nex(size: 10, weight: .medium) : .body)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 6)
             }
@@ -166,7 +166,7 @@ struct WindowGestureModifierPicker: View {
                     toggle(choice.modifier)
                 } label: {
                     Text(choice.symbol)
-                        .font(.system(size: compact ? 12 : 14, weight: .semibold, design: .rounded))
+                        .font(.nex(size: compact ? 12 : 14, weight: .semibold, design: .rounded))
                         .frame(width: compact ? 25 : 30, height: compact ? 22 : 25)
                         .foregroundStyle(selected ? Theme.accent : Color.secondary)
                         .background(
@@ -246,17 +246,17 @@ struct WindowGestureHints: View {
     private func hint(_ text: String, isMove: Bool) -> some View {
         HStack(spacing: compact ? 3 : 5) {
             Text(isMove ? chord : resizeChord)
-                .font(.system(size: compact ? 9.5 : 11, weight: .semibold, design: .rounded))
+                .font(.nex(size: compact ? 10 : 11, weight: .semibold, design: .rounded))
                 .foregroundStyle(.secondary)
             Image(systemName: isMove
                     ? "arrow.up.and.down.and.arrow.left.and.right"
                     : "arrow.up.left.and.arrow.down.right")
-                .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 .foregroundStyle(Theme.accent)
                 .frame(width: compact ? 15 : 17, height: compact ? 15 : 17)
                 .accessibilityHidden(true)
             Text(text)
-                .font(compact ? .system(size: 10, weight: .medium) : .caption)
+                .font(compact ? .nex(size: 10, weight: .medium) : .caption)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }

@@ -169,7 +169,7 @@ struct DiskSection: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Text("\(MetricFormat.percent(disk.usedFraction)) \(l10n.s.diskUsed)")
-                            .font(.nex(size: 9))
+                            .font(.nex(size: 10))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -485,7 +485,7 @@ struct DiskSection: View {
 
     private func titleTag(_ text: String) -> some View {
         Text(text)
-            .font(.nex(size: 9, weight: .medium))
+            .font(.nex(size: 10, weight: .medium))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)

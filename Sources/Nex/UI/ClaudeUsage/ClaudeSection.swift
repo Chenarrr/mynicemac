@@ -329,7 +329,7 @@ struct ClaudeSection: View {
                 SecureField("claude.ai sessionKey cookie", text: $pastedKey)
                     .textFieldStyle(.roundedBorder).controlSize(.small)
                 if let addError {
-                    Text(addError).font(.nex(size: 9)).foregroundStyle(.red)
+                    Text(addError).font(.nex(size: 10)).foregroundStyle(.red)
                 }
                 HStack {
                     Button(isVerifying ? "Checking…" : "Add") { verifyAndAdd() }

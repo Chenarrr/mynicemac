@@ -256,7 +256,7 @@ struct PanelWindowLayoutView: View {
                                 if shortcutsEnabled, action.supportsShortcut,
                                    let shortcut = action.savedShortcut {
                                     Text(shortcut.displayString)
-                                        .font(.nex(size: 9, weight: .medium, design: .rounded))
+                                        .font(.nex(size: 10, weight: .medium, design: .rounded))
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
                                 }

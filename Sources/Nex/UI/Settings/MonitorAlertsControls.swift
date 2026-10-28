@@ -28,7 +28,7 @@ struct MonitorAlertsControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 7 : 8) {
             Text(text.caption)
-                .font(compact ? .system(size: 10) : .caption)
+                .font(compact ? .nex(size: 10) : .caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if AppFeature.monitorCPU.isAvailable {
@@ -97,14 +97,14 @@ struct MonitorAlertsControls: View {
             // user just never hears anything).
             if notificationsDenied, anyAlertEnabled {
                 Text(text.notificationsDenied)
-                    .font(compact ? .system(size: 10) : .caption)
+                    .font(compact ? .nex(size: 10) : .caption)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .toggleStyle(.checkbox)
         .controlSize(compact ? .small : .regular)
-        .font(compact ? .system(size: 11) : .body)
+        .font(compact ? .nex(size: 11) : .body)
         .onAppear {
             sanitizeAlertValues()
             refreshNotificationStatus()

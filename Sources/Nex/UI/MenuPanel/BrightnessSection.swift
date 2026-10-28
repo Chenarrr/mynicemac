@@ -156,7 +156,7 @@ struct BrightnessSection: View {
                 .controlSize(.small)
                 if list.indices.contains(index), !list[index].isHiDPI {
                     Text("Not HiDPI — text will look soft")
-                        .font(.nex(size: 9))
+                        .font(.nex(size: 10))
                         .foregroundStyle(.orange)
                 }
                 hiDPIControls(display)
@@ -183,7 +183,7 @@ struct BrightnessSection: View {
         if resolutions.canForceHiDPI(display.id) {
             if resolutions.hasHiDPIOverride(display.id) {
                 Text("HiDPI override in place — restart to use it.")
-                    .font(.nex(size: 9))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
             } else {
                 Button("Force HiDPI on this display…") {
@@ -199,7 +199,7 @@ struct BrightnessSection: View {
                 .help("Writes a display override under /Library/Displays. Needs your password, and a restart.")
             }
             if let hiDPINotice {
-                Text(hiDPINotice).font(.nex(size: 9)).foregroundStyle(.secondary)
+                Text(hiDPINotice).font(.nex(size: 10)).foregroundStyle(.secondary)
             }
         }
     }

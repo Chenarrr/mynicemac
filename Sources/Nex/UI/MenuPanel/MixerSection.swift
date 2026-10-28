@@ -1278,7 +1278,7 @@ private struct MultiOutputRow: View {
                         Text("Playing").font(.nex(size: 10, weight: .semibold)).foregroundStyle(Theme.accent)
                     }
                     Image(systemName: "chevron.right")
-                        .font(.nex(size: 9, weight: .semibold))
+                        .font(.nex(size: 10, weight: .semibold))
                         .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
                 .foregroundStyle(.secondary)

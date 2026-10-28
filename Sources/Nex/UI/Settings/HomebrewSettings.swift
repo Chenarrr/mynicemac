@@ -307,7 +307,7 @@ struct HomebrewSettings: View {
 
     private func countBadge(_ count: Int) -> some View {
         Text("\(count)")
-            .font(.nex(size: 9, weight: .semibold, design: .rounded))
+            .font(.nex(size: 10, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .padding(.horizontal, 5)
@@ -806,9 +806,9 @@ struct HomebrewTrustCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             Label(l10n.s.homebrewTrustTitle, systemImage: "checkmark.shield")
-                .font(compact ? .system(size: 11, weight: .semibold) : .headline)
+                .font(compact ? .nex(size: 11, weight: .semibold) : .headline)
             Text(String(format: l10n.s.homebrewTrustCaption, tap))
-                .font(compact ? .system(size: 10) : .caption)
+                .font(compact ? .nex(size: 10) : .caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {

@@ -632,7 +632,7 @@ struct ScreenshotEditorView: View {
                 .overlay(alignment: .topTrailing) {
                     if let shortcutNumber {
                         Text("\(shortcutNumber)")
-                            .font(.nex(size: 8, weight: .bold, design: .rounded))
+                            .font(.nex(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(isActive ? Theme.accent : Color.secondary)
                             .padding(2)
                             .opacity(isHovered || isActive ? 0.9 : 0)

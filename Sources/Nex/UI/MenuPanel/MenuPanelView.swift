@@ -617,7 +617,7 @@ private struct MenuPanelHeader: View {
             if AppInfo.isBeta {
                 HStack {
                     Text(l10n.s.betaBadgeLabel.uppercased())
-                        .font(.nex(size: 9, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Color.orange.opacity(0.18))
@@ -2193,7 +2193,7 @@ struct UtilityActionButton: View {
             } else {
                 if let shortcutHint {
                     Text(shortcutHint)
-                        .font(.nex(size: 9, weight: .semibold, design: .rounded))
+                        .font(.nex(size: 10, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
@@ -2375,7 +2375,7 @@ struct PanelBetaBadge: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(.nex(size: 8, weight: .bold))
+            .font(.nex(size: 10, weight: .bold))
             .tracking(0.4)
             .foregroundStyle(.orange)
             .padding(.horizontal, 5)

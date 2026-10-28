@@ -71,7 +71,7 @@ struct DisplayArrangementView: View {
                 }
 
                 if let error = service.lastError {
-                    Text(error).font(.nex(size: 9)).foregroundStyle(.orange)
+                    Text(error).font(.nex(size: 10)).foregroundStyle(.orange)
                 }
             }
             .onAppear { service.refresh() }

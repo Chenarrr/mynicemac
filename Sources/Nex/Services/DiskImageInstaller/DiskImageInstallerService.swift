@@ -397,7 +397,7 @@ private struct DiskImageInstallProgressView: View {
                 .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 6) {
                 Text(message)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.nex(size: 13, weight: .semibold))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 ProgressView()

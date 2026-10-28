@@ -202,7 +202,7 @@ struct PanelHomebrewView: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             Text(l10n.s.homebrewKeyboardHint)
-                .font(.nex(size: 9))
+                .font(.nex(size: 10))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -336,7 +336,7 @@ struct PanelHomebrewView: View {
 
     private func countBadge(_ count: Int) -> some View {
         Text("\(count)")
-            .font(.nex(size: 9, weight: .semibold, design: .rounded))
+            .font(.nex(size: 10, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .contentTransition(.numericText())
             .foregroundStyle(.secondary)
@@ -599,7 +599,7 @@ struct PanelHomebrewView: View {
                 : (package.isInstalled ? l10n.s.homebrewInstalledBadge : l10n.s.homebrewNotInstalledBadge))
         let color: Color = active != nil ? Theme.accent : (package.update != nil ? .orange : (package.isInstalled ? .green : .secondary))
         return Text(title)
-            .font(.nex(size: 9, weight: .semibold))
+            .font(.nex(size: 10, weight: .semibold))
             .foregroundStyle(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -610,7 +610,7 @@ struct PanelHomebrewView: View {
 
     private func popularityBadge(_ popularity: HomebrewPopularity) -> some View {
         Text(popularity.compactCount)
-            .font(.nex(size: 9, weight: .semibold))
+            .font(.nex(size: 10, weight: .semibold))
             .foregroundStyle(Theme.accent)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)

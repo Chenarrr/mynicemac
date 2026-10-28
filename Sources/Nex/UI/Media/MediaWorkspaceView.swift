@@ -186,10 +186,10 @@ struct MediaWorkspaceView: View {
     private var header: some View {
         HStack(spacing: 9) {
             Label(l10n.s.mediaName, systemImage: "photo.on.rectangle.angled")
-                .font(.system(size: compact ? 12 : 16, weight: .semibold))
+                .font(.nex(size: compact ? 12 : 16, weight: .semibold))
             Spacer(minLength: 0)
             Text(l10n.s.mediaLocalNote)
-                .font(.system(size: compact ? 9.5 : 11, weight: .medium))
+                .font(.nex(size: compact ? 10 : 11, weight: .medium))
                 .foregroundStyle(.secondary)
             if let onClose {
                 Button(action: onClose) {
@@ -228,11 +228,11 @@ struct MediaWorkspaceView: View {
                             .font(.nex(size: 16, weight: .semibold))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(inputTitle)
-                                .font(.system(size: compact ? 11.5 : 12.5, weight: .semibold))
+                                .font(.nex(size: compact ? 11.5 : 12.5, weight: .semibold))
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                             Text(l10n.s.mediaDropHint)
-                                .font(.system(size: compact ? 9.5 : 10.5))
+                                .font(.nex(size: compact ? 10 : 10.5))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
@@ -251,7 +251,7 @@ struct MediaWorkspaceView: View {
                         clearInput()
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: compact ? 14 : 16, weight: .semibold))
+                            .font(.nex(size: compact ? 14 : 16, weight: .semibold))
                             .foregroundStyle(.secondary)
                             .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
                             .contentShape(Circle())
@@ -277,10 +277,10 @@ struct MediaWorkspaceView: View {
 
             HStack(spacing: 7) {
                 Text(l10n.s.mediaOutput)
-                    .font(.system(size: compact ? 9.5 : 10.5, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 10.5, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Text(outputURL?.lastPathComponent ?? l10n.s.mediaOutputAutomatic)
-                    .font(.system(size: compact ? 10 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
@@ -423,10 +423,10 @@ struct MediaWorkspaceView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Label(l10n.s.mediaRunning, systemImage: "gearshape.2")
-                        .font(.system(size: compact ? 10.5 : 11.5, weight: .semibold))
+                        .font(.nex(size: compact ? 10.5 : 11.5, weight: .semibold))
                     Spacer()
                     Text("\(Int((progress * 100).rounded()))%")
-                        .font(.system(size: compact ? 10 : 11, weight: .medium, design: .monospaced))
+                        .font(.nex(size: compact ? 10 : 11, weight: .medium, design: .monospaced))
                         .foregroundStyle(.secondary)
                 }
                 ProgressView(value: progress)
@@ -444,41 +444,41 @@ struct MediaWorkspaceView: View {
     private func resultCard(_ result: MediaResult) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(l10n.s.mediaCompleted, systemImage: "checkmark.circle.fill")
-                .font(.system(size: compact ? 10.5 : 11.5, weight: .semibold))
+                .font(.nex(size: compact ? 10.5 : 11.5, weight: .semibold))
                 .foregroundStyle(.green)
             if let outputURL = result.outputURL {
                 Text(result.imageBatchItems.count > 1 ? batchSummary(result) : String(format: l10n.s.mediaResultSavedFormat, outputURL.lastPathComponent))
-                    .font(.system(size: compact ? 10 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .lineLimit(2)
                     .truncationMode(.middle)
                 Text(String(format: l10n.s.mediaResultSizeFormat,
                             ByteCountFormatter.string(fromByteCount: result.originalBytes, countStyle: .file),
                             ByteCountFormatter.string(fromByteCount: result.outputBytes, countStyle: .file)))
-                    .font(.system(size: compact ? 9.5 : 10.5))
+                    .font(.nex(size: compact ? 10 : 10.5))
                     .foregroundStyle(.secondary)
                 if let delta = resultSizeDelta(result) {
                     Text(delta)
-                        .font(.system(size: compact ? 9.5 : 10.5))
+                        .font(.nex(size: compact ? 10 : 10.5))
                         .foregroundStyle(.secondary)
                 }
                 if MediaSupport.outputGrew(originalBytes: result.originalBytes,
                                            outputBytes: result.outputBytes) {
                     Text(l10n.s.mediaResultGrewCaption)
-                        .font(.system(size: compact ? 9.5 : 10.5))
+                        .font(.nex(size: compact ? 10 : 10.5))
                         .foregroundStyle(.secondary)
                 }
                 if result.failedCount > 0 {
                     Text(result.imageBatchItems.compactMap { item in
                         item.failure.map { "\(item.inputURL.lastPathComponent): \(message(for: $0))" }
                     }.prefix(3).joined(separator: "\n"))
-                        .font(.system(size: compact ? 9 : 10))
+                        .font(.nex(size: compact ? 10 : 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(3)
                 }
             }
             if let text = result.text {
                 Text(text.isEmpty ? l10n.s.mediaEmptyText : text)
-                    .font(.system(size: compact ? 10 : 11, design: .monospaced))
+                    .font(.nex(size: compact ? 10 : 11, design: .monospaced))
                     .lineLimit(compact ? 5 : 8)
                     .textSelection(.enabled)
                     .padding(8)
@@ -554,7 +554,7 @@ struct MediaWorkspaceView: View {
 
     private func messageCard(_ message: String, systemImage: String, color: Color) -> some View {
         Label(message, systemImage: systemImage)
-            .font(.system(size: compact ? 10.5 : 11.5, weight: .medium))
+            .font(.nex(size: compact ? 10.5 : 11.5, weight: .medium))
             .foregroundStyle(color)
             .frame(maxWidth: .infinity, alignment: .leading)
             .panelCard()
@@ -585,7 +585,7 @@ struct MediaWorkspaceView: View {
             }
             if selectedImageProfile != nil, imageProfileIsModified {
                 Label(imageText.profileModified, systemImage: "pencil")
-                    .font(.system(size: compact ? 9 : 10, weight: .medium))
+                    .font(.nex(size: compact ? 10 : 10, weight: .medium))
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 6) {
@@ -649,7 +649,7 @@ struct MediaWorkspaceView: View {
                         .padding(4)
                 } else {
                     Image(systemName: "photo")
-                        .font(.system(size: compact ? 26 : 32))
+                        .font(.nex(size: compact ? 26 : 32))
                         .foregroundStyle(.secondary)
                 }
                 previewWatermarkOverlay
@@ -669,9 +669,9 @@ struct MediaWorkspaceView: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(imageText.preview)
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 Text("\(imageText.outputName): \(previewOutputName)")
-                    .font(.system(size: compact ? 9.5 : 10.5))
+                    .font(.nex(size: compact ? 10 : 10.5))
                     .lineLimit(2)
                     .truncationMode(.middle)
                     .foregroundStyle(.secondary)
@@ -711,7 +711,7 @@ struct MediaWorkspaceView: View {
                 }
                 if currentWatermark.usesText {
                     Text(currentWatermark.text)
-                        .font(.system(size: compact ? 8 : 10, weight: .semibold))
+                        .font(.nex(size: compact ? 10 : 10, weight: .semibold))
                         .lineLimit(1)
                 }
             }
@@ -765,7 +765,7 @@ struct MediaWorkspaceView: View {
             if currentWatermarkKind == .logo || currentWatermarkKind == .textAndLogo {
                 HStack(spacing: 6) {
                     Text(imageWatermarkLogoPath.isEmpty ? imageText.noLogo : URL(fileURLWithPath: imageWatermarkLogoPath).lastPathComponent)
-                        .font(.system(size: compact ? 10 : 11))
+                        .font(.nex(size: compact ? 10 : 11))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 0)
@@ -817,11 +817,11 @@ struct MediaWorkspaceView: View {
     private var imageRenameSection: some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(imageText.rename)
-                .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                .font(.nex(size: compact ? 10 : 11, weight: .semibold))
             TextField("{name}-{index:03}", text: $imageRenamePattern)
                 .textFieldStyle(.roundedBorder)
             Text("{name} {index} {index:03} {counter} {date} {time} {datetime} {width} {height} {format}")
-                .font(.system(size: compact ? 8.5 : 9.5, design: .monospaced))
+                .font(.nex(size: compact ? 10 : 10, design: .monospaced))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
@@ -857,7 +857,7 @@ struct MediaWorkspaceView: View {
                          value: value,
                          suffix: l10n.s.mediaMegabytesSuffix)
             Text(l10n.s.mediaTargetSizeHint)
-                .font(.system(size: compact ? 9.5 : 10.5))
+                .font(.nex(size: compact ? 10 : 10.5))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -866,7 +866,7 @@ struct MediaWorkspaceView: View {
     private func compressionRow(value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(l10n.s.mediaQuality)
-                .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                .font(.nex(size: compact ? 10 : 11, weight: .semibold))
             HStack(spacing: 6) {
                 ForEach(MediaCompressionLevel.allCases) { level in
                     compressionButton(level, value: value)
@@ -882,9 +882,9 @@ struct MediaWorkspaceView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: level.symbolName)
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 Text(compressionTitle(for: level))
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -907,10 +907,10 @@ struct MediaWorkspaceView: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 Text(l10n.s.mediaFPS)
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 Spacer()
                 Text("\(Int(value.wrappedValue.rounded()))")
-                    .font(.system(size: compact ? 10 : 11, design: .monospaced))
+                    .font(.nex(size: compact ? 10 : 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
             Slider(value: value, in: range, step: 1)
@@ -937,13 +937,13 @@ struct MediaWorkspaceView: View {
                                           @ViewBuilder field: () -> Field) -> some View {
         HStack(spacing: 5) {
             Text(label)
-                .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(width: labelWidth ?? (compact ? 48 : 62), alignment: .leading)
             field()
                 .textFieldStyle(.plain)
-                .font(.system(size: compact ? 13 : 14, weight: .medium, design: .monospaced))
+                .font(.nex(size: compact ? 13 : 14, weight: .medium, design: .monospaced))
                 .padding(.horizontal, 9)
                 .frame(width: compact ? 62 : 76, height: compact ? 28 : 30, alignment: .leading)
                 .background(
@@ -955,7 +955,7 @@ struct MediaWorkspaceView: View {
                         .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.8)
                 )
             Text(suffix)
-                .font(.system(size: compact ? 9.5 : 10.5))
+                .font(.nex(size: compact ? 10 : 10.5))
                 .foregroundStyle(.secondary)
         }
     }
@@ -965,10 +965,10 @@ struct MediaWorkspaceView: View {
         Stepper(value: value, in: range, step: step) {
             HStack(spacing: 4) {
                 Text(label)
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 Spacer(minLength: 0)
                 Text("\(value.wrappedValue)\(suffix)")
-                    .font(.system(size: compact ? 10 : 11, design: .monospaced))
+                    .font(.nex(size: compact ? 10 : 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
         }
@@ -983,10 +983,10 @@ struct MediaWorkspaceView: View {
         Stepper(value: value, in: range, step: step) {
             HStack(spacing: 4) {
                 Text(label)
-                    .font(.system(size: compact ? 10 : 11, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
                 Spacer(minLength: 0)
                 Text("\(display(value.wrappedValue))\(suffix)")
-                    .font(.system(size: compact ? 10 : 11, design: .monospaced))
+                    .font(.nex(size: compact ? 10 : 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
         }

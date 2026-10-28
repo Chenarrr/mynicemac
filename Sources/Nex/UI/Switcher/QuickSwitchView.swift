@@ -75,7 +75,7 @@ struct QuickSwitchView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
             Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
-                .font(.system(size: service.query.isEmpty ? 13 : 17, weight: .bold, design: .rounded))
+                .font(.nex(size: service.query.isEmpty ? 13 : 17, weight: .bold, design: .rounded))
                 .foregroundStyle(service.query.isEmpty ? Color.secondary : Color.primary)
                 .contentTransition(.numericText())
             Spacer()
@@ -238,8 +238,8 @@ struct QuickSwitchView: View {
             }
             VStack(spacing: 4) {
                 Text(service.query.isEmpty ? "Type a letter" : service.query.uppercased())
-                    .font(.system(size: service.query.isEmpty ? 11 : 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(service.query.isEmpty ? Color.secondary : Color.white)
+                    .font(.nex(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
                     .contentTransition(.numericText())
                 Text(service.candidates.indices.contains(service.selection)
                      ? service.candidates[service.selection].name : " ")

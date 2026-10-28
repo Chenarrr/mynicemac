@@ -212,7 +212,7 @@ struct WhatsAppDownloadsSettings: View {
                 Text(organizerText.title)
                     .font(.headline)
                 Text(organizerText.experimental.uppercased())
-                    .font(.nex(size: 9, weight: .bold))
+                    .font(.nex(size: 10, weight: .bold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .foregroundStyle(.orange)

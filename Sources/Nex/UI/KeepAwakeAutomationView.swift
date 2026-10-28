@@ -78,17 +78,17 @@ struct KeepAwakeAutomationEditor: View {
             VStack(alignment: .leading, spacing: compact ? 5 : 7) {
                 HStack {
                     Image(systemName: icon)
-                        .font(.system(size: compact ? 14 : 17, weight: .semibold))
+                        .font(.nex(size: compact ? 14 : 17, weight: .semibold))
                         .foregroundStyle(selected ? Theme.accent : Color.secondary)
                     Spacer(minLength: 4)
                     if selected {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: compact ? 11 : 13, weight: .semibold))
+                            .font(.nex(size: compact ? 11 : 13, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                     }
                 }
                 Text(title)
-                    .font(.system(size: compact ? 10 : 12, weight: .medium))
+                    .font(.nex(size: compact ? 10 : 12, weight: .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)

@@ -122,7 +122,7 @@ struct KillProcessView: View {
                 Text(title)
                 if service.sortBy == column {
                     Image(systemName: service.sortAscending ? "chevron.up" : "chevron.down")
-                        .font(.nex(size: 8, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                 }
             }
         }

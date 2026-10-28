@@ -48,12 +48,12 @@ struct KeepAwakeIconPicker: View {
     private func choiceHeader(_ title: String, value: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(.system(size: compact ? 10.5 : 12, weight: .medium))
+                .font(.nex(size: compact ? 10.5 : 12, weight: .medium))
                 .foregroundStyle(.secondary)
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: compact ? 10 : 11))
-                .foregroundStyle(.tertiary)
+                .font(.nex(size: compact ? 10 : 11))
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
     }
@@ -114,7 +114,7 @@ struct KeepAwakeIconPicker: View {
                     // across the circle was never drawn: the choice for no
                     // icon showed an empty ring.
                     Image(systemName: "line.diagonal")
-                        .font(.system(size: compact ? 8 : 9, weight: .semibold))
+                        .font(.nex(size: compact ? 8 : 9, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
             }

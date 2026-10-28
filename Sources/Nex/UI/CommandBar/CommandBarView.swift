@@ -226,11 +226,11 @@ struct CommandBarView: View {
     private var compactHints: some View {
         HStack(spacing: 4) {
             Text("↓")
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
             Text(text.suggestionsLabel)
-                .font(.nex(size: 9))
+                .font(.nex(size: 10))
             Text("Esc")
-                .font(.nex(size: 9, weight: .semibold, design: .rounded))
+                .font(.nex(size: 10, weight: .semibold, design: .rounded))
                 .padding(.leading, 4)
         }
         .foregroundStyle(.tertiary)
@@ -398,7 +398,7 @@ struct CommandBarView: View {
                 // one fills the field so it can be tried on the spot.
                 HStack(spacing: 5) {
                     Text(text.tryTheseLabel)
-                        .font(.nex(size: 9, weight: .bold))
+                        .font(.nex(size: 10, weight: .bold))
                         .tracking(0.5)
                         .foregroundStyle(.tertiary)
                     ForEach(CommandBarView.examples(text), id: \.self) { example in
@@ -610,7 +610,7 @@ struct CommandBarView: View {
             var piece = AttributedString(String(character))
             if offsets.contains(index) {
                 piece.foregroundColor = Theme.accent
-                piece.font = .system(size: 13, weight: .bold)
+                piece.font = .nex(size: 13, weight: .bold)
             } else {
                 piece.foregroundColor = .primary
             }

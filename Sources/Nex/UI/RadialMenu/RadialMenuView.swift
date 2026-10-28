@@ -231,7 +231,7 @@ struct RadialMenuView: View {
                     .font(.nex(size: 12, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Text(parent.isEmpty ? text.kindSubmenu : parent)
-                    .font(.nex(size: 9, weight: .medium))
+                    .font(.nex(size: 10, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)

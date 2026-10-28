@@ -201,7 +201,7 @@ struct PanelUninstallerView: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
                 Text(l10n.s.uninstallerFoundTitle)
-                    .font(.nex(size: 9))
+                    .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
             }
             Button { uninstaller.reset() } label: {

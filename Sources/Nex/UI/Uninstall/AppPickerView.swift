@@ -52,7 +52,7 @@ struct AppPickerView: View {
             header
             TextField(l10n.s.uninstallerPickerSearch, text: $query)
                 .textFieldStyle(.roundedBorder)
-                .font(.system(size: compact ? 11 : 13))
+                .font(.nex(size: compact ? 11 : 13))
             appList
         }
         .padding(compact ? 10 : 18)
@@ -70,7 +70,7 @@ struct AppPickerView: View {
     private var header: some View {
         HStack(spacing: 8) {
             Text(l10n.s.uninstallerPickerTitle)
-                .font(.system(size: compact ? 12 : 16, weight: .semibold))
+                .font(.nex(size: compact ? 12 : 16, weight: .semibold))
             Spacer()
             if canBrowseApplications {
                 Button {
@@ -93,7 +93,7 @@ struct AppPickerView: View {
                 ProgressView()
                     .controlSize(compact ? .small : .regular)
                 Text(l10n.s.uninstallerScanning)
-                    .font(.system(size: compact ? 11 : 13))
+                    .font(.nex(size: compact ? 11 : 13))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -101,10 +101,10 @@ struct AppPickerView: View {
         } else if apps.isEmpty {
             VStack(spacing: 8) {
                 Image(systemName: "app.dashed")
-                    .font(.system(size: compact ? 24 : 34, weight: .light))
+                    .font(.nex(size: compact ? 24 : 34, weight: .regular))
                     .foregroundStyle(.secondary)
                 Text(l10n.s.uninstallerPickerEmpty)
-                    .font(.system(size: compact ? 11 : 13))
+                    .font(.nex(size: compact ? 11 : 13))
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
@@ -156,10 +156,10 @@ private struct AppPickerRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 let location = app.identity.flatMap(InstalledApps.location(for:))
                 Text(app.name)
-                    .font(.system(size: compact ? 11 : 13, weight: .medium))
+                    .font(.nex(size: compact ? 11 : 13, weight: .medium))
                     .lineLimit(1)
                 Text(location ?? app.bundleID ?? app.url.path)
-                    .font(.system(size: compact ? 9 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(location == nil ? .middle : .head)

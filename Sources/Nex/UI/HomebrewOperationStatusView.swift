@@ -20,7 +20,7 @@ struct HomebrewOperationStatusView: View {
             progressArea
             if let activity = status.lastActivity, !activity.isEmpty {
                 Text(activity)
-                    .font(.system(size: compact ? 9.5 : 11))
+                    .font(.nex(size: compact ? 10 : 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(compact ? 2 : 3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -43,14 +43,14 @@ struct HomebrewOperationStatusView: View {
                 Circle()
                     .fill(iconColor.opacity(0.14))
                 Image(systemName: iconName)
-                    .font(.system(size: compact ? 10 : 12, weight: .semibold))
+                    .font(.nex(size: compact ? 10 : 12, weight: .semibold))
                     .foregroundStyle(iconColor)
             }
             .frame(width: compact ? 22 : 28, height: compact ? 22 : 28)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: compact ? 11.5 : 13, weight: .semibold))
+                    .font(.nex(size: compact ? 11.5 : 13, weight: .semibold))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
@@ -63,7 +63,7 @@ struct HomebrewOperationStatusView: View {
                                     elapsedText(now: context.date)))
                     }
                 }
-                .font(.system(size: compact ? 9.5 : 11))
+                .font(.nex(size: compact ? 10 : 11))
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -90,8 +90,8 @@ struct HomebrewOperationStatusView: View {
             } else {
                 HomebrewIndeterminateProgressBar()
                 Text(l10n.s.homebrewOperationProgressUnknown)
-                    .font(.system(size: compact ? 9 : 10))
-                    .foregroundStyle(.tertiary)
+                    .font(.nex(size: compact ? 10 : 10))
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         } else if status.result == .succeeded {
@@ -103,7 +103,7 @@ struct HomebrewOperationStatusView: View {
     private var terminalFallback: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(l10n.s.homebrewTerminalFallback, systemImage: "terminal")
-                .font(.system(size: compact ? 9.5 : 11))
+                .font(.nex(size: compact ? 10 : 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if terminalFallbackCommand != nil {
@@ -128,7 +128,7 @@ struct HomebrewOperationStatusView: View {
         } label: {
             Label(showDetails ? l10n.s.homebrewOperationHideDetails : l10n.s.homebrewOperationShowDetails,
                   systemImage: showDetails ? "chevron.up" : "chevron.down")
-                .font(.system(size: compact ? 10 : 11, weight: .medium))
+                .font(.nex(size: compact ? 10 : 11, weight: .medium))
         }
         .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
@@ -139,8 +139,8 @@ struct HomebrewOperationStatusView: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
                 Text(l10n.s.homebrewOperationTechnicalLog)
-                    .font(.system(size: compact ? 9.5 : 11, weight: .semibold))
-                    .foregroundStyle(.tertiary)
+                    .font(.nex(size: compact ? 10 : 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Button {
                     copy(log)
@@ -152,7 +152,7 @@ struct HomebrewOperationStatusView: View {
             }
             ScrollView {
                 Text(log.isEmpty ? " " : log)
-                    .font(.system(size: compact ? 9 : 10, design: .monospaced))
+                    .font(.nex(size: compact ? 10 : 10, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)

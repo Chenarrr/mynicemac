@@ -137,21 +137,21 @@ struct BrightnessOSDView: View {
     var body: some View {
         VStack(spacing: 11) {
             Image(systemName: "sun.max.fill")
-                .font(.system(size: 39, weight: .regular))
+                .font(.nex(size: 39, weight: .regular))
                 .symbolRenderingMode(.monochrome)
                 .foregroundStyle(.white.opacity(0.82))
                 .frame(height: 44)
 
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text("\(percentage)")
-                    .font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .font(.nex(size: 30, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                 Text("%")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.52))
+                    .font(.nex(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.6))
             }
             .frame(height: 36)
 
