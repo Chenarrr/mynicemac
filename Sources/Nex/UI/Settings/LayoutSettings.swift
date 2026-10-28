@@ -7,11 +7,12 @@ import UniformTypeIdentifiers
 /// ponytail: English only, like the rest of what this fork adds.
 struct LayoutSettings: View {
     enum Surface: String, CaseIterable, Identifiable {
-        case panel, notch, closed, rail, wheel
+        case menuBar, panel, notch, closed, rail, wheel
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .panel: "Menu bar"
+            case .menuBar: "Menu bar"
+            case .panel: "Panel"
             case .notch: "Notch"
             case .closed: "Closed notch"
             case .rail: "Edge Rail"
@@ -22,7 +23,7 @@ struct LayoutSettings: View {
         /// A surface whose feature is not installed has nothing to arrange.
         var isAvailable: Bool {
             switch self {
-            case .panel: true
+            case .menuBar, .panel: true
             case .notch, .closed: AppFeature.notch.isAvailable
             case .rail: AppFeature.edgeRail.isAvailable
             case .wheel: AppFeature.radialMenu.isAvailable
@@ -30,7 +31,7 @@ struct LayoutSettings: View {
         }
     }
 
-    @AppStorage("layoutSettingsSurface") private var surfaceRaw = Surface.panel.rawValue
+    @AppStorage("layoutSettingsSurface") private var surfaceRaw = Surface.menuBar.rawValue
     @AppStorage(DefaultsKey.edgeRailEnabled) private var railEnabled = false
     @AppStorage(DefaultsKey.edgeRailItems) private var railItems = RingGauge.railDefault
 
@@ -52,21 +53,19 @@ struct LayoutSettings: View {
                 }
             }
             let surfaces = Surface.allCases.filter(\.isAvailable)
-            let surface = Surface(rawValue: surfaceRaw).flatMap { surfaces.contains($0) ? $0 : nil } ?? .panel
+            let surface = Surface(rawValue: surfaceRaw).flatMap { surfaces.contains($0) ? $0 : nil } ?? .menuBar
             if surfaces.count > 1 {
                 NexSegmented(options: surfaces.map { ($0.rawValue, $0.title) },
                              selection: Binding { surface.rawValue } set: { surfaceRaw = $0 })
                     .frame(maxWidth: .infinity, alignment: .center)
             }
             switch surface {
+            case .menuBar:
+                NexSettingsGroup("Menu bar") {
+                    NexSettingsNote("Your menu bar as it is right now, every app's icons included. Drag an icon down to hide it behind the arrow, up to bring it back. ⌘-dragging in the menu bar itself does the same.")
+                    MenuBarLayoutEditor()
+                }
             case .panel:
-                NexSettingsGroup("Nex in the menu bar") {
-                    NexSettingsNote("Each icon Nex puts in the menu bar. With the notch and the Edge Rail none is needed: Nex opens from Spotlight and the Dock, and its icon comes back while its panel is open.")
-                    MenuBarIconsEditor()
-                }
-                NexSettingsGroup("Other apps' icons") {
-                    MenuBarHiderRows()
-                }
                 NexSettingsGroup("Pinned rings") {
                     NexSettingsNote("Rings over the panel's tabs, live while it is open. Leave empty for none.")
                     RingListEditor(key: DefaultsKey.panelRingItems, fallback: "", limit: 6)
@@ -115,60 +114,110 @@ struct LayoutSettings: View {
 
 // MARK: - Menu bar
 
-/// A switch for every icon Nex can put in the menu bar, whatever page it
-/// otherwise lives on.
-struct MenuBarIconsEditor: View {
-    @AppStorage(DefaultsKey.menuBarIconHidden) private var mainHidden = false
-    @AppStorage(DefaultsKey.nexpadMenuBarButton) private var nexpad = false
-    @AppStorage(DefaultsKey.claudeMenuBarEnabled) private var claude = true
-    @AppStorage(DefaultsKey.displayMenuBar) private var displays = false
-    @AppStorage(DefaultsKey.windowLayoutMenuBarItem) private var windowLayout = true
-    @AppStorage(DefaultsKey.batteryCareMenuBar) private var batteryCare = false
+/// The menu bar of this Mac, read live: what is in the bar and what hides
+/// behind the arrow, each icon as it looks right now.
+struct MenuBarLayoutEditor: View {
+    @State private var layout = MenuBarItems.Layout()
+    @State private var moving = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        NexToggleRow(title: "Nex", icon: "", subtitle: "The panel, Keep Awake and the readings",
-                     isOn: Binding { !mainHidden } set: { mainHidden = !$0 })
-        if AppFeature.nexpad.isAvailable {
-            NexToggleRow(title: "Nexpad", icon: "", isOn: synced($nexpad) { NexpadService.shared.syncWithPreferences() })
-        }
-        if AppFeature.claudeUsage.isAvailable {
-            NexToggleRow(title: "Claude usage", icon: "", isOn: synced($claude) { ClaudeUsageService.shared.syncWithPreferences() })
-        }
-        if AppFeature.brightness.isAvailable {
-            NexToggleRow(title: "Displays", icon: "", isOn: synced($displays) { DisplaysStatusItem.shared.sync() })
-        }
-        if AppFeature.windowLayout.isAvailable {
-            NexToggleRow(title: "Window layout", icon: "", isOn: synced($windowLayout) { WindowLayoutService.shared.syncWithPreferences() })
-        }
-        if AppFeature.batteryCare.isAvailable {
-            NexToggleRow(title: "Battery Care", icon: "", isOn: synced($batteryCare) { BatteryCareStatusItem.shared.sync() })
-        }
-    }
-
-    /// The stored switch, and the item following it at once.
-    private func synced(_ value: Binding<Bool>, _ apply: @escaping () -> Void) -> Binding<Bool> {
-        Binding { value.wrappedValue } set: {
-            value.wrappedValue = $0
-            apply()
-        }
-    }
-}
-
-/// The divider that hides other apps' icons, and the way to see them.
-struct MenuBarHiderRows: View {
-    @AppStorage(DefaultsKey.menuBarHiderEnabled) private var enabled = false
-
-    var body: some View {
-        NexToggleRow(title: "Hide icons behind a line", icon: "",
-                     subtitle: "A line and an arrow join the menu bar. ⌘-drag any icon left of the line to hide it; click the arrow to see them for ten seconds.",
-                     isOn: Binding { enabled } set: {
-                         enabled = $0
-                         MenuBarHider.shared.syncWithPreferences()
-                     })
-        if enabled {
-            NexSettingsRow("Hidden icons", icon: "", subtitle: "Out of sight until the arrow is clicked") {
-                Button("Show for a moment") { MenuBarHider.shared.reveal() }
+        VStack(alignment: .leading, spacing: 14) {
+            row("In the menu bar", items: layout.shown, hidden: false)
+            row("Hidden behind the arrow", items: layout.hidden, hidden: true)
+            HStack {
+                if moving {
+                    ProgressView().controlSize(.small)
+                    Text("Moving…").font(.nex(size: 11)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if !layout.hidden.isEmpty {
+                    Button("Show hidden for a moment") { MenuBarHider.shared.reveal() }
+                }
+                Button("Refresh") { refresh() }
             }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .onAppear(perform: refresh)
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { refresh() }
+        }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { refresh() }
+        }
+    }
+
+    private func row(_ title: String, items: [MenuBarEntry], hidden: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.nex(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 0) {
+                ForEach(items) { entry in
+                    icon(entry)
+                        .draggable(String(entry.id))
+                        .contextMenu {
+                            if !entry.isFixed {
+                                Button(hidden ? "Show in the Menu Bar" : "Hide Behind the Arrow") { move(entry, hidden: !hidden) }
+                            }
+                        }
+                }
+                if items.isEmpty {
+                    Text(hidden ? "Drag icons here to hide them" : "Drag icons here to show them")
+                        .font(.nex(size: 12))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(height: 36)
+            .padding(.horizontal, 6)
+            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
+                .fill(Color.gray.opacity(colorScheme == .dark ? 0.32 : 0.4)))
+            .dropDestination(for: String.self) { ids, _ in
+                let all = layout.shown + layout.hidden
+                guard let id = ids.first.flatMap(UInt32.init), let entry = all.first(where: { $0.id == id }),
+                      hidden != layout.hidden.contains(entry) else { return false }
+                move(entry, hidden: hidden)
+                return true
+            }
+        }
+    }
+
+    /// The icon exactly as the menu bar draws it, or its name when the
+    /// picture cannot be read.
+    @ViewBuilder
+    private func icon(_ entry: MenuBarEntry) -> some View {
+        Group {
+            if let image = entry.image {
+                Image(nsImage: image)
+                    .frame(width: entry.frame.width, height: entry.frame.height)
+            } else {
+                Text(entry.title)
+                    .font(.nex(size: 11))
+                    .padding(.horizontal, 6)
+                    .frame(height: entry.frame.height)
+            }
+        }
+        .opacity(entry.isFixed ? 0.6 : 1)
+        .help(entry.isFixed ? "\(entry.title) stays where macOS puts it" : entry.title)
+        .accessibilityLabel(entry.title)
+    }
+
+    private func move(_ entry: MenuBarEntry, hidden: Bool) {
+        guard !moving else { return }
+        moving = true
+        MenuBarHider.shared.move(entry, hidden: hidden) {
+            moving = false
+            refresh()
+        }
+    }
+
+    private func refresh() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let read = MenuBarItems.read()
+            DispatchQueue.main.async { layout = read }
         }
     }
 }

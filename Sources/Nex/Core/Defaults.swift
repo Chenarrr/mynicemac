@@ -528,7 +528,6 @@ enum DefaultsKey {
     static let menuBarUsageBarMediumThreshold = "menuBarUsageBarMediumThreshold" // percent
     static let menuBarUsageBarHighThreshold = "menuBarUsageBarHighThreshold" // percent
     static let menuBarHideIconWithMetrics = "menuBarHideIconWithMetrics" // glyph hides while metrics render in the main item
-    static let menuBarIconHidden = "menuBarIconHidden" // Nex's own icon steps out of the menu bar; it shows only with its panel
     static let menuBarHiderEnabled = "menuBarHiderEnabled" // the divider that hides icons ⌘-dragged to its left
     static let menuBarMetricOrder = "menuBarMetricOrder" // comma-separated MenuBarMetric raw values
     static let menuBarCombineTemperatures = "menuBarCombineTemperatures" // usage/charge + temperature in one block when possible
@@ -1378,7 +1377,6 @@ enum Defaults {
         DefaultsKey.menuBarUsageBarMediumThreshold: 70,
         DefaultsKey.menuBarUsageBarHighThreshold: 90,
         DefaultsKey.menuBarHideIconWithMetrics: false,
-        DefaultsKey.menuBarIconHidden: false,
         DefaultsKey.menuBarHiderEnabled: false,
         DefaultsKey.windowLayoutHiddenActions: "",
         DefaultsKey.windowLayoutWindowGap: 0,

@@ -9,6 +9,9 @@ import AppKit
 final class MenuBarHider: NSObject {
     static let shared = MenuBarHider()
 
+    static let arrowName = "nex.hider.arrow"
+    static let dividerName = "nex.hider.divider"
+
     private var arrow: NSStatusItem?
     private var divider: NSStatusItem?
     private var collapseWork: DispatchWorkItem?
@@ -19,16 +22,65 @@ final class MenuBarHider: NSObject {
     private static let hidingLength: CGFloat = 10_000
     private static let revealedFor: TimeInterval = 10
 
+    /// The line and the arrow are in the menu bar.
+    var isInstalled: Bool { divider != nil }
+
+    /// Moves an icon behind the line, or out from behind it: the line opens,
+    /// the icon is ⌘-dragged across, the line closes. The arrow appears with
+    /// the first hidden icon and leaves with the last.
+    func move(_ entry: MenuBarEntry, hidden: Bool, then done: @escaping () -> Void) {
+        guard !entry.isFixed else { return done() }
+        if hidden, !isInstalled {
+            UserDefaults.standard.set(true, forKey: DefaultsKey.menuBarHiderEnabled)
+            install()
+        }
+        guard isInstalled else { return done() }
+        isRevealed = true
+        collapseWork?.cancel()
+        apply()
+        // A moment for the bar to lay the opened line out before reading it.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            MainActor.assumeIsolated {
+                let layout = MenuBarItems.read(withImages: false)
+                guard let self,
+                      let item = (layout.shown + layout.hidden).first(where: { $0.id == entry.id }),
+                      let target = hidden ? layout.divider.map({ CGPoint(x: $0.minX - 3, y: $0.midY) })
+                                          : layout.arrow.map({ CGPoint(x: $0.maxX + 3, y: $0.midY) })
+                else {
+                    self?.collapse()
+                    return done()
+                }
+                let start = CGPoint(x: item.frame.midX, y: item.frame.midY)
+                DispatchQueue.global(qos: .userInitiated).async {
+                    MenuBarItems.drag(from: start, to: target)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        MainActor.assumeIsolated {
+                            self.collapse()
+                            // Nothing left behind the line: the arrow goes too.
+                            if !hidden, MenuBarItems.read(withImages: false).hidden.isEmpty {
+                                UserDefaults.standard.set(false, forKey: DefaultsKey.menuBarHiderEnabled)
+                                self.remove()
+                            }
+                            done()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func syncWithPreferences() {
         if UserDefaults.standard.bool(forKey: DefaultsKey.menuBarHiderEnabled) { install() } else { remove() }
     }
 
-    /// Shows the hidden icons for a moment, then hides them again.
-    func reveal() {
+    /// Shows the hidden icons for a moment, then hides them again; or, for
+    /// the panel of an icon behind the line, until the panel closes.
+    func reveal(untilCollapsed: Bool = false) {
         guard divider != nil else { return }
         isRevealed = true
         apply()
         collapseWork?.cancel()
+        guard !untilCollapsed else { return }
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated { self?.collapse() }
         }
@@ -46,13 +98,13 @@ final class MenuBarHider: NSObject {
         guard arrow == nil else { return }
         placeOnFirstUse()
         let arrow = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        arrow.autosaveName = "nex.hider.arrow"
+        arrow.autosaveName = Self.arrowName
         arrow.behavior = []
         arrow.button?.target = self
         arrow.button?.action = #selector(arrowClicked)
         arrow.button?.setAccessibilityLabel("Hidden menu bar icons")
         let divider = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        divider.autosaveName = "nex.hider.divider"
+        divider.autosaveName = Self.dividerName
         divider.behavior = []
         divider.button?.image = Self.dividerImage
         divider.button?.toolTip = "⌘-drag icons to the left of this line to hide them"
@@ -69,7 +121,7 @@ final class MenuBarHider: NSObject {
     /// past it. After that macOS keeps wherever the person moves them.
     private func placeOnFirstUse() {
         let defaults = UserDefaults.standard
-        let dividerKey = Self.positionKey("nex.hider.divider")
+        let dividerKey = Self.positionKey(Self.dividerName)
         guard defaults.object(forKey: dividerKey) == nil, let screen = NSScreen.screens.first,
               let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]
         else { return }
@@ -88,7 +140,7 @@ final class MenuBarHider: NSObject {
             }
         }
         defaults.set(farthest + 20, forKey: dividerKey)
-        defaults.set(farthest + 10, forKey: Self.positionKey("nex.hider.arrow"))
+        defaults.set(farthest + 10, forKey: Self.positionKey(Self.arrowName))
         rebuildNexIcons(at: places)
     }
 

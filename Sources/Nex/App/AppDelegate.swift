@@ -322,7 +322,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // A healthy icon is left alone: a rebuilt item's window can keep
         // reporting the slot it was born in while the icon draws elsewhere.
-        if !StatusItemController.hiddenByChoice, !iconIsOnScreen() {
+        // An icon the person put behind the menu bar line is where they want it.
+        if !MenuBarHider.shared.isInstalled, !iconIsOnScreen() {
             statusController?.recreateStatusItem()
         }
         openSettingsWindow()
@@ -849,14 +850,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
                              animate: Bool = true,
                              activate: Bool = true) {
         guard !popover.isShown else { return }
-        // An icon hidden by choice comes out for its panel; the panel opens
-        // once the icon has a place on the bar to hang from.
-        if button == nil, StatusItemController.hiddenByChoice, !statusController.revealedForPanel {
-            statusController.revealedForPanel = true
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                self.showPopover(anchor: nil, allowRecentClose: allowRecentClose, animate: animate, activate: activate)
-                if !self.popover.isShown { self.statusController.revealedForPanel = false }
+        // The icon put behind the menu bar line comes out for its panel: the
+        // line opens, and the panel follows once the icon is on the bar.
+        let hider = MainActor.assumeIsolated { MenuBarHider.shared }
+        if button == nil, MainActor.assumeIsolated({ hider.isInstalled && !hider.isRevealed }), !iconIsOnScreen() {
+            MainActor.assumeIsolated { hider.reveal(untilCollapsed: true) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                self?.showPopover(anchor: nil, allowRecentClose: allowRecentClose, animate: animate, activate: activate)
             }
             return
         }
@@ -1113,7 +1113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func popoverDidClose(_ notification: Notification) {
         if !popoverIsSwitchingAnchor && !popover.isShown {
             statusController.setMicBadgeHeld(false)
-            statusController.revealedForPanel = false
+            if MenuBarHider.shared.isRevealed { MenuBarHider.shared.collapse() }
         }
         if !popoverIsSwitchingAnchor {
             SystemMonitor.shared.setMenuPanelNeeds(.none)

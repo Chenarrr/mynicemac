@@ -24,8 +24,8 @@
 - **Install only what you use.** 70 features, each one on or off, each one yours to tune. Start Compact, with
   Essentials or with Everything; a feature you remove stops loading.
 - **Yours alone.** No account, no telemetry, everything on device.
-- **A tidy menu bar.** Every Nex icon has its own switch in Settings › Layout, Nex's own included, and a line hides
-  other apps' icons: ⌘-drag them past it.
+- **Your menu bar, arranged.** Settings › Layout › Menu bar shows every icon in your menu bar as it looks;
+  drag any app's icon, Nex's included, behind the arrow to hide it.
 
 ## Features
 
