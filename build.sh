@@ -8,6 +8,15 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Build output lives in build.noindex: Spotlight never indexes a folder with
+# that suffix, so built copies of the app never show up in search beside the
+# installed one. `build` stays as a link to it for every path below.
+if [[ ! -L build ]]; then
+    [[ -d build ]] && mv build build.noindex
+    mkdir -p build.noindex
+    ln -s build.noindex build
+fi
+
 # The icon catalog and the bundle are staged in temp dirs; sweep both however
 # the script ends.
 ICON_TMP=""
@@ -566,7 +575,7 @@ else
     # A shipping (universal) or --clean build starts from nothing; an ordinary
     # install builds on the last one and recompiles only what changed, which is
     # what turns a ten-minute install into one.
-    (( UNIVERSAL || CLEAN )) && rm -rf build
+    (( UNIVERSAL || CLEAN )) && rm -rf build.noindex && mkdir -p build.noindex
     mkdir -p build
     # The const-values side output feeds appintentsmetadataprocessor below.
     # Without Metadata.appintents in the bundle, Shortcuts, Spotlight and Siri
