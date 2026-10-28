@@ -29,7 +29,7 @@ final class ClipboardHistoryService: ObservableObject {
     func loadSnapshotPreview() {
         let now = Date()
         entries = [
-            ClipboardHistoryEntry(text: "https://github.com/Chenarrr/Nex", copiedAt: now.addingTimeInterval(-40)),
+            ClipboardHistoryEntry(text: "https://example.com/plans/launch", copiedAt: now.addingTimeInterval(-40)),
             ClipboardHistoryEntry(text: "Meet at 6 by the north entrance", copiedAt: now.addingTimeInterval(-300),
                                   pinnedAt: now),
             ClipboardHistoryEntry(text: "#7C5CFF", copiedAt: now.addingTimeInterval(-900)),

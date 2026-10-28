@@ -5,7 +5,7 @@ import Testing
 private let report = DiagnosticsReport(
     version: "1.1.0",
     systemVersion: "26.5.2",
-    displays: [DisplayTarget(id: 1, name: "Chenar's Studio Display",
+    displays: [DisplayTarget(id: 1, name: "Sam's Studio Display",
                              pixelWidth: 5120, pixelHeight: 2880, supportsHDR: true)],
     entryCount: 12,
     variantCount: 31,
@@ -27,5 +27,5 @@ private let report = DiagnosticsReport(
     #expect(!text.contains("/Users/"))
     #expect(!text.contains(NSHomeDirectory()))
     // A display name is a person's name often enough to leave it out entirely.
-    #expect(!text.contains("Chenar"))
+    #expect(!text.contains("Sam's"))
 }
