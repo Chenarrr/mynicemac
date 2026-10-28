@@ -711,3 +711,83 @@ struct NotchBluetoothModule: View {
         .animation(AppAppearanceController.shared.motion.spring, value: device.connected)
     }
 }
+
+/// Every screen's brightness, in the notch: what the Displays menu bar icon
+/// opens, without the icon.
+struct NotchDisplaysModule: View {
+    @ObservedObject private var brightness = BrightnessService.shared
+
+    var body: some View {
+        let displays = brightness.displays.filter { $0.isActive && $0.method != nil }
+        NotchCard {
+            if displays.isEmpty {
+                Text("No display with a brightness to set").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.6))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                VStack(spacing: 14) {
+                    ForEach(displays) { display in row(display) }
+                }
+                .frame(maxHeight: .infinity)
+            }
+        }
+        .onAppear { brightness.refresh() }
+    }
+
+    private func row(_ display: BrightnessDisplay) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(display.name).font(.nex(size: 12, weight: .semibold))
+                Spacer()
+                Text("\(Int((display.brightness * 100).rounded()))%")
+                    .font(.nex(size: 12, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            HStack(spacing: 10) {
+                Image(systemName: "sun.min.fill").font(.nex(size: 12)).foregroundStyle(.white.opacity(0.6))
+                Slider(value: Binding(get: { display.brightness },
+                                      set: { brightness.setBrightness($0, for: display.id) }), in: 0...1)
+                    .tint(.white)
+                    .accessibilityLabel("\(display.name) brightness")
+                Image(systemName: "sun.max.fill").font(.nex(size: 13)).foregroundStyle(.white.opacity(0.6))
+            }
+        }
+    }
+}
+
+/// Places the window in front, in the notch: the halves, thirds, quarters
+/// and the rest of the Window layout menu, one click each.
+struct NotchWindowsModule: View {
+    private static let actions: [WindowLayoutAction] = [
+        .leftHalf, .rightHalf, .topHalf, .bottomHalf, .maximize, .center,
+        .leftThird, .centerThird, .rightThird, .leftTwoThirds, .rightTwoThirds, .restore,
+        .topLeft, .topRight, .bottomLeft, .bottomRight, .previousDisplay, .nextDisplay,
+    ]
+
+    var body: some View {
+        let text = FeatureStrings.windowLayout(L10n.shared.language)
+        NotchCard {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+                ForEach(Self.actions, id: \.self) { action in
+                    Button {
+                        // The notch closes first, so the window in front is
+                        // the one that moves and the person sees it land.
+                        NotchService.shared.collapse()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                            _ = WindowLayoutService.shared.apply(action)
+                        }
+                    } label: {
+                        Image(systemName: action.symbolName)
+                            .font(.nex(size: 15, weight: .medium))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
+                                .fill(Color.white.opacity(0.08)))
+                    }
+                    .buttonStyle(.nexPress)
+                    .help(action.title(text))
+                    .accessibilityLabel(action.title(text))
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+}

@@ -7,6 +7,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
     case todos, weather, notes, apps, developer, translate
     case screenTime, bluetooth
     case agents
+    case displays, windows
 
     var id: String { rawValue }
 
@@ -29,6 +30,8 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .screenTime: "Screen Time"
         case .bluetooth: "Bluetooth"
         case .agents: "Claude Code"
+        case .displays: "Displays"
+        case .windows: "Windows"
         }
     }
 
@@ -51,6 +54,8 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .screenTime: "hourglass"
         case .bluetooth: "dot.radiowaves.left.and.right"
         case .agents: "terminal"
+        case .displays: "sun.max.fill"
+        case .windows: "rectangle.split.2x1.fill"
         }
     }
 
@@ -77,6 +82,8 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .screenTime: CGSize(width: 560, height: 196)
         case .bluetooth: CGSize(width: 540, height: 176)
         case .agents: CGSize(width: 700, height: 236)
+        case .displays: CGSize(width: 560, height: 186)
+        case .windows: CGSize(width: 620, height: 196)
         }
     }
 
@@ -94,6 +101,8 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .clipboard: AppFeature.clipboardHistory.isAvailable
         case .claude: AppFeature.claudeUsage.isAvailable
         case .agents: UserDefaults.standard.bool(forKey: DefaultsKey.agentBridgeEnabled)
+        case .displays: AppFeature.brightness.isAvailable
+        case .windows: AppFeature.windowLayout.isAvailable
         default: true
         }
     }
