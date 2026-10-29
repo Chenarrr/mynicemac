@@ -1220,7 +1220,7 @@ enum Defaults {
         DefaultsKey.extraBrightnessEnabled: false,
         DefaultsKey.extraBrightnessLevel: 100,
         DefaultsKey.brightnessControlEnabled: false,
-        DefaultsKey.brightnessKeysEnabled: false,
+        DefaultsKey.brightnessKeysEnabled: true,
         DefaultsKey.brightnessOSDEnabled: false,
         DefaultsKey.keyboardBrightnessShortcutsEnabled: false,
         DefaultsKey.keyboardBrightnessDecreaseShortcut: "option+command:27",

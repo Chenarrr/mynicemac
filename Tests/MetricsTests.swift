@@ -3864,8 +3864,8 @@ struct MetricsTests {
                "brightness panel section is shown by default once the feature is on")
         expect(registeredDefaults[DefaultsKey.brightnessControlEnabled] as? Bool == false,
                "brightness control arrives switched off")
-        expect(registeredDefaults[DefaultsKey.brightnessKeysEnabled] as? Bool == false,
-               "pointer-following brightness keys arrive switched off")
+        expect(registeredDefaults[DefaultsKey.brightnessKeysEnabled] as? Bool == true,
+               "brightness keys follow the screen in use from the start")
         expect(registeredDefaults[DefaultsKey.brightnessOSDEnabled] as? Bool == false,
                "brightness adjustment overlay arrives switched off")
         expect(registeredDefaults[DefaultsKey.keyboardBrightnessDecreaseShortcut] as? String
