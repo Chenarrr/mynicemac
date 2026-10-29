@@ -6,6 +6,9 @@ import UniformTypeIdentifiers
 /// The whole notch: one shape that morphs between the closed island over
 /// the camera and the open control centre, with the modules inside.
 struct NotchRootView: View {
+    /// Another display's closed notch, drawn when the notch is on every
+    /// display; nil for the notch itself.
+    var screen: NotchGeometry?
     @EnvironmentObject private var notch: NotchService
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
@@ -18,14 +21,23 @@ struct NotchRootView: View {
     @ObservedObject private var agents = AgentBridge.shared
 
     var body: some View {
-        let geometry = notch.geometry
+        // The panel itself is on this display: it draws the notch here.
+        if let screen, screen.screenFrame == notch.geometry?.screenFrame {
+            Color.clear
+        } else {
+            surface
+        }
+    }
+
+    @ViewBuilder private var surface: some View {
+        let geometry = screen ?? notch.geometry
         let notchSize = geometry?.notchRect.size ?? CGSize(width: 190, height: 32)
         let panel = NotchMetrics.panelSize
         let open = notch.openSize
         let wing = notch.drawnWing
         let drop = notch.levelDrop
         let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height + drop)
-        let expanded = notch.isExpanded
+        let expanded = screen == nil && notch.isExpanded
         let size = expanded ? open : closed
         // An island floats under the edge with every corner round; a notch
         // hangs from it with shoulders.
@@ -100,7 +112,7 @@ struct NotchRootView: View {
         }
         .coordinateSpace(name: NotchVisibleFrame.space)
         .onPreferenceChange(NotchVisibleFrame.Key.self) { frame in
-            MainActor.assumeIsolated { notch.setVisibleFrame(frame) }
+            MainActor.assumeIsolated { if screen == nil { notch.setVisibleFrame(frame) } }
         }
         .environment(\.colorScheme, .dark)
         .nexDesign()

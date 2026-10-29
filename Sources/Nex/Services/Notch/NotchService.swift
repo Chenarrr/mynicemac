@@ -54,6 +54,13 @@ final class NotchService: ObservableObject {
     /// One more hover spot per extra display, when the notch is on all of
     /// them; the panel moves to whichever is hovered.
     private var extraHits: [NotchHitWindow] = []
+    private var extraGeometries: [NotchGeometry] = []
+    /// The closed notch drawn on every display when the notch is on all of
+    /// them. Each draws nothing while the panel itself is on its screen.
+    private var mirrors: [NotchPanel] = []
+    /// The displays the windows above were made for; they are only made again
+    /// when that changes, not on every close.
+    private var extraSignature = ""
     /// The screen the notch lives on; it visits others for a hover there or a
     /// level shown where the person is working, and comes back after.
     private var homeFrame: CGRect?
@@ -291,6 +298,7 @@ final class NotchService: ObservableObject {
         if panel == nil { build() }
         reposition()
         panel?.sharingType = UserDefaults.standard.bool(forKey: DefaultsKey.notchHideInCaptures) ? .none : .readOnly
+        (mirrors + extraHits).forEach { $0.sharingType = panel?.sharingType ?? .readOnly }
         syncHUDWatchers()
         syncEyeBreak()
         syncActivityWatch()
@@ -557,7 +565,11 @@ final class NotchService: ObservableObject {
         panel?.orderOut(nil)
         hitWindow?.orderOut(nil)
         extraHits.forEach { $0.orderOut(nil) }
+        mirrors.forEach { $0.orderOut(nil) }
         extraHits = []
+        extraGeometries = []
+        mirrors = []
+        extraSignature = ""
         panel = nil
         tracking = nil
         hitWindow = nil
@@ -569,21 +581,39 @@ final class NotchService: ObservableObject {
         let geometry = NotchGeometry.resolve(for: screen)
         self.geometry = geometry
         homeFrame = geometry.screenFrame
-        let size = NotchMetrics.panelSize
-        let frame = CGRect(x: geometry.screenFrame.midX - size.width / 2,
-                           y: geometry.screenFrame.maxY - size.height,
-                           width: size.width, height: size.height)
-        panel?.setFrame(frame, display: true)
+        panel?.setFrame(Self.panelFrame(on: geometry), display: true)
         updateHitFrame()
         syncExtraHits(primary: screen)
     }
 
+    private static func panelFrame(on geometry: NotchGeometry) -> CGRect {
+        let size = NotchMetrics.panelSize
+        return CGRect(x: geometry.screenFrame.midX - size.width / 2, y: geometry.screenFrame.maxY - size.height,
+                      width: size.width, height: size.height)
+    }
+
     private func syncExtraHits(primary: NSScreen) {
-        extraHits.forEach { $0.orderOut(nil) }
+        let screens = UserDefaults.standard.bool(forKey: DefaultsKey.notchAllScreens) ? NSScreen.screens : []
+        let signature = screens.map { "\($0.displayID) \($0.frame) \($0.safeAreaInsets.top)" }.joined(separator: ",")
+            + "|\(primary.displayID)|\(NotchStyle.stored.rawValue)|\(NotchMetrics.panelSize)"
+        guard signature != extraSignature else { return }
+        extraSignature = signature
+        (extraHits + mirrors).forEach { $0.orderOut(nil) }
         extraHits = []
-        guard UserDefaults.standard.bool(forKey: DefaultsKey.notchAllScreens) else { return }
-        for screen in NSScreen.screens where screen.displayID != primary.displayID {
+        extraGeometries = []
+        mirrors = []
+        for screen in screens {
             let geometry = NotchGeometry.resolve(for: screen)
+            let mirror = NotchPanel()
+            let host = NotchHostingView(rootView: AnyView(NotchRootView(screen: geometry).environmentObject(self)))
+            host.sizingOptions = []
+            mirror.contentView = host
+            mirror.ignoresMouseEvents = true
+            mirror.setFrame(Self.panelFrame(on: geometry), display: false)
+            mirror.sharingType = panel?.sharingType ?? .readOnly
+            mirror.orderFrontRegardless()
+            mirrors.append(mirror)
+            guard screen.displayID != primary.displayID else { continue }
             let hit = NotchHitWindow()
             hit.hitView.onEnter = { [weak self] in self?.hover(on: screen) }
             hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
@@ -595,10 +625,11 @@ final class NotchService: ObservableObject {
                 self?.moveFor(screen)
                 self?.swiped(direction)
             }
-            hit.setFrame(geometry.hoverRect(wing: 0), display: false)
+            hit.setFrame(geometry.hoverRect(wing: drawnWing), display: false)
             hit.sharingType = panel?.sharingType ?? .readOnly
             hit.orderFrontRegardless()
             extraHits.append(hit)
+            extraGeometries.append(geometry)
         }
     }
 
@@ -624,10 +655,7 @@ final class NotchService: ObservableObject {
     private func moveFor(_ screen: NSScreen) {
         let geometry = NotchGeometry.resolve(for: screen)
         self.geometry = geometry
-        let size = NotchMetrics.panelSize
-        panel?.setFrame(CGRect(x: geometry.screenFrame.midX - size.width / 2,
-                               y: geometry.screenFrame.maxY - size.height,
-                               width: size.width, height: size.height), display: true)
+        panel?.setFrame(Self.panelFrame(on: geometry), display: true)
     }
 
     /// The hit window covers the closed notch, wings included while an
@@ -643,6 +671,9 @@ final class NotchService: ObservableObject {
         guard let geometry else { return }
         // Hover opens the notch only where it is drawn.
         hitWindow?.setFrame(geometry.hoverRect(wing: drawnWing), display: false)
+        for (hit, other) in zip(extraHits, extraGeometries) {
+            hit.setFrame(other.hoverRect(wing: drawnWing), display: false)
+        }
     }
 
     // MARK: - Open and close
