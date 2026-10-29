@@ -230,6 +230,7 @@ struct NexDesignSettingsRows: View {
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.windowStyle) private var windowStyle = NexWindowStyle.depth.rawValue
     @AppStorage(DefaultsKey.designHaptics) private var haptics = true
+    @AppStorage(DefaultsKey.oledCare) private var oledCare = OLEDCare.Mode.automatic.rawValue
 
     var body: some View {
         NexSettingsRow("Corners", icon: "square.on.circle", subtitle: "How round every card and panel is") {
@@ -250,6 +251,11 @@ struct NexDesignSettingsRows: View {
                        subtitle: "Bigger controls, and tap, drag and long press on the notch, when a touchscreen is connected") {
             NexSegmented(options: NexTouchMode.allCases.map { ($0, $0.title) }, selection: $appearance.touchMode)
         }
+        NexSettingsRow("OLED care", icon: "sparkles.tv",
+                       subtitle: "On OLED screens, what Nex keeps on screen drifts a point now and then and dims while you are away") {
+            NexSegmented(options: OLEDCare.Mode.allCases.map { ($0.rawValue, $0.title) }, selection: $oledCare)
+        }
+        .onChange(of: oledCare) { _, _ in OLEDCare.shared.sync() }
         NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: depth, accent glow, pure black or frosted glass") {
             NexSegmented(options: NexWindowStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $windowStyle)
         }

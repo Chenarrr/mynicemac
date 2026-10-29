@@ -19,6 +19,7 @@ struct NotchRootView: View {
     @ObservedObject private var shelf = ShelfService.shared
     @ObservedObject private var clips = ClipboardHistoryService.shared
     @ObservedObject private var agents = AgentBridge.shared
+    @ObservedObject private var care = OLEDCare.shared
 
     var body: some View {
         // The panel itself is on this display: it draws the notch here.
@@ -52,6 +53,7 @@ struct NotchRootView: View {
         // Where the system has an island of its own, this one is drawn only
         // while it has something to say, so the system's shows at rest.
         let stepsAside = geometry?.systemIsland == true && !expanded && !notch.hasLiveActivity
+        let cared = care.applies(to: geometry?.screenFrame)
 
         // Everything inside is laid out once, at its final size; only the
         // outline it is cut by moves. The black body and its shadow move in
@@ -88,6 +90,9 @@ struct NotchRootView: View {
                         }
                     }
                     .frame(width: closed.width, alignment: .top)
+                    // Lit points that stay put drift and dim on an OLED panel.
+                    .offset(cared ? care.offset : .zero)
+                    .opacity(cared && care.resting ? 0.45 : 1)
                     .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }

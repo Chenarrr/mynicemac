@@ -7,6 +7,7 @@ struct EdgeRailView: View {
     @EnvironmentObject private var rail: EdgeRailService
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.edgeRailBackground) private var lookRaw = NexInkLook.app.rawValue
+    @ObservedObject private var care = OLEDCare.shared
 
     private var side: EdgeRailSide { EdgeRailService.side }
     private var scale: CGFloat { EdgeRailService.scale }
@@ -21,10 +22,13 @@ struct EdgeRailView: View {
                     .overlay(rings)
                     .transition(.move(edge: side == .right ? .trailing : .leading).combined(with: .opacity))
             } else {
+                // The tab never moves, so on an OLED panel it drifts and dims.
+                let cared = care.applies(to: rail.screenFrame)
                 Capsule()
-                    .fill(Color.white.opacity(0.32))
+                    .fill(Color.white.opacity(cared && care.resting ? 0.14 : 0.32))
                     .frame(width: 4, height: size.height * 0.45)
                     .padding(.horizontal, 1)
+                    .offset(cared ? CGSize(width: 0, height: care.offset.height * 2) : .zero)
                     .transition(.opacity)
             }
         }

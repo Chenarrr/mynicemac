@@ -206,6 +206,8 @@ final class EdgeRailService: ObservableObject {
         return NSSize(width: 58 * s, height: (CGFloat(items) * ring + 22) * s)
     }
 
+    var screenFrame: CGRect? { screen?.frame }
+
     private var screen: NSScreen? {
         let choice = NotchScreenChoice(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.edgeRailScreen) ?? "") ?? .main
         return choice == .main ? NSScreen.screens.first : NotchGeometry.screen(for: choice)

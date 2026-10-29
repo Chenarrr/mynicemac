@@ -40,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // Before any window exists, so nothing is ever built with the wrong
         // appearance and then repainted.
         AppAppearanceController.shared.apply()
+        OLEDCare.shared.sync()
         AppIconVariant.applyStored()
         WindowActivationPolicy.onPromoted = { MainActor.assumeIsolated { AppIconVariant.applyStored() } }
         GlobalShortcut.startObservingKeyboardLayout()
