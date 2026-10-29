@@ -1426,7 +1426,11 @@ final class BrightnessService: ObservableObject {
             // display it cannot see is the bug, not the feature.
             let isBuiltIn = CGDisplayIsBuiltin(id) != 0
             let name = Self.displayName(id, info: info, screenNames: screenNames)
+            // A sharpened monitor mirrors its stand-in, and the system only
+            // lists the stand-in as active; the monitor is lit all the same
+            // and keeps its own route, or its keys would fall to the laptop.
             let isActive = activeTopology.contains(id)
+                || (source != 0 && activeTopology.contains(source))
 
             if !isActive {
                 stateLock.lock()
