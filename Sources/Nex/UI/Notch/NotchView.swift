@@ -27,9 +27,15 @@ struct NotchRootView: View {
         let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height + drop)
         let expanded = notch.isExpanded
         let size = expanded ? open : closed
-        let outline = NotchOutline(width: size.width, height: size.height,
-                                   bottomRadius: expanded ? NotchMetrics.expandedCornerRadius : NotchMetrics.closedCornerRadius,
-                                   shoulder: expanded ? 14 : 6)
+        // An island floats under the edge with every corner round; a notch
+        // hangs from it with shoulders.
+        let top = geometry?.islandInset ?? 0
+        let island = top > 0
+        let radius = expanded ? NotchMetrics.expandedCornerRadius
+            : island ? notchSize.height / 2 : NotchMetrics.closedCornerRadius
+        let outline = NotchOutline(width: size.width, height: size.height, bottomRadius: radius,
+                                   shoulder: island ? 0 : expanded ? 14 : 6,
+                                   top: top, topRadius: island ? radius : 0)
         let glass = expanded && NotchBackgroundView.showsGlass(backgroundRaw, reduceTransparency: reduceTransparency)
 
         // Everything inside is laid out once, at its final size; only the
@@ -70,7 +76,8 @@ struct NotchRootView: View {
                     .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
-            .frame(width: panel.width, height: max(open.height, closed.height), alignment: .top)
+            .padding(.top, top)
+            .frame(width: panel.width, height: max(open.height, closed.height) + top, alignment: .top)
             .animation(appearance.motion.morph) { $0.clipShape(outline) }
             .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
                 notch.acceptDrop(providers)
@@ -78,7 +85,7 @@ struct NotchRootView: View {
             if expanded, notch.showsContent, floatingTabs {
                 NotchTabBar(maxWidth: panel.width - 24)
                     .background(NotchVisibleFrame())
-                    .padding(.top, open.height + NotchMetrics.tabBarGap)
+                    .padding(.top, top + open.height + NotchMetrics.tabBarGap)
                     .transition(.asymmetric(
                         insertion: .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.94, anchor: .top))
                             .animation(appearance.motion.spring?.delay(0.08)),
@@ -118,10 +125,12 @@ private struct NotchVisibleFrame: View {
 }
 
 /// A notch outline: square top edge flush with the screen, small concave
-/// shoulders where it meets the menu bar, and round bottom corners.
+/// shoulders where it meets the menu bar, and round bottom corners. With a
+/// top radius it is an island instead: every corner round, no shoulders.
 struct NotchShape: Shape {
     var bottomRadius: CGFloat
     var shoulder: CGFloat
+    var topRadius: CGFloat = 0
 
     var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(bottomRadius, shoulder) }
@@ -132,6 +141,7 @@ struct NotchShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
+        if topRadius > 0 { return island(in: rect) }
         let s = min(shoulder, rect.width / 4, rect.height / 2)
         let r = min(bottomRadius, (rect.width - 2 * s) / 2, rect.height - s)
         var path = Path()
@@ -147,6 +157,35 @@ struct NotchShape: Shape {
         path.addLine(to: CGPoint(x: rect.maxX - s, y: rect.minY + s))
         path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY),
                           control: CGPoint(x: rect.maxX - s, y: rect.minY))
+        path.closeSubpath()
+        return path
+    }
+
+    /// The same pieces in the same order at every size, so the island can
+    /// morph from a pill to the open card without the path jumping.
+    private func island(in rect: CGRect) -> Path {
+        let t = min(topRadius, rect.width / 2, rect.height / 2)
+        let b = min(bottomRadius, rect.width / 2, rect.height - t)
+        // Control points for a quarter circle drawn as one cubic.
+        let k: CGFloat = 0.5523
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + t, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - t, y: rect.minY))
+        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + t),
+                      control1: CGPoint(x: rect.maxX - t + t * k, y: rect.minY),
+                      control2: CGPoint(x: rect.maxX, y: rect.minY + t - t * k))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - b))
+        path.addCurve(to: CGPoint(x: rect.maxX - b, y: rect.maxY),
+                      control1: CGPoint(x: rect.maxX, y: rect.maxY - b + b * k),
+                      control2: CGPoint(x: rect.maxX - b + b * k, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + b, y: rect.maxY))
+        path.addCurve(to: CGPoint(x: rect.minX, y: rect.maxY - b),
+                      control1: CGPoint(x: rect.minX + b - b * k, y: rect.maxY),
+                      control2: CGPoint(x: rect.minX, y: rect.maxY - b + b * k))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + t))
+        path.addCurve(to: CGPoint(x: rect.minX + t, y: rect.minY),
+                      control1: CGPoint(x: rect.minX, y: rect.minY + t - t * k),
+                      control2: CGPoint(x: rect.minX + t - t * k, y: rect.minY))
         path.closeSubpath()
         return path
     }

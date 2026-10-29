@@ -595,9 +595,7 @@ final class NotchService: ObservableObject {
                 self?.moveFor(screen)
                 self?.swiped(direction)
             }
-            hit.setFrame(CGRect(x: geometry.notchRect.minX - 6, y: geometry.notchRect.minY - 4,
-                                width: geometry.notchRect.width + 12, height: geometry.notchRect.height + 4),
-                         display: false)
+            hit.setFrame(geometry.hoverRect(wing: 0), display: false)
             hit.sharingType = panel?.sharingType ?? .readOnly
             hit.orderFrontRegardless()
             extraHits.append(hit)
@@ -644,9 +642,7 @@ final class NotchService: ObservableObject {
     private func updateHitFrame() {
         guard let geometry else { return }
         // Hover opens the notch only where it is drawn.
-        let rect = geometry.notchRect.insetBy(dx: -drawnWing - 6, dy: 0)
-        hitWindow?.setFrame(CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: rect.height + 4),
-                            display: false)
+        hitWindow?.setFrame(geometry.hoverRect(wing: drawnWing), display: false)
     }
 
     // MARK: - Open and close
@@ -1022,7 +1018,8 @@ final class NotchService: ObservableObject {
                                          visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 944),
                                          safeAreaTop: 32,
                                          leftArea: CGRect(x: 0, y: 950, width: 660, height: 32),
-                                         rightArea: CGRect(x: 852, y: 950, width: 660, height: 32))
+                                         rightArea: CGRect(x: 852, y: 950, width: 660, height: 32),
+                                         style: .stored)
         NotchWeather.shared.loadSnapshotPreview()
         if module == .clipboard { ClipboardHistoryService.shared.loadSnapshotPreview() }
         snapshotActivity = nil

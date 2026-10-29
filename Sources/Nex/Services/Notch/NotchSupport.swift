@@ -244,13 +244,45 @@ enum NotchScreenChoice: String, CaseIterable, Identifiable {
     }
 }
 
+/// The notch's look: hugging the top edge like the camera housing, or an
+/// island floating just under it, the way a phone's does. Automatic follows
+/// the hardware: a camera in a small cutout gets an island, a camera housing
+/// a notch, and a screen without either the notch.
+enum NotchStyle: String, CaseIterable, Identifiable {
+    case automatic, notch, island
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .automatic: "Automatic"
+        case .notch: "Notch"
+        case .island: "Island"
+        }
+    }
+
+    static var stored: NotchStyle {
+        NotchStyle(rawValue: UserDefaults.standard.string(forKey: DefaultsKey.notchStyle) ?? "") ?? .automatic
+    }
+}
+
 /// Where the hardware notch is, or where a notch would be on a screen
 /// without one, in global screen coordinates.
 struct NotchGeometry: Equatable {
     let screenFrame: CGRect
-    /// The camera housing (or the stand-in for it).
+    /// The camera housing (or the stand-in for it); for an island, the
+    /// island itself, below the screen's top edge.
     let notchRect: CGRect
     let hasHardwareNotch: Bool
+    /// How far an island floats below the top edge; zero for a notch.
+    var islandInset: CGFloat = 0
+
+    var isIsland: Bool { islandInset > 0 }
+
+    /// Where hovering opens it: the closed notch with its wings, a little
+    /// slack below, and up to the screen's edge, so a flick to the top lands.
+    func hoverRect(wing: CGFloat) -> CGRect {
+        let rect = notchRect.insetBy(dx: -wing - 6, dy: 0)
+        return CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: screenFrame.maxY - rect.minY + 4)
+    }
 
     /// The menu bar height a notchless screen gets when the menu bar is
     /// hidden and the visible frame cannot tell.
@@ -258,16 +290,41 @@ struct NotchGeometry: Equatable {
     /// A stand-in notch on a screen without one: about the width of the
     /// real one on a 14-inch MacBook Pro.
     static let notchlessWidth: CGFloat = 190
+    /// Narrower than any camera housing a Mac has had (about 185 points and
+    /// up), wider than a camera in a cutout of its own.
+    static let cutoutWidth: CGFloat = 120
+    /// An island at rest, about a phone's.
+    static let islandWidth: CGFloat = 126
 
     static func resolve(screenFrame: CGRect, visibleFrame: CGRect, safeAreaTop: CGFloat,
-                        leftArea: CGRect?, rightArea: CGRect?) -> NotchGeometry {
+                        leftArea: CGRect?, rightArea: CGRect?, style: NotchStyle = .automatic) -> NotchGeometry {
+        var housing: CGFloat?
         if safeAreaTop > 0, let leftArea, let rightArea, rightArea.minX > leftArea.maxX {
-            let width = rightArea.minX - leftArea.maxX
+            housing = rightArea.minX - leftArea.maxX
+        }
+        let gap = screenFrame.maxY - visibleFrame.maxY
+        let island = switch style {
+        case .notch: false
+        case .island: true
+        // A top inset with no housing, or one too narrow for a notch: the
+        // camera sits in a cutout, and the system's own island is there.
+        case .automatic: safeAreaTop > 0 && (housing ?? 0) < cutoutWidth
+        }
+        if island {
+            let bar = safeAreaTop > 0 ? safeAreaTop : (16...64).contains(gap) ? gap : fallbackBarHeight
+            let inset = max(3, (bar * 0.13).rounded())
+            let height = bar - inset * 2
+            let width = max(islandWidth, (housing ?? 0) + height * 2)
+            let rect = CGRect(x: screenFrame.midX - width / 2, y: screenFrame.maxY - inset - height,
+                              width: width, height: height)
+            return NotchGeometry(screenFrame: screenFrame, notchRect: rect, hasHardwareNotch: safeAreaTop > 0,
+                                 islandInset: inset)
+        }
+        if let width = housing {
             let rect = CGRect(x: screenFrame.midX - width / 2, y: screenFrame.maxY - safeAreaTop,
                               width: width, height: safeAreaTop)
             return NotchGeometry(screenFrame: screenFrame, notchRect: rect, hasHardwareNotch: true)
         }
-        let gap = screenFrame.maxY - visibleFrame.maxY
         let height = (16...64).contains(gap) ? gap : fallbackBarHeight
         let rect = CGRect(x: screenFrame.midX - notchlessWidth / 2, y: screenFrame.maxY - height,
                           width: notchlessWidth, height: height)
@@ -277,7 +334,8 @@ struct NotchGeometry: Equatable {
     static func resolve(for screen: NSScreen) -> NotchGeometry {
         resolve(screenFrame: screen.frame, visibleFrame: screen.visibleFrame,
                 safeAreaTop: screen.safeAreaInsets.top,
-                leftArea: screen.auxiliaryTopLeftArea, rightArea: screen.auxiliaryTopRightArea)
+                leftArea: screen.auxiliaryTopLeftArea, rightArea: screen.auxiliaryTopRightArea,
+                style: .stored)
     }
 
     static func screen(for choice: NotchScreenChoice) -> NSScreen? {
@@ -329,9 +387,12 @@ enum NotchMetrics {
     static var floatingTabs: Bool { UserDefaults.standard.bool(forKey: DefaultsKey.notchFloatingTabs) }
     /// The panel the notch draws in: the open notch, plus the floating tab
     /// bar beneath it when the tabs float.
+    /// Room above the notch for an island's gap under the screen's edge.
+    static let islandRoom: CGFloat = 8
     static var panelSize: CGSize {
         let size = expandedSize
-        return CGSize(width: size.width, height: size.height + (floatingTabs ? tabBarHeight + tabBarGap : 0))
+        return CGSize(width: size.width,
+                      height: size.height + islandRoom + (floatingTabs ? tabBarHeight + tabBarGap : 0))
     }
     static var expandedCornerRadius: CGFloat {
         let value = UserDefaults.standard.double(forKey: DefaultsKey.notchCornerRadius)

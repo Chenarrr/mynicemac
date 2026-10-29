@@ -29,6 +29,7 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchSystemHUD) private var systemHUD = true
     @AppStorage(DefaultsKey.notchLyrics) private var lyrics = true
     @AppStorage(DefaultsKey.notchAllScreens) private var allScreens = false
+    @AppStorage(DefaultsKey.notchStyle) private var styleRaw = NotchStyle.automatic.rawValue
     @AppStorage(DefaultsKey.notchWidth) private var width = 640.0
     @AppStorage(DefaultsKey.notchHeight) private var height = 196.0
     @AppStorage(DefaultsKey.notchCornerRadius) private var cornerRadius = 26.0
@@ -80,7 +81,7 @@ struct NotchSettings: View {
     private var syncSignature: String {
         let flags = [enabled, hideInCaptures, systemHUD, allScreens,
                      eyeBreak, xcodeActivity, devXcode, floatingTabs, fitPages].map { $0 ? "1" : "0" }.joined()
-        let values: [String] = [screenRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw,
+        let values: [String] = [screenRaw, styleRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw,
                                 activityOrderRaw ?? "", idleLeft, idleRight]
         return flags + "|" + values.joined(separator: "|")
     }
@@ -97,6 +98,10 @@ struct NotchSettings: View {
                 }
                 .labelsHidden()
                 .frame(width: 210)
+            }
+            NexSettingsRow("Shape", icon: "capsule",
+                           subtitle: "Automatic gives an island on Macs whose camera sits in a cutout, a notch elsewhere") {
+                NexSegmented(options: NotchStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $styleRaw)
             }
             NexToggleRow(title: "On every display", icon: "rectangle.on.rectangle",
                          subtitle: "Hover the top middle of any screen to open the notch there",

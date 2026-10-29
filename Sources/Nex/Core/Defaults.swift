@@ -380,6 +380,7 @@ enum DefaultsKey {
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
+    static let notchStyle = "notchStyle" // automatic, notch or island
     static let notchLyrics = "notchLyrics"
     static let notchWidth = "notchWidth"
     static let notchHeight = "notchHeight"
@@ -1616,6 +1617,7 @@ enum Defaults {
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
         DefaultsKey.notchAllScreens: false,
+        DefaultsKey.notchStyle: "automatic",
         DefaultsKey.notchLyrics: true,
         DefaultsKey.notchWidth: 640.0,
         DefaultsKey.notchHeight: 196.0,

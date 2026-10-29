@@ -207,6 +207,16 @@ enum UISnapshot {
         use([DefaultsKey.notchMusicRight: NotchMusicRight.title.rawValue])
         notch.loadSnapshotClosed(.music)
         shot("audit-closed-music-title")
+        // The island, as a Mac whose camera sits in a cutout wears it.
+        use([DefaultsKey.notchStyle: NotchStyle.island.rawValue])
+        notch.loadSnapshotClosed(nil)
+        shot("audit-island-idle")
+        notch.loadSnapshotClosed(nil, hud: moments[0].1)
+        shot("audit-island-volume")
+        notch.loadSnapshotClosed(.music)
+        shot("audit-island-music")
+        notch.loadSnapshotPreview(module: .home, expanded: true)
+        shot("audit-island-open")
         use([:])
     }
 

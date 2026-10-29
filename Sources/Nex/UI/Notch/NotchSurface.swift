@@ -11,28 +11,38 @@ struct NotchOutline: Shape, Equatable {
     var height: CGFloat
     var bottomRadius: CGFloat
     var shoulder: CGFloat
+    /// An island's gap under the screen's edge, and its top corners.
+    var top: CGFloat = 0
+    var topRadius: CGFloat = 0
 
-    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
-        get { AnimatablePair(AnimatablePair(width, height), AnimatablePair(bottomRadius, shoulder)) }
+    var animatableData: AnimatablePair<AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>>,
+                                       AnimatablePair<CGFloat, CGFloat>> {
+        get {
+            AnimatablePair(AnimatablePair(AnimatablePair(width, height), AnimatablePair(bottomRadius, shoulder)),
+                           AnimatablePair(top, topRadius))
+        }
         set {
-            width = newValue.first.first
-            height = newValue.first.second
-            bottomRadius = newValue.second.first
-            shoulder = newValue.second.second
+            width = newValue.first.first.first
+            height = newValue.first.first.second
+            bottomRadius = newValue.first.second.first
+            shoulder = newValue.first.second.second
+            top = newValue.second.first
+            topRadius = newValue.second.second
         }
     }
 
     func path(in rect: CGRect) -> Path {
-        NotchShape(bottomRadius: bottomRadius, shoulder: shoulder)
-            .path(in: CGRect(x: rect.midX - width / 2, y: rect.minY, width: max(0, width), height: max(0, height)))
+        NotchShape(bottomRadius: bottomRadius, shoulder: shoulder, topRadius: topRadius)
+            .path(in: CGRect(x: rect.midX - width / 2, y: rect.minY + top, width: max(0, width), height: max(0, height)))
     }
 
-    fileprivate var vector: [Double] { [width, height, bottomRadius, shoulder].map(Double.init) }
+    fileprivate var vector: [Double] { [width, height, bottomRadius, shoulder, top, topRadius].map(Double.init) }
 }
 
 private extension NotchOutline {
     init(_ vector: [Double]) {
-        self.init(width: vector[0], height: vector[1], bottomRadius: vector[2], shoulder: vector[3])
+        self.init(width: vector[0], height: vector[1], bottomRadius: vector[2], shoulder: vector[3],
+                  top: vector[4], topRadius: vector[5])
     }
 }
 
@@ -134,6 +144,16 @@ final class NotchSurfaceView: NSView {
             }
         }
         let next = outline.vector
+        // A notch and an island are drawn from different pieces, which a
+        // path animation cannot blend: a change of style lands at once.
+        guard (previous.topRadius > 0) == (outline.topRadius > 0) else {
+            motion = nil
+            body.removeAnimation(forKey: "morph.path")
+            body.removeAnimation(forKey: "morph.shadow")
+            body.path = path
+            body.shadowPath = path
+            return
+        }
         let distance = zip(next, current).map { $0 - $1 }
         let length = distance.reduce(0) { $0 + $1 * $1 }
         let velocity = length > 0.0001 ? zip(speed, distance).reduce(0) { $0 + $1.0 * $1.1 } / length : 0

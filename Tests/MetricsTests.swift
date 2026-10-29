@@ -26674,6 +26674,23 @@ struct MetricsTests {
                                               safeAreaTop: 0, leftArea: nil, rightArea: nil)
         expect(!notchless.hasHardwareNotch && notchless.notchRect.height == 25 && notchless.notchRect.midX == 960,
                "a notchless screen gets a centered stand-in under the menu bar")
+        let laptop = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let housing = NotchGeometry.resolve(screenFrame: laptop, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 950),
+                                            safeAreaTop: 32, leftArea: CGRect(x: 0, y: 950, width: 660, height: 32),
+                                            rightArea: CGRect(x: 852, y: 950, width: 660, height: 32))
+        expect(!housing.isIsland && housing.notchRect.width == 192 && housing.notchRect.maxY == 982,
+               "a camera housing keeps the notch, flush with the top edge")
+        let cutout = NotchGeometry.resolve(screenFrame: laptop, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 950),
+                                           safeAreaTop: 32, leftArea: CGRect(x: 0, y: 950, width: 744, height: 32),
+                                           rightArea: CGRect(x: 768, y: 950, width: 744, height: 32))
+        expect(cutout.isIsland && cutout.notchRect.maxY < 982 && cutout.notchRect.midX == 756
+               && cutout.hoverRect(wing: 0).maxY == 982,
+               "a camera in a cutout gets an island under the edge, hoverable up to the edge")
+        let chosen = NotchGeometry.resolve(screenFrame: CGRect(x: 0, y: 0, width: 1920, height: 1080),
+                                           visibleFrame: CGRect(x: 0, y: 0, width: 1920, height: 1055),
+                                           safeAreaTop: 0, leftArea: nil, rightArea: nil, style: .island)
+        expect(chosen.isIsland && !chosen.hasHardwareNotch && chosen.notchRect.height < 25,
+               "any screen can wear the island when the person picks it")
         var focusState = NotchFocusState(endsAt: nil, minutes: 25, sessionsToday: 2, lastSessionDay: "2000-01-01", streak: 5)
         focusState.completeSession(at: Date())
         expect(focusState.streak == 1 && focusState.sessionsToday == 1, "a gap resets the focus streak")
