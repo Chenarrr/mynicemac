@@ -87,6 +87,22 @@ final class NotchService: ObservableObject {
             sessionsToday: defaults.integer(forKey: DefaultsKey.notchFocusSessionsToday),
             lastSessionDay: defaults.string(forKey: DefaultsKey.notchFocusLastDay) ?? "",
             streak: defaults.integer(forKey: DefaultsKey.notchFocusStreak))
+        MissionControlWatch.shared.onChange { [weak self] active in self?.missionControl(active) }
+    }
+
+    /// Mission Control and App Exposé: the notch fades out of their way as
+    /// they open, on every display, and fades back as they close.
+    private func missionControl(_ active: Bool) {
+        guard let panel else { return }
+        if active, isExpanded { collapse(animated: false) }
+        (extraHits + [hitWindow].compactMap { $0 }).forEach { $0.ignoresMouseEvents = active }
+        let instant = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            || AppAppearanceController.shared.motion == .off
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = instant ? 0 : active ? 0.18 : 0.3
+            context.timingFunction = CAMediaTimingFunction(name: active ? .easeOut : .easeInEaseOut)
+            ([panel] + mirrors).forEach { $0.animator().alphaValue = active ? 0 : 1 }
+        }
     }
 
     // MARK: - Preferences

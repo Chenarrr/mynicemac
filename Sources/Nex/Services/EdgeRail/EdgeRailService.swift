@@ -23,7 +23,19 @@ final class EdgeRailService: ObservableObject {
     /// Each ring's centre, in the rail's own coordinates (top-left origin).
     var itemCentres: [RingGauge: CGFloat] = [:]
 
-    private init() {}
+    private init() {
+        // Mission Control: the rail fades out of its way and back, as the notch does.
+        MissionControlWatch.shared.onChange { [weak self] active in
+            guard let panel = self?.panel else { return }
+            let instant = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+                || AppAppearanceController.shared.motion == .off
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = instant ? 0 : active ? 0.18 : 0.3
+                context.timingFunction = CAMediaTimingFunction(name: active ? .easeOut : .easeInEaseOut)
+                panel.animator().alphaValue = active ? 0 : 1
+            }
+        }
+    }
 
     var isEnabled: Bool {
         AppFeature.edgeRail.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.edgeRailEnabled)
