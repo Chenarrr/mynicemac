@@ -49,6 +49,9 @@ struct NotchRootView: View {
                                    shoulder: island ? 0 : expanded ? 14 : 6,
                                    top: top, topRadius: island ? radius : 0)
         let glass = expanded && NotchBackgroundView.showsGlass(backgroundRaw, reduceTransparency: reduceTransparency)
+        // Where the system has an island of its own, this one is drawn only
+        // while it has something to say, so the system's shows at rest.
+        let stepsAside = geometry?.systemIsland == true && !expanded && !notch.hasLiveActivity
 
         // Everything inside is laid out once, at its final size; only the
         // outline it is cut by moves. The black body and its shadow move in
@@ -106,7 +109,7 @@ struct NotchRootView: View {
         }
         .frame(width: panel.width, height: panel.height, alignment: .top)
         .background(alignment: .top) {
-            NotchSurface(outline: outline, filled: !glass, shadowOpacity: expanded && shadow ? 0.35 : 0,
+            NotchSurface(outline: outline, filled: !glass && !stepsAside, shadowOpacity: expanded && shadow ? 0.35 : 0,
                          spring: appearance.motion.morphSpring)
                 .frame(width: panel.width, height: panel.height)
         }

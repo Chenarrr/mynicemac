@@ -207,8 +207,14 @@ final class NotchMoments: NSObject {
         }
     }
 
+    /// The system's own island already announces devices and power; saying
+    /// it twice in the same spot is noise.
+    private func systemSays(_ moment: Moment) -> Bool {
+        NotchService.shared.geometry?.systemIsland == true && (moment == .devices || moment == .charging)
+    }
+
     private func flashDevice(symbol: String, name: String, battery: Int?, detail: String?) {
-        guard Moment.devices.isOn else { return }
+        guard Moment.devices.isOn, !systemSays(.devices) else { return }
         if detail == nil { PipBrain.shared.reactToMoment(.happy, for: 3, sound: .happy) }
         NotchService.shared.flash(NotchHUD(kind: .note(symbol: symbol, warn: false), muted: detail != nil, text: name,
                                            battery: battery, detail: detail),
@@ -246,7 +252,7 @@ final class NotchMoments: NSObject {
 
     private func flash(_ moment: Moment, symbol: String? = nil, text: String, until: Date? = nil,
                        warn: Bool = false, duration: TimeInterval) {
-        guard moment.isOn else { return }
+        guard moment.isOn, !systemSays(moment) else { return }
         switch moment {
         case .claude: PipBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
         case .events: PipBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)

@@ -274,6 +274,9 @@ struct NotchGeometry: Equatable {
     let hasHardwareNotch: Bool
     /// How far an island floats below the top edge; zero for a notch.
     var islandInset: CGFloat = 0
+    /// The system draws an island of its own here (macOS 27 on a Mac whose
+    /// camera sits in a cutout): at rest this one steps aside for it.
+    var systemIsland = false
 
     var isIsland: Bool { islandInset > 0 }
 
@@ -297,7 +300,9 @@ struct NotchGeometry: Equatable {
     static let islandWidth: CGFloat = 126
 
     static func resolve(screenFrame: CGRect, visibleFrame: CGRect, safeAreaTop: CGFloat,
-                        leftArea: CGRect?, rightArea: CGRect?, style: NotchStyle = .automatic) -> NotchGeometry {
+                        leftArea: CGRect?, rightArea: CGRect?, style: NotchStyle = .automatic,
+                        systemDrawsIslands: Bool = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27)
+        -> NotchGeometry {
         var housing: CGFloat?
         if safeAreaTop > 0, let leftArea, let rightArea, rightArea.minX > leftArea.maxX {
             housing = rightArea.minX - leftArea.maxX
@@ -311,6 +316,7 @@ struct NotchGeometry: Equatable {
         case .automatic: safeAreaTop > 0 && (housing ?? 0) < cutoutWidth
         }
         if island {
+            let cutout = safeAreaTop > 0 && (housing ?? 0) < cutoutWidth
             let bar = safeAreaTop > 0 ? safeAreaTop : (16...64).contains(gap) ? gap : fallbackBarHeight
             let inset = max(3, (bar * 0.13).rounded())
             let height = bar - inset * 2
@@ -318,7 +324,7 @@ struct NotchGeometry: Equatable {
             let rect = CGRect(x: screenFrame.midX - width / 2, y: screenFrame.maxY - inset - height,
                               width: width, height: height)
             return NotchGeometry(screenFrame: screenFrame, notchRect: rect, hasHardwareNotch: safeAreaTop > 0,
-                                 islandInset: inset)
+                                 islandInset: inset, systemIsland: cutout && systemDrawsIslands)
         }
         if let width = housing {
             let rect = CGRect(x: screenFrame.midX - width / 2, y: screenFrame.maxY - safeAreaTop,

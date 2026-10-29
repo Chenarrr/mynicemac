@@ -26691,6 +26691,12 @@ struct MetricsTests {
                                            safeAreaTop: 0, leftArea: nil, rightArea: nil, style: .island)
         expect(chosen.isIsland && !chosen.hasHardwareNotch && chosen.notchRect.height < 25,
                "any screen can wear the island when the person picks it")
+        let systemOne = NotchGeometry.resolve(screenFrame: laptop, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 950),
+                                              safeAreaTop: 32, leftArea: CGRect(x: 0, y: 950, width: 744, height: 32),
+                                              rightArea: CGRect(x: 768, y: 950, width: 744, height: 32),
+                                              systemDrawsIslands: true)
+        expect(systemOne.systemIsland && !chosen.systemIsland,
+               "only a real cutout under a system that draws islands counts as the system's island")
         var focusState = NotchFocusState(endsAt: nil, minutes: 25, sessionsToday: 2, lastSessionDay: "2000-01-01", streak: 5)
         focusState.completeSession(at: Date())
         expect(focusState.streak == 1 && focusState.sessionsToday == 1, "a gap resets the focus streak")
