@@ -56,8 +56,10 @@
 Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
 ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
 
-Macs with a camera cutout get a floating island instead of a notch; any screen can wear either look (Settings › Notch ›
-Shape). Volume and brightness show on the screen you are using, external monitors included, and work with the lid closed.
+Macs with a camera cutout get a floating island instead of a notch, and on macOS 27 it steps aside for the system's own;
+any screen can wear either look (Settings › Notch › Shape). Turn on "On every display" and each screen gets its notch.
+Brightness keys change the screen you are on; volume and brightness show there too, external monitors included, lid closed
+or not. Touchscreens get bigger controls, tap, drag and long press; OLED screens get care for what stays on screen.
 
 ## Pip
 
