@@ -118,6 +118,11 @@ final class BrightnessService: ObservableObject {
     /// Whether the app's own overlay stands in for the system's, sampled with
     /// the tap so the tap thread never reads published state.
     private var overlayReplacesNativeOSD = false
+    /// What the media-key tap needs from the published list, sampled the same
+    /// way: the display the system's own keys step, and whether an overlay
+    /// can stand in for the system's.
+    private var mediaKeyTarget: CGDirectDisplayID?
+    private var mediaKeyOSDSupported = false
     /// Codes whose press this app consumed, so the matching release is
     /// consumed as well and the system never sees half a key.
     private var swallowedKeyCodes = Set<Int>()
@@ -830,6 +835,15 @@ final class BrightnessService: ObservableObject {
 
     func syncKeyTap() {
         let defaults = UserDefaults.standard
+        // With pointer routing off the keys keep the native target. In
+        // clamshell mode this can be a system-managed external display.
+        let target = displays.first(where: { $0.isBuiltIn && $0.isActive && $0.method == .system })
+            ?? displays.first(where: { $0.isActive && $0.method == .system })
+        let supported = brightnessOSDSupported
+        keyThreadLock.withLock {
+            mediaKeyTarget = target?.id
+            mediaKeyOSDSupported = supported
+        }
         let wantsKeyRouting = defaults.bool(forKey: DefaultsKey.brightnessKeysEnabled)
         // The notch showing the level replaces the system's overlay as the app's own does.
         let wantsBrightnessOSD = (defaults.bool(forKey: DefaultsKey.brightnessOSDEnabled) || NotchLevels.shown)
@@ -864,7 +878,11 @@ final class BrightnessService: ObservableObject {
             let service = Unmanaged<BrightnessService>.fromOpaque(userInfo).takeUnretainedValue()
             return service.handleKeyEvent(type: type, event: event)
         }
-        guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap,
+        // The HID point comes before every app's session tap, so another app
+        // answering the same keys can never get in first, however often it
+        // puts its own tap back at the head of the session. The input thread
+        // serves it, so the key never waits for what the main thread draws.
+        guard let tap = CGEvent.tapCreate(tap: .cghidEventTap,
                                           place: .headInsertEventTap,
                                           options: .defaultTap,
                                           eventsOfInterest: CGEventMask(1 << systemDefined.rawValue),
@@ -874,17 +892,14 @@ final class BrightnessService: ObservableObject {
         keyTap = tap
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         keyTapSource = source
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        if let source { PointerTapRunLoop.add(source) }
         CGEvent.tapEnable(tap: tap, enable: true)
     }
 
     private func removeKeyTap() {
         guard let tap = keyTap else { return }
         CGEvent.tapEnable(tap: tap, enable: false)
-        if let keyTapSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), keyTapSource, .commonModes)
-        }
-        CFMachPortInvalidate(tap)
+        if let keyTapSource { PointerTapRunLoop.remove(keyTapSource, invalidating: tap) }
         keyTapSource = nil
         keyTap = nil
     }
@@ -942,7 +957,7 @@ final class BrightnessService: ObservableObject {
             let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
                 | CGEventMask(1 << CGEventType.keyUp.rawValue)
             guard let tap = CGEvent.tapCreate(
-                tap: .cgSessionEventTap,
+                tap: .cghidEventTap,
                 place: .headInsertEventTap,
                 options: .defaultTap,
                 eventsOfInterest: mask,
@@ -1161,6 +1176,10 @@ final class BrightnessService: ObservableObject {
     /// Routes a handled brightness key press to the pointer display when that
     /// option is on, otherwise replacing only the system target's overlay.
     /// Both halves are swallowed so the system never performs the same step.
+    /// Runs on the input thread, like the keystroke tap: nothing here reads
+    /// state that belongs to the main thread. The target comes from the
+    /// display server or the sample taken with the tap, the route from behind
+    /// the state lock, and the step itself is made on the main thread.
     private func handleKeyEvent(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if SessionActivity.shared.isActive, AXIsProcessTrusted(), let keyTap {
@@ -1179,25 +1198,15 @@ final class BrightnessService: ObservableObject {
         let defaults = UserDefaults.standard
         let followsPointer = defaults.bool(forKey: DefaultsKey.brightnessKeysEnabled)
         let wantsBrightnessOSD = defaults.bool(forKey: DefaultsKey.brightnessOSDEnabled) || NotchLevels.shown
-        let displayID: CGDirectDisplayID
+        let (target, osdSupported) = keyThreadLock.withLock { (mediaKeyTarget, mediaKeyOSDSupported) }
+        var displayID: CGDirectDisplayID = 0
         if followsPointer {
-            let pointer = NSEvent.mouseLocation
-            guard let screen = NSScreen.screens.first(where: {
-                NSMouseInRect(pointer, $0.frame, false)
-            }), let id = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
-                           as? NSNumber)?.uint32Value else {
-                return Unmanaged.passUnretained(event)
-            }
-            displayID = DisplaySharpModeSupport.monitor(behind: id)
-        } else if wantsBrightnessOSD,
-                  let systemTarget = displays.first(where: {
-                      $0.isBuiltIn && $0.isActive && $0.method == .system
-                  }) ?? displays.first(where: {
-                      $0.isActive && $0.method == .system
-                  }) {
-            // With pointer routing off, keep the native target. In clamshell
-            // mode this can be a system-managed external display.
-            displayID = systemTarget.id
+            var matched: UInt32 = 0
+            guard CGGetDisplaysWithPoint(event.location, 1, &displayID, &matched) == .success, matched > 0
+            else { return Unmanaged.passUnretained(event) }
+            displayID = DisplaySharpModeSupport.monitor(behind: displayID)
+        } else if wantsBrightnessOSD, let target {
+            displayID = target
         } else {
             return Unmanaged.passUnretained(event)
         }
@@ -1212,27 +1221,25 @@ final class BrightnessService: ObservableObject {
             // routed press on a system-routed external display (Apple
             // pipeline monitors, or any display in clamshell mode) is
             // stepped here instead of passed through.
-            // The published list can lag a rebuild by a beat; resolve the
-            // panel kind from the display server so a press never lands on
-            // the wrong side of the built-in check.
-            let isBuiltIn = displays.first(where: { $0.id == displayID })?.isBuiltIn
-                ?? (CGDisplayIsBuiltin(displayID) != 0)
             guard BrightnessSupport.stepsSystemRoutedDisplay(
                 followsPointer: followsPointer,
-                displayIsBuiltIn: isBuiltIn,
-                overlayReplacesNative: wantsBrightnessOSD && brightnessOSDSupported
+                displayIsBuiltIn: CGDisplayIsBuiltin(displayID) != 0,
+                overlayReplacesNative: wantsBrightnessOSD && osdSupported
             ), BrightnessBridge.setBrightness != nil else {
                 // The built-in panel keeps the system's native brightness
                 // handling and animation unless the overlay replaces it.
                 return Unmanaged.passUnretained(event)
             }
-            if press.isKeyDown, let current = currentSystemBrightness(
-                for: displayID,
-                fallback: displays.first(where: { $0.id == displayID })?.brightness
-            ) {
-                let stepped = BrightnessSupport.steppedBrightness(current, delta: press.delta)
-                Self.log.log("key step display \(displayID) route system \(current) to \(stepped)")
-                setBrightness(stepped, for: displayID, showOSD: wantsBrightnessOSD)
+            if press.isKeyDown {
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, let current = self.currentSystemBrightness(
+                        for: displayID,
+                        fallback: self.displays.first(where: { $0.id == displayID })?.brightness
+                    ) else { return }
+                    let stepped = BrightnessSupport.steppedBrightness(current, delta: press.delta)
+                    Self.log.log("key step display \(displayID) route system \(current) to \(stepped)")
+                    self.setBrightness(stepped, for: displayID, showOSD: wantsBrightnessOSD)
+                }
             }
             // Both halves are replaced so the system never draws a second OSD.
             return nil
@@ -1241,7 +1248,9 @@ final class BrightnessService: ObservableObject {
             return Unmanaged.passUnretained(event)
         }
         if press.isKeyDown {
-            step(displayID, method: route.method, delta: press.delta, showOSD: wantsBrightnessOSD)
+            DispatchQueue.main.async { [weak self] in
+                self?.step(displayID, method: route.method, delta: press.delta, showOSD: wantsBrightnessOSD)
+            }
         }
         return nil
     }
