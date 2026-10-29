@@ -1389,6 +1389,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         statusController?.recreateStatusItem(beforeInstall: beforeInstall)
     }
 
+    /// nex://notch/open, nex://notch/close, nex://notch/toggle, nex://panel
+    /// and nex://settings, for Shortcuts, launchers and scripts.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.scheme == "nex" {
+            let notch = NotchService.shared
+            switch (url.host ?? "", url.path) {
+            case ("notch", "/open"): notch.expand(pinned: true)
+            case ("notch", "/close"): notch.collapse()
+            case ("notch", _): notch.isExpanded ? notch.collapse() : notch.expand(pinned: true)
+            case ("panel", _): togglePopover()
+            case ("settings", _): openSettingsWindow()
+            default: break
+            }
+        }
+    }
+
     func openSettingsWindow() {
         // Intentionally does NOT close the panel: the panel uses applicationDefined
         // dismissal, so it stays open beside Settings for a live preview.
