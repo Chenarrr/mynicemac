@@ -103,15 +103,15 @@ enum NexMotion: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Speeds every animation under a root view up, or removes it; Reduce
-    /// Motion always wins and takes them away.
+    /// Speeds every animation under a root view up for Fast, or removes it;
+    /// Standard keeps the timings as written, Apple's own pace. Reduce Motion
+    /// always wins and takes them away.
     func apply(to transaction: inout Transaction, reduceMotion: Bool) {
         if reduceMotion || self == .off {
             transaction.animation = nil
             transaction.disablesAnimations = true
-        } else {
-            // Snappier than SwiftUI's stock timings everywhere.
-            transaction.animation = transaction.animation?.speed(self == .fast ? 1.8 : 1.3)
+        } else if self == .fast {
+            transaction.animation = transaction.animation?.speed(1.3)
         }
     }
 
@@ -126,8 +126,8 @@ enum NexMotion: String, CaseIterable, Identifiable {
     var morphSpring: (response: Double, dampingFraction: Double)? {
         switch self {
         case .off: nil
-        case .fast: (0.32, 0.86)
-        case .standard: (0.42, 0.82)
+        case .fast: (0.34, 0.86)
+        case .standard: (0.46, 0.8)
         }
     }
 
@@ -135,10 +135,10 @@ enum NexMotion: String, CaseIterable, Identifiable {
     var spring: Animation? {
         switch self {
         case .off: nil
-        // Critically damped: no overshoot on things that only appear or
-        // change, the default Apple ships for interface motion.
-        case .fast: .spring(response: 0.18, dampingFraction: 1)
-        case .standard: .spring(response: 0.26, dampingFraction: 1)
+        // Apple's smooth spring: no overshoot on things that only appear
+        // or change, long enough to be followed by the eye.
+        case .fast: .spring(response: 0.26, dampingFraction: 1)
+        case .standard: .smooth(duration: 0.35)
         }
     }
 }
