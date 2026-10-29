@@ -9,6 +9,9 @@ struct NotchRootView: View {
     /// Another display's closed notch, drawn when the notch is on every
     /// display; nil for the notch itself.
     var screen: NotchGeometry?
+    /// The notch's own panel, whose shape and clip Core Animation runs
+    /// (NotchService drives them): nothing here animates frame by frame.
+    var panelDriven = false
     @EnvironmentObject private var notch: NotchService
     @ObservedObject private var appearance = AppAppearanceController.shared
     @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
@@ -49,7 +52,11 @@ struct NotchRootView: View {
         let outline = NotchOutline(width: size.width, height: size.height, bottomRadius: radius,
                                    shoulder: island ? 0 : expanded ? 14 : 6,
                                    top: top, topRadius: island ? radius : 0)
-        let glass = expanded && NotchBackgroundView.showsGlass(backgroundRaw, reduceTransparency: reduceTransparency)
+        // Driven by the panel, the open page stays while the shape closes
+        // over it and leaves once it has.
+        let showsOpen = panelDriven ? notch.showsContent : expanded && notch.showsContent
+        let glass = (panelDriven ? showsOpen || expanded : expanded)
+            && NotchBackgroundView.showsGlass(backgroundRaw, reduceTransparency: reduceTransparency)
         // Where the system has an island of its own, this one is drawn only
         // while it has something to say, so the system's shows at rest.
         let stepsAside = geometry?.systemIsland == true && !expanded && !notch.hasLiveActivity
@@ -70,23 +77,22 @@ struct NotchRootView: View {
                         .frame(width: open.width, height: open.height)
                         .transition(.opacity.animation(.easeOut(duration: 0.22)))
                 }
-                if expanded, notch.showsContent {
+                if showsOpen {
                     // The shape opens first; the content follows a beat later
-                    // and leaves first.
+                    // and leaves first. A fade only: scaling it would lay the
+                    // page out and draw its text again on every frame.
                     NotchExpandedView(barHeight: notchSize.height, cameraWidth: notchSize.width)
                         .frame(width: open.width, height: open.height)
-                        .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
-                                .animation(appearance.motion.spring?.delay(0.03)),
+                        .transition(panelDriven ? .identity : .asymmetric(
+                            insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.05)),
                             removal: .opacity.animation(.easeOut(duration: 0.1))))
-                } else if !expanded, notch.hasLiveActivity {
+                } else if !expanded || panelDriven, notch.hasLiveActivity {
                     VStack(spacing: 0) {
                         NotchActivityView(cameraWidth: notchSize.width, height: notchSize.height, wing: wing)
                         if drop > 0, let hud = notch.hud {
                             NotchLevelRow(hud: hud)
                                 .frame(height: drop)
-                                .transition(.opacity.combined(with: .offset(y: -6))
-                                    .animation(appearance.motion.spring?.delay(0.04)))
+                                .transition(.opacity.animation(.easeOut(duration: 0.18).delay(0.04)))
                         }
                     }
                     .frame(width: closed.width, alignment: .top)
@@ -98,25 +104,26 @@ struct NotchRootView: View {
             }
             .padding(.top, top)
             .frame(width: panel.width, height: max(open.height, closed.height) + top, alignment: .top)
-            .animation(appearance.motion.morph) { $0.clipShape(outline) }
+            .modifier(NotchClip(outline: outline, animation: appearance.motion.morph, active: !panelDriven))
             .onDrop(of: [.fileURL, .url, .image, .plainText], isTargeted: nil) { providers in
                 notch.acceptDrop(providers)
             }
-            if expanded, notch.showsContent, floatingTabs {
+            if showsOpen, floatingTabs {
                 NotchTabBar(maxWidth: panel.width - 24)
                     .background(NotchVisibleFrame())
                     .padding(.top, top + open.height + NotchMetrics.tabBarGap)
-                    .transition(.asymmetric(
-                        insertion: .opacity.combined(with: .offset(y: -10)).combined(with: .scale(scale: 0.94, anchor: .top))
-                            .animation(appearance.motion.spring?.delay(0.08)),
+                    .transition(panelDriven ? .identity : .asymmetric(
+                        insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.08)),
                         removal: .opacity.animation(.easeOut(duration: 0.08))))
             }
         }
         .frame(width: panel.width, height: panel.height, alignment: .top)
         .background(alignment: .top) {
-            NotchSurface(outline: outline, filled: !glass && !stepsAside, shadowOpacity: expanded && shadow ? 0.35 : 0,
-                         spring: appearance.motion.morphSpring)
-                .frame(width: panel.width, height: panel.height)
+            if !panelDriven {
+                NotchSurface(outline: outline, filled: !glass && !stepsAside, shadowOpacity: expanded && shadow ? 0.35 : 0,
+                             spring: appearance.motion.morphSpring)
+                    .frame(width: panel.width, height: panel.height)
+            }
         }
         .coordinateSpace(name: NotchVisibleFrame.space)
         .onPreferenceChange(NotchVisibleFrame.Key.self) { frame in
@@ -124,6 +131,22 @@ struct NotchRootView: View {
         }
         .environment(\.colorScheme, .dark)
         .nexDesign()
+    }
+}
+
+/// The outline as a SwiftUI clip, for the notches SwiftUI draws whole (other
+/// displays, renders); the panel's own is clipped by Core Animation.
+private struct NotchClip: ViewModifier {
+    let outline: NotchOutline
+    let animation: Animation?
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        if active {
+            content.animation(animation) { $0.clipShape(outline) }
+        } else {
+            content
+        }
     }
 }
 
@@ -214,7 +237,7 @@ struct NotchShape: Shape {
 /// Solid black, or glass darkened toward the top so the open notch still
 /// reads as growing out of the camera housing. Closed, it is always black,
 /// so it disappears into the hardware notch.
-private struct NotchBackgroundView: View {
+struct NotchBackgroundView: View {
     let expanded: Bool
     let revision: Int
     @ObservedObject private var appearance = AppAppearanceController.shared

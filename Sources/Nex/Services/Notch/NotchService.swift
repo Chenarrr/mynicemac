@@ -46,6 +46,11 @@ final class NotchService: ObservableObject {
     private var snapshotActivity: NotchActivityKind?
 
     private var panel: NotchPanel?
+    /// The panel's black body and the mask over its content, both moved by
+    /// the window server; synced once per run loop turn after any change.
+    private var surface: NotchSurfaceView?
+    private var surfaceWatch: AnyCancellable?
+    private var surfaceSyncQueued = false
     private var tracking: NotchTrackingView?
     /// When a tab was last picked: the page under it may have just shrunk
     /// away from the pointer, which should not close the notch.
@@ -375,19 +380,39 @@ final class NotchService: ObservableObject {
 
     private func build() {
         let panel = NotchPanel()
-        let host = NotchHostingView(rootView: AnyView(NotchRootView().environmentObject(self)))
+        let host = NotchHostingView(rootView: AnyView(NotchRootView(panelDriven: true).environmentObject(self)))
         host.sizingOptions = []
         let container = NotchTrackingView(frame: .zero)
+        container.wantsLayer = true
         container.onExit = { [weak self] in self?.pointerLeft() }
         container.onEnter = { [weak self] in self?.collapseWork?.cancel() }
-        container.addSubview(host)
-        host.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            host.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            host.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            host.topAnchor.constraint(equalTo: container.topAnchor),
-            host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-        ])
+        // The body under the content, and the content in a view the body's
+        // outline masks: Core Animation runs both, so the notch opens and
+        // closes without the app drawing a frame of it.
+        let surface = NotchSurfaceView(frame: .zero)
+        let clip = NSView(frame: .zero)
+        clip.wantsLayer = true
+        clip.layer?.mask = surface.maskLayer
+        container.addSubview(surface)
+        container.addSubview(clip)
+        clip.addSubview(host)
+        for (view, parent) in [(surface, container), (clip, container), (host, clip)] as [(NSView, NSView)] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                view.leadingAnchor.constraint(equalTo: parent.leadingAnchor),
+                view.trailingAnchor.constraint(equalTo: parent.trailingAnchor),
+                view.topAnchor.constraint(equalTo: parent.topAnchor),
+                view.bottomAnchor.constraint(equalTo: parent.bottomAnchor),
+            ])
+        }
+        self.surface = surface
+        surfaceWatch = objectWillChange.sink { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, !self.surfaceSyncQueued else { return }
+                self.surfaceSyncQueued = true
+                DispatchQueue.main.async { MainActor.assumeIsolated { self.syncSurface() } }
+            }
+        }
         panel.contentView = container
         tracking = container
         panel.ignoresMouseEvents = true
@@ -461,6 +486,37 @@ final class NotchService: ObservableObject {
 
     private var showsSystemHUD: Bool {
         UserDefaults.standard.bool(forKey: DefaultsKey.notchSystemHUD)
+    }
+
+    /// The outline the panel's body and mask wear now, laid out exactly as
+    /// NotchRootView lays out the notch, with the band the tab bar floats in.
+    private func syncSurface() {
+        surfaceSyncQueued = false
+        guard let surface else { return }
+        let defaults = UserDefaults.standard
+        let notchSize = geometry?.notchRect.size ?? CGSize(width: 190, height: 32)
+        let open = openSize
+        let closed = CGSize(width: notchSize.width + drawnWing * 2, height: notchSize.height + levelDrop)
+        let size = isExpanded ? open : closed
+        let top = geometry?.islandInset ?? 0
+        let island = top > 0
+        let radius = isExpanded ? NotchMetrics.expandedCornerRadius
+            : island ? notchSize.height / 2 : NotchMetrics.closedCornerRadius
+        let outline = NotchOutline(width: size.width, height: size.height, bottomRadius: radius,
+                                   shoulder: island ? 0 : isExpanded ? 14 : 6, top: top, topRadius: island ? radius : 0)
+        let glass = (isExpanded || showsContent) && NotchBackgroundView.showsGlass(
+            defaults.string(forKey: DefaultsKey.notchBackground) ?? "",
+            reduceTransparency: NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
+        let stepsAside = geometry?.systemIsland == true && !isExpanded && !hasLiveActivity
+        let shadow = defaults.object(forKey: DefaultsKey.notchShadow) as? Bool ?? true
+        let panelSize = NotchMetrics.panelSize
+        let bandTop = top + open.height
+        let band = CGRect(x: 0, y: bandTop, width: panelSize.width,
+                          height: isExpanded && NotchMetrics.floatingTabs ? max(0, panelSize.height - bandTop) : 0)
+        let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        surface.apply(outline, band: band, filled: !glass && !stepsAside,
+                      shadowOpacity: isExpanded && shadow ? 0.35 : 0,
+                      spring: still ? nil : AppAppearanceController.shared.motion.morphSpring)
     }
 
     private func syncHUDWatchers() {
@@ -599,6 +655,8 @@ final class NotchService: ObservableObject {
         mirrors = []
         extraSignature = ""
         panel = nil
+        surface = nil
+        surfaceWatch = nil
         tracking = nil
         hitWindow = nil
     }
@@ -745,6 +803,10 @@ final class NotchService: ObservableObject {
             NexHaptic.align()
         }
         withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = true }
+        // The shape's spring goes to the window server before the page is
+        // built, so building it can never hold the opening back.
+        syncSurface()
+        CATransaction.flush()
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.isExpanded, !self.showsContent else { return }
@@ -791,9 +853,15 @@ final class NotchService: ObservableObject {
         hitWindow?.ignoresMouseEvents = false
         extraHits.forEach { $0.ignoresMouseEvents = false }
         if animated {
-            withAnimation(AppAppearanceController.shared.motion.spring) {
-                isExpanded = false
-                showsContent = false
+            withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = false }
+            syncSurface()
+            CATransaction.flush()
+            // The page stays while the shape closes over it, then goes.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, !self.isExpanded else { return }
+                    self.showsContent = false
+                }
             }
         } else {
             isExpanded = false
