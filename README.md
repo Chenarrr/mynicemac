@@ -56,6 +56,9 @@
 Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
 ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
 
+Macs with a camera cutout get a floating island instead of a notch; any screen can wear either look (Settings › Notch ›
+Shape). Volume and brightness show on the screen you are using, external monitors included, and work with the lid closed.
+
 ## Pip
 
 <div align="center"><img src="assets/pip.gif" width="650" alt="Pip"></div>
