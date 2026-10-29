@@ -289,7 +289,9 @@ struct NotchGeometry: Equatable {
                     let id = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
                     return id.map { CGDisplayIsBuiltin($0) != 0 } ?? false
                 }
-                ?? NSScreen.main
+                // Lid closed, external displays only: the one with the menu
+                // bar, which stays put, not the one with the key window.
+                ?? screens.first
         case .main:
             return screens.first
         case .cursor:
