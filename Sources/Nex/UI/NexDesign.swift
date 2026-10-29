@@ -63,6 +63,21 @@ enum NexDensity: String, CaseIterable, Identifiable {
     }
 }
 
+/// Touch: bigger controls and room for a fingertip. Automatic turns it on
+/// while a touchscreen is connected, a Mac's own or a touch monitor.
+enum NexTouchMode: String, CaseIterable, Identifiable {
+    case automatic, on, off
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .automatic: "Automatic"
+        case .on: "On"
+        case .off: "Off"
+        }
+    }
+}
+
 enum NexGlassStyle: String, CaseIterable, Identifiable {
     case clear, regular, solid
 
@@ -175,11 +190,11 @@ private struct NexDesignModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .tint(appearance.accent)
-            .controlSize(appearance.density.controlSize)
+            .controlSize(appearance.layoutDensity.controlSize)
             .transaction { appearance.motion.apply(to: &$0, reduceMotion: reduceMotion) }
             // Sizes, corners and spacing are read as views draw; a new choice
             // redraws everything, the notch and the menu panel included.
-            .id("\(appearance.textSize.rawValue)·\(appearance.cornerStyle.rawValue)·\(appearance.density.rawValue)")
+            .id("\(appearance.textSize.rawValue)·\(appearance.cornerStyle.rawValue)·\(appearance.layoutDensity.rawValue)")
     }
 }
 
@@ -230,6 +245,10 @@ struct NexDesignSettingsRows: View {
             NexSettingsRow("Surfaces", icon: "drop.halffull", subtitle: "Clear glass, frosted glass or solid") {
                 NexSegmented(options: NexGlassStyle.allCases.map { ($0, $0.title) }, selection: $appearance.glassStyle)
             }
+        }
+        NexSettingsRow("Touch", icon: "hand.point.up.left",
+                       subtitle: "Bigger controls, and tap, drag and long press on the notch, when a touchscreen is connected") {
+            NexSegmented(options: NexTouchMode.allCases.map { ($0, $0.title) }, selection: $appearance.touchMode)
         }
         NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: depth, accent glow, pure black or frosted glass") {
             NexSegmented(options: NexWindowStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $windowStyle)

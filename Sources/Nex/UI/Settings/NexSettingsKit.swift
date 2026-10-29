@@ -11,7 +11,7 @@ struct NexSettingsPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26 * appearance.density.scale) {
+            VStack(alignment: .leading, spacing: 26 * appearance.layoutDensity.scale) {
                 SettingsHero(title: title, subtitle: subtitle)
                 content
             }
@@ -181,8 +181,8 @@ struct NexSettingsRow<Control: View>: View {
             Spacer(minLength: 12)
             control
         }
-        .padding(.horizontal, 18 * appearance.density.scale)
-        .padding(.vertical, 13 * appearance.density.scale)
+        .padding(.horizontal, 18 * appearance.layoutDensity.scale)
+        .padding(.vertical, 13 * appearance.layoutDensity.scale)
         .contentShape(Rectangle())
         .nexRowMarked()
     }

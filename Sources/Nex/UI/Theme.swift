@@ -146,11 +146,11 @@ private struct PanelCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
         if grouped && padding > 0 {
-            content.padding(.horizontal, 10 * appearance.density.scale)
-                .padding(.vertical, 8 * appearance.density.scale)
+            content.padding(.horizontal, 10 * appearance.layoutDensity.scale)
+                .padding(.vertical, 8 * appearance.layoutDensity.scale)
         } else {
             content
-                .padding(padding * appearance.density.scale)
+                .padding(padding * appearance.layoutDensity.scale)
                 .background(shape.fill(PanelSurface.cardFill(for: colorScheme)))
                 .overlay(shape.strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
         }

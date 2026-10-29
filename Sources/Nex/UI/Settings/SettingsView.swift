@@ -2051,7 +2051,7 @@ private struct SidebarPageRow: View {
             }
             .foregroundStyle(Color.primary)
             .padding(.horizontal, 10)
-            .padding(.vertical, 7 * AppAppearanceController.shared.density.scale)
+            .padding(.vertical, 7 * AppAppearanceController.shared.layoutDensity.scale)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)

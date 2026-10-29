@@ -282,9 +282,10 @@ struct NotchGeometry: Equatable {
 
     /// Where hovering opens it: the closed notch with its wings, a little
     /// slack below, and up to the screen's edge, so a flick to the top lands.
-    func hoverRect(wing: CGFloat) -> CGRect {
+    func hoverRect(wing: CGFloat, below: CGFloat = 4) -> CGRect {
         let rect = notchRect.insetBy(dx: -wing - 6, dy: 0)
-        return CGRect(x: rect.minX, y: rect.minY - 4, width: rect.width, height: screenFrame.maxY - rect.minY + 4)
+        return CGRect(x: rect.minX, y: rect.minY - below, width: rect.width,
+                      height: screenFrame.maxY - rect.minY + below)
     }
 
     /// The menu bar height a notchless screen gets when the menu bar is

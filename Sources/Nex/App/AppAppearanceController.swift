@@ -50,6 +50,26 @@ final class AppAppearanceController: ObservableObject {
         didSet { UserDefaults.standard.set(density.rawValue, forKey: DefaultsKey.designDensity) }
     }
 
+    @Published var touchMode: NexTouchMode {
+        didSet { UserDefaults.standard.set(touchMode.rawValue, forKey: DefaultsKey.designTouch) }
+    }
+
+    /// A touchscreen is connected; looked at again whenever displays change,
+    /// since touch monitors come and go with them.
+    @Published private(set) var touchScreen = TouchScreens.connected
+
+    var touchActive: Bool {
+        switch touchMode {
+        case .automatic: touchScreen
+        case .on: true
+        case .off: false
+        }
+    }
+
+    /// The density everything is laid out at: at least Spacious under a
+    /// fingertip, whatever was picked for the pointer.
+    var layoutDensity: NexDensity { touchActive ? .spacious : density }
+
     @Published var textSize: NexTextSize {
         didSet { UserDefaults.standard.set(textSize.rawValue, forKey: DefaultsKey.designTextSize) }
     }
@@ -95,6 +115,12 @@ final class AppAppearanceController: ObservableObject {
         textSize = defaults.string(forKey: DefaultsKey.designTextSize).flatMap(NexTextSize.init) ?? .standard
         glassStyle = defaults.string(forKey: DefaultsKey.designGlassStyle).flatMap(NexGlassStyle.init) ?? .regular
         motion = defaults.string(forKey: DefaultsKey.designMotion).flatMap(NexMotion.init) ?? .standard
+        touchMode = defaults.string(forKey: DefaultsKey.designTouch).flatMap(NexTouchMode.init) ?? .automatic
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            let connected = TouchScreens.connected
+            if self?.touchScreen != connected { self?.touchScreen = connected }
+        }
     }
 
     /// The panel is a popover anchored to the menu bar item, so it takes its

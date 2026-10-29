@@ -14,6 +14,7 @@ enum DefaultsKey {
     static let designHaptics = "designHaptics"
     static let designGlassStyle = "designGlassStyle"      // NexGlassStyle raw value
     static let designMotion = "designMotion"              // NexMotion raw value
+    static let designTouch = "designTouch"                // NexTouchMode raw value
     static let clamshellPreferred = "clamshellPreferred"  // closed-lid mode: external display attached, or a session running
     static let onboardingStep = "onboardingStep"          // resume point if onboarding is interrupted
     static let featuresOnboardingVersion = "featuresOnboardingVersion" // last feature-tour marker handled

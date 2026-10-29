@@ -733,8 +733,8 @@ private struct NotchExpandedView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, 26 * AppAppearanceController.shared.density.scale)
-        .padding(.bottom, 14 * AppAppearanceController.shared.density.scale)
+        .padding(.horizontal, 26 * AppAppearanceController.shared.layoutDensity.scale)
+        .padding(.bottom, 14 * AppAppearanceController.shared.layoutDensity.scale)
         .foregroundStyle(.white)
     }
 
@@ -984,8 +984,8 @@ struct NotchCard<Content: View>: View {
 
     var body: some View {
         content
-            .padding(.horizontal, 4 * AppAppearanceController.shared.density.scale)
-            .padding(.vertical, 2 * AppAppearanceController.shared.density.scale)
+            .padding(.horizontal, 4 * AppAppearanceController.shared.layoutDensity.scale)
+            .padding(.vertical, 2 * AppAppearanceController.shared.layoutDensity.scale)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
     }
 }

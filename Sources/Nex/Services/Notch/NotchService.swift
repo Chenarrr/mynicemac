@@ -170,6 +170,17 @@ final class NotchService: ObservableObject {
         return menu
     }
 
+    /// A press held on the closed notch: the wheel when it is installed,
+    /// else the notch, kept open.
+    private func longPressed() {
+        NexHaptic.tap()
+        if AppFeature.radialMenu.isAvailable {
+            RadialMenuService.shared.presentPreview()
+        } else {
+            expand(pinned: true)
+        }
+    }
+
     func closedClick() {
         let raw = UserDefaults.standard.string(forKey: DefaultsKey.notchClosedClick) ?? ""
         if let command = NexCommand(rawValue: raw) { return command.run() }
@@ -376,6 +387,7 @@ final class NotchService: ObservableObject {
         hit.hitView.onClick = { [weak self] in self?.closedClick() }
         hit.hitView.onMenu = { [weak self] in self?.closedMenu() ?? NSMenu() }
         hit.hitView.onSwipe = { [weak self] direction in self?.swiped(direction) }
+        hit.hitView.onLongPress = { [weak self] in self?.longPressed() }
         hit.hitView.onDragEnter = { [weak self] in
             guard let self else { return }
             self.isDropTargeted = true
@@ -625,6 +637,10 @@ final class NotchService: ObservableObject {
                 self?.moveFor(screen)
                 self?.swiped(direction)
             }
+            hit.hitView.onLongPress = { [weak self] in
+                self?.moveFor(screen)
+                self?.longPressed()
+            }
             hit.setFrame(geometry.hoverRect(wing: drawnWing), display: false)
             hit.sharingType = panel?.sharingType ?? .readOnly
             hit.orderFrontRegardless()
@@ -669,10 +685,12 @@ final class NotchService: ObservableObject {
 
     private func updateHitFrame() {
         guard let geometry else { return }
-        // Hover opens the notch only where it is drawn.
-        hitWindow?.setFrame(geometry.hoverRect(wing: drawnWing), display: false)
+        // Hover opens the notch only where it is drawn; a fingertip gets
+        // more room around it than a pointer.
+        let slack: CGFloat = AppAppearanceController.shared.touchActive ? 14 : 0
+        hitWindow?.setFrame(geometry.hoverRect(wing: drawnWing + slack, below: 4 + slack), display: false)
         for (hit, other) in zip(extraHits, extraGeometries) {
-            hit.setFrame(other.hoverRect(wing: drawnWing), display: false)
+            hit.setFrame(other.hoverRect(wing: drawnWing + slack, below: 4 + slack), display: false)
         }
     }
 
@@ -1147,7 +1165,12 @@ final class NotchHitView: NSView {
     var onSwipe: ((Int) -> Void)?
     /// What a right-click on the closed notch offers.
     var onMenu: (() -> NSMenu)?
+    /// A press held still for half a second.
+    var onLongPress: (() -> Void)?
     private var swipe = CGSize.zero
+    /// Where the press started, until it ends or turns into a long press.
+    private var pressedAt: NSPoint?
+    private var longPress: DispatchWorkItem?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -1165,7 +1188,41 @@ final class NotchHitView: NSView {
 
     override func mouseEntered(with event: NSEvent) { onEnter?() }
     override func mouseExited(with event: NSEvent) { onExit?() }
-    override func mouseDown(with event: NSEvent) { onClick?() }
+    // A finger on a touchscreen arrives as a press, a drag and a release, so
+    // the gesture is read when it ends: a tap clicks, a drag sideways skips
+    // a track, a drag down opens, a press held still asks for more.
+    override func mouseDown(with event: NSEvent) {
+        pressedAt = NSEvent.mouseLocation
+        longPress?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.pressedAt != nil else { return }
+            self.pressedAt = nil
+            self.onLongPress?()
+        }
+        longPress = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: work)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let start = pressedAt else { return }
+        let now = NSEvent.mouseLocation
+        if hypot(now.x - start.x, now.y - start.y) > 8 { longPress?.cancel() }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        longPress?.cancel()
+        guard let start = pressedAt else { return }
+        pressedAt = nil
+        let now = NSEvent.mouseLocation
+        let dx = now.x - start.x, dy = now.y - start.y
+        if abs(dx) > 40, abs(dx) > abs(dy) * 2 {
+            onSwipe?(dx > 0 ? -1 : 1)
+        } else if dy < -30, abs(dy) > abs(dx) * 2 {
+            onSwipe?(0)
+        } else {
+            onClick?()
+        }
+    }
     override func menu(for event: NSEvent) -> NSMenu? { onMenu?() }
 
     override func scrollWheel(with event: NSEvent) {
