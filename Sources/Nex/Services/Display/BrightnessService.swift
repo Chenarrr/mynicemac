@@ -1756,7 +1756,7 @@ final class BrightnessService: ObservableObject {
                 // The notch shows the level too, whether or not the OSD does.
                 DispatchQueue.main.async {
                     NotificationCenter.default.post(name: .nexBrightnessDidChange, object: nil,
-                                                    userInfo: ["level": value])
+                                                    userInfo: ["level": value, "display": id])
                 }
             }
             if writeSucceeded, let osdLevel {
@@ -2201,6 +2201,7 @@ private enum DisplayConfigurationBridge {
 
 extension Notification.Name {
     /// Posted on the main thread after a display's brightness was written;
-    /// `userInfo["level"]` is the new level, 0...1.
+    /// `userInfo["level"]` is the new level, 0...1, and `["display"]` the
+    /// display's id.
     static let nexBrightnessDidChange = Notification.Name("com.nex.brightnessDidChange")
 }

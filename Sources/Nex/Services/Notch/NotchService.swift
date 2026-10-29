@@ -54,6 +54,9 @@ final class NotchService: ObservableObject {
     /// One more hover spot per extra display, when the notch is on all of
     /// them; the panel moves to whichever is hovered.
     private var extraHits: [NotchHitWindow] = []
+    /// The screen the notch lives on; it visits others for a hover there or a
+    /// level shown where the person is working, and comes back after.
+    private var homeFrame: CGRect?
     private var collapseWork: DispatchWorkItem?
     private var expandWork: DispatchWorkItem?
     private var mediaTimer: Timer?
@@ -396,10 +399,13 @@ final class NotchService: ObservableObject {
         observers.append(center.addObserver(forName: .nexBrightnessDidChange, object: nil, queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
                 guard let level = note.userInfo?["level"] as? Double else { return }
-                // The screen the keys follow: the one under the pointer.
-                let pointer = NSEvent.mouseLocation
-                let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
-                self?.showHUD(NotchHUD(kind: .brightness, level: level, muted: false, title: screen?.localizedName))
+                // Named for the display that changed, which need not be the
+                // one the level shows on.
+                let id = note.userInfo?["display"] as? CGDirectDisplayID
+                let name = NSScreen.screens.first { $0.displayID == id }?.localizedName
+                    ?? BrightnessService.shared.displays.first { $0.id == id }?.name
+                    ?? NSScreen.withMouse?.localizedName
+                self?.showHUD(NotchHUD(kind: .brightness, level: level, muted: false, title: name))
             }
         })
         volumeWatcher.onChange = { [weak self] level, muted in
@@ -445,6 +451,12 @@ final class NotchService: ObservableObject {
         let systemLevel = next.kind == .volume || next.kind == .brightness
         guard !isExpanded, !systemLevel || showsSystemHUD else { return }
         hudWork?.cancel()
+        // A level stands in for the system's overlay, so it shows where that
+        // would have: on the screen in use, an external monitor included,
+        // whether or not the notch lives there.
+        if systemLevel, let screen = NSScreen.withMouse, screen.frame != geometry?.screenFrame {
+            moveFor(screen)
+        }
         withAnimation(AppAppearanceController.shared.motion.spring) { hud = next }
         updateHitFrame()
         let work = DispatchWorkItem { [weak self] in
@@ -452,6 +464,7 @@ final class NotchService: ObservableObject {
                 guard let self else { return }
                 withAnimation(AppAppearanceController.shared.motion.spring) { self.hud = nil }
                 self.updateHitFrame()
+                self.returnHome()
             }
         }
         hudWork = work
@@ -555,6 +568,7 @@ final class NotchService: ObservableObject {
         guard let screen = NotchGeometry.screen(for: choice) else { return }
         let geometry = NotchGeometry.resolve(for: screen)
         self.geometry = geometry
+        homeFrame = geometry.screenFrame
         let size = NotchMetrics.panelSize
         let frame = CGRect(x: geometry.screenFrame.midX - size.width / 2,
                            y: geometry.screenFrame.maxY - size.height,
@@ -594,6 +608,18 @@ final class NotchService: ObservableObject {
         guard !isExpanded, openTrigger != .click else { return }
         moveFor(screen)
         hoverBegan()
+    }
+
+    /// Back to the notch's own screen once the close animation is done, if a
+    /// hover or a level took it to another.
+    private func returnHome() {
+        guard geometry?.screenFrame != homeFrame else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, !self.isExpanded, self.hud == nil else { return }
+                self.reposition()
+            }
+        }
     }
 
     /// Puts the panel under another display's notch before it opens there.
@@ -716,15 +742,7 @@ final class NotchService: ObservableObject {
         outsideClickMonitor = nil
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
-        // Back home to the main notch once the close animation is done.
-        if !extraHits.isEmpty {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-                MainActor.assumeIsolated {
-                    guard let self, !self.isExpanded else { return }
-                    self.reposition()
-                }
-            }
-        }
+        returnHome()
         SystemMonitor.shared.setMenuPanelNeeds(.none)
         scheduleMediaPolling()
     }
