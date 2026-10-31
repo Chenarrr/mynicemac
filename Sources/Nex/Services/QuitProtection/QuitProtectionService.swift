@@ -2,6 +2,7 @@
 import AppKit
 import CoreGraphics
 import Combine
+import os
 
 /// Guards only Command-Q and Command-W. The tap deliberately passes every
 /// unrelated event without consulting the main app or Accessibility APIs.
@@ -25,8 +26,10 @@ final class QuitProtectionService: ObservableObject {
     private var activationObserver: NSObjectProtocol?
     private var holdTimer: Timer?
     private var pendingExpiry: DispatchWorkItem?
-    private var pending: Pending?
-    private var swallowShortcut: QuitProtectionShortcut?
+    private var pending: Pending? { didSet { publishInFlight() } }
+    private var swallowShortcut: QuitProtectionShortcut? { didSet { publishInFlight() } }
+    /// `hasPressInFlight`, readable from the input thread.
+    private let inFlight = OSAllocatedUnfairLock(initialState: false)
     private var frontmostBundleIdentifier: String?
     private var frontmostProcessIdentifier: pid_t?
     private let hud = QuitProtectionHUD()
@@ -113,10 +116,9 @@ final class QuitProtectionService: ObservableObject {
 
         if let tap {
             CGEvent.tapEnable(tap: tap, enable: false)
-            CFMachPortInvalidate(tap)
         }
         if let runLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+            PointerTapRunLoop.remove(runLoopSource, invalidating: tap)
         }
         tap = nil
         runLoopSource = nil
@@ -136,7 +138,7 @@ final class QuitProtectionService: ObservableObject {
                 guard let userInfo else { return Unmanaged.passUnretained(event) }
                 let service = Unmanaged<QuitProtectionService>
                     .fromOpaque(userInfo).takeUnretainedValue()
-                return service.handle(type: type, event: event)
+                return service.route(type: type, event: event)
             },
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
@@ -144,9 +146,9 @@ final class QuitProtectionService: ObservableObject {
         }
 
         self.tap = tap
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)!
         runLoopSource = source
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        PointerTapRunLoop.add(source)
         CGEvent.tapEnable(tap: tap, enable: true)
         return true
     }
@@ -195,6 +197,17 @@ final class QuitProtectionService: ObservableObject {
         default:
             return Unmanaged.passUnretained(event)
         }
+    }
+
+    /// The tap sees every keystroke on the Mac, so ordinary typing is passed
+    /// on right here on the input thread and never waits for the app's main
+    /// thread. Only Command presses, a press in flight and the tap's own
+    /// lifecycle go on to `handle`, which owns all the state.
+    private func route(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        let needsMain = type == .tapDisabledByTimeout || type == .tapDisabledByUserInput
+            || event.flags.contains(.maskCommand) || inFlight.withLock { $0 }
+        guard needsMain else { return Unmanaged.passUnretained(event) }
+        return DispatchQueue.main.sync { handle(type: type, event: event) }
     }
 
     private func handleKeyDown(_ event: CGEvent) -> Unmanaged<CGEvent>? {
@@ -583,6 +596,11 @@ final class QuitProtectionService: ObservableObject {
     /// that lets it through, or waiting for the release that closes it. Both
     /// make the keys that follow this service's business.
     private var hasPressInFlight: Bool { pending != nil || swallowShortcut != nil }
+
+    private func publishInFlight() {
+        let value = hasPressInFlight
+        inFlight.withLock { $0 = value }
+    }
 
     private func isSynthetic(_ event: CGEvent) -> Bool {
         event.getIntegerValueField(.eventSourceUserData) == Self.syntheticMarker
