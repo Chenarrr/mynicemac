@@ -201,7 +201,7 @@ final class DiskSampler {
                   total > 0 else { return nil }
             let rawFree = positiveUInt(values.volumeAvailableCapacity, requiringPositive: true)
                 ?? positiveUInt(values.volumeAvailableCapacity)
-            let free = importantFree(for: url, isReadOnly: values.volumeIsReadOnly == true)
+            let free = importantFree(for: url, isReadOnly: values.volumeIsReadOnly == true, rawFree: rawFree)
                 ?? rawFree
                 ?? 0
             let purgeable: UInt64? = {
@@ -253,13 +253,27 @@ final class DiskSampler {
     /// writable volume can answer it: asking a mounted image costs a round
     /// trip to the purge service and comes back as an error on every sample,
     /// which is what filled the log while a disk image was attached.
-    private static func importantFree(for url: URL, isReadOnly: Bool) -> UInt64? {
-        guard !isReadOnly,
-              let values = try? url.resourceValues(
-                forKeys: [.volumeAvailableCapacityForImportantUsageKey]) else { return nil }
-        return positiveUInt(values.volumeAvailableCapacityForImportantUsage, requiringPositive: true)
-            ?? positiveUInt(values.volumeAvailableCapacityForImportantUsage)
+    ///
+    /// The purge service is slow to ask and its figure moves slowly, so it
+    /// is asked once a minute per volume; between, the plain free space
+    /// carries the change. Asked every sample, it kept the purge service
+    /// busy every two seconds while the Mac sat idle.
+    private static func importantFree(for url: URL, isReadOnly: Bool, rawFree: UInt64?) -> UInt64? {
+        guard !isReadOnly else { return nil }
+        let now = ProcessInfo.processInfo.systemUptime
+        if let cached = importantCache[url.path], now - cached.at < importantRefreshInterval {
+            return DiskSupport.carriedFree(important: cached.important, rawThen: cached.raw, rawNow: rawFree)
+        }
+        guard let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
+              let important = positiveUInt(values.volumeAvailableCapacityForImportantUsage, requiringPositive: true)
+                ?? positiveUInt(values.volumeAvailableCapacityForImportantUsage) else { return nil }
+        importantCache[url.path] = (important, rawFree, now)
+        return important
     }
+
+    /// Only the sampler's own queue touches it.
+    nonisolated(unsafe) private static var importantCache: [String: (important: UInt64, raw: UInt64?, at: TimeInterval)] = [:]
+    private static let importantRefreshInterval: TimeInterval = 60
 
     private static func positiveUInt(_ value: Int?) -> UInt64? {
         guard let value, value >= 0 else { return nil }

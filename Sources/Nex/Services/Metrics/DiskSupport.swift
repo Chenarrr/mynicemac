@@ -73,6 +73,15 @@ struct DiskReading: Equatable {
 }
 
 enum DiskSupport {
+    /// Free space counting purgeable files, carried forward from the last
+    /// time the purge service was asked by however much plain free space has
+    /// moved since: files written or deleted move both the same way.
+    static func carriedFree(important: UInt64, rawThen: UInt64?, rawNow: UInt64?) -> UInt64 {
+        guard let rawThen, let rawNow else { return important }
+        let moved = Int64(rawNow) - Int64(rawThen)
+        return UInt64(max(0, Int64(important) + moved))
+    }
+
     static let nvmeDataUnitBytes: UInt64 = 512_000
 
     /// Short user-facing label for a volume format. `type` is the mount table

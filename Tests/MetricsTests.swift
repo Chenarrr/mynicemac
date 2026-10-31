@@ -13217,7 +13217,7 @@ struct MetricsTests {
         expect(!bulkKeys.contains("volumeAvailableCapacityForImportantUsageKey")
                 && bulkKeys.contains("volumeIsReadOnlyKey"),
                "the bulk volume fetch asks nothing that only a writable volume can answer")
-        expect(samplerCode.contains("guard !isReadOnly,"),
+        expect(samplerCode.contains("guard !isReadOnly"),
                "purgeable space is read only where there is something to purge")
         // A format string whose placeholders differ between languages feeds
         // String(format:) arguments it was not written for, and the result is
@@ -26735,6 +26735,11 @@ struct MetricsTests {
         expect(WindowSwipeSupport.onTitleBar(CGPoint(x: 50, y: 120), window: CGRect(x: 0, y: 100, width: 400, height: 300))
                && !WindowSwipeSupport.onTitleBar(CGPoint(x: 50, y: 160), window: CGRect(x: 0, y: 100, width: 400, height: 300)),
                "only the band under a window's top edge is its title bar")
+        expect(DiskSupport.carriedFree(important: 100, rawThen: 60, rawNow: 50) == 90
+               && DiskSupport.carriedFree(important: 100, rawThen: 60, rawNow: 80) == 120
+               && DiskSupport.carriedFree(important: 10, rawThen: 60, rawNow: 0) == 0
+               && DiskSupport.carriedFree(important: 100, rawThen: nil, rawNow: 50) == 100,
+               "free space between purge service answers moves with the plain free space")
         let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
         expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"
