@@ -208,12 +208,17 @@ struct MediaWorkspaceView: View {
         NexSegmented(options: MediaTool.allCases.map { ($0, title(for: $0)) }, selection: selectedToolBinding)
     }
 
+    @ViewBuilder
     private var content: some View {
-        VStack(alignment: .leading, spacing: compact ? 9 : 12) {
-            fileCard
-            optionsCard
-            actionRow
-            statusCard
+        if selectedTool == .videoDownloader {
+            VideoDownloaderPane()
+        } else {
+            VStack(alignment: .leading, spacing: compact ? 9 : 12) {
+                fileCard
+                optionsCard
+                actionRow
+                statusCard
+            }
         }
     }
 
@@ -373,6 +378,8 @@ struct MediaWorkspaceView: View {
                 .pickerStyle(.segmented)
             }
             .panelCard()
+        case .videoDownloader:
+            EmptyView()
         }
     }
 
@@ -1122,6 +1129,7 @@ struct MediaWorkspaceView: View {
                 ? l10n.s.mediaStartConvertPDF
                 : l10n.s.mediaStartImage
         case .textExtractor: return l10n.s.mediaStartText
+        case .videoDownloader: return "Download"
         }
     }
 
@@ -1131,6 +1139,7 @@ struct MediaWorkspaceView: View {
         case .gifMaker: return l10n.s.mediaToolGIF
         case .imageCompressor: return l10n.s.mediaToolImage
         case .textExtractor: return l10n.s.mediaToolText
+        case .videoDownloader: return "Download"
         }
     }
 
@@ -1291,7 +1300,7 @@ struct MediaWorkspaceView: View {
                 case .gifMaker:
                     gifStart = 0
                     gifEnd = duration
-                case .imageCompressor, .textExtractor:
+                case .imageCompressor, .textExtractor, .videoDownloader:
                     break
                 }
             }
@@ -1405,6 +1414,8 @@ struct MediaWorkspaceView: View {
                               options: MediaTextOptions(accurate: textAccurate,
                                                         languageCorrection: true,
                                                         recognitionLanguages: MediaSupport.recognitionLanguages(for: l10n.language.rawValue)))
+        case .videoDownloader:
+            break
         }
     }
 
@@ -1414,6 +1425,8 @@ struct MediaWorkspaceView: View {
             return [.movie, .video, .mpeg4Movie, .quickTimeMovie]
         case .imageCompressor, .textExtractor:
             return [.image]
+        case .videoDownloader:
+            return []
         }
     }
 
@@ -1429,6 +1442,7 @@ struct MediaWorkspaceView: View {
             case .pdf: return .pdf
             }
         case .textExtractor: return .plainText
+        case .videoDownloader: return .mpeg4Movie
         }
     }
 
@@ -1451,6 +1465,8 @@ struct MediaWorkspaceView: View {
                                                outputSize: currentResizeMode.targetSize(for: sourceSize))
         case .textExtractor:
             return MediaSupport.uniqueOutputURL(for: inputURL, suffix: "-text", fileExtension: "txt")
+        case .videoDownloader:
+            return nil
         }
     }
 

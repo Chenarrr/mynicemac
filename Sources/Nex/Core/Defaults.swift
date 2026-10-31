@@ -390,6 +390,7 @@ enum DefaultsKey {
     static let linkRouterFallback = "linkRouterFallback"
     static let linkRouterAskWhenUnmatched = "linkRouterAskWhenUnmatched"
     static let linkRouterCleans = "linkRouterCleans"
+    static let videoDownloadFormat = "videoDownloadFormat"    // VideoDownloadFormat raw value
     static let worldClockCities = "worldClockCities"          // JSON list of WorldCity
     static let worldClockMenuBar = "worldClockMenuBar"
     static let worldClockMenuBarCount = "worldClockMenuBarCount"

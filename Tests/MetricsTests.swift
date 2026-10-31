@@ -26710,6 +26710,15 @@ struct MetricsTests {
                && LinkRouterSupport.browser(for: URL(string: "https://notfigma.com")!, source: nil, rules: linkRules) == nil
                && LinkRouterSupport.browser(for: URL(string: "https://example.org")!, source: "chat.app", rules: linkRules) == "chat.browser",
                "links meet the first rule by site, path or the app they were clicked in, and nothing else")
+        let downloadLine = VideoDownloadSupport.progress(from: "nexprogress  42.3% A Short Film: Part 1")
+        expect(downloadLine?.fraction == 0.423 && downloadLine?.title == "A Short Film: Part 1"
+               && VideoDownloadSupport.progress(from: "[youtube] Extracting URL") == nil
+               && VideoDownloadSupport.finishedFile(from: "nexfile /Users/x/Downloads/Film.mp4")?.lastPathComponent == "Film.mp4",
+               "the downloader's progress and finished file are read from its own lines")
+        expect(VideoDownloadFormat.hd.selector(canMerge: false) == ["-f", "b[height<=720][ext=mp4]/b[height<=720]"]
+               && VideoDownloadFormat.audio.selector(canMerge: true) == ["-f", "ba[ext=m4a]/ba"]
+               && VideoDownloadFormat.best.selector(canMerge: true).contains("--merge-output-format"),
+               "without a tool to join video and sound, only files that carry both are asked for")
         let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
         expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"
