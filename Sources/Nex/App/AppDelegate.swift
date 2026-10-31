@@ -246,6 +246,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.healthyStartupSeconds) {
             UserDefaults.standard.removeObject(forKey: DefaultsKey.startupDidNotFinish)
         }
+        // Launch builds every surface at once; what it freed goes back once
+        // it has settled.
+        MemoryRelief.soon(after: 20)
     }
 
     private func endStartupWatch() {
@@ -1905,6 +1908,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             RingStore.shared.dropClients(prefix: "settings.")
             // Covers size changes that end without a live resize (zoom).
             saveSettingsWindowSize(window)
+            MemoryRelief.soon()
             if settingsKeepsAppRegular {
                 settingsKeepsAppRegular = false
                 WindowActivationPolicy.release()
