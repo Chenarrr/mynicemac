@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import CryptoKit
 
 /// Saves a video from a page link, through yt-dlp, the open-source engine
 /// most video downloaders are built on. It is found where Homebrew puts it,
@@ -24,6 +25,7 @@ final class VideoDownloader: ObservableObject {
     private var errorTail = ""
 
     private static let releaseURL = URL(string: "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos")!
+    private static let sumsURL = URL(string: "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS")!
 
     private static var ownCopy: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -54,21 +56,37 @@ final class VideoDownloader: ObservableObject {
             }
             return
         }
-        URLSession.shared.downloadTask(with: Self.releaseURL) { file, _, error in
+        // The release's own checksum list first: a file that does not match
+        // it is never made runnable.
+        URLSession.shared.dataTask(with: Self.sumsURL) { sums, _, _ in
+            let expected = sums.flatMap { String(data: $0, encoding: .utf8) }
+                .flatMap { VideoDownloadSupport.checksum(for: "yt-dlp_macos", in: $0) }
+            Self.fetchEngine(expected: expected) { ok in
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        self.state = ok ? .idle : .failed("The downloader could not be fetched or did not check out.")
+                    }
+                }
+            }
+        }.resume()
+    }
+
+    nonisolated private static func fetchEngine(expected: String?, done: @escaping (Bool) -> Void) {
+        guard let expected else { return done(false) }
+        URLSession.shared.downloadTask(with: releaseURL) { file, _, error in
             let result: Result<Void, Error> = Result {
                 if let error { throw error }
                 guard let file else { throw URLError(.cannotOpenFile) }
+                let data = try Data(contentsOf: file, options: .mappedIfSafe)
+                let actual = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                guard actual == expected else { throw URLError(.cannotDecodeContentData) }
                 let target = Self.ownCopy
                 try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try? FileManager.default.removeItem(at: target)
                 try FileManager.default.moveItem(at: file, to: target)
                 try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: target.path)
             }
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    if case .failure = result { self.state = .failed("The downloader could not be fetched.") } else { self.state = .idle }
-                }
-            }
+            if case .failure = result { done(false) } else { done(true) }
         }.resume()
     }
 

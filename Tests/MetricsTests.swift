@@ -26715,6 +26715,13 @@ struct MetricsTests {
                && VideoDownloadSupport.progress(from: "[youtube] Extracting URL") == nil
                && VideoDownloadSupport.finishedFile(from: "nexfile /Users/x/Downloads/Film.mp4")?.lastPathComponent == "Film.mp4",
                "the downloader's progress and finished file are read from its own lines")
+        expect(VideoDownloadSupport.checksum(for: "yt-dlp_macos", in: String(repeating: "a", count: 64) + "  yt-dlp\n"
+                                                + String(repeating: "b", count: 64) + "  yt-dlp_macos\n") == String(repeating: "b", count: 64)
+               && VideoDownloadSupport.checksum(for: "yt-dlp_macos", in: "junk") == nil
+               && VideoDownloadSupport.arguments(for: URL(string: "https://example.com/v")!, format: .best,
+                                                 folder: URL(fileURLWithPath: "/tmp"), canMerge: false).suffix(2)
+                   == ["--", "https://example.com/v"],
+               "the fetched engine is checked against its release's own list, and the link can never pass for an option")
         expect(VideoDownloadFormat.hd.selector(canMerge: false) == ["-f", "b[height<=720][ext=mp4]/b[height<=720]"]
                && VideoDownloadFormat.audio.selector(canMerge: true) == ["-f", "ba[ext=m4a]/ba"]
                && VideoDownloadFormat.best.selector(canMerge: true).contains("--merge-output-format"),

@@ -37,6 +37,18 @@ enum VideoDownloadSupport {
     static let progressTemplate = "download:nexprogress %(progress._percent_str)s %(info.title)s"
     static let fileMarker = "nexfile "
 
+    /// The checksum a release's SHA2-256SUMS gives for one file, if listed.
+    static func checksum(for file: String, in sums: String) -> String? {
+        for line in sums.split(separator: "\n") {
+            let parts = line.split(separator: " ", omittingEmptySubsequences: true)
+            if parts.count == 2, parts[1].trimmingCharacters(in: CharacterSet(charactersIn: "*")) == file,
+               parts[0].count == 64 {
+                return parts[0].lowercased()
+            }
+        }
+        return nil
+    }
+
     /// "nexprogress  42.3% Title" as (0.423, "Title").
     static func progress(from line: String) -> (fraction: Double, title: String)? {
         guard let range = line.range(of: "nexprogress") else { return nil }
@@ -59,6 +71,7 @@ enum VideoDownloadSupport {
         ["--newline", "--progress", "--no-playlist", "--no-warnings", "--progress-template", progressTemplate,
          "--print", "after_move:\(fileMarker)%(filepath)s",
          "-o", folder.appendingPathComponent("%(title).150B.%(ext)s").path]
-            + format.selector(canMerge: canMerge) + [page.absoluteString]
+            // After "--" the link is only ever a link, never an option.
+            + format.selector(canMerge: canMerge) + ["--", page.absoluteString]
     }
 }
