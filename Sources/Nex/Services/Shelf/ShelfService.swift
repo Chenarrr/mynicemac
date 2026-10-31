@@ -116,11 +116,6 @@ final class ShelfService: ObservableObject {
             contentRevision &+= 1
             scheduleRefit()
             schedulePersist()
-            // Emptying the shelf (removing or dragging out the last item) always
-            // dismisses the docked shelf; only an explicit open holds an empty
-            // one, and that never runs through here.
-            if items.isEmpty { dockedForcedOpen = false }
-            scheduleDockedSync()
         }
     }
     /// Ids of tiles the user has selected; a drag of any selected tile drags
@@ -157,36 +152,11 @@ final class ShelfService: ObservableObject {
     private var mouseMonitor: Any?
     private var shakeSamples: [(t: TimeInterval, x: CGFloat)] = []
     private var lastSummon: TimeInterval = 0
-    /// Screen frame of the app's menu bar icon, set by the AppDelegate. The
-    /// docked shelf hangs right under it, so this service can anchor there
-    /// without reaching into the app layer.
-    /// Static, so wiring it at launch never loads the shelf itself.
-    static var statusItemFrameProvider: (() -> NSRect?)?
-    /// The shelf docked under the menu bar icon (the "keep it in the menu bar"
-    /// option). It stays put while the shelf has items and only shrinks to a
-    /// pill or grows back to the full card in place, never a second window and
-    /// never a new menu bar icon.
-    private var dockedPanel: NSPanel?
-    /// Collapsed means the small pill; expanded means the full card. A drag in
-    /// flight forces it open so there is a real target to drop onto.
-    @Published private(set) var dockedCollapsed = true
-    @Published private(set) var dockedDragActive = false
-    /// During a drag the card only opens once the pointer comes near; far away
-    /// it stays a pill, so a drag across the screen never throws a big box open.
-    @Published private(set) var dockedProximate = false
-    /// A brief green tick after a drop lands, shown on the pill.
-    @Published private(set) var dockedJustCaught = false
-    private var dockedFlashWork: DispatchWorkItem?
-    private var dockedEndWork: DispatchWorkItem?
-    private var dockDwellStart: TimeInterval?
     /// The global monitor cannot see every way a drag ends (drops on our own
     /// windows, cancelled drags, mouse-ups the drag machinery consumes), so a
-    /// small timer watches the physical button and advances hover dwells after
-    /// pointer movement stops. Alive only during a drag.
-    private var dockedWatchdog: Timer?
-    /// Set when the shortcut or a menu opens an empty shelf on purpose, so it
-    /// shows even with nothing in it yet. Items keep it up on their own.
-    private var dockedForcedOpen = false
+    /// small timer watches the physical button and advances the edge dwell
+    /// after pointer movement stops. Alive only during a drag.
+    private var dragWatchdog: Timer?
     private let autoHideDelay: TimeInterval = 5
     private let autoHideFadeDuration: TimeInterval = 0.22
     private var autoHideTimer: Timer?
@@ -311,9 +281,7 @@ final class ShelfService: ObservableObject {
             unregisterHotkey()
             stopDragMonitor()
             hide()
-            hideDocked()
         }
-        syncDockedShelf()
     }
 
     func addAutomaticExclusion(_ bundleIdentifier: String) {
@@ -340,16 +308,14 @@ final class ShelfService: ObservableObject {
     }
 
     /// Re-reads the sub-preferences that need the global drag monitor (shake to
-    /// open and the docked shelf); the monitor lives only while the shelf is on
+    /// open and the edge peek); the monitor lives only while the shelf is on
     /// and at least one of them wants it.
     func syncDragMonitor() {
         let defaults = UserDefaults.standard
         let wanted = defaults.bool(forKey: DefaultsKey.shelfEnabled)
             && (defaults.bool(forKey: DefaultsKey.shelfShakeToOpen)
-                || defaults.bool(forKey: DefaultsKey.shelfDropZoneEnabled)
                 || defaults.bool(forKey: DefaultsKey.shelfEdgeDragEnabled))
         if wanted { startDragMonitor() } else { stopDragMonitor() }
-        syncDockedShelf()
     }
 
     // MARK: - Triggers
@@ -426,7 +392,6 @@ final class ShelfService: ObservableObject {
                 self.shakeSamples.removeAll()
             case .leftMouseUp:
                 self.closeDragGesture()
-                self.endDockedDrag()
                 self.endEdgePeekDrag()
             default:
                 if !self.sawGestureStart {
@@ -437,18 +402,15 @@ final class ShelfService: ObservableObject {
                 if defaults.bool(forKey: DefaultsKey.shelfShakeToOpen) {
                     self.handleDrag(event)
                 }
-                if defaults.bool(forKey: DefaultsKey.shelfDropZoneEnabled) {
-                    self.handleDragForDock(event)
-                }
                 if defaults.bool(forKey: DefaultsKey.shelfEdgeDragEnabled) {
                     self.handleDragForEdge(at: event.timestamp)
                 }
-                // Every open gesture gets the button watchdog, not just one
-                // that engaged the drop zone: a mouse-up swallowed by the
+                // Every open gesture gets the button watchdog: a mouse-up
+                // swallowed by the
                 // drag machinery or one of our own windows would otherwise
                 // leave the gesture open with a stale baseline, and the next
                 // orphan window-move drag would read as fresh content.
-                self.startDockedWatchdog()
+                self.startDragWatchdog()
             }
         }
     }
@@ -458,13 +420,8 @@ final class ShelfService: ObservableObject {
         mouseMonitor = nil
         shakeSamples.removeAll()
         dragSourceBundleIdentifier = nil
-        dockedWatchdog?.invalidate()
-        dockedWatchdog = nil
-        dockedEndWork?.cancel()
-        dockedEndWork = nil
-        dockDwellStart = nil
-        dockedDragActive = false
-        dockedProximate = false
+        dragWatchdog?.invalidate()
+        dragWatchdog = nil
         edgeDwellMatch = nil
         edgeDwellStart = nil
         retractEdgePeek()
@@ -600,23 +557,7 @@ final class ShelfService: ObservableObject {
         return NSWorkspace.shared.frontmostApplication?.bundleIdentifier
     }
 
-    // MARK: - Docked shelf (under the menu bar icon)
-
-    /// True while the docked shelf should show its full card rather than the
-    /// collapsed pill: either the user expanded it, or a drag needs a real
-    /// target to aim at.
-    /// Whether to show the full card rather than the pill. During a drag it is
-    /// governed by pointer proximity; otherwise by the user's own collapse.
-    var dockedExpanded: Bool {
-        dockedDragActive ? dockedProximate : !dockedCollapsed
-    }
-    var dockedVisible: Bool { dockedPanel?.isVisible == true }
-
-    private var dockedFeatureOn: Bool {
-        AppFeature.shelf.isAvailable
-            && UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled)
-            && UserDefaults.standard.bool(forKey: DefaultsKey.shelfDropZoneEnabled)
-    }
+    // MARK: - Edge peek
 
     private var edgeFeatureOn: Bool {
         AppFeature.shelf.isAvailable
@@ -624,120 +565,28 @@ final class ShelfService: ObservableObject {
             && UserDefaults.standard.bool(forKey: DefaultsKey.shelfEdgeDragEnabled)
     }
 
-    /// A qualifying drag is in flight: keep the pill under the icon as a small,
-    /// minimized target, and let the card open only when the pointer dwells near
-    /// it. It never hides mid drag on its own account. If the classic shelf
-    /// panel comes up instead (shake, shortcut, or now an edge peek), that
-    /// panel is the target and `syncDockedShelf` steps the docked one aside
-    /// for as long as the classic panel is visible, one shelf at a time.
-    private func handleDragForDock(_ event: NSEvent) {
-        guard dockedFeatureOn, automaticOpenAllowed, !isVisible,
-              !isInternalDragActive, isContentDragActive() else { return }
-        // Drag events still flowing means the drag is alive: a pending end
-        // (queued by a mouse-up that turned out to start a new drag) is stale.
-        dockedEndWork?.cancel()
-        dockedEndWork = nil
-        var changed = false
-        if !dockedDragActive { dockedDragActive = true; changed = true }
-        if updateDockedProximity(at: event.timestamp) { changed = true }
-
-        startDockedWatchdog()
-        if changed { scheduleDockedSync() }
-    }
-
-    /// Advances the hover dwell from both drag events and the drag watchdog.
-    /// A user can stop moving immediately after entering the pill, so relying
-    /// on another dragged event would leave the 150 ms dwell unfinished.
-    private func updateDockedProximity(at now: TimeInterval) -> Bool {
-        var changed = false
-        let mouse = NSEvent.mouseLocation
-        let anchor = Self.statusItemFrameProvider?()
-        let screen = anchor.flatMap { rect in
-            NSScreen.screens.first { $0.frame.intersects(rect) }
-        }?.frame ?? NSScreen.main?.frame
-
-        let near = ShelfDockDragSupport.isPointNearDock(
-            point: mouse,
-            isProximate: dockedProximate,
-            panelFrame: dockedPanel?.frame,
-            anchorFrame: anchor,
-            screenFrame: screen)
-
-        if dockedProximate {
-            if !near {
-                dockedProximate = false
-                dockDwellStart = nil
-                changed = true
-            }
-        } else {
-            if near {
-                if dockDwellStart == nil {
-                    dockDwellStart = now
-                }
-                if let start = dockDwellStart, ShelfDockDragSupport.hasDwelled(since: start, now: now) {
-                    dockedProximate = true
-                    changed = true
-                }
-            } else {
-                dockDwellStart = nil
-            }
-        }
-        return changed
-    }
-
-    /// The drag ended. Drop the drag state; if a drop landed the shelf now has
-    /// items and settles to a pill, otherwise it goes away. The short delay
-    /// lets a drop that is still landing on the card claim it first; scheduled
-    /// as a single cancellable work item so the monitor and the watchdog can
-    /// both call this without racing each other.
-    private func endDockedDrag() {
-        dockDwellStart = nil
-        guard dockedDragActive, dockedEndWork == nil else { return }
-        dockedWatchdog?.invalidate()
-        dockedWatchdog = nil
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.dockedEndWork = nil
-            self.dockedDragActive = false
-            self.dockedProximate = false
-            // A drop keeps the tick pill; a miss just collapses.
-            if !self.dockedJustCaught { self.dockedCollapsed = true }
-            self.syncDockedShelf()
-        }
-        dockedEndWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
-    }
-
     /// Ends the drag state even when no mouse-up ever reaches the global
     /// monitor: the drag machinery can consume it, the drop may land on one of
     /// our own windows, or the drag may be cancelled. The physical button is
     /// the one truth that survives all of those. The same tick also completes
-    /// a dock or edge dwell after the pointer comes to rest.
-    private func startDockedWatchdog() {
-        guard dockedWatchdog == nil else { return }
-        dockedWatchdog = Timer.scheduledTimer(
-            withTimeInterval: min(ShelfDockDragSupport.dwell, ShelfEdgeDragSupport.dwell),
-            repeats: true
-        ) { [weak self] _ in
+    /// an edge dwell after the pointer comes to rest.
+    private func startDragWatchdog() {
+        guard dragWatchdog == nil else { return }
+        dragWatchdog = Timer.scheduledTimer(withTimeInterval: ShelfEdgeDragSupport.dwell, repeats: true) { [weak self] _ in
             guard let self else { return }
-            guard self.dockedDragActive || self.sawGestureStart else {
-                self.dockedWatchdog?.invalidate()
-                self.dockedWatchdog = nil
+            guard self.sawGestureStart else {
+                self.dragWatchdog?.invalidate()
+                self.dragWatchdog = nil
                 return
             }
             guard CGEventSource.buttonState(.combinedSessionState, button: .left) else {
                 self.closeDragGesture()
-                self.endDockedDrag()
                 self.endEdgePeekDrag()
                 return
             }
-            let now = ProcessInfo.processInfo.systemUptime
-            if self.dockedDragActive, self.updateDockedProximity(at: now) {
-                self.scheduleDockedSync()
-            }
-            self.handleDragForEdge(at: now)
+            self.handleDragForEdge(at: ProcessInfo.processInfo.systemUptime)
         }
-        dockedWatchdog?.tolerance = 0.05
+        dragWatchdog?.tolerance = 0.05
     }
 
     /// A qualifying drag held near a screen's left or right edge for a short
@@ -800,7 +649,6 @@ final class ShelfService: ObservableObject {
         panel.alphaValue = 1
         panel.orderFrontRegardless()
         updatePointerInsidePanel()
-        scheduleDockedSync()
     }
 
     /// Places the panel against the triggered edge's usable space (past a
@@ -854,8 +702,8 @@ final class ShelfService: ObservableObject {
         NSScreen.screens.first { $0.frame == screenFrame }?.visibleFrame ?? screenFrame
     }
 
-    /// Ends an edge peek from a drag that finished, with the same short
-    /// grace window the docked shelf's own drag-end path uses, so a drop
+    /// Ends an edge peek from a drag that finished, after a short grace
+    /// window, so a drop
     /// that is still landing on the panel gets to claim it (clearing
     /// `edgePeekMatch` via `noteInteraction()`) before this fires.
     private func endEdgePeekDrag() {
@@ -883,100 +731,6 @@ final class ShelfService: ObservableObject {
         resetAutoHide()
         panel?.orderOut(nil)
         ShelfTooltipPopover.shared.hide()
-        scheduleDockedSync()
-    }
-
-    /// Called by the docked view when a drop lands on it: settle back to the
-    /// pill with a brief green tick, so the catch reads without the card
-    /// staying in the way.
-    func dockDidAccept() {
-        dockDwellStart = nil
-        dockedJustCaught = true
-        dockedCollapsed = true
-        dockedForcedOpen = false
-        dockedFlashWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.dockedJustCaught = false
-            self.scheduleDockedSync()
-        }
-        dockedFlashWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9, execute: work)
-        scheduleDockedSync()
-    }
-
-    func expandDocked() {
-        guard dockedFeatureOn else { summon(); return }
-        // One shelf at a time: an explicit docked open takes over from a
-        // classic panel left on screen.
-        if isVisible { hide() }
-        // Items keep the shelf up on their own; only forcing an empty one open
-        // (from a menu) needs the flag.
-        if itemCount == 0 { dockedForcedOpen = true }
-        dockedCollapsed = false
-        scheduleDockedSync()
-    }
-
-    func collapseDocked() {
-        ShelfTooltipPopover.shared.hide()
-        dockedCollapsed = true
-        if itemCount == 0 { dockedForcedOpen = false }
-        scheduleDockedSync()
-    }
-
-    func toggleDocked() {
-        if dockedVisible, dockedExpanded {
-            collapseDocked()
-        } else {
-            expandDocked()
-        }
-    }
-
-    /// Shows the docked shelf exactly when the option is on and there is a
-    /// reason to (items to keep, a drag to catch, or an explicit open), keeps
-    /// it anchored under the menu bar icon, and hides it the moment the shelf
-    /// empties. While the classic panel is on screen (shake or shortcut) the
-    /// docked one steps aside: one shelf at a time.
-    func syncDockedShelf() {
-        let wanted = dockedFeatureOn && !isVisible
-            && (itemCount > 0 || dockedDragActive || dockedForcedOpen)
-        guard wanted else { hideDocked(); return }
-        let panel = ensureDockedPanel()
-        if panel.contentViewController == nil {
-            let host = NSHostingController(rootView: DockedShelfView().environmentObject(self))
-            host.sizingOptions = .preferredContentSize
-            panel.contentViewController = host
-        }
-        positionDocked(panel)
-    }
-
-    private func hideDocked() {
-        dockedForcedOpen = false
-        guard let dockedPanel, dockedPanel.isVisible else { return }
-        ShelfTooltipPopover.shared.hide()
-        dockedPanel.orderOut(nil)
-    }
-
-    /// Anchors the docked panel under the menu bar icon, its top edge just
-    /// below the bar, and clamps it to that screen. The top edge stays put as
-    /// it grows and shrinks, so it reads as hanging from the icon. No frame
-    /// animation: the panel resize and the SwiftUI content swap cannot be kept
-    /// in step, and half-synced frames read as lag.
-    private func positionDocked(_ panel: NSPanel) {
-        let view = panel.contentViewController!.view
-        view.layoutSubtreeIfNeeded()
-        let size = view.fittingSize
-        let anchor = Self.statusItemFrameProvider?()
-        let visible = (anchor.flatMap { rect in
-            NSScreen.screens.first { $0.frame.intersects(rect) }
-        } ?? NSScreen.withMouse)?.visibleFrame ?? NSScreen.pointerVisibleFrame
-        var x = anchor.map { $0.midX - size.width / 2 } ?? (visible.maxX - size.width - 12)
-        x = min(max(visible.minX + 8, x), visible.maxX - size.width - 8)
-        let top = visible.maxY - 4
-        let frame = NSRect(x: x, y: top - size.height, width: size.width, height: size.height)
-        panel.setFrame(frame, display: true)
-        panel.alphaValue = 1
-        panel.orderFrontRegardless()
     }
 
     /// Borderless Shelf panels need key status after a tile click so standard
@@ -1003,23 +757,6 @@ final class ShelfService: ObservableObject {
         override func cancelOperation(_ sender: Any?) {
             ShelfService.shared.clearSelection()
         }
-    }
-
-    private func ensureDockedPanel() -> NSPanel {
-        if let dockedPanel { return dockedPanel }
-        let panel = KeyableShelfPanel(contentRect: .zero,
-                                      styleMask: [.borderless, .nonactivatingPanel],
-                                      backing: .buffered, defer: false)
-        panel.level = .floating
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.becomesKeyOnlyIfNeeded = true
-        panel.hasShadow = false
-        panel.hidesOnDeactivate = false
-        panel.isReleasedWhenClosed = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-        dockedPanel = panel
-        return panel
     }
 
     // MARK: - Items
@@ -1391,8 +1128,6 @@ final class ShelfService: ObservableObject {
             pinned: isPinned) {
             if isVisible {
                 hide()
-            } else if dockedVisible {
-                collapseDocked()
             }
         }
     }
@@ -2190,9 +1925,7 @@ final class ShelfService: ObservableObject {
     }
 
     /// Opens the classic shelf at the cursor. The shake and the shortcut mean
-    /// "bring it to me, here", so they keep working exactly the same with the
-    /// docked option on; the docked shelf just steps aside while this panel is
-    /// up and comes back when it closes.
+    /// "bring it to me, here".
     func summon() {
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
@@ -2203,7 +1936,6 @@ final class ShelfService: ObservableObject {
         panel.orderFrontRegardless()
         updatePointerInsidePanel()
         scheduleAutoHideIfIdle()
-        scheduleDockedSync()
     }
 
     func hide() {
@@ -2211,11 +1943,10 @@ final class ShelfService: ObservableObject {
         isPinned = false
         panel?.orderOut(nil)
         ShelfTooltipPopover.shared.hide()
-        scheduleDockedSync()
     }
 
-    /// Handles the floating panel's explicit close button. Automatic hiding,
-    /// shortcut toggling and collapsing the docked shelf keep their contents.
+    /// Handles the floating panel's explicit close button. Automatic hiding
+    /// and shortcut toggling keep their contents.
     func close() {
         if UserDefaults.standard.bool(forKey: DefaultsKey.shelfClearOnClose) {
             clear()
@@ -2370,8 +2101,6 @@ final class ShelfService: ObservableObject {
             self.edgePeekEndWork?.cancel()
             self.edgePeekEndWork = nil
             self.edgePeekMatch = nil
-            // The classic panel leaving is the docked shelf's cue to return.
-            self.scheduleDockedSync()
         }
         autoHideFadeTimer?.tolerance = 0.02
     }
@@ -2381,13 +2110,6 @@ final class ShelfService: ObservableObject {
     /// summoned empty by a shake. Deferred so SwiftUI lays out first.
     private func scheduleRefit() {
         DispatchQueue.main.async { [weak self] in self?.refitIfVisible() }
-    }
-
-    /// Keeps the docked shelf in step with the items: appears with the first
-    /// one, re-anchors as its height changes, and hides when the last leaves.
-    /// Deferred so SwiftUI has laid the new content out before we measure.
-    private func scheduleDockedSync() {
-        DispatchQueue.main.async { [weak self] in self?.syncDockedShelf() }
     }
 
     private func refitIfVisible() {

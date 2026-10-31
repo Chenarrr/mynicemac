@@ -787,6 +787,13 @@ final class NotchService: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
+    /// Opens on the shelf. Without the notch, the shelf comes to the pointer.
+    func openShelf() {
+        guard panel != nil, modules.contains(.shelf) else { ShelfService.shared.summon(); return }
+        activeModule = .shelf
+        expand(pinned: true)
+    }
+
     func expand(pinned: Bool = false) {
         collapseWork?.cancel()
         if pinned { isPinned = true }

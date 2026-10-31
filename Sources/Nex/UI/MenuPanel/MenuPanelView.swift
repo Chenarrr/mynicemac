@@ -1681,7 +1681,7 @@ struct QuickControlsSection: View {
                                ? "\(l10n.s.shelfMenuItem) (\(shelfItemCount))" : nil,
                            accessoryAction: {
                                appDelegate()?.closePopover()
-                               ShelfService.shared.expandDocked()
+                               NotchService.shared.openShelf()
                            })
                 .onChange(of: shelfEnabled) { _, _ in
                     ShelfService.shared.syncWithPreferences()

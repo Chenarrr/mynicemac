@@ -99,8 +99,7 @@ struct ShelfTilesView: NSViewRepresentable {
     static let inset: CGFloat = 4
 
     func makeNSView(context: Context) -> NSScrollView {
-        // A view built now has nothing to reveal: the docked shelf rebuilds
-        // one whenever a drag comes near, and it must open where it left off.
+        // A view built now has nothing to reveal: it opens where it left off.
         context.coordinator.revealedSerial = revealSerial
         let scroll = NSScrollView()
         scroll.drawsBackground = false

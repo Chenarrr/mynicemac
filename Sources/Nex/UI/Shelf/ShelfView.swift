@@ -7,21 +7,8 @@ import UniformTypeIdentifiers
 /// and the item tiles. Dropping onto the card adds items; the tiles themselves
 /// are AppKit, so they can drag several selected items out at once.
 struct ShelfView: View {
-    /// The top-right button. The floating shelf closes; the docked shelf
-    /// collapses to its pill instead of vanishing.
-    var dismissSystemImage: String = "xmark"
-    var dismissHelp: String? = nil
-    var onDismiss: (() -> Void)? = nil
-    /// Called with the provider count after a drop is accepted, so the docked
-    /// shelf can flash and settle back to its pill.
-    var onAccept: ((Int) -> Void)? = nil
-    /// The docked shelf shows the brand mark as a quiet watermark, so it reads
-    /// as the app's own tray rather than a plain floating card.
-    var brandWatermark: Bool = false
-
     @EnvironmentObject private var shelf: ShelfService
     @ObservedObject private var l10n = L10n.shared
-    @Environment(\.colorScheme) private var colorScheme
     @State private var targeted = false
     @State private var clearButtonHovered = false
     @State private var shareButtonHovered = false
@@ -45,12 +32,7 @@ struct ShelfView: View {
         }
         .padding(14)
         .frame(width: Self.panelWidth)
-        .background(
-            ZStack {
-                HUDBackdrop(cornerRadius: NexRadius.scaled(18))
-                if brandWatermark { brandWatermarkLayer }
-            }
-        )
+        .background(HUDBackdrop(cornerRadius: NexRadius.scaled(18)))
         .clipShape(RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: NexRadius.scaled(18), style: .continuous)
@@ -70,27 +52,13 @@ struct ShelfView: View {
         }
         .onDrop(of: Self.dropTypes, isTargeted: $targeted) { providers in
             let accepted = shelf.accept(providers: providers)
-            if accepted {
-                shelf.noteInteraction()
-                onAccept?(providers.count)
-            }
+            if accepted { shelf.noteInteraction() }
             return accepted
         }
     }
 
     private var isDropTargeted: Bool {
         targeted || shelf.dropTargeted
-    }
-
-    /// The official mark, large and faint in the corner: unmistakably ours,
-    /// never loud enough to fight the tiles.
-    private var brandWatermarkLayer: some View {
-        BrandMark(width: 128, tint: colorScheme == .light ? Color.black : Color.white)
-            .opacity(colorScheme == .light ? 0.05 : 0.08)
-            .rotationEffect(.degrees(-8))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-            .offset(x: 34, y: 26)
-            .allowsHitTesting(false)
     }
 
     private var header: some View {
@@ -116,14 +84,14 @@ struct ShelfView: View {
             .contentShape(Rectangle())
             .overlay(WindowMoveHandle())
 
-            if !brandWatermark { pinButton }
+            pinButton
             closeButton
         }
     }
 
     private var topMoveHandle: some View {
         WindowMoveHandle(acceptsDrops: true)
-            .frame(width: Self.panelWidth - (brandWatermark ? 58 : 96), height: 55)
+            .frame(width: Self.panelWidth - 96, height: 55)
     }
 
     private var pinButton: some View {
@@ -152,8 +120,8 @@ struct ShelfView: View {
     }
 
     private var closeButton: some View {
-        Button { (onDismiss ?? { shelf.close() })() } label: {
-            Image(systemName: dismissSystemImage)
+        Button { shelf.close() } label: {
+            Image(systemName: "xmark")
                 .font(.nex(size: 13, weight: .semibold))
                 .frame(width: 30, height: 30)
                 .background(
@@ -169,7 +137,7 @@ struct ShelfView: View {
         .buttonStyle(.nexPress)
         .foregroundStyle(.secondary)
         .onHover { closeButtonHovered = $0 }
-        .help(dismissHelp ?? l10n.s.menuClose)
+        .help(l10n.s.menuClose)
     }
 
     private var bottomBar: some View {

@@ -3607,7 +3607,7 @@ struct MetricsTests {
                "a status item revealed over a fullscreen window is a trustworthy anchor")
 
         // These AppKit owners are not part of the pure-helper test binary, so
-        // pin that neither caller can consume a parked status-item frame.
+        // pin that it cannot consume a parked status-item frame.
         let statusAnchorAppDelegateSource = (try? String(
             contentsOfFile: "Sources/Nex/App/AppDelegate.swift",
             encoding: .utf8)) ?? ""
@@ -3616,12 +3616,9 @@ struct MetricsTests {
                 .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
                 .joined(separator: "\n")
         }
-        // Sliced at the closing brace of the closure/function itself, so the
-        // slice can never run past it into an unrelated body that happens to
-        // carry the same words.
-        let shelfProviderCode = stripCommentLines((statusAnchorAppDelegateSource
-            .components(separatedBy: "ShelfService.statusItemFrameProvider =").last ?? "")
-            .components(separatedBy: "\n        }").first ?? "")
+        // Sliced at the closing brace of the function itself, so the slice
+        // can never run past it into an unrelated body that happens to carry
+        // the same words.
         let statusControllerSource = (try? String(
             contentsOfFile: "Sources/Nex/App/StatusItemController.swift",
             encoding: .utf8)) ?? ""
@@ -3629,8 +3626,6 @@ struct MetricsTests {
             .components(separatedBy: "func containsStatusItem(at screenPoint: NSPoint) -> Bool {").last ?? "")
             .components(separatedBy: "\n    }").first ?? "")
         let statusFrameCall = "StatusItemAnchorSupport.isTrustworthyStatusFrame("
-        expect(shelfProviderCode.contains("guard \(statusFrameCall)") && shelfProviderCode.contains("return nil"),
-               "the Shelf provider rejects an untrustworthy status-item frame")
         expect(statusHitTestCode.contains(statusFrameCall) && statusHitTestCode.contains("return false"),
                "status-item hit testing rejects an untrustworthy frame")
 
@@ -8425,88 +8420,14 @@ struct MetricsTests {
                                               distance: ShelfEdgeDragSupport.retreatDistance),
                "the shipped retreat distance comfortably covers the peeking panel's own on-screen strip")
 
-        // MARK: Shelf dock drag support
-
-        expect(ShelfDockDragSupport.dwell == 0.15, "dock drag dwell is 150ms")
-        expect(ShelfDockDragSupport.triggerMargin == 16, "dock trigger margin is 16pt")
-        expect(ShelfDockDragSupport.retreatMargin == 32, "dock retreat margin is 32pt")
-
-        let testAnchor = CGRect(x: 1200, y: 954, width: 28, height: 28)
-        let testPill = CGRect(x: 1178, y: 920, width: 72, height: 30)
-        let testCard = CGRect(x: 1094, y: 690, width: 240, height: 260)
-        let testScreen = CGRect(x: 0, y: 0, width: 1512, height: 982)
-
-        let resolvedTrigger = ShelfDockDragSupport.triggerFrame(pillFrame: testPill,
-                                                               anchorFrame: testAnchor,
-                                                               screenFrame: testScreen)
-        expect(resolvedTrigger != nil, "trigger frame resolves with pill and anchor")
-        if let trigger = resolvedTrigger {
-            expect(trigger.minX == testPill.minX - 16, "trigger frame left margin")
-            expect(trigger.maxX == testPill.maxX + 16, "trigger frame right margin")
-            expect(trigger.minY == testPill.minY - 16, "trigger frame bottom margin")
-            expect(trigger.maxY == testAnchor.maxY, "trigger frame top margin covers menu bar anchor")
-        }
-
-        let fallbackTrigger = ShelfDockDragSupport.triggerFrame(pillFrame: nil,
-                                                                anchorFrame: testAnchor,
-                                                                screenFrame: testScreen)
-        expect(fallbackTrigger != nil, "trigger frame resolves with anchor alone")
-
-        expect(ShelfDockDragSupport.triggerFrame(pillFrame: nil, anchorFrame: nil, screenFrame: testScreen) == nil,
-               "trigger frame returns nil when neither pill nor anchor is available")
-
-        expect(ShelfDockDragSupport.isPointNearDock(point: CGPoint(x: 1200, y: 930),
-                                                   isProximate: false,
-                                                   panelFrame: testPill,
-                                                   anchorFrame: testAnchor,
-                                                   screenFrame: testScreen),
-               "point over the collapsed pill is near dock")
-
-        expect(!ShelfDockDragSupport.isPointNearDock(point: CGPoint(x: 1200, y: 800),
-                                                    isProximate: false,
-                                                    panelFrame: testPill,
-                                                    anchorFrame: testAnchor,
-                                                    screenFrame: testScreen),
-               "point 120pt below the pill is outside the calibrated trigger area")
-        expect(!ShelfDockDragSupport.isPointNearDock(point: CGPoint(x: 1050, y: 930),
-                                                    isProximate: false,
-                                                    panelFrame: testPill,
-                                                    anchorFrame: testAnchor,
-                                                    screenFrame: testScreen),
-               "point 150pt to the left of the pill is outside the calibrated trigger area")
-
-        expect(ShelfDockDragSupport.isPointNearDock(point: CGPoint(x: 1200, y: 800),
-                                                   isProximate: true,
-                                                   panelFrame: testCard,
-                                                   anchorFrame: testAnchor,
-                                                   screenFrame: testScreen),
-               "point inside the expanded card is near dock when proximate")
-        expect(ShelfDockDragSupport.isPointNearDock(point: CGPoint(x: 1080, y: 800),
-                                                   isProximate: true,
-                                                   panelFrame: testCard,
-                                                   anchorFrame: testAnchor,
-                                                   screenFrame: testScreen),
-               "point within retreat margin of expanded card remains near dock")
-        expect(!ShelfDockDragSupport.isPointNearDock(point: CGPoint(x: 1000, y: 800),
-                                                    isProximate: true,
-                                                    panelFrame: testCard,
-                                                    anchorFrame: testAnchor,
-                                                    screenFrame: testScreen),
-               "point outside retreat margin of expanded card leaves near dock")
-
-        expect(!ShelfDockDragSupport.hasDwelled(since: 100.0, now: 100.08, required: 0.15),
-               "short drag pass under 150ms does not count as dwelled")
-        expect(ShelfDockDragSupport.hasDwelled(since: 100.0, now: 100.16, required: 0.15),
-               "sustained hover over 150ms counts as dwelled")
         let shelfServiceSource = (try? String(
             contentsOfFile: "Sources/Nex/Services/Shelf/ShelfService.swift",
             encoding: .utf8)) ?? ""
-        let dockedWatchdog = shelfServiceSource
-            .components(separatedBy: "private func startDockedWatchdog()")
+        let dragWatchdog = shelfServiceSource
+            .components(separatedBy: "private func startDragWatchdog()")
             .dropFirst().first?.components(separatedBy: "\n    private func ").first ?? ""
-        expect(dockedWatchdog.contains("updateDockedProximity(")
-                && dockedWatchdog.contains("handleDragForEdge(at:"),
-               "the drag watchdog finishes dock and edge dwells after pointer movement stops")
+        expect(dragWatchdog.contains("handleDragForEdge(at:"),
+               "the drag watchdog finishes the edge dwell after pointer movement stops")
         let explicitShelfClose = shelfServiceSource
             .components(separatedBy: "func close()")
             .dropFirst().first?.components(separatedBy: "\n    func noteInteraction").first ?? ""
@@ -8516,17 +8437,13 @@ struct MetricsTests {
         let shelfViewSource = (try? String(
             contentsOfFile: "Sources/Nex/UI/Shelf/ShelfView.swift",
             encoding: .utf8)) ?? ""
-        let dockedShelfViewSource = (try? String(
-            contentsOfFile: "Sources/Nex/UI/Shelf/ShelfDropZoneView.swift",
-            encoding: .utf8)) ?? ""
         expect(explicitShelfClose.contains("DefaultsKey.shelfClearOnClose")
                 && explicitShelfClose.contains("clear()")
                 && explicitShelfClose.contains("hide()")
                 && !ordinaryShelfHide.contains("DefaultsKey.shelfClearOnClose"),
                "only an explicit shelf close consults the optional clearing preference")
-        expect(shelfViewSource.contains("onDismiss ?? { shelf.close() }")
-                && dockedShelfViewSource.contains("onDismiss: { shelf.collapseDocked() }"),
-               "the floating close clears when requested while docked collapse keeps items")
+        expect(shelfViewSource.contains("Button { shelf.close() }"),
+               "the floating close clears when requested")
 
         let shelfFile = ShelfPersistedItem(id: UUID(), kind: .file, title: "notes.pdf",
                                            path: "/tmp/notes.pdf")

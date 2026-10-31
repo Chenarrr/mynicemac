@@ -7,7 +7,6 @@ struct ShelfSettings: View {
     @AppStorage(DefaultsKey.shelfEnabled) private var enabled = false
     @AppStorage(DefaultsKey.shelfShortcutEnabled) private var shortcutEnabled = true
     @AppStorage(DefaultsKey.shelfShakeToOpen) private var shake = true
-    @AppStorage(DefaultsKey.shelfDropZoneEnabled) private var dropZone = true
     @AppStorage(DefaultsKey.shelfEdgeDragEnabled) private var edgeDrag = false
     @AppStorage(DefaultsKey.shelfCloseAfterDrop) private var closeAfterDrop = false
     @AppStorage(DefaultsKey.shelfRemoveAfterDrop) private var removeAfterDrop = true
@@ -60,11 +59,6 @@ struct ShelfSettings: View {
                         .onChange(of: shake) { _, _ in
                             ShelfService.shared.syncDragMonitor()
                         }
-                    NexToggleRow(title: l10n.s.shelfDropZoneToggle, icon: "square.dashed",
-                                 subtitle: l10n.s.shelfDropZoneCaption, isOn: $dropZone)
-                        .onChange(of: dropZone) { _, _ in
-                            ShelfService.shared.syncDragMonitor()
-                        }
                     NexToggleRow(title: l10n.s.shelfEdgeToggle, icon: "rectangle.righthalf.inset.filled",
                                  subtitle: l10n.s.shelfEdgeCaption, isOn: $edgeDrag)
                         .onChange(of: edgeDrag) { _, _ in
@@ -72,7 +66,7 @@ struct ShelfSettings: View {
                         }
                     NexSettingsRow(l10n.s.shelfOpenNow, icon: "tray.and.arrow.down") {
                         Button(l10n.s.shelfOpenNow) {
-                            ShelfService.shared.summon()
+                            NotchService.shared.openShelf()
                         }
                     }
                 }

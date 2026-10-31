@@ -103,14 +103,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             self?.captureStatusClick()
             self?.showMetricPanel(for: metric, anchoredTo: button)
         }
-        // The shelf drop zone chip anchors itself under the menu bar icon.
-        ShelfService.statusItemFrameProvider = { [weak self] in
-            guard let item = self?.statusController.statusItem, item.isVisible,
-                  let window = self?.statusController.button?.window else { return nil }
-            let frame = window.frame
-            guard StatusItemAnchorSupport.isTrustworthyStatusFrame(frame) else { return nil }
-            return frame
-        }
 
         setUpPopover()
 
@@ -1278,7 +1270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     }
 
     @objc private func menuOpenShelf() {
-        ShelfService.shared.expandDocked()
+        MainActor.assumeIsolated { NotchService.shared.openShelf() }
     }
 
     @objc private func menuCheckUpdates() {
