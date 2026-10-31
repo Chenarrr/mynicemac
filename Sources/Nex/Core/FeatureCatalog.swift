@@ -60,6 +60,8 @@ enum AppFeature: String, CaseIterable {
     case linkRouter
     // Click anything with the keyboard: labels on every button, type one to press it
     case keyClick
+    // Save a video, or just its sound, from a page link
+    case downloader
 }
 
 /// Hub sections, in display order.
@@ -150,7 +152,7 @@ extension AppFeature {
             return .tools
         case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail, .pip:
             return .energyDisplay
-        case .dictation, .worldClock:
+        case .dictation, .worldClock, .downloader:
             return .tools
         case .keyClick:
             return .mouseKeyboard
@@ -176,6 +178,7 @@ extension AppFeature {
         case .pip: return "face.smiling"
         case .worldClock: return "globe"
         case .keyClick: return "keyboard.badge.eye"
+        case .downloader: return "arrow.down.circle"
         case .linkRouter: return "arrow.triangle.branch"
         case .selectionBar: return "text.cursor"
         case .switcher: return "rectangle.on.rectangle"
@@ -284,7 +287,7 @@ extension AppFeature {
     var enabledKeys: [String] {
         switch self {
         // Engaged as soon as it is installed: the panel tile is the feature.
-        case .claudeUsage, .worldClock: return []
+        case .claudeUsage, .worldClock, .downloader: return []
         case .keyClick: return [DefaultsKey.keyClickEnabled]
         case .linkRouter: return []
         case .selectionBar: return [DefaultsKey.selectionBarEnabled]
@@ -374,7 +377,7 @@ extension AppFeature {
              .keySounds:
             return [.accessibility]
         case .selectionBar: return [.accessibility]
-        case .linkRouter: return []
+        case .linkRouter, .downloader: return []
         case .keyClick: return [.accessibility]
         case .finderCutPaste: return [.accessibility, .automationFinder]
         // A key tap for right ⌃ and the paste, the microphone while held.

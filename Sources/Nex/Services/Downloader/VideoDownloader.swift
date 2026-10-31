@@ -21,6 +21,10 @@ final class VideoDownloader: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
+    /// The last files saved, newest first, that are still where they landed.
+    @Published private(set) var recent: [URL] = []
+    /// The engine's own version, once asked.
+    @Published private(set) var engineVersion: String?
     private var process: Process?
     private var errorTail = ""
 
@@ -30,6 +34,20 @@ final class VideoDownloader: ObservableObject {
     private static var ownCopy: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Nex/Tools/yt-dlp")
+    }
+
+    /// Where files are saved: the folder chosen in Settings, else Downloads.
+    static var folder: URL {
+        if let path = UserDefaults.standard.string(forKey: DefaultsKey.downloaderFolder), !path.isEmpty {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        return FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+    }
+
+    private init() {
+        recent = (UserDefaults.standard.stringArray(forKey: DefaultsKey.downloaderRecent) ?? [])
+            .map { URL(fileURLWithPath: $0) }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
     }
 
     static func find(_ name: String) -> String? {
@@ -71,6 +89,30 @@ final class VideoDownloader: ObservableObject {
         }.resume()
     }
 
+    /// Sites change, and the engine keeps up with them: a newer one through
+    /// Homebrew, or the latest release again for Nex's own copy.
+    func update() {
+        guard !isBusy else { return }
+        guard let tool = Self.find("yt-dlp") else { return install() }
+        state = .installing
+        if tool.hasPrefix("/opt/homebrew") || tool.hasPrefix("/usr/local"), let brew = Self.find("brew") {
+            run(brew, ["upgrade", "yt-dlp"]) { [weak self] _ in
+                self?.state = .idle
+                self?.readVersion()
+            }
+        } else {
+            state = .idle
+            install()
+        }
+    }
+
+    func readVersion() {
+        guard !isBusy, let tool = Self.find("yt-dlp") else { return }
+        run(tool, ["--version"], line: { [weak self] line in
+            if !line.isEmpty { self?.engineVersion = line.trimmingCharacters(in: .whitespaces) }
+        }) { _ in }
+    }
+
     nonisolated private static func fetchEngine(expected: String?, done: @escaping (Bool) -> Void) {
         guard let expected else { return done(false) }
         URLSession.shared.downloadTask(with: releaseURL) { file, _, error in
@@ -92,7 +134,7 @@ final class VideoDownloader: ObservableObject {
 
     func download(_ page: URL, format: VideoDownloadFormat) {
         guard !isBusy, let tool = Self.find("yt-dlp") else { return }
-        let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+        let folder = Self.folder
         let arguments = VideoDownloadSupport.arguments(for: page, format: format, folder: folder,
                                                        canMerge: Self.find("ffmpeg") != nil)
         state = .downloading(fraction: 0, title: page.host ?? "")
@@ -108,6 +150,7 @@ final class VideoDownloader: ObservableObject {
             guard let self else { return }
             if ok, let finished {
                 self.state = .done(finished)
+                self.remember(finished)
                 NotchService.shared.flash(NotchHUD(kind: .note(symbol: "arrow.down.circle.fill", warn: false),
                                                    text: "Video saved"), duration: 3)
             } else if case .downloading = self.state {
@@ -125,6 +168,16 @@ final class VideoDownloader: ObservableObject {
 
     func reset() {
         if !isBusy { state = .idle }
+    }
+
+    private func remember(_ file: URL) {
+        recent = Array(([file] + recent.filter { $0 != file }).prefix(6))
+        UserDefaults.standard.set(recent.map(\.path), forKey: DefaultsKey.downloaderRecent)
+    }
+
+    func forgetRecent() {
+        recent = []
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.downloaderRecent)
     }
 
     /// One process, its output read line by line as it comes.

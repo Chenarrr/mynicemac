@@ -659,7 +659,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // Case order IS the default panel order (PanelLayout.itemOrder falls back
     // to allCases). Screenshot leads in 0.21.13; existing orders that predate it
     // are migrated once without disturbing the rest of the user's layout.
-    case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, clipboard, windowLayout,
+    case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, downloader, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
          commandBar, screenRecorder, nexpad
 
@@ -674,6 +674,7 @@ private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
         case .homebrew: return .homebrew
         case .appUpdates: return .appUpdates
         case .media: return .mediaTools
+        case .downloader: return .downloader
         case .clipboard: return .clipboardHistory
         case .windowLayout: return .windowLayout
         case .uninstaller: return .uninstaller
@@ -701,6 +702,7 @@ struct UtilitiesSection: View {
     @State private var showHomebrewPanel = false
     @State private var showAppUpdatesPanel = false
     @State private var showMediaPanel = false
+    @State private var showDownloaderPanel = false
     @State private var showClipboardPanel = false
     @State private var showRecentCapturesPanel = false
     @State private var showWindowLayoutPanel = false
@@ -711,6 +713,7 @@ struct UtilitiesSection: View {
     @AppStorage(DefaultsKey.panelUtilityHomebrew) private var showHomebrew = true
     @AppStorage(DefaultsKey.panelUtilityAppUpdates) private var showAppUpdates = true
     @AppStorage(DefaultsKey.panelUtilityMedia) private var showMedia = true
+    @AppStorage(DefaultsKey.panelUtilityDownloader) private var showDownloader = true
     @AppStorage(DefaultsKey.panelUtilityClipboard) private var showClipboard = true
     @AppStorage(DefaultsKey.panelUtilityWindowLayout) private var showWindowLayout = true
     @AppStorage(DefaultsKey.panelUtilityScreenOCR) private var showScreenOCR = true
@@ -753,6 +756,11 @@ struct UtilitiesSection: View {
                 PanelMediaView {
                     PanelInteractionState.shared.viewKeepsPopoverOpen = false
                     showMediaPanel = false
+                }
+            } else if showDownloaderPanel {
+                PanelDownloaderView {
+                    PanelInteractionState.shared.viewKeepsPopoverOpen = false
+                    showDownloaderPanel = false
                 }
             } else if showClipboardPanel {
                 PanelClipboardView {
@@ -811,6 +819,7 @@ struct UtilitiesSection: View {
         if showURLCleaner { return .urlCleaner }
         if showHomebrewPanel { return .homebrew }
         if showMediaPanel { return .media }
+        if showDownloaderPanel { return .downloader }
         if showClipboardPanel { return .clipboard }
         if showRecentCapturesPanel { return .screenshot }
         if showWindowLayoutPanel { return .windowLayout }
@@ -823,7 +832,7 @@ struct UtilitiesSection: View {
     /// elsewhere in the app must not dismiss it.
     private var isHostingUtility: Bool {
         showUninstaller || showCleanerPanel || showURLCleaner || showHomebrewPanel
-            || showMediaPanel || showClipboardPanel || showRecentCapturesPanel
+            || showMediaPanel || showDownloaderPanel || showClipboardPanel || showRecentCapturesPanel
             || showWindowLayoutPanel || showAppUpdatesPanel
     }
 
@@ -865,6 +874,7 @@ struct UtilitiesSection: View {
         case .homebrew: return showHomebrew
         case .appUpdates: return showAppUpdates
         case .media: return showMedia
+        case .downloader: return showDownloader
         case .clipboard: return showClipboard
         case .windowLayout: return showWindowLayout
         case .uninstaller: return showUninstallerAction
@@ -915,6 +925,16 @@ struct UtilitiesSection: View {
                                 visibility: $showMedia,
                                 action: {
                                     showMediaPanel = true
+                                })
+        case .downloader:
+            UtilityActionButton(title: "Downloader",
+                                caption: "Save a video or its sound from a link",
+                                systemImage: "arrow.down.circle",
+                                isEditing: editing,
+                                showsDragHandle: true,
+                                visibility: $showDownloader,
+                                action: {
+                                    showDownloaderPanel = true
                                 })
         case .clipboard:
             UtilityActionButton(title: FeatureStrings.clipboard(l10n.language).title,
@@ -1196,6 +1216,7 @@ struct UtilitiesSection: View {
         showHomebrew = true
         showAppUpdates = true
         showMedia = true
+        showDownloader = true
         showClipboard = true
         showWindowLayout = true
         showUninstallerAction = true

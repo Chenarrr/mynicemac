@@ -50,7 +50,7 @@
 | 🖥 **Displays** | sharp text (HiDPI) on any monitor, no restart · resolution and refresh rate · brightness, contrast, volume and input over DDC · darker than the monitor goes · hide the notch · keep the main display |
 | 🖼 **Wallpaper** | living video and stills per display · lock screen video · rotation |
 | ⌨️ **Input** | key remap · super key · click anything with the keyboard · smooth scroll · typing sounds from 13 real recorded switches |
-| 🛠 **Tools** | screenshots · recorder · video downloader · world clock · cleaner · uninstaller · Homebrew · passwords · Command Bar |
+| 🛠 **Tools** | screenshots · recorder · downloader · world clock · cleaner · uninstaller · Homebrew · passwords · Command Bar |
 | 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
 
 Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or

@@ -282,6 +282,7 @@ enum DefaultsKey {
     // does not speak up again after every relaunch.
     static let appUpdatesNotifiedIDs = "appUpdatesNotifiedIDs"
     static let panelUtilityMedia = "panelUtilityMedia"
+    static let panelUtilityDownloader = "panelUtilityDownloader"
     static let panelUtilityClipboard = "panelUtilityClipboard"
     static let panelUtilityWindowLayout = "panelUtilityWindowLayout"
     static let panelControlMouseScroll = "panelControlMouseScroll"
@@ -389,6 +390,8 @@ enum DefaultsKey {
     static let linkRouterFallback = "linkRouterFallback"
     static let linkRouterAskWhenUnmatched = "linkRouterAskWhenUnmatched"
     static let linkRouterCleans = "linkRouterCleans"
+    static let downloaderFolder = "downloaderFolder"          // path; empty means Downloads
+    static let downloaderRecent = "downloaderRecent"          // [path], newest first
     static let videoDownloadFormat = "videoDownloadFormat"    // VideoDownloadFormat raw value
     static let keyClickEnabled = "keyClickEnabled"
     static let keyClickShortcut = "keyClickShortcut"
@@ -1336,6 +1339,7 @@ enum Defaults {
         DefaultsKey.appUpdatesLastCount: 0,
         DefaultsKey.appUpdatesNotifiedIDs: [String](),
         DefaultsKey.panelUtilityMedia: true,
+        DefaultsKey.panelUtilityDownloader: true,
         DefaultsKey.panelUtilityClipboard: true,
         DefaultsKey.panelUtilityWindowLayout: true,
         DefaultsKey.panelControlMouseScroll: true,

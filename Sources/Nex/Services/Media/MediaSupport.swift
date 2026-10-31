@@ -6,7 +6,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 enum MediaTool: String, CaseIterable, Identifiable {
-    case videoCompressor, gifMaker, imageCompressor, textExtractor, videoDownloader
+    case videoCompressor, gifMaker, imageCompressor, textExtractor
 
     var id: String { rawValue }
 }

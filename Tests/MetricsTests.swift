@@ -14321,7 +14321,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 74, "feature catalog has 74 features")
+        expect(AppFeature.allCases.count == 75, "feature catalog has 75 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14339,7 +14339,7 @@ struct MetricsTests {
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare", "edgeRail", "dictation",
-            "pip", "worldClock", "selectionBar", "linkRouter", "keyClick",
+            "pip", "worldClock", "selectionBar", "linkRouter", "keyClick", "downloader",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil

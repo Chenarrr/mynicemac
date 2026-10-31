@@ -163,7 +163,7 @@ extension AppFeature {
             return .mouse
         case .linkRouter:
             return .idle
-        case .keyClick:
+        case .keyClick, .downloader:
             return .idle
         // A minute tick only while its menu bar item shows.
         case .worldClock:

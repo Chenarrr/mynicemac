@@ -321,6 +321,11 @@ final class FeatureRuntime: ObservableObject {
         .dictation: { MainActor.assumeIsolated { DictationService.shared.syncWithPreferences() } },
         .worldClock: { MainActor.assumeIsolated { WorldClockStatusItem.shared.sync() } },
         .keyClick: { MainActor.assumeIsolated { KeyClickService.shared.sync() } },
+        .downloader: {
+            MainActor.assumeIsolated {
+                if !AppFeature.downloader.isAvailable { VideoDownloader.shared.cancel() }
+            }
+        },
         .linkRouter: { MainActor.assumeIsolated { _ = LinkRouter.shared } },
         .selectionBar: { MainActor.assumeIsolated { SelectionBarService.shared.sync() } },
         // Picture adjustments ride the brightness feature's own install state.

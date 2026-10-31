@@ -425,7 +425,7 @@ if (( TEST )); then
         Sources/Nex/Services/WorldClock/WorldClockSupport.swift
         Sources/Nex/Services/SelectionBar/SelectionBarSupport.swift
         Sources/Nex/Services/LinkRouter/LinkRouterSupport.swift
-        Sources/Nex/Services/Media/VideoDownloadSupport.swift
+        Sources/Nex/Services/Downloader/VideoDownloadSupport.swift
         Sources/Nex/Services/KeyClick/KeyClickSupport.swift
         Sources/Nex/Services/WindowLayout/WindowSwipeSupport.swift
         Sources/Nex/Services/CommandBar/CommandBarRowShortcuts.swift

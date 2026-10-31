@@ -361,6 +361,7 @@ struct SettingsView: View {
         case .pip: PipSettings()
         case .worldClock: WorldClockSettings()
         case .keyClick: KeyClickSettings()
+        case .downloader: DownloaderSettings()
         case .linkRouter: LinkRouterSettings()
         case .selectionBar: SelectionBarSettings()
         case .energy: EnergySettings()

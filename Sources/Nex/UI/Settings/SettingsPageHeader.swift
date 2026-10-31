@@ -122,7 +122,7 @@ enum SettingsPageSubtitles {
         case .support: "Get help and report problems"
         case .desktop: "The app grid and the lid fold"
         case .wallpaper: "Living wallpapers on every display, and on the lock screen"
-        case .notch, .quickSwitch, .keySounds, .batteryCare, .edgeRail, .layout, .dictation, .pip, .worldClock, .selectionBar, .linkRouter, .keyClick, .about,
+        case .notch, .quickSwitch, .keySounds, .batteryCare, .edgeRail, .layout, .dictation, .pip, .worldClock, .selectionBar, .linkRouter, .keyClick, .downloader, .about,
              .releaseNotes: nil
         }
     }

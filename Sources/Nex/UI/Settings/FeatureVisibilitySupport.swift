@@ -22,6 +22,7 @@ enum SettingsPage: Hashable {
     case selectionBar
     case linkRouter
     case keyClick
+    case downloader
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -226,6 +227,7 @@ extension AppFeature {
         case .pip: return FeatureSettingsDestination(.pip)
         case .worldClock: return FeatureSettingsDestination(.worldClock)
         case .keyClick: return FeatureSettingsDestination(.keyClick)
+        case .downloader: return FeatureSettingsDestination(.downloader)
         case .linkRouter: return FeatureSettingsDestination(.linkRouter)
         case .selectionBar: return FeatureSettingsDestination(.selectionBar)
 
@@ -334,6 +336,7 @@ enum FeatureVisibilitySupport {
         case .dictation: return [.dictation]
         case .worldClock: return [.worldClock]
         case .keyClick: return [.keyClick]
+        case .downloader: return [.downloader]
         case .linkRouter: return [.linkRouter]
         case .selectionBar: return [.selectionBar]
         case .commandBar: return [.commandBar]
