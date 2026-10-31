@@ -78,6 +78,7 @@ struct MenuPanelView: View {
     @AppStorage(DefaultsKey.panelShowToggles) private var showToggles = true
     @AppStorage(DefaultsKey.panelShowClaude) private var showClaude = true
     @AppStorage(DefaultsKey.panelShowNexwall) private var showNexwall = true
+    @AppStorage(DefaultsKey.panelShowWorldClock) private var showWorldClock = true
     @AppStorage(DefaultsKey.panelSectionOrder) private var sectionOrderRaw = ""
     @AppStorage(DefaultsKey.panelRingItems) private var panelRingsRaw = ""
     @State private var navigableContentHeight: CGFloat = 0
@@ -311,6 +312,7 @@ struct MenuPanelView: View {
         case .toggles: return 420
         case .claude: return 300
         case .nexwall: return 220
+        case .worldClock: return 260
         }
     }
 
@@ -344,6 +346,7 @@ struct MenuPanelView: View {
         case .toggles: QuickTogglesSection(collapsible: collapsible)
         case .claude: if showClaude { ClaudeSection(collapsible: collapsible) }
         case .nexwall: if showNexwall { NexwallSection(collapsible: collapsible) }
+        case .worldClock: if showWorldClock { WorldClockSection(collapsible: collapsible) }
         }
     }
 
@@ -365,6 +368,7 @@ struct MenuPanelView: View {
         case .toggles: return showToggles
         case .claude: return showClaude
         case .nexwall: return showNexwall
+        case .worldClock: return showWorldClock
         }
     }
 

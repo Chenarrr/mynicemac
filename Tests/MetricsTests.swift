@@ -14404,7 +14404,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 70, "feature catalog has 70 features")
+        expect(AppFeature.allCases.count == 71, "feature catalog has 71 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14422,7 +14422,7 @@ struct MetricsTests {
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare", "edgeRail", "dictation",
-            "pip",
+            "pip", "worldClock",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -26691,6 +26691,21 @@ struct MetricsTests {
                                            safeAreaTop: 0, leftArea: nil, rightArea: nil, style: .island)
         expect(chosen.isIsland && !chosen.hasHardwareNotch && chosen.notchRect.height < 25,
                "any screen can wear the island when the person picks it")
+        let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
+        let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
+        expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"
+               && WorldClock.offset(of: london, from: london, at: lateEvening) == "Same time"
+               && WorldClock.offset(of: TimeZone(identifier: "Asia/Kolkata")!, from: london, at: lateEvening) == "+5:30",
+               "world clock offsets read in hours, with minutes when a zone has them")
+        expect(WorldClock.dayShift(of: tokyo, from: london, at: lateEvening) == 1
+               && WorldClock.dayShift(of: TimeZone(identifier: "America/Los_Angeles")!, from: tokyo, at: lateEvening) == -1,
+               "a city whose day has turned says tomorrow, one still behind says yesterday")
+        expect(WorldClock.search("sao").contains { $0.zone == "America/Sao_Paulo" } && WorldClock.search("").isEmpty
+               && WorldCity(zone: "America/New_York", name: "New York").short == "NY"
+               && WorldCity(zone: "Europe/London", name: "London").short == "LON",
+               "cities are found by name and shortened to fit the menu bar")
+        expect(WorldClock.planned(lateEvening, quarters: -6).timeIntervalSince(lateEvening) == -5400,
+               "planning moves the time a quarter hour at a step")
         let systemOne = NotchGeometry.resolve(screenFrame: laptop, visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 950),
                                               safeAreaTop: 32, leftArea: CGRect(x: 0, y: 950, width: 744, height: 32),
                                               rightArea: CGRect(x: 768, y: 950, width: 744, height: 32),

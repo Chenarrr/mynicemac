@@ -382,6 +382,10 @@ enum DefaultsKey {
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
+    static let worldClockCities = "worldClockCities"          // JSON list of WorldCity
+    static let worldClockMenuBar = "worldClockMenuBar"
+    static let worldClockMenuBarCount = "worldClockMenuBarCount"
+    static let panelShowWorldClock = "panelShowWorldClock"
     static let notchStyle = "notchStyle" // automatic, notch or island
     static let notchLyrics = "notchLyrics"
     static let notchWidth = "notchWidth"
@@ -1619,6 +1623,9 @@ enum Defaults {
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
         DefaultsKey.notchAllScreens: false,
+        DefaultsKey.worldClockMenuBar: false,
+        DefaultsKey.worldClockMenuBarCount: 2,
+        DefaultsKey.panelShowWorldClock: true,
         DefaultsKey.notchStyle: "automatic",
         DefaultsKey.notchLyrics: true,
         DefaultsKey.notchWidth: 640.0,

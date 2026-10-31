@@ -81,7 +81,7 @@ enum CommandBarDates {
 
     /// Every time zone by the folded name of the city in its identifier, built
     /// once. "America/Sao_Paulo" answers to "sao paulo".
-    private static let zonesByCity: [String: TimeZone] = {
+    static let zonesByCity: [String: TimeZone] = {
         var map: [String: TimeZone] = [:]
         for identifier in TimeZone.knownTimeZoneIdentifiers {
             guard let zone = TimeZone(identifier: identifier) else { continue }

@@ -318,6 +318,7 @@ final class FeatureRuntime: ObservableObject {
         .batteryCare: { BatteryCareService.shared.syncWithPreferences() },
         .edgeRail: { MainActor.assumeIsolated { EdgeRailService.shared.syncWithPreferences() } },
         .dictation: { MainActor.assumeIsolated { DictationService.shared.syncWithPreferences() } },
+        .worldClock: { MainActor.assumeIsolated { WorldClockStatusItem.shared.sync() } },
         // Picture adjustments ride the brightness feature's own install state.
 
         .monitorCPU: { FeatureRuntime.syncMonitor() },

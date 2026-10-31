@@ -1096,6 +1096,7 @@ private struct NotchHomeModule: View {
             case .todos: NotchTodosMini()
             case .battery: NotchBatteryCard()
             case .rings: NotchRingsCard()
+            case .worldClock: NotchWorldClockCard()
             }
         }
         .frame(minWidth: card.minWidth)
@@ -1120,6 +1121,7 @@ extension NotchHomeCard {
         case .day: 170
         case .todos: 150
         case .battery: 110
+        case .worldClock: 130
         case .rings:
             CGFloat(RingGauge.shown(UserDefaults.standard.string(forKey: DefaultsKey.notchRingItems) ?? "",
                                     fallback: RingGauge.notchDefault).count) * 46

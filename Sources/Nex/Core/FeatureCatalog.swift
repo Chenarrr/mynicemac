@@ -52,6 +52,8 @@ enum AppFeature: String, CaseIterable {
     case dictation
     // Nex's little friend, in the notch and on the desktop
     case pip
+    // The cities you keep in mind, in the menu bar, the panel and the notch
+    case worldClock
 }
 
 /// Hub sections, in display order.
@@ -142,7 +144,7 @@ extension AppFeature {
             return .tools
         case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail, .pip:
             return .energyDisplay
-        case .dictation:
+        case .dictation, .worldClock:
             return .tools
         }
     }
@@ -160,6 +162,7 @@ extension AppFeature {
         case .edgeRail: return "sidebar.right"
         case .dictation: return "waveform.and.mic"
         case .pip: return "face.smiling"
+        case .worldClock: return "globe"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
         case .dockClick: return "dock.arrow.down.rectangle"
@@ -266,7 +269,7 @@ extension AppFeature {
     var enabledKeys: [String] {
         switch self {
         // Engaged as soon as it is installed: the panel tile is the feature.
-        case .claudeUsage: return []
+        case .claudeUsage, .worldClock: return []
         // Nexwall keeps its own on/off inside its library preferences, not in
         // UserDefaults, so installing it is what counts as engaging it.
         case .nexwall: return []
@@ -332,7 +335,7 @@ extension AppFeature {
     /// monitor only notifies when an alert is on, and so on).
     var permissions: [AppPermission] {
         switch self {
-        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail, .pip,
+        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail, .pip, .worldClock,
              // Remapping goes through the system's own key mapping table, not
              // through an event tap, so it asks for nothing.
              .keyRemap:

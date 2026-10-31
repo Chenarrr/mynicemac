@@ -159,6 +159,9 @@ extension AppFeature {
         // Drawn while it is on screen, slower whenever it is calm.
         case .pip:
             return .periodic
+        // A minute tick only while its menu bar item shows.
+        case .worldClock:
+            return UserDefaults.standard.bool(forKey: DefaultsKey.worldClockMenuBar) ? .periodic : .idle
         case .windowLayout:
             let edgeSnapRuns = UserDefaults.standard.bool(forKey: DefaultsKey.windowEdgeSnapEnabled)
                 && !WindowEdgeSnapZone.enabledZones(

@@ -9,7 +9,7 @@ protocol PanelOrderItem: RawRepresentable, CaseIterable, Hashable where RawValue
 /// renaming a case would orphan a user's stored layout — keep them stable.
 enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
     case keepAwake, brightness, mixer, system, network, disk, power, fanControl, utilities, controls,
-         toggles, claude, nexwall
+         toggles, claude, nexwall, worldClock
 
     var id: String { rawValue }
 
@@ -30,6 +30,7 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
         // ponytail: our own section, English only.
         case .claude: return "Claude"
         case .nexwall: return "Wallpaper"
+        case .worldClock: return "World Clock"
         }
     }
 
@@ -48,6 +49,7 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
         case .toggles: return "togglepower"
         case .claude: return "gauge.with.needle"
         case .nexwall: return "play.rectangle.on.rectangle.fill"
+        case .worldClock: return "globe"
         }
     }
 
@@ -69,6 +71,7 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
         case .toggles: return DefaultsKey.panelShowToggles
         case .claude: return DefaultsKey.panelShowClaude
         case .nexwall: return DefaultsKey.panelShowNexwall
+        case .worldClock: return DefaultsKey.panelShowWorldClock
         }
     }
 
@@ -101,6 +104,7 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
         case .toggles: return [.quickToggles, .micMute]
         case .claude: return [.claudeUsage]
         case .nexwall: return [.nexwall]
+        case .worldClock: return [.worldClock]
         }
     }
 
