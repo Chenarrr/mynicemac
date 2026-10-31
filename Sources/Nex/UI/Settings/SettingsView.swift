@@ -360,6 +360,7 @@ struct SettingsView: View {
         case .dictation: DictationSettings()
         case .pip: PipSettings()
         case .worldClock: WorldClockSettings()
+        case .keyClick: KeyClickSettings()
         case .linkRouter: LinkRouterSettings()
         case .selectionBar: SelectionBarSettings()
         case .energy: EnergySettings()

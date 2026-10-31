@@ -181,6 +181,8 @@ struct GlobalShortcut: Equatable, Hashable {
     static let cameraPreviewDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_W),
                                                      modifiers: [.control, .option, .command])
     // A for apps: the grid, on the free control-option-command layer.
+    // Command-Shift-Space: one chord, both thumbs' reach, free on a stock Mac.
+    static let keyClickDefault = GlobalShortcut(keyCode: Int64(kVK_Space), modifiers: [.command, .shift])
     static let nexpadDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_A),
                                               modifiers: [.control, .option, .command])
     // B for background: play or pause the living wallpaper.
@@ -685,6 +687,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
     case nexpad
     case nexwall
     case passwords
+    case keyClick
 
     var id: String { storageKey }
 
@@ -710,6 +713,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .cameraPreview: return DefaultsKey.cameraPreviewShortcut
         case .radialMenu: return DefaultsKey.radialMenuShortcut
         case .nexpad: return DefaultsKey.nexpadShortcut
+        case .keyClick: return DefaultsKey.keyClickShortcut
         case .nexwall: return DefaultsKey.nexwallShortcut
         case .scratchpad: return DefaultsKey.scratchpadShortcut
         case .snippetLibrary: return DefaultsKey.snippetLibraryShortcut
@@ -743,6 +747,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .cameraPreview: return .cameraPreviewDefault
         case .radialMenu: return .radialMenuDefault
         case .nexpad: return .nexpadDefault
+        case .keyClick: return .keyClickDefault
         case .nexwall: return .nexwallDefault
         case .scratchpad: return .scratchpadDefault
         case .snippetLibrary: return .snippetLibraryDefault
@@ -801,6 +806,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .radialMenu: return FeatureStrings.radialMenu(L10n.shared.language).pageTitle
         // ponytail: English only, like the rest of what this fork adds.
         case .nexpad: return "Nexpad"
+        case .keyClick: return "Click with the keyboard"
         case .nexwall: return "Wallpaper: play or pause"
         case .scratchpad: return FeatureStrings.scratchpad(L10n.shared.language).pageTitle
         case .snippetLibrary: return FeatureStrings.snippets(L10n.shared.language).libraryTitle
@@ -853,6 +859,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .cameraPreview: return [DefaultsKey.cameraPreviewShortcutEnabled]
         case .radialMenu: return [DefaultsKey.radialMenuEnabled]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled]
+        case .keyClick: return [DefaultsKey.keyClickEnabled]
         case .nexwall: return [DefaultsKey.nexwallShortcutEnabled]
         case .scratchpad: return [DefaultsKey.scratchpadShortcutEnabled]
         case .snippetLibrary: return [DefaultsKey.snippetLibraryEnabled]
@@ -886,6 +893,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .cameraPreview: return .cameraPreview
         case .radialMenu: return .radialMenu
         case .nexpad: return .nexpad
+        case .keyClick: return .keyClick
         case .nexwall: return .nexwall
         case .scratchpad: return .scratchpad
         case .snippetLibrary: return .textSnippets

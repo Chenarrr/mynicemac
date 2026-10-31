@@ -14404,7 +14404,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 73, "feature catalog has 73 features")
+        expect(AppFeature.allCases.count == 74, "feature catalog has 74 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14422,7 +14422,7 @@ struct MetricsTests {
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare", "edgeRail", "dictation",
-            "pip", "worldClock", "selectionBar", "linkRouter",
+            "pip", "worldClock", "selectionBar", "linkRouter", "keyClick",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -26719,6 +26719,15 @@ struct MetricsTests {
                && VideoDownloadFormat.audio.selector(canMerge: true) == ["-f", "ba[ext=m4a]/ba"]
                && VideoDownloadFormat.best.selector(canMerge: true).contains("--merge-output-format"),
                "without a tool to join video and sound, only files that carry both are asked for")
+        let fewLabels = KeyClickSupport.labels(count: 5), manyLabels = KeyClickSupport.labels(count: 60)
+        expect(fewLabels == ["a", "s", "d", "f", "g"] && manyLabels.count == 60 && Set(manyLabels).count == 60
+               && manyLabels.allSatisfy { $0.count == 2 } && manyLabels.first == "aa",
+               "keyboard click labels start on the home row, unique, none the start of another")
+        expect(KeyClickSupport.remaining(["aa", "as", "sa"], typed: "a") == [0, 1]
+               && KeyClickSupport.keep([CGRect(x: 0, y: 0, width: 50, height: 20), CGRect(x: 1, y: 1, width: 48, height: 18),
+                                        CGRect(x: 0, y: 0, width: 2, height: 2), CGRect(x: 900, y: 900, width: 20, height: 20)],
+                                       within: CGRect(x: 0, y: 0, width: 400, height: 300)) == [0],
+               "typing narrows the labels; tiny, outside and duplicate targets get none")
         let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
         expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"

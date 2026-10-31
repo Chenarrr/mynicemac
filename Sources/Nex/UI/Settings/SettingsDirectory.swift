@@ -244,6 +244,8 @@ enum SettingsDirectory {
                                       keywords: ["selection", "selected text", "popup", "copy", "search", "look up", "translate", "text actions"]),
                 SettingsDirectoryItem(page: .linkRouter, title: "Link Router", icon: "arrow.triangle.branch",
                                       keywords: ["browser", "default browser", "links", "open with", "chrome", "firefox", "safari", "rules"]),
+                SettingsDirectoryItem(page: .keyClick, title: "Keyboard Clicking", icon: "keyboard.badge.eye",
+                                      keywords: ["click", "keyboard", "hints", "vim", "no mouse", "labels", "accessibility", "home row"]),
                 SettingsDirectoryItem(page: .worldClock, title: "World Clock", icon: "globe",
                                       keywords: ["world clock", "time zone", "timezone", "city", "meeting", "utc", "gmt"]),
                 SettingsDirectoryItem(page: .dictation, title: "Dictation", icon: "waveform.and.mic",

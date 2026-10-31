@@ -391,6 +391,8 @@ enum DefaultsKey {
     static let linkRouterAskWhenUnmatched = "linkRouterAskWhenUnmatched"
     static let linkRouterCleans = "linkRouterCleans"
     static let videoDownloadFormat = "videoDownloadFormat"    // VideoDownloadFormat raw value
+    static let keyClickEnabled = "keyClickEnabled"
+    static let keyClickShortcut = "keyClickShortcut"
     static let worldClockCities = "worldClockCities"          // JSON list of WorldCity
     static let worldClockMenuBar = "worldClockMenuBar"
     static let worldClockMenuBarCount = "worldClockMenuBarCount"
@@ -1640,6 +1642,8 @@ enum Defaults {
         DefaultsKey.linkRouterFallback: "",
         DefaultsKey.linkRouterAskWhenUnmatched: false,
         DefaultsKey.linkRouterCleans: true,
+        DefaultsKey.keyClickEnabled: true,
+        DefaultsKey.keyClickShortcut: "",
         DefaultsKey.worldClockMenuBar: false,
         DefaultsKey.worldClockMenuBarCount: 2,
         DefaultsKey.panelShowWorldClock: true,

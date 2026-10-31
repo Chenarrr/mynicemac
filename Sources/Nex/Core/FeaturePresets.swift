@@ -163,6 +163,8 @@ extension AppFeature {
             return .mouse
         case .linkRouter:
             return .idle
+        case .keyClick:
+            return .idle
         // A minute tick only while its menu bar item shows.
         case .worldClock:
             return UserDefaults.standard.bool(forKey: DefaultsKey.worldClockMenuBar) ? .periodic : .idle
