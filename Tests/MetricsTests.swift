@@ -26728,6 +26728,13 @@ struct MetricsTests {
                                         CGRect(x: 0, y: 0, width: 2, height: 2), CGRect(x: 900, y: 900, width: 20, height: 20)],
                                        within: CGRect(x: 0, y: 0, width: 400, height: 300)) == [0],
                "typing narrows the labels; tiny, outside and duplicate targets get none")
+        expect(WindowSwipeSupport.direction(dx: 90, dy: 10) == .right && WindowSwipeSupport.direction(dx: -90, dy: 20) == .left
+               && WindowSwipeSupport.direction(dx: 5, dy: -80) == .up && WindowSwipeSupport.direction(dx: 10, dy: 80) == .down
+               && WindowSwipeSupport.direction(dx: 70, dy: 60) == nil && WindowSwipeSupport.direction(dx: 30, dy: 0) == nil,
+               "a title bar swipe counts only when clearly one way and far enough")
+        expect(WindowSwipeSupport.onTitleBar(CGPoint(x: 50, y: 120), window: CGRect(x: 0, y: 100, width: 400, height: 300))
+               && !WindowSwipeSupport.onTitleBar(CGPoint(x: 50, y: 160), window: CGRect(x: 0, y: 100, width: 400, height: 300)),
+               "only the band under a window's top edge is its title bar")
         let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
         expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"

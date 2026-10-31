@@ -177,6 +177,7 @@ extension AppFeature {
             return UserDefaults.standard.bool(forKey: DefaultsKey.windowGestureEnabled)
                 || edgeSnapRuns
                 || UserDefaults.standard.bool(forKey: DefaultsKey.windowDropPicker)
+                || UserDefaults.standard.bool(forKey: DefaultsKey.windowSwipeEnabled)
                 ? .pointer : .idle
         case .radialMenu:
             // With a side button configured the trigger is a mouse tap;

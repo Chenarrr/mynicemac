@@ -393,6 +393,11 @@ enum DefaultsKey {
     static let videoDownloadFormat = "videoDownloadFormat"    // VideoDownloadFormat raw value
     static let keyClickEnabled = "keyClickEnabled"
     static let keyClickShortcut = "keyClickShortcut"
+    static let windowSwipeEnabled = "windowSwipeEnabled"      // two fingers across a title bar place the window
+    static let windowSwipeLeft = "windowSwipeLeft"
+    static let windowSwipeRight = "windowSwipeRight"
+    static let windowSwipeUp = "windowSwipeUp"
+    static let windowSwipeDown = "windowSwipeDown"
     static let worldClockCities = "worldClockCities"          // JSON list of WorldCity
     static let worldClockMenuBar = "worldClockMenuBar"
     static let worldClockMenuBarCount = "worldClockMenuBarCount"
@@ -1644,6 +1649,7 @@ enum Defaults {
         DefaultsKey.linkRouterCleans: true,
         DefaultsKey.keyClickEnabled: true,
         DefaultsKey.keyClickShortcut: "",
+        DefaultsKey.windowSwipeEnabled: false,
         DefaultsKey.worldClockMenuBar: false,
         DefaultsKey.worldClockMenuBarCount: 2,
         DefaultsKey.panelShowWorldClock: true,

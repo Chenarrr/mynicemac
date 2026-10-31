@@ -427,6 +427,7 @@ if (( TEST )); then
         Sources/Nex/Services/LinkRouter/LinkRouterSupport.swift
         Sources/Nex/Services/Media/VideoDownloadSupport.swift
         Sources/Nex/Services/KeyClick/KeyClickSupport.swift
+        Sources/Nex/Services/WindowLayout/WindowSwipeSupport.swift
         Sources/Nex/Services/CommandBar/CommandBarRowShortcuts.swift
         Sources/Nex/Services/CommandBar/CommandBarSystemSettingsSupport.swift
         Sources/Nex/Services/CommandBar/CommandBarFileSearchSupport.swift

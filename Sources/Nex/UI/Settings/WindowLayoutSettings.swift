@@ -4,6 +4,7 @@ import SwiftUI
 struct WindowLayoutSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @AppStorage(DefaultsKey.windowLayoutMenuBarItem) private var menuBarItem = true
+    @AppStorage(DefaultsKey.windowSwipeEnabled) private var swipeEnabled = false
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var service = WindowLayoutService.shared
     @AppStorage(DefaultsKey.panelUtilityWindowLayout) private var showInPanel = true
@@ -113,6 +114,17 @@ struct WindowLayoutSettings: View {
                     NexToggleRow(title: text.gestureRaiseWindow, icon: "macwindow", isOn: $gestureRaiseWindow)
                 }
             }
+
+            NexSettingsGroup("Title bar swipes") {
+                NexToggleRow(title: "Swipe on title bars", icon: "hand.draw",
+                             subtitle: "Two fingers across a window's title bar on the trackpad place it", isOn: $swipeEnabled)
+                if swipeEnabled {
+                    ForEach(WindowSwipeDirection.allCases, id: \.self) { direction in
+                        WindowSwipeChoiceRow(direction: direction)
+                    }
+                }
+            }
+            .onChange(of: swipeEnabled) { _, _ in WindowSwipeService.shared.sync() }
 
             NexSettingsGroup("Window zoom") {
                 NexSettingsRow("Zoom animation", icon: "wand.and.stars", subtitle: "How long a window takes to grow when its title bar is double-clicked.") {
@@ -604,3 +616,23 @@ struct WindowLayoutCustomSection: View {
     }
 }
 
+/// What one way of swiping across a title bar does.
+private struct WindowSwipeChoiceRow: View {
+    let direction: WindowSwipeDirection
+    @AppStorage private var choice: String
+
+    init(direction: WindowSwipeDirection) {
+        self.direction = direction
+        _choice = AppStorage(wrappedValue: direction.defaultAction, direction.key)
+    }
+
+    var body: some View {
+        NexSettingsRow(direction.title, icon: "arrow.\(direction.rawValue)") {
+            Picker("", selection: $choice) {
+                ForEach(WindowSwipeSupport.choices, id: \.0) { Text($0.1).tag($0.0) }
+            }
+            .labelsHidden()
+            .frame(width: 170)
+        }
+    }
+}
