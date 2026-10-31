@@ -1392,6 +1392,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     /// nex://notch/open, nex://notch/close, nex://notch/toggle, nex://panel
     /// and nex://settings, for Shortcuts, launchers and scripts.
     func application(_ application: NSApplication, open urls: [URL]) {
+        // Web links come here while Nex is the default browser: the router
+        // sends each on, and never drops one.
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let sender = event?.attributeDescriptor(forKeyword: keySenderPIDAttr)?.int32Value
+        let source = sender.flatMap { NSRunningApplication(processIdentifier: pid_t($0))?.bundleIdentifier }
+        for url in urls where ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+            LinkRouter.shared.open(url, from: source)
+        }
         for url in urls where url.scheme == "nex" {
             let notch = NotchService.shared
             switch (url.host ?? "", url.path) {

@@ -811,6 +811,7 @@ extension AppFeature {
         case .dictation: return "Dictation"
         case .pip: return "Pip"
         case .worldClock: return "World Clock"
+        case .linkRouter: return "Link Router"
         case .selectionBar: return "Selection Bar"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
@@ -902,6 +903,8 @@ extension AppFeature {
             return "A little electric friend in the notch, or loose on the desktop. It watches the pointer and reacts to what you do."
         case .selectionBar:
             return "Select text in any app and a small bar appears above it: copy, search, look up, open or clean a link, change case, keep it on the Shelf."
+        case .linkRouter:
+            return "Nex becomes the default browser and sends every link to the right one by your rules: work sites in one browser, the rest in another. Hold ⌥ to choose."
         case .worldClock:
             return "The cities you keep in mind: their times in the menu bar, the panel and the notch, with a slider to plan a meeting across them."
         case .switcher: return hub.descSwitcher

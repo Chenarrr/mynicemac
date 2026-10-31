@@ -386,6 +386,10 @@ enum DefaultsKey {
     static let selectionBarOnDoubleClick = "selectionBarOnDoubleClick"
     static let selectionBarMaxActions = "selectionBarMaxActions"
     static let selectionBarExcludedApps = "selectionBarExcludedApps"
+    static let linkRouterRules = "linkRouterRules"
+    static let linkRouterFallback = "linkRouterFallback"
+    static let linkRouterAskWhenUnmatched = "linkRouterAskWhenUnmatched"
+    static let linkRouterCleans = "linkRouterCleans"
     static let worldClockCities = "worldClockCities"          // JSON list of WorldCity
     static let worldClockMenuBar = "worldClockMenuBar"
     static let worldClockMenuBarCount = "worldClockMenuBarCount"
@@ -1631,6 +1635,10 @@ enum Defaults {
         DefaultsKey.selectionBarOnDoubleClick: true,
         DefaultsKey.selectionBarMaxActions: 7,
         DefaultsKey.selectionBarExcludedApps: "",
+        DefaultsKey.linkRouterRules: "",
+        DefaultsKey.linkRouterFallback: "",
+        DefaultsKey.linkRouterAskWhenUnmatched: false,
+        DefaultsKey.linkRouterCleans: true,
         DefaultsKey.worldClockMenuBar: false,
         DefaultsKey.worldClockMenuBarCount: 2,
         DefaultsKey.panelShowWorldClock: true,

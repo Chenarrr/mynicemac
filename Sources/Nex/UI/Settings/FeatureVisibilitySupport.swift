@@ -20,6 +20,7 @@ enum SettingsPage: Hashable {
     case pip
     case worldClock
     case selectionBar
+    case linkRouter
 }
 
 /// Stable, non-localized identities for destinations inside shared Settings
@@ -223,6 +224,7 @@ extension AppFeature {
         case .dictation: return FeatureSettingsDestination(.dictation)
         case .pip: return FeatureSettingsDestination(.pip)
         case .worldClock: return FeatureSettingsDestination(.worldClock)
+        case .linkRouter: return FeatureSettingsDestination(.linkRouter)
         case .selectionBar: return FeatureSettingsDestination(.selectionBar)
 
         case .mixer:
@@ -329,6 +331,7 @@ enum FeatureVisibilitySupport {
         case .edgeRail: return [.edgeRail]
         case .dictation: return [.dictation]
         case .worldClock: return [.worldClock]
+        case .linkRouter: return [.linkRouter]
         case .selectionBar: return [.selectionBar]
         case .commandBar: return [.commandBar]
         case .general, .features, .shortcuts, .advanced, .about, .releaseNotes, .support, .layout:

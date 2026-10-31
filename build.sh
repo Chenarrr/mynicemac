@@ -424,6 +424,7 @@ if (( TEST )); then
         Sources/Nex/Services/CommandBar/CommandBarDates.swift
         Sources/Nex/Services/WorldClock/WorldClockSupport.swift
         Sources/Nex/Services/SelectionBar/SelectionBarSupport.swift
+        Sources/Nex/Services/LinkRouter/LinkRouterSupport.swift
         Sources/Nex/Services/CommandBar/CommandBarRowShortcuts.swift
         Sources/Nex/Services/CommandBar/CommandBarSystemSettingsSupport.swift
         Sources/Nex/Services/CommandBar/CommandBarFileSearchSupport.swift

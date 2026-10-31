@@ -14404,7 +14404,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 72, "feature catalog has 72 features")
+        expect(AppFeature.allCases.count == 73, "feature catalog has 73 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14422,7 +14422,7 @@ struct MetricsTests {
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare", "edgeRail", "dictation",
-            "pip", "worldClock", "selectionBar",
+            "pip", "worldClock", "selectionBar", "linkRouter",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -26700,6 +26700,16 @@ struct MetricsTests {
                                                    pointer: .zero, screens: [CGRect(x: 0, y: 0, width: 1440, height: 875)],
                                                    mainHeight: 900)
         expect(barOrigin.x == 6 && barOrigin.y == 808, "the bar sits just above the selection, kept on screen")
+        let workRule = LinkRule(pattern: "github.com/work", sourceApp: nil, browser: "work.browser")
+        let siteRule = LinkRule(pattern: "figma.com", sourceApp: nil, browser: "design.browser")
+        let chatRule = LinkRule(pattern: "", sourceApp: "chat.app", browser: "chat.browser")
+        let linkRules = [workRule, siteRule, chatRule]
+        expect(LinkRouterSupport.browser(for: URL(string: "https://github.com/work/repo")!, source: nil, rules: linkRules) == "work.browser"
+               && LinkRouterSupport.browser(for: URL(string: "https://github.com/other")!, source: nil, rules: linkRules) == nil
+               && LinkRouterSupport.browser(for: URL(string: "https://www.figma.com/file/1")!, source: nil, rules: linkRules) == "design.browser"
+               && LinkRouterSupport.browser(for: URL(string: "https://notfigma.com")!, source: nil, rules: linkRules) == nil
+               && LinkRouterSupport.browser(for: URL(string: "https://example.org")!, source: "chat.app", rules: linkRules) == "chat.browser",
+               "links meet the first rule by site, path or the app they were clicked in, and nothing else")
         let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
         expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"

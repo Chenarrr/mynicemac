@@ -319,6 +319,7 @@ final class FeatureRuntime: ObservableObject {
         .edgeRail: { MainActor.assumeIsolated { EdgeRailService.shared.syncWithPreferences() } },
         .dictation: { MainActor.assumeIsolated { DictationService.shared.syncWithPreferences() } },
         .worldClock: { MainActor.assumeIsolated { WorldClockStatusItem.shared.sync() } },
+        .linkRouter: { MainActor.assumeIsolated { _ = LinkRouter.shared } },
         .selectionBar: { MainActor.assumeIsolated { SelectionBarService.shared.sync() } },
         // Picture adjustments ride the brightness feature's own install state.
 

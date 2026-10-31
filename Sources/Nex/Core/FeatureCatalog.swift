@@ -56,6 +56,8 @@ enum AppFeature: String, CaseIterable {
     case worldClock
     // Actions over text the moment it is selected, in any app
     case selectionBar
+    // Every link to the right browser, by rules
+    case linkRouter
 }
 
 /// Hub sections, in display order.
@@ -148,6 +150,8 @@ extension AppFeature {
             return .energyDisplay
         case .dictation, .worldClock:
             return .tools
+        case .linkRouter:
+            return .clipboardFiles
         case .selectionBar:
             return .clipboardFiles
         }
@@ -167,6 +171,7 @@ extension AppFeature {
         case .dictation: return "waveform.and.mic"
         case .pip: return "face.smiling"
         case .worldClock: return "globe"
+        case .linkRouter: return "arrow.triangle.branch"
         case .selectionBar: return "text.cursor"
         case .switcher: return "rectangle.on.rectangle"
         case .dockPreview: return "dock.rectangle"
@@ -275,6 +280,7 @@ extension AppFeature {
         switch self {
         // Engaged as soon as it is installed: the panel tile is the feature.
         case .claudeUsage, .worldClock: return []
+        case .linkRouter: return []
         case .selectionBar: return [DefaultsKey.selectionBarEnabled]
         // Nexwall keeps its own on/off inside its library preferences, not in
         // UserDefaults, so installing it is what counts as engaging it.
@@ -362,6 +368,7 @@ extension AppFeature {
              .keySounds:
             return [.accessibility]
         case .selectionBar: return [.accessibility]
+        case .linkRouter: return []
         case .finderCutPaste: return [.accessibility, .automationFinder]
         // A key tap for right ⌃ and the paste, the microphone while held.
         case .dictation: return [.accessibility, .microphone]

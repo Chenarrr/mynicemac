@@ -242,6 +242,8 @@ enum SettingsDirectory {
                                       keywords: ["charge limit", "battery", "80%", "discharge", "top up", "sailing", "heat"]),
                 SettingsDirectoryItem(page: .selectionBar, title: "Selection Bar", icon: "text.cursor",
                                       keywords: ["selection", "selected text", "popup", "copy", "search", "look up", "translate", "text actions"]),
+                SettingsDirectoryItem(page: .linkRouter, title: "Link Router", icon: "arrow.triangle.branch",
+                                      keywords: ["browser", "default browser", "links", "open with", "chrome", "firefox", "safari", "rules"]),
                 SettingsDirectoryItem(page: .worldClock, title: "World Clock", icon: "globe",
                                       keywords: ["world clock", "time zone", "timezone", "city", "meeting", "utc", "gmt"]),
                 SettingsDirectoryItem(page: .dictation, title: "Dictation", icon: "waveform.and.mic",
