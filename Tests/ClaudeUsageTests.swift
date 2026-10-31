@@ -228,6 +228,20 @@ enum ClaudeUsageTests {
         expect(turns.first?.tokens == 2 + 499 + 1749 + 74346,
                "all four token counters add up, got \(turns.first?.tokens ?? -1)")
         expect(turns.last?.tokens == 30, "a turn without cache counters still counts")
+        // Appended to, a log is read only from where the last pass stopped,
+        // and a line still being written waits for its end.
+        let growing = dir.appendingPathComponent("growing.jsonl")
+        try? (lines[1] + "\n").write(to: growing, atomically: true, encoding: .utf8)
+        let first = ClaudeLocalUsage.parse(growing, from: 0)
+        if let handle = try? FileHandle(forWritingTo: growing) {
+            handle.seekToEndOfFile()
+            handle.write(Data((lines[2] + "\n" + #"{"type":"assistant","message":{"usage""#).utf8))
+            try? handle.close()
+        }
+        let second = ClaudeLocalUsage.parse(growing, from: first.offset)
+        expect(first.turns.count == 1 && second.turns.count == 1 && second.turns.first?.tokens == 30
+               && second.offset < UInt64((try? Data(contentsOf: growing))?.count ?? 0),
+               "a growing log is read once, from where the last pass stopped, whole lines only")
         expect(ClaudeLocalUsage.date("2026-09-11T10:00:00Z") != nil,
                "timestamps without fractional seconds parse too")
         expect(ClaudeLocalUsage.compact(76_596) == "77k" && ClaudeLocalUsage.compact(2_100_000) == "2.1M"
