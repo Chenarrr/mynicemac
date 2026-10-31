@@ -67,6 +67,13 @@ final class KeyClickService {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.contentView = NSHostingView(rootView: KeyClickOverlay(model: model).nexDesign())
         panel.onKey = { [weak self] event in self?.key(event) }
+        // The labels never hold the keyboard: they leave the moment another
+        // window takes it, and on their own if left alone.
+        panel.onResign = { [weak self] in self?.end() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self, weak panel] in
+            guard let panel, self?.panel === panel else { return }
+            self?.end()
+        }
         panel.setFrame(screen.frame, display: true)
         panel.makeKeyAndOrderFront(nil)
         self.panel = panel
@@ -93,8 +100,10 @@ final class KeyClickService {
     }
 
     private func end() {
-        panel?.orderOut(nil)
+        let closing = panel
         panel = nil
+        closing?.onResign = nil
+        closing?.orderOut(nil)
         targets = []
         typed = ""
     }
@@ -195,8 +204,13 @@ enum KeyClickReader {
 /// Takes the keyboard without bringing Nex forward.
 final class KeyClickPanel: NSPanel {
     var onKey: ((NSEvent) -> Void)?
+    var onResign: (() -> Void)?
     override var canBecomeKey: Bool { true }
     override func keyDown(with event: NSEvent) { onKey?(event) }
+    override func resignKey() {
+        super.resignKey()
+        onResign?()
+    }
 }
 
 final class KeyClickModel: ObservableObject {
