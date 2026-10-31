@@ -382,6 +382,10 @@ enum DefaultsKey {
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
     static let notchAllScreens = "notchAllScreens"
+    static let selectionBarEnabled = "selectionBarEnabled"
+    static let selectionBarOnDoubleClick = "selectionBarOnDoubleClick"
+    static let selectionBarMaxActions = "selectionBarMaxActions"
+    static let selectionBarExcludedApps = "selectionBarExcludedApps"
     static let worldClockCities = "worldClockCities"          // JSON list of WorldCity
     static let worldClockMenuBar = "worldClockMenuBar"
     static let worldClockMenuBarCount = "worldClockMenuBarCount"
@@ -1623,6 +1627,10 @@ enum Defaults {
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
         DefaultsKey.notchAllScreens: false,
+        DefaultsKey.selectionBarEnabled: true,
+        DefaultsKey.selectionBarOnDoubleClick: true,
+        DefaultsKey.selectionBarMaxActions: 7,
+        DefaultsKey.selectionBarExcludedApps: "",
         DefaultsKey.worldClockMenuBar: false,
         DefaultsKey.worldClockMenuBarCount: 2,
         DefaultsKey.panelShowWorldClock: true,

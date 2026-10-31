@@ -14404,7 +14404,7 @@ struct MetricsTests {
 
         // MARK: Features hub catalog
 
-        expect(AppFeature.allCases.count == 71, "feature catalog has 71 features")
+        expect(AppFeature.allCases.count == 72, "feature catalog has 72 features")
         expect(Set(AppFeature.allCases.map(\.rawValue)).count == AppFeature.allCases.count,
                "feature ids are unique")
         expect(AppFeature.allCases.map(\.rawValue) == [
@@ -14422,7 +14422,7 @@ struct MetricsTests {
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare", "edgeRail", "dictation",
-            "pip", "worldClock",
+            "pip", "worldClock", "selectionBar",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -26691,6 +26691,15 @@ struct MetricsTests {
                                            safeAreaTop: 0, leftArea: nil, rightArea: nil, style: .island)
         expect(chosen.isIsland && !chosen.hasHardwareNotch && chosen.notchRect.height < 25,
                "any screen can wear the island when the person picks it")
+        expect(SelectionBarSupport.link(in: " https://example.com/a?b=1 ")?.host == "example.com"
+               && SelectionBarSupport.link(in: "www.example.com")?.scheme == "https"
+               && SelectionBarSupport.link(in: "two words") == nil && SelectionBarSupport.link(in: "file:///etc") == nil,
+               "only a selection that is one web address counts as a link")
+        let barOrigin = SelectionBarSupport.origin(for: CGSize(width: 200, height: 36),
+                                                   selection: CGRect(x: 10, y: 100, width: 80, height: 18),
+                                                   pointer: .zero, screens: [CGRect(x: 0, y: 0, width: 1440, height: 875)],
+                                                   mainHeight: 900)
+        expect(barOrigin.x == 6 && barOrigin.y == 808, "the bar sits just above the selection, kept on screen")
         let london = TimeZone(identifier: "Europe/London")!, tokyo = TimeZone(identifier: "Asia/Tokyo")!
         let lateEvening = Date(timeIntervalSince1970: 1_767_222_000) // 2025-12-31 23:00 in London
         expect(WorldClock.offset(of: tokyo, from: london, at: lateEvening) == "+9 h"

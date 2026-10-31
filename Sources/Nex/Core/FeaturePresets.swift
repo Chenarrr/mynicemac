@@ -159,6 +159,8 @@ extension AppFeature {
         // Drawn while it is on screen, slower whenever it is calm.
         case .pip:
             return .periodic
+        case .selectionBar:
+            return .mouse
         // A minute tick only while its menu bar item shows.
         case .worldClock:
             return UserDefaults.standard.bool(forKey: DefaultsKey.worldClockMenuBar) ? .periodic : .idle

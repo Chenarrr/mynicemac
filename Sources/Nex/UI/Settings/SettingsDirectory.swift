@@ -240,6 +240,8 @@ enum SettingsDirectory {
                                       keywords: ["side bar", "edge", "rings", "gauges", "claude", "codex", "cpu", "limits"]),
                 SettingsDirectoryItem(page: .batteryCare, title: "Battery Care", icon: "battery.75percent",
                                       keywords: ["charge limit", "battery", "80%", "discharge", "top up", "sailing", "heat"]),
+                SettingsDirectoryItem(page: .selectionBar, title: "Selection Bar", icon: "text.cursor",
+                                      keywords: ["selection", "selected text", "popup", "copy", "search", "look up", "translate", "text actions"]),
                 SettingsDirectoryItem(page: .worldClock, title: "World Clock", icon: "globe",
                                       keywords: ["world clock", "time zone", "timezone", "city", "meeting", "utc", "gmt"]),
                 SettingsDirectoryItem(page: .dictation, title: "Dictation", icon: "waveform.and.mic",

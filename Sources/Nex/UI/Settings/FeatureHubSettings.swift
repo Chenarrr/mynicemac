@@ -811,6 +811,7 @@ extension AppFeature {
         case .dictation: return "Dictation"
         case .pip: return "Pip"
         case .worldClock: return "World Clock"
+        case .selectionBar: return "Selection Bar"
         case .switcher: return s.switcherSection
         case .dockPreview: return s.dockPreviewName
         case .dockClick: return hub.titleDockClick
@@ -899,6 +900,8 @@ extension AppFeature {
             return "The notch opens on hover into music, calendar, shelf, clipboard, system and a focus timer, with live activities while closed."
         case .pip:
             return "A little electric friend in the notch, or loose on the desktop. It watches the pointer and reacts to what you do."
+        case .selectionBar:
+            return "Select text in any app and a small bar appears above it: copy, search, look up, open or clean a link, change case, keep it on the Shelf."
         case .worldClock:
             return "The cities you keep in mind: their times in the menu bar, the panel and the notch, with a slider to plan a meeting across them."
         case .switcher: return hub.descSwitcher
