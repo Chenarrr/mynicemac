@@ -26627,8 +26627,10 @@ struct MetricsTests {
                && LinkRouterSupport.browser(for: URL(string: "https://notfigma.com")!, source: nil, rules: linkRules) == nil
                && LinkRouterSupport.browser(for: URL(string: "https://example.org")!, source: "chat.app", rules: linkRules) == "chat.browser",
                "links meet the first rule by site, path or the app they were clicked in, and nothing else")
-        let downloadLine = VideoDownloadSupport.progress(from: "nexprogress  42.3% A Short Film: Part 1")
-        expect(downloadLine?.fraction == 0.423 && downloadLine?.title == "A Short Film: Part 1"
+        let downloadLine = VideoDownloadSupport.progress(from: "nexprogress  42.3%| 3.10MiB/s|00:12|A Film | Part 1")
+        let earlyLine = VideoDownloadSupport.progress(from: "nexprogress   0.0%|Unknown B/s|Unknown|Film")
+        expect(downloadLine?.fraction == 0.423 && downloadLine?.title == "A Film | Part 1"
+               && downloadLine?.detail == "3.10MiB/s · 00:12" && earlyLine?.detail == ""
                && VideoDownloadSupport.progress(from: "[youtube] Extracting URL") == nil
                && VideoDownloadSupport.finishedFile(from: "nexfile /Users/x/Downloads/Film.mp4")?.lastPathComponent == "Film.mp4",
                "the downloader's progress and finished file are read from its own lines")
@@ -26639,7 +26641,8 @@ struct MetricsTests {
                                                  folder: URL(fileURLWithPath: "/tmp"), canMerge: false).suffix(2)
                    == ["--", "https://example.com/v"],
                "the fetched engine is checked against its release's own list, and the link can never pass for an option")
-        expect(VideoDownloadFormat.hd.selector(canMerge: false) == ["-f", "b[height<=720][ext=mp4]/b[height<=720]"]
+        expect(VideoDownloadFormat.hd.selector(canMerge: false)
+                   == ["-f", "b[height<=720][ext=mp4]/b[height<=720]", "-S", "vcodec:h264,res,acodec:m4a"]
                && VideoDownloadFormat.audio.selector(canMerge: true) == ["-f", "ba[ext=m4a]/ba"]
                && VideoDownloadFormat.best.selector(canMerge: true).contains("--merge-output-format"),
                "without a tool to join video and sound, only files that carry both are asked for")

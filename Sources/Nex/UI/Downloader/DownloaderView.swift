@@ -1,4 +1,5 @@
 import AppKit
+import QuickLookThumbnailing
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -23,62 +24,57 @@ struct DownloaderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if downloader.isInstalled || downloader.state == .installing {
-                linkField
-                NexSegmented(options: VideoDownloadFormat.allCases.map { ($0.rawValue, $0.title) }, selection: $formatRaw)
-                    .disabled(downloader.isBusy)
-                primaryButton
+                HStack(spacing: 8) {
+                    linkField
+                    primaryButton
+                }
+                HStack(spacing: 10) {
+                    NexSegmented(options: VideoDownloadFormat.allCases.map { ($0.rawValue, $0.title) }, selection: $formatRaw)
+                        .fixedSize()
+                        .disabled(downloader.isBusy)
+                    Spacer(minLength: 8)
+                    Button { NSWorkspace.shared.open(VideoDownloader.folder) } label: {
+                        Label(VideoDownloader.folder.lastPathComponent, systemImage: "folder")
+                            .font(.nex(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.nexPress)
+                    .help("Open the save folder")
+                }
                 status
             } else {
                 installCard
             }
             if !downloader.recent.isEmpty { recentList }
-            Text("Saves to \(VideoDownloader.folder.lastPathComponent). Download only what you have the right to keep.")
-                .font(.nex(size: 10))
-                .foregroundStyle(.secondary)
         }
+        .animation(.smooth(duration: 0.25), value: downloader.state)
+        .animation(.smooth(duration: 0.25), value: downloader.recent)
         .onAppear(perform: fillFromClipboard)
     }
 
     private var linkField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: page == nil ? "link" : "checkmark.circle.fill")
-                .foregroundStyle(page == nil ? Color.secondary : Color.green)
-                .font(.nex(size: 13, weight: .medium))
-            TextField("Paste or drop a video link", text: $link)
+        HStack(spacing: 7) {
+            Image(systemName: "link")
+                .font(.nex(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+            TextField("Paste or drop a link", text: $link)
                 .textFieldStyle(.plain)
                 .font(.nex(size: 13))
                 .onSubmit(start)
-            if link.isEmpty {
-                Button { link = NSPasteboard.general.string(forType: .string) ?? "" } label: {
-                    Image(systemName: "doc.on.clipboard")
-                }
-                .buttonStyle(.nexPress)
-                .help("Paste")
-                .accessibilityLabel("Paste")
-            } else {
+            if !link.isEmpty {
                 Button { link = ""; downloader.reset() } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.nexPress)
                 .help("Clear")
                 .accessibilityLabel("Clear")
             }
         }
-        .padding(.horizontal, 12)
-        .frame(height: 38)
-        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
-            .fill(Color.primary.opacity(0.06)))
-        .overlay(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
-            .strokeBorder(targeted ? Theme.accent : Color.primary.opacity(0.08), lineWidth: targeted ? 2 : 1))
-        .overlay(alignment: .bottomLeading) {
-            if let host = page?.host {
-                Text(host.replacingOccurrences(of: "www.", with: ""))
-                    .font(.nex(size: 10))
-                    .foregroundStyle(.secondary)
-                    .offset(x: 34, y: 14)
-            }
-        }
-        .padding(.bottom, page == nil ? 0 : 8)
+        .padding(.horizontal, 10)
+        .frame(height: 30)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .strokeBorder(targeted ? Color.accentColor : .clear, lineWidth: 2))
         .onDrop(of: [.url, .plainText], isTargeted: $targeted) { providers in
             guard let provider = providers.first else { return false }
             _ = provider.loadObject(ofClass: NSString.self) { text, _ in
@@ -93,61 +89,62 @@ struct DownloaderView: View {
         Button {
             downloader.isBusy ? downloader.cancel() : start()
         } label: {
-            Label(downloader.isBusy ? "Cancel" : "Download",
-                  systemImage: downloader.isBusy ? "stop.fill" : "arrow.down")
-                .font(.nex(size: 13, weight: .semibold))
-                .frame(maxWidth: .infinity)
+            Text(downloader.isBusy ? "Cancel" : "Download")
+                .frame(minWidth: 70)
         }
         .buttonStyle(.borderedProminent)
-        .controlSize(.large)
-        .tint(downloader.isBusy ? .secondary : Theme.accent)
+        .tint(downloader.isBusy ? .gray : .accentColor)
         .keyboardShortcut(.defaultAction)
         .disabled(!downloader.isBusy && page == nil)
     }
 
     private var installCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("One step first", systemImage: "shippingbox")
-                .font(.nex(size: 13, weight: .semibold))
-            Text("The downloader runs on yt-dlp, the open-source engine. Nex installs it through Homebrew when you have it.")
-                .font(.nex(size: 11))
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "arrow.down.circle")
+                .font(.nex(size: 22, weight: .light))
                 .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Install the download engine")
+                    .font(.nex(size: 13, weight: .semibold))
+                Text("yt-dlp, open source. Through Homebrew when you have it.")
+                    .font(.nex(size: 11))
+                    .foregroundStyle(.secondary)
+                if case let .failed(reason) = downloader.state {
+                    Text(reason).font(.nex(size: 11)).foregroundStyle(.orange)
+                }
+            }
+            Spacer(minLength: 8)
             Button("Install") { downloader.install() }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
-            if case let .failed(reason) = downloader.state {
-                Label(reason, systemImage: "exclamationmark.triangle.fill")
-                    .font(.nex(size: 11))
-                    .foregroundStyle(.orange)
-            }
         }
-        .panelCard()
     }
 
     @ViewBuilder
     private var status: some View {
         switch downloader.state {
-        case .idle:
+        case .idle, .done:
             EmptyView()
         case .installing:
-            ProgressView("Updating the engine…").controlSize(.small)
-        case let .downloading(fraction, title):
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(title.isEmpty ? "Starting…" : title)
-                        .font(.nex(size: 12, weight: .medium))
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Updating the engine").font(.nex(size: 11)).foregroundStyle(.secondary)
+            }
+        case let .downloading(fraction, title, detail):
+            VStack(alignment: .leading, spacing: 5) {
+                ProgressView(value: fraction).progressViewStyle(.linear)
+                HStack(spacing: 6) {
+                    Text(title.isEmpty ? "Starting" : title)
                         .lineLimit(1)
+                        .truncationMode(.middle)
                     Spacer(minLength: 8)
-                    Text("\(Int(fraction * 100))%")
-                        .font(.nex(size: 12, weight: .semibold).monospacedDigit())
+                    Text(detail.isEmpty ? "\(Int(fraction * 100))%" : "\(Int(fraction * 100))% · \(detail)")
+                        .monospacedDigit()
                         .contentTransition(.numericText())
                 }
-                ProgressView(value: fraction)
+                .font(.nex(size: 11))
+                .foregroundStyle(.secondary)
             }
-            .panelCard()
-        case .done:
-            EmptyView()
+            .transition(.opacity)
         case let .failed(reason):
             Label(reason, systemImage: "exclamationmark.triangle.fill")
                 .font(.nex(size: 11))
@@ -157,19 +154,24 @@ struct DownloaderView: View {
     }
 
     private var recentList: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("Recent")
                     .font(.nex(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Clear") { downloader.forgetRecent() }
-                    .buttonStyle(.link)
+                    .buttonStyle(.plain)
                     .font(.nex(size: 11))
+                    .foregroundStyle(.secondary)
             }
-            ForEach(downloader.recent, id: \.self) { file in
-                DownloaderRecentRow(file: file, fresh: downloader.state == .done(file))
+            VStack(spacing: 0) {
+                ForEach(downloader.recent, id: \.self) { file in
+                    DownloaderRecentRow(file: file)
+                    if file != downloader.recent.last { Divider().padding(.leading, 62) }
+                }
             }
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.04)))
         }
     }
 
@@ -187,39 +189,57 @@ struct DownloaderView: View {
     }
 }
 
-/// One saved file: its icon and name open it, the magnifier shows it.
+/// One saved file: a frame of it, its name and size. A click opens it; the
+/// magnifier, shown on hover, finds it in Finder.
 private struct DownloaderRecentRow: View {
     let file: URL
-    let fresh: Bool
+    @State private var thumbnail: NSImage?
+    @State private var hovered = false
+
+    private var size: String {
+        let bytes = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        return ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Button { NSWorkspace.shared.open(file) } label: {
-                HStack(spacing: 8) {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: file.path))
-                        .resizable()
-                        .frame(width: 22, height: 22)
-                    Text(file.deletingPathExtension().lastPathComponent)
-                        .font(.nex(size: 12))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    if fresh {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.nex(size: 11))
-                            .foregroundStyle(.green)
-                    }
-                    Spacer(minLength: 4)
+        HStack(spacing: 10) {
+            Group {
+                if let thumbnail {
+                    Image(nsImage: thumbnail).resizable().aspectRatio(contentMode: .fill)
+                } else {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: file.path)).resizable().scaledToFit().padding(4)
                 }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.nexPress)
-            .help("Open")
+            .frame(width: 44, height: 28)
+            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(file.deletingPathExtension().lastPathComponent)
+                    .font(.nex(size: 12))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text("\(file.pathExtension.uppercased()) · \(size)")
+                    .font(.nex(size: 10))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
             Button { NSWorkspace.shared.activateFileViewerSelecting([file]) } label: {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             }
             .buttonStyle(.nexPress)
+            .opacity(hovered ? 1 : 0)
             .help("Show in Finder")
             .accessibilityLabel("Show \(file.lastPathComponent) in Finder")
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
+        .onTapGesture { NSWorkspace.shared.open(file) }
+        .onHover { hovered = $0 }
+        .help("Open")
+        .task(id: file) {
+            let request = QLThumbnailGenerator.Request(fileAt: file, size: CGSize(width: 88, height: 56),
+                                                       scale: 2, representationTypes: .thumbnail)
+            thumbnail = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).nsImage
         }
     }
 }
@@ -277,6 +297,10 @@ struct DownloaderSettings: View {
                     .disabled(downloader.isBusy)
                 }
             }
+            Text("Videos come as H.264 MP4, which plays everywhere on a Mac. Download only what you have the right to keep.")
+                .font(.nex(size: 11))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
         }
         .onAppear { downloader.readVersion() }
     }

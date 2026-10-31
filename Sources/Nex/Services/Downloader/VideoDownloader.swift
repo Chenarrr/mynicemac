@@ -15,7 +15,7 @@ final class VideoDownloader: ObservableObject {
     enum State: Equatable {
         case idle
         case installing
-        case downloading(fraction: Double, title: String)
+        case downloading(fraction: Double, title: String, detail: String)
         case done(URL)
         case failed(String)
     }
@@ -137,12 +137,12 @@ final class VideoDownloader: ObservableObject {
         let folder = Self.folder
         let arguments = VideoDownloadSupport.arguments(for: page, format: format, folder: folder,
                                                        canMerge: Self.find("ffmpeg") != nil)
-        state = .downloading(fraction: 0, title: page.host ?? "")
+        state = .downloading(fraction: 0, title: page.host ?? "", detail: "")
         errorTail = ""
         var finished: URL?
         run(tool, arguments, line: { [weak self] line in
             if let progress = VideoDownloadSupport.progress(from: line) {
-                self?.state = .downloading(fraction: progress.fraction, title: progress.title)
+                self?.state = .downloading(fraction: progress.fraction, title: progress.title, detail: progress.detail)
             } else if let file = VideoDownloadSupport.finishedFile(from: line) {
                 finished = file
             }
