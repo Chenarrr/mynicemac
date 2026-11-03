@@ -74,7 +74,7 @@ final class ScrollInverter: ObservableObject {
             return
         }
         MouseAppExceptions.shared.setSourceTracking(true, for: .scrollDirection)
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cghidEventTap,
             place: .tailAppendEventTap,
             options: .defaultTap,

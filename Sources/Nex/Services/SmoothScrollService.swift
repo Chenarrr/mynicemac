@@ -97,7 +97,7 @@ final class SmoothScrollService: ObservableObject {
             return
         }
         MouseAppExceptions.shared.setSourceTracking(true, for: .smoothScroll)
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,

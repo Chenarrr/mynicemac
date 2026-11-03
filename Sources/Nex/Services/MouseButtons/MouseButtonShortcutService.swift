@@ -219,7 +219,7 @@ final class MouseButtonShortcutService: ObservableObject {
         if wantsSideWheelEvents {
             mask |= CGEventMask(1) << CGEventType.scrollWheel.rawValue
         }
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,

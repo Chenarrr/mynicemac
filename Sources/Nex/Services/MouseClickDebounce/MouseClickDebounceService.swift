@@ -140,7 +140,7 @@ final class MouseClickDebounceService {
                 return
             }
 
-            guard let tap = CGEvent.tapCreate(
+            guard let tap = NexEventTap.create(
                 tap: .cghidEventTap,
                 place: .headInsertEventTap,
                 options: .defaultTap,

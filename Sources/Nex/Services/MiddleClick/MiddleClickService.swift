@@ -163,7 +163,7 @@ final class MiddleClickService: ObservableObject {
         guard tapStateLock.withLock({ tap }) == nil else { return }
         guard Multitouch.available else { return }
 
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
