@@ -49,7 +49,7 @@ final class DictationService: ObservableObject {
 
     private func startTap() {
         let mask = CGEventMask(1 << CGEventType.flagsChanged.rawValue) | CGEventMask(1 << CGEventType.keyDown.rawValue)
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
             callback: { _, type, event, _ in
                 // Esc while listening is ours; everything else passes.
@@ -190,7 +190,7 @@ final class DictationService: ObservableObject {
         phase = .listening
         Self.listeningFlag.value = true
         NexHaptic.tap()
-        PipBrain.shared.react(.listening, for: 600)
+        PetBrain.shared.react(.listening, for: 600)
         showPill()
         task = recognizer.recognitionTask(with: request) { result, error in
             let words = result?.bestTranscription.formattedString
@@ -234,7 +234,7 @@ final class DictationService: ObservableObject {
         UserDefaults.standard.set(words, forKey: DefaultsKey.dictationLast)
         Self.type(words)
         DictationStats.record(words: words)
-        PipBrain.shared.react(.happy, for: 1)
+        PetBrain.shared.react(.happy, for: 1)
     }
 
     private func reset() {
@@ -244,7 +244,7 @@ final class DictationService: ObservableObject {
         handsFree = false
         level = 0
         Self.listeningFlag.value = false
-        PipBrain.shared.react(.idle, for: 0)
+        PetBrain.shared.react(.idle, for: 0)
         hidePill()
     }
 

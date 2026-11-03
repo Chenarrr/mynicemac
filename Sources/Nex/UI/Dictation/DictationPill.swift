@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The pill at the bottom of the screen while dictation listens: Pip
+/// The pill at the bottom of the screen while dictation listens: the pet
 /// listening, the words as they come, and how to stop.
 @MainActor
 final class DictationPill {
@@ -36,8 +36,8 @@ private struct DictationPillView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if AppFeature.pip.isAvailable {
-                PipView(size: 28, mood: .listening, level: dictation.level)
+            if AppFeature.pet.isAvailable {
+                PetView(size: 28, mood: .listening, level: dictation.level)
             } else {
                 Image(systemName: "waveform")
                     .font(.nex(size: 18, weight: .semibold))
