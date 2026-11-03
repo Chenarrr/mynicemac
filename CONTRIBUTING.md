@@ -31,8 +31,8 @@ it never touches the settings of the Nex you use every day.
 4. **Ask for a permission only when it is used,** never at launch.
 5. **Fast first.** Nothing is polled while nothing is on screen. A timer
    needs a reason, a tolerance, and a way to stop. Something that moves for
-   minutes at a time (Pip, the music bars) is played by Core Animation, not
-   redrawn by SwiftUI; `Nex --pip-bench` prints what each setup costs.
+   minutes at a time (Pet, the music bars) is played by Core Animation, not
+   redrawn by SwiftUI; `Nex --pet-bench` prints what each setup costs.
 
 ## The look
 

@@ -38,26 +38,26 @@
   with the notch first and everything off screen a beat later.
 - **Depth**: the new default window style for Settings and the panel. The desktop frosted under graphite that
   deepens toward the bottom, soft light from the top, cards lit along their top edge.
-- **Yours to shape**: the first run offers Compact, Essentials or Everything, or any feature one by one. Pip is a
-  feature of its own. Right-click the notch, Pip, the rail or a panel tab to remove it, or use Uninstall at the top of
+- **Yours to shape**: the first run offers Compact, Essentials or Everything, or any feature one by one. Pet is a
+  feature of its own. Right-click the notch, Pet, the rail or a panel tab to remove it, or use Uninstall at the top of
   its Settings page. New features arrive uninstalled and marked New, so an update never changes your setup.
 - **Lighter**: features that are not installed are never loaded, not at launch, not by the notch, the rings or the
-  menu bar icon, and not even at quit. With the pointer at rest Pip plays a loop the window server runs, and the
-  closed notch's music bars dance the same way: both cost next to nothing (Pip in the notch: about 5% CPU before).
+  menu bar icon, and not even at quit. With the pointer at rest Pet plays a loop the window server runs, and the
+  closed notch's music bars dance the same way: both cost next to nothing (Pet in the notch: about 5% CPU before).
   Now Playing is followed by one helper that sleeps until something changes, instead of a new process every 5 seconds,
   and lyrics are fetched only while they are on screen.
 - **The notch stays when you want it**: it no longer closes under the pointer a second after opening on hover. A
-  click opens it and keeps it open; Pip is its pin. "Needs you" is gone: Claude Code waiting for your next message is
+  click opens it and keeps it open; Pet is its pin. "Needs you" is gone: Claude Code waiting for your next message is
   not a question, and the notch opens on its own only for a permission to answer.
 - **Displays**: drag the displays into place, the way they sit on your desk; a dropped display joins the nearest
   edge and the main display keeps the menu bar. Picking a colour profile can no longer close Nex: only RGB profiles
   are offered, the change runs in a helper, and one macOS refuses goes back to the display's own.
 - **No surprise prompts**: a clean install no longer stops at launch on a Bluetooth prompt (device moments, Bluetooth
   on sleep); Bluetooth, location and calendar are asked for only from the switch or button that needs them.
-- **Pip**, Nex's own electric character: shaded depth, moods that ease into each other, eyes that glide after the pointer and perk up when it comes close. It types along while you type, poses for screenshots and hops when you copy. Pick its colour, its spark colour and how much it crackles. Its own Settings page with moods, reactions, desktop size and sounds.
-- **Pip app icons**: three new Dock icons with Pip, beside the four of the mark.
-- **Claude Code live**: Pip large beside the session that matters most and its last steps, every session in the notch, and Allow, Deny, Always or Terminal for each permission.
-- **No more sound crashes**: Pip's chirps and typing sounds play through one mixer that skips a sound instead of crashing when the audio output stalls (sleep, AirPods).
+- **Pet**, Nex's own electric character: shaded depth, moods that ease into each other, eyes that glide after the pointer and perk up when it comes close. It types along while you type, poses for screenshots and hops when you copy. Pick its colour, its spark colour and how much it crackles. Its own Settings page with moods, reactions, desktop size and sounds.
+- **Pet app icons**: three new Dock icons with Pet, beside the four of the mark.
+- **Claude Code live**: Pet large beside the session that matters most and its last steps, every session in the notch, and Allow, Deny, Always or Terminal for each permission.
+- **No more sound crashes**: Pet's chirps and typing sounds play through one mixer that skips a sound instead of crashing when the audio output stalls (sleep, AirPods).
 - **Dictation**: hold right ⌃, speak, let go; on device, with hands-free and Esc to cancel.
 - **Layout page**: every surface arranged with chips, starters, export and import.
 - **Moments, gestures and idle wings** on the closed notch; seek in music.
