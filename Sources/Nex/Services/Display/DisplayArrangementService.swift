@@ -269,9 +269,16 @@ final class DisplayArrangementService: ObservableObject {
     }
 
     private static func name(for id: CGDirectDisplayID) -> String {
-        NSScreen.screens.first { screen in
-            (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?
-                .uint32Value == id
-        }?.localizedName ?? (CGDisplayIsBuiltin(id) != 0 ? "Built-in Display" : "Display")
+        func screenName(_ id: CGDirectDisplayID) -> String? {
+            NSScreen.screens.first { screen in
+                (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?
+                    .uint32Value == id
+            }?.localizedName
+        }
+        // A sharpened monitor mirrors its stand-in and has no screen of its
+        // own; the stand-in carries the monitor's name.
+        let master = CGDisplayMirrorsDisplay(id)
+        let standIn = master != 0 && DisplaySharpModeSupport.isTwin(master) ? screenName(master) : nil
+        return screenName(id) ?? standIn ?? (CGDisplayIsBuiltin(id) != 0 ? "Built-in Display" : "Display")
     }
 }
