@@ -144,7 +144,7 @@ final class CleaningModeManager: ObservableObject {
             | (1 << CGEventType.scrollWheel.rawValue)
             | (1 << Self.systemDefinedEventType.rawValue)
             | (1 << Self.gestureEventType.rawValue)
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,

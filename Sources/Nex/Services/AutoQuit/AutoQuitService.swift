@@ -647,7 +647,7 @@ final class AutoQuitService: ObservableObject {
         guard closeRequestTap == nil else { return }
         let mask = CGEventMask(1 << CGEventType.leftMouseDown.rawValue)
             | CGEventMask(1 << CGEventType.keyDown.rawValue)
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .tailAppendEventTap,
             options: .listenOnly,

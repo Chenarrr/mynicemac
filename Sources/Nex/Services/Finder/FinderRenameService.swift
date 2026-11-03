@@ -99,7 +99,7 @@ final class FinderRenameService {
             }
 
             let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
-            guard let tap = CGEvent.tapCreate(
+            guard let tap = NexEventTap.create(
                 tap: .cgSessionEventTap,
                 // The Super Key decorates shortcuts before this tap sees them.
                 place: .tailAppendEventTap,
