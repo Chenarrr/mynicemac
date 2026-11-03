@@ -38,7 +38,7 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
             return [.keepAwake, .monitorCPU, .monitorMemory, .monitorPower]
         // What Nex is at heart, still without asking for a single permission.
         case .essential:
-            return [.notch, .pip, .clipboardHistory, .shelf, .mixer, .keepAwake,
+            return [.notch, .pet, .clipboardHistory, .shelf, .mixer, .keepAwake,
                     .monitorCPU, .monitorGPU, .monitorMemory,
                     .monitorNetwork, .monitorDisk, .monitorPower]
         // Installed is not switched on: each feature still waits on its own
@@ -157,7 +157,7 @@ extension AppFeature {
         case .edgeRail:
             return .periodic
         // Drawn while it is on screen, slower whenever it is calm.
-        case .pip:
+        case .pet:
             return .periodic
         case .selectionBar:
             return .mouse
