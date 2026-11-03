@@ -2,10 +2,10 @@ import AppKit
 import SwiftUI
 
 /// The alternate app icons: four renditions of the mark that
-/// Tools/MakeIcon.swift also bakes, and three of Pip, drawn live. Raw values
+/// Tools/MakeIcon.swift also bakes, and three of the pet, drawn live. Raw values
 /// are stored, so cases can be added but never renamed.
 enum AppIconVariant: String, CaseIterable, Identifiable {
-    case standard, light, mono, tinted, pip, pipLight, pipColor
+    case standard, light, mono, tinted, pet, petLight, petColor
 
     var id: String { rawValue }
 
@@ -17,7 +17,7 @@ enum AppIconVariant: String, CaseIterable, Identifiable {
         case .light: "AppIcon-Light"
         case .mono: "AppIcon-Mono"
         case .tinted: "AppIcon-Tinted"
-        case .pip, .pipLight, .pipColor: nil
+        case .pet, .petLight, .petColor: nil
         }
     }
 
@@ -59,13 +59,13 @@ enum AppIconVariant: String, CaseIterable, Identifiable {
         case .standard: ([Color(white: 0.10), Color(white: 0.04), Color.black], Color.white, accent)
         case .light: ([Color(white: 1), Color(red: 0.88, green: 0.89, blue: 0.92)], Color(white: 0.04), accent)
         case .mono: ([Color(white: 0.11), Color(white: 0.17)], Color(white: 0.9), Color(white: 0.56))
-        case .tinted, .pipColor: ([blend(0.12, .white), blend(0.18, .black)], Color.white, Color.white)
-        case .pip: ([Color(white: 0.16), Color(white: 0.04)], Color.white, accent)
-        case .pipLight: ([Color(white: 0.99), Color(red: 0.82, green: 0.85, blue: 0.92)], Color(white: 0.04), accent)
+        case .tinted, .petColor: ([blend(0.12, .white), blend(0.18, .black)], Color.white, Color.white)
+        case .pet: ([Color(white: 0.16), Color(white: 0.04)], Color.white, accent)
+        case .petLight: ([Color(white: 0.99), Color(red: 0.82, green: 0.85, blue: 0.92)], Color(white: 0.04), accent)
         }
     }
 
-    var isPip: Bool { self == .pip || self == .pipLight || self == .pipColor }
+    var isPet: Bool { self == .pet || self == .petLight || self == .petColor }
 
     /// The variant's icon at full size, nil for the bundle's own.
     func image() -> NSImage? {
@@ -85,9 +85,11 @@ struct AppIconTile: View {
     /// The Dock icon leaves the system grid's margin around the squircle.
     var docked = false
     var animated = false
+    /// Draws this pet instead of the chosen one (the README's logos).
+    var pet: PetCharacter?
     @ObservedObject private var appearance = AppAppearanceController.shared
-    @AppStorage(DefaultsKey.pipColor) private var pipHex = PipStyle.defaultBody
-    @AppStorage(DefaultsKey.pipSparkColor) private var sparkHex = ""
+    @AppStorage(DefaultsKey.petCharacter) private var petCharacter = PetCharacter.fallback.rawValue
+    @AppStorage(DefaultsKey.petColorway) private var petColorway = PetColorway.fallback.rawValue
 
     var body: some View {
         let palette = variant.palette(accent: appearance.accentNSColor)
@@ -100,19 +102,15 @@ struct AppIconTile: View {
                 // A light tile gets a hairline edge and a lit top, so it has
                 // depth on a white page and does not melt into it.
                 .overlay {
-                    if variant == .light || variant == .pipLight {
+                    if variant == .light || variant == .petLight {
                         shape.strokeBorder(LinearGradient(colors: [.white, .black.opacity(0.12)], startPoint: .top, endPoint: .bottom),
                                            lineWidth: max(0.5, tile * 0.008))
                     }
                 }
-            if variant.isPip {
-                // Pip in its own colour on the coloured tile; white elsewhere,
-                // its sparks in the colour picked for them.
-                PipIconFace(tile: tile, style: PipStyle.make(
-                    body: variant == .pipColor ? pipHex : PipStyle.defaultBody,
-                    spark: variant == .pipColor ? "" : sparkHex, electricity: 1,
-                    accent: variant == .pipColor ? .white : appearance.accent))
-                    .shadow(color: .black.opacity(variant == .pipLight ? 0.3 : 0.4), radius: tile * 0.05, y: tile * 0.02)
+            if variant.isPet {
+                // The chosen friend in its chosen colourway, on whichever tile.
+                PetIconFace(tile: tile, style: PetStyle.make(character: pet?.rawValue ?? petCharacter, colorway: petColorway))
+                    .shadow(color: .black.opacity(variant == .petLight ? 0.3 : 0.4), radius: tile * 0.05, y: tile * 0.02)
                     .clipShape(shape)
             } else {
                 // The mark stands off the tile on a soft shadow.
