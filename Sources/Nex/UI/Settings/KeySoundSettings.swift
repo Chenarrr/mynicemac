@@ -82,9 +82,7 @@ struct KeySoundSettings: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
-                .fill(selected ? Theme.accent.opacity(0.16) : Color.primary.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
-                .strokeBorder(selected ? Theme.accent : .clear, lineWidth: 1.5))
+                .fill(selected ? Theme.accent.opacity(0.16) : Color.clear))
             .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous))
         }
         .buttonStyle(.nexPress)
