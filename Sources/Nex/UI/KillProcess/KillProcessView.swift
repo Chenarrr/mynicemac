@@ -146,8 +146,20 @@ struct KillProcessView: View {
                 loadingState
             }
         } else {
-            List(service.filteredEntries) { entry in row(entry) }
-                .listStyle(.inset)
+            // A lazy stack, not a List: a List measures every row up front, and
+            // with hundreds of processes (each fetching its icon) that froze
+            // the window while the list kept refreshing underneath it.
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(service.filteredEntries) { entry in
+                        row(entry)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                        Divider().padding(.leading, 44)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
         }
     }
 
