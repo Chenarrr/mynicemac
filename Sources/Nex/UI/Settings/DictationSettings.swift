@@ -83,8 +83,7 @@ struct DictationSettings: View {
             Text(value).font(.nex(size: 18, weight: .bold).monospacedDigit())
             Text(label).font(.nex(size: 11)).foregroundStyle(.secondary)
         }
-        .padding(10)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous).fill(Color.primary.opacity(0.045)))
     }
 }
