@@ -14339,7 +14339,7 @@ struct MetricsTests {
             "monitorCPU", "monitorGPU", "monitorMemory", "monitorNetwork", "monitorDisk", "monitorPower",
             "fanControl",
             "claudeUsage", "nexpad", "nexwall", "nexfold", "notch", "quickSwitch", "keySounds", "batteryCare", "edgeRail", "dictation",
-            "pip", "worldClock", "selectionBar", "linkRouter", "keyClick", "downloader",
+            "pet", "worldClock", "selectionBar", "linkRouter", "keyClick", "downloader",
         ], "feature ids are stable (they persist inside availability keys)")
         expect(MouseAccelerationSupport.validatedRegistryID(nil) == nil
                 && MouseAccelerationSupport.validatedRegistryID(0) == nil
@@ -14471,8 +14471,8 @@ struct MetricsTests {
                     }.allSatisfy { AppFeature.legacyInstalled($0, in: legacy) },
                    "the old rule kept opt-in features and betas out and everything else in")
             legacy.set(false, forKey: AppFeature.notch.availabilityKey)
-            expect(!AppFeature.legacyInstalled(.pip, in: legacy),
-                   "Pip, once part of the notch, follows the notch's install")
+            expect(!AppFeature.legacyInstalled(.pet, in: legacy),
+                   "The pet, once part of the notch, follows the notch's install")
             legacy.removePersistentDomain(forName: legacySuiteName)
         } else {
             expect(false, "legacy install defaults suite can be created")
@@ -15677,9 +15677,9 @@ struct MetricsTests {
                     == AppFeature.allCases.filter { !$0.isBeta }.count,
                "everything installs every feature but the betas")
         expect(FeaturePreset.essential.features.contains(.notch)
-                && FeaturePreset.essential.features.contains(.pip)
+                && FeaturePreset.essential.features.contains(.pet)
                 && !FeaturePreset.compact.features.contains(.notch),
-               "essentials bring the notch and Pip; compact keeps to the menu bar")
+               "essentials bring the notch and the pet; compact keeps to the menu bar")
         expect(FeaturePreset.compact.features.allSatisfy {
                    $0.permissions.isEmpty || $0.onboardingPermissions.isEmpty
                } && FeaturePreset.compact.features.allSatisfy {
@@ -15741,7 +15741,7 @@ struct MetricsTests {
                     && upgrade.bool(forKey: AppFeature.passwords.availabilityKey),
                    "installs someone chose survive the migration untouched")
             expect(upgrade.bool(forKey: AppFeature.notch.availabilityKey)
-                    && upgrade.bool(forKey: AppFeature.pip.availabilityKey)
+                    && upgrade.bool(forKey: AppFeature.pet.availabilityKey)
                     && !upgrade.bool(forKey: AppFeature.focusFollowsMouse.availabilityKey)
                     && AppFeature.allCases.allSatisfy { upgrade.object(forKey: $0.availabilityKey) != nil },
                    "every install is written down exactly as it read before")
@@ -15763,14 +15763,14 @@ struct MetricsTests {
         } else {
             expect(false, "feature install migration suite can be created")
         }
-        expect(AppFeature.pip.group == .energyDisplay
-                && AppFeature.pip.permissions.isEmpty
-                && AppFeature.pip.settingsDestination == FeatureSettingsDestination(.pip)
-                && FeatureVisibilitySupport.features(for: .pip) == [.pip]
+        expect(AppFeature.pet.group == .energyDisplay
+                && AppFeature.pet.permissions.isEmpty
+                && AppFeature.pet.settingsDestination == FeatureSettingsDestination(.pet)
+                && FeatureVisibilitySupport.features(for: .pet) == [.pet]
                 && FeatureVisibilitySupport.features(for: .notch) == [.notch],
-               "Pip is a feature of its own, with its own page")
+               "The pet is a feature of its own, with its own page")
         expect(FeatureVisibilitySupport.soleFeature(for: .notch) == .notch
-                && FeatureVisibilitySupport.soleFeature(for: .pip) == .pip
+                && FeatureVisibilitySupport.soleFeature(for: .pet) == .pet
                 && FeatureVisibilitySupport.soleFeature(for: .energy) == nil
                 && FeatureVisibilitySupport.soleFeature(for: .general) == nil,
                "only a page that is one feature offers to uninstall it")
@@ -26693,8 +26693,8 @@ struct MetricsTests {
         expect(focusState.streak == 1 && focusState.sessionsToday == 1, "a gap resets the focus streak")
         expect(NotchModule.allCases.allSatisfy { (460...900).contains($0.naturalSize.width) && (160...300).contains($0.naturalSize.height) },
                "every notch page opens inside the sizes Settings allows")
-        expect(NotchModule.media.naturalSize.width < NotchModule.clipboard.naturalSize.width && NotchModule.notes.showsPip && !NotchModule.agents.showsPip,
-               "small pages open small; Pip tops every page but Claude Code's, where it is the big one")
+        expect(NotchModule.media.naturalSize.width < NotchModule.clipboard.naturalSize.width && NotchModule.notes.showsPet && !NotchModule.agents.showsPet,
+               "small pages open small; the pet tops every page but Claude Code's, where it is the big one")
 
         scratchPaths.forEach { try? FileManager.default.removeItem(at: $0) }
 
