@@ -64,11 +64,12 @@ enum PanelSurface {
     /// tenth of an opacity, so the outlines that separate one card from the
     /// next are the ones that answer. A panel is rebuilt every time it opens,
     /// which is when a change to this setting shows.
+    /// Cards and tiles are plain fills on the panel. An outline on each one,
+    /// inside the popover's own outline, reads as a box in a box, so edges
+    /// come back only when Increase Contrast asks for them.
     static func border(for scheme: ColorScheme) -> Color {
-        let raised = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
-        return scheme == .light
-            ? Color.black.opacity(raised ? 0.24 : 0.09)
-            : Color.white.opacity(raised ? 0.28 : 0.11)
+        guard NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast else { return .clear }
+        return scheme == .light ? Color.black.opacity(0.24) : Color.white.opacity(0.28)
     }
 
     /// A control that sits ON a glass surface rather than in it: the system's
