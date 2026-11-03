@@ -118,6 +118,8 @@ struct NexSettingsGroup<Content: View, Header: View, Footer: View>: View {
                     content
                 }
             }
+            // The group is the card: panel cards placed inside it drop their own.
+            .environment(\.panelGrouped, true)
             .background(
                 RoundedRectangle(cornerRadius: appearance.cornerStyle.panel, style: .continuous)
                     .fill(cardFill)
