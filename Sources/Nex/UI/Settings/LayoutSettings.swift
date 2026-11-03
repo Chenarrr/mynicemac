@@ -184,16 +184,20 @@ struct MenuBarLayoutEditor: View {
             Text(title)
                 .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
-            HStack(spacing: 0) {
-                content()
-                if isEmpty {
-                    Text(empty[row] ?? "")
-                        .font(.nex(size: 12))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 10)
+            // A full menu bar is wider than the page: it scrolls sideways
+            // inside its strip instead of stretching the page past the window.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) {
+                    content()
+                    if isEmpty {
+                        Text(empty[row] ?? "")
+                            .font(.nex(size: 12))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 10)
+                    }
                 }
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 36)
             .padding(.horizontal, 6)
             .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
@@ -245,7 +249,11 @@ struct MenuBarLayoutEditor: View {
     private func picture(_ image: NSImage?, title: String, size: CGSize) -> some View {
         Group {
             if let image {
-                Image(nsImage: image).frame(width: size.width, height: size.height)
+                // Scaled into its slot: a capture can come back larger than the
+                // item (a Retina capture read as points), and drawn as is it
+                // spread over its neighbours and widened the whole page.
+                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .frame(width: size.width, height: size.height).clipped()
             } else {
                 Text(title).font(.nex(size: 11)).padding(.horizontal, 6).frame(height: size.height)
             }
