@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Dock icon choice: four renditions of the mark and three of Pip.
+/// The Dock icon choice: four renditions of the mark and three of the pet.
 struct AppIconPickerRow: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var appearance = AppAppearanceController.shared
@@ -49,9 +49,9 @@ struct AppIconPickerRow: View {
         case .mono: strings.appIconMono
         case .tinted: strings.appIconTinted
         // ponytail: English only, like the rest of what this fork adds.
-        case .pip: "Pip"
-        case .pipLight: "Pip Light"
-        case .pipColor: "Pip Color"
+        case .pet: "Pet"
+        case .petLight: "Pet Light"
+        case .petColor: "Pet Color"
         }
     }
 }
