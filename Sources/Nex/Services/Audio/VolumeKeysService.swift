@@ -61,7 +61,7 @@ final class VolumeKeysService {
             guard let userInfo else { return Unmanaged.passUnretained(event) }
             return Unmanaged<VolumeKeysService>.fromOpaque(userInfo).takeUnretainedValue().handle(type: type, event: event)
         }
-        guard let created = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
+        guard let created = NexEventTap.create(tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
                                               eventsOfInterest: CGEventMask(1 << systemDefined.rawValue),
                                               callback: callback, userInfo: Unmanaged.passUnretained(self).toOpaque())
         else { return }

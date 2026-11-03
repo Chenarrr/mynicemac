@@ -70,7 +70,7 @@ final class PreciseVolumeRollerService: ObservableObject {
                 .takeUnretainedValue()
             return service.handle(type: type, event: event)
         }
-        guard let created = CGEvent.tapCreate(
+        guard let created = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,

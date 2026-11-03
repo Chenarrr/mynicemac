@@ -97,7 +97,7 @@ final class MusicLaunchBlocker: ObservableObject {
             let blocker = Unmanaged<MusicLaunchBlocker>.fromOpaque(userInfo).takeUnretainedValue()
             return blocker.handleMediaKeyEvent(type: type, event: event)
         }
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .listenOnly,

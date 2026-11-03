@@ -882,7 +882,7 @@ final class BrightnessService: ObservableObject {
         // answering the same keys can never get in first, however often it
         // puts its own tap back at the head of the session. The input thread
         // serves it, so the key never waits for what the main thread draws.
-        guard let tap = CGEvent.tapCreate(tap: .cghidEventTap,
+        guard let tap = NexEventTap.create(tap: .cghidEventTap,
                                           place: .headInsertEventTap,
                                           options: .defaultTap,
                                           eventsOfInterest: CGEventMask(1 << systemDefined.rawValue),
@@ -956,7 +956,7 @@ final class BrightnessService: ObservableObject {
             }
             let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
                 | CGEventMask(1 << CGEventType.keyUp.rawValue)
-            guard let tap = CGEvent.tapCreate(
+            guard let tap = NexEventTap.create(
                 tap: .cghidEventTap,
                 place: .headInsertEventTap,
                 options: .defaultTap,
