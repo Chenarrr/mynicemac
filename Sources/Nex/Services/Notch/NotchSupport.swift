@@ -87,11 +87,11 @@ enum NotchModule: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Pip rides in the header of the pages it has something to do on:
+    /// The pet rides in the header of the pages it has something to do on:
     /// music to dance to, a session to watch, files to carry.
-    /// Pip sits small in the header of every page, except Claude Code's,
-    /// where it is the page's big Pip instead.
-    var showsPip: Bool { self != .agents }
+    /// The pet sits small in the header of every page, except Claude Code's,
+    /// where it is the page's big pet instead.
+    var showsPet: Bool { self != .agents }
 
     /// Modules that only make sense while the feature behind them is
     /// installed in the hub.

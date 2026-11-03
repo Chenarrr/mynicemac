@@ -215,7 +215,7 @@ final class NotchMoments: NSObject {
 
     private func flashDevice(symbol: String, name: String, battery: Int?, detail: String?) {
         guard Moment.devices.isOn, !systemSays(.devices) else { return }
-        if detail == nil { PipBrain.shared.reactToMoment(.happy, for: 3, sound: .happy) }
+        if detail == nil { PetBrain.shared.reactToMoment(.happy, for: 3, sound: .happy) }
         NotchService.shared.flash(NotchHUD(kind: .note(symbol: symbol, warn: false), muted: detail != nil, text: name,
                                            battery: battery, detail: detail),
                                   duration: 3)
@@ -254,13 +254,13 @@ final class NotchMoments: NSObject {
                        warn: Bool = false, duration: TimeInterval) {
         guard moment.isOn, !systemSays(moment) else { return }
         switch moment {
-        case .claude: PipBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
-        case .events: PipBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
-        case .mic: PipBrain.shared.reactToMoment(warn ? .sleepy : .idle, for: duration)
+        case .claude: PetBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
+        case .events: PetBrain.shared.reactToMoment(.alert, for: duration, sound: .alert)
+        case .mic: PetBrain.shared.reactToMoment(warn ? .sleepy : .idle, for: duration)
         case .charging:
-            // Plugged in, Pip charges up; unplugged, it just carries on.
-            if symbol == "bolt.fill" { PipBrain.shared.reactToMoment(.charging, for: duration + 1, sound: .zap) }
-        case .focusDone, .devices, .shelf: PipBrain.shared.reactToMoment(.happy, for: duration, sound: .happy)
+            // Plugged in, the pet charges up; unplugged, it just carries on.
+            if symbol == "bolt.fill" { PetBrain.shared.reactToMoment(.charging, for: duration + 1, sound: .zap) }
+        case .focusDone, .devices, .shelf: PetBrain.shared.reactToMoment(.happy, for: duration, sound: .happy)
         }
         NotchService.shared.flash(NotchHUD(kind: .note(symbol: symbol ?? moment.symbol, warn: warn), text: text, until: until),
                                   duration: duration)
