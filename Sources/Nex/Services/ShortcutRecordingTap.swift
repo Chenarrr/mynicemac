@@ -57,7 +57,7 @@ enum ShortcutRecordingTap {
             guard AXIsProcessTrusted() else { return false }
             let mask = (CGEventMask(1) << CGEventType.keyDown.rawValue)
                 | (CGEventMask(1) << CGEventType.keyUp.rawValue)
-            guard let created = CGEvent.tapCreate(
+            guard let created = NexEventTap.create(
                 tap: .cgSessionEventTap,
                 place: .headInsertEventTap,
                 options: .defaultTap,

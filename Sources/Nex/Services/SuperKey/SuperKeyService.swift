@@ -260,7 +260,7 @@ final class SuperKeyService: ObservableObject {
             let mask = (CGEventMask(1) << CGEventType.keyDown.rawValue)
                 | (CGEventMask(1) << CGEventType.keyUp.rawValue)
                 | (CGEventMask(1) << CGEventType.flagsChanged.rawValue)
-            guard let tap = CGEvent.tapCreate(
+            guard let tap = NexEventTap.create(
                 tap: .cgSessionEventTap,
                 place: .headInsertEventTap,
                 options: .defaultTap,
@@ -307,7 +307,7 @@ final class SuperKeyService: ObservableObject {
             let mouseMask = Self.mouseDownTypes.reduce(CGEventMask(0)) {
                 $0 | (CGEventMask(1) << $1.rawValue)
             }
-            let mouseTap = CGEvent.tapCreate(
+            let mouseTap = NexEventTap.create(
                 tap: .cghidEventTap,
                 place: .headInsertEventTap,
                 options: .defaultTap,
