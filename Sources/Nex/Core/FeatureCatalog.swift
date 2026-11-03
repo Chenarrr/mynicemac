@@ -51,7 +51,7 @@ enum AppFeature: String, CaseIterable {
     // Hold a key, speak, let go: the words are typed where the cursor is
     case dictation
     // Nex's little friend, in the notch and on the desktop
-    case pip
+    case pet
     // The cities you keep in mind, in the menu bar, the panel and the notch
     case worldClock
     // Actions over text the moment it is selected, in any app
@@ -150,7 +150,7 @@ extension AppFeature {
             return .monitor
         case .claudeUsage, .nexpad:
             return .tools
-        case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail, .pip:
+        case .nexwall, .nexfold, .notch, .batteryCare, .edgeRail, .pet:
             return .energyDisplay
         case .dictation, .worldClock, .downloader:
             return .tools
@@ -175,7 +175,7 @@ extension AppFeature {
         case .batteryCare: return "battery.75percent"
         case .edgeRail: return "sidebar.right"
         case .dictation: return "waveform.and.mic"
-        case .pip: return "face.smiling"
+        case .pet: return "face.smiling"
         case .worldClock: return "globe"
         case .keyClick: return "keyboard.badge.eye"
         case .downloader: return "arrow.down.circle"
@@ -301,7 +301,7 @@ extension AppFeature {
         case .batteryCare: return [DefaultsKey.batteryCareEnabled]
         case .edgeRail: return [DefaultsKey.edgeRailEnabled]
         case .dictation: return [DefaultsKey.dictationEnabled]
-        case .pip: return [DefaultsKey.pipEnabled, DefaultsKey.pipOnDesktop]
+        case .pet: return [DefaultsKey.petEnabled, DefaultsKey.petOnDesktop]
         case .nexpad: return [DefaultsKey.nexpadShortcutEnabled, DefaultsKey.nexpadMenuBarButton]
         case .switcher: return [DefaultsKey.switcherEnabled]
         case .dockPreview: return [DefaultsKey.dockPreviewEnabled]
@@ -356,7 +356,7 @@ extension AppFeature {
     /// monitor only notifies when an alert is on, and so on).
     var permissions: [AppPermission] {
         switch self {
-        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail, .pip, .worldClock,
+        case .mouseAcceleration, .claudeUsage, .nexpad, .nexwall, .notch, .batteryCare, .edgeRail, .pet, .worldClock,
              // Remapping goes through the system's own key mapping table, not
              // through an event tap, so it asks for nothing.
              .keyRemap:
@@ -440,8 +440,8 @@ extension AppFeature {
         switch feature {
         case .focusFollowsMouse, .fanControl, .diskImageInstaller, .killProcess, .passwords:
             return false
-        // Pip lived inside the notch until it became its own feature.
-        case .pip:
+        // The pet lived inside the notch until it became its own feature.
+        case .pet:
             return defaults.object(forKey: AppFeature.notch.availabilityKey) as? Bool ?? true
         default:
             return true
