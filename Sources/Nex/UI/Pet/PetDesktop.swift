@@ -1,22 +1,22 @@
 import AppKit
 import SwiftUI
 
-/// Pip let loose on the desktop: a small floating companion whose eyes
+/// The pet let loose on the desktop: a small floating companion whose eyes
 /// follow you. Drag it anywhere, click to poke, double-click to open the
 /// notch, right-click to send it home. It stays where it was left.
 @MainActor
-final class PipDesktop {
-    static let shared = PipDesktop()
+final class PetDesktop {
+    static let shared = PetDesktop()
 
     private var panel: NSPanel?
     static var scale: CGFloat {
-        CGFloat(min(1.5, max(0.6, UserDefaults.standard.object(forKey: DefaultsKey.pipDesktopSize) as? Double ?? 1)))
+        CGFloat(min(1.5, max(0.6, UserDefaults.standard.object(forKey: DefaultsKey.petDesktopSize) as? Double ?? 1)))
     }
 
     private static var side: CGFloat { 132 * scale }
 
     var isOn: Bool {
-        AppFeature.pip.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.pipOnDesktop)
+        AppFeature.pet.isAvailable && UserDefaults.standard.bool(forKey: DefaultsKey.petOnDesktop)
     }
 
     func syncWithPreferences() {
@@ -27,14 +27,14 @@ final class PipDesktop {
 
     /// Out of the notch, dropped where the pointer let go.
     func release(at point: NSPoint) {
-        UserDefaults.standard.set(true, forKey: DefaultsKey.pipOnDesktop)
+        UserDefaults.standard.set(true, forKey: DefaultsKey.petOnDesktop)
         save(origin: NSPoint(x: point.x - Self.side / 2, y: point.y - Self.side / 2))
         show()
-        PipBrain.shared.react(.happy, for: 1.5, sound: .happy)
+        PetBrain.shared.react(.happy, for: 1.5, sound: .happy)
     }
 
     func sendHome() {
-        UserDefaults.standard.set(false, forKey: DefaultsKey.pipOnDesktop)
+        UserDefaults.standard.set(false, forKey: DefaultsKey.petOnDesktop)
         hide()
     }
 
@@ -49,8 +49,8 @@ final class PipDesktop {
             panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
             panel.hidesOnDeactivate = false
             panel.isReleasedWhenClosed = false
-            let host = NotchHostingView(rootView: AnyView(PipDesktopView()))
-            // The panel's size is fixed; without this every frame of Pip
+            let host = NotchHostingView(rootView: AnyView(PetDesktopView()))
+            // The panel's size is fixed; without this every frame of the pet
             // would also run an Auto Layout pass over the window.
             host.sizingOptions = []
             panel.contentView = host
@@ -82,7 +82,7 @@ final class PipDesktop {
     }
 
     private var savedOrigin: NSPoint {
-        let parts = (UserDefaults.standard.string(forKey: DefaultsKey.pipDesktopOrigin) ?? "")
+        let parts = (UserDefaults.standard.string(forKey: DefaultsKey.petDesktopOrigin) ?? "")
             .split(separator: ",").compactMap { Double($0) }
         if parts.count == 2 {
             let point = NSPoint(x: parts[0], y: parts[1])
@@ -94,26 +94,26 @@ final class PipDesktop {
     }
 
     private func save(origin: NSPoint) {
-        UserDefaults.standard.set("\(Int(origin.x)),\(Int(origin.y))", forKey: DefaultsKey.pipDesktopOrigin)
+        UserDefaults.standard.set("\(Int(origin.x)),\(Int(origin.y))", forKey: DefaultsKey.petDesktopOrigin)
     }
 }
 
-private struct PipDesktopView: View {
-    @ObservedObject private var brain = PipBrain.shared
+private struct PetDesktopView: View {
+    @ObservedObject private var brain = PetBrain.shared
     @State private var dragging = false
 
     var body: some View {
-        PipView(size: 76 * PipDesktop.scale, mood: dragging ? .alert : brain.mood, still: brain.pointerStill && !dragging)
-            .frame(width: 132 * PipDesktop.scale, height: 132 * PipDesktop.scale)
+        PetView(size: 76 * PetDesktop.scale, mood: dragging ? .alert : brain.mood, still: brain.pointerStill && !dragging)
+            .frame(width: 132 * PetDesktop.scale, height: 132 * PetDesktop.scale)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 3)
                 .onChanged { _ in
                     dragging = true
-                    PipDesktop.shared.drag(ended: false)
+                    PetDesktop.shared.drag(ended: false)
                 }
                 .onEnded { _ in
                     dragging = false
-                    PipDesktop.shared.drag(ended: true)
+                    PetDesktop.shared.drag(ended: true)
                 })
             .onTapGesture(count: 2) {
                 if AppFeature.notch.isAvailable { NotchService.shared.expand(pinned: true) }
@@ -121,15 +121,15 @@ private struct PipDesktopView: View {
             .accessibilityAddTraits(.isButton)
             .onTapGesture { brain.poke() }
             .contextMenu {
-                Button(AppFeature.notch.isAvailable ? "Back to the notch" : "Put Pip away") {
-                    PipDesktop.shared.sendHome()
+                Button(AppFeature.notch.isAvailable ? "Back to the notch" : "Put Your Pet Away") {
+                    PetDesktop.shared.sendHome()
                 }
-                Button("Pip settings…") {
-                    SettingsRouter.shared.page = .pip
+                Button("Pet Settings…") {
+                    SettingsRouter.shared.page = .pet
                     (NSApp.delegate as? AppDelegate)?.openSettingsWindow()
                 }
                 Divider()
-                Button("Remove Pip") { FeatureRuntime.shared.setAvailable(.pip, false) }
+                Button("Remove Your Pet") { FeatureRuntime.shared.setAvailable(.pet, false) }
             }
             .onAppear { brain.appeared() }
             .onDisappear { brain.disappeared() }
