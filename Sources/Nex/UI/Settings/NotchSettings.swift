@@ -63,7 +63,7 @@ struct NotchSettings: View {
             ringsGroup
             headerGroup
             appearanceGroup
-            pipGroup
+            petGroup
             claudeCodeGroup
             liveActivitiesGroup
             momentsGroup
@@ -191,11 +191,11 @@ struct NotchSettings: View {
         }
     }
 
-    private var pipGroup: some View {
-        NexSettingsGroup("Pip") {
-            NexSettingsRow("Pip has its own page", icon: "face.smiling",
-                           subtitle: "Its moods, what it reacts to, the desktop and its sounds") {
-                Button("Open") { SettingsRouter.shared.page = .pip }
+    private var petGroup: some View {
+        NexSettingsGroup("Pet") {
+            NexSettingsRow("Your pet has its own page", icon: "face.smiling",
+                           subtitle: "Which pet, its color, what it reacts to and its sounds") {
+                Button("Open") { SettingsRouter.shared.page = .pet }
             }
         }
     }
