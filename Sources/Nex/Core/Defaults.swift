@@ -326,6 +326,9 @@ enum DefaultsKey {
     static let displayMenuOpenFolds = "displayMenuOpenFolds" // which Displays menu sections are left open
     static let displayRecentSizes = "displayRecentSizes" // sizes picked lately, per monitor
     static let displayStarredSizes = "displayStarredSizes" // sizes starred for the quick row, per monitor
+    static let displayKeepSizes = "displayKeepSizes" // put each display back at its size when macOS changes it on a reconnect
+    static let displayKeptSizes = "displayKeptSizes" // the size each display was last set to, per monitor
+    static let displayKeptSizesSet = "displayKeptSizesSet" // the displays connected at the last size check
     static let nexpadShortcut = "nexpadShortcut"
     static let nexpadShortcutEnabled = "nexpadShortcutEnabled"
     static let nexpadMenuBarButton = "nexpadMenuBarButton"

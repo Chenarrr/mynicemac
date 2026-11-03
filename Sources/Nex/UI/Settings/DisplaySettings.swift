@@ -354,6 +354,9 @@ struct DisplaySettings: View {
                 NexToggleRow(title: "Move brightness together", icon: "sun.max",
                              subtitle: "One slider or key press sets every display.", isOn: $linked)
             }
+            NexToggleRow(title: "Keep each display's size", icon: "lock.rectangle",
+                         subtitle: "macOS sometimes changes a display's size when another one connects; this puts it back.",
+                         isOn: Binding(get: { resolutions.keepsSizes }, set: { resolutions.keepsSizes = $0 }))
             NexToggleRow(title: "Only HiDPI sizes", icon: "textformat.size",
                          subtitle: "Hide the sizes that would run at 1x and look soft.",
                          isOn: Binding(get: { resolutions.hiDPIOnly }, set: { resolutions.hiDPIOnly = $0 }))

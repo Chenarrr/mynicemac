@@ -203,5 +203,27 @@ enum DisplayModesTests {
         expect(text.contains(DisplayHiDPIOverride.scaleResolution(pixelWidth: 3840, pixelHeight: 2160)
                              .base64EncodedString()),
                "a point size is written as its pixel size")
+
+        do {
+            // Keeping sizes: a reconnect puts a changed size back; a change with
+            // the same displays connected was a person's pick and is kept.
+            let chosen = mode(1470, 956, hiDPI: true), roomier = mode(1710, 1112, hiDPI: true)
+            let kept = DisplaySizeKeeper.key(chosen)
+            expect(DisplaySizeKeeper.action(kept: nil, live: chosen, displaysChanged: true) == .remember,
+                   "a display seen for the first time is remembered")
+            expect(DisplaySizeKeeper.action(kept: kept, live: chosen, displaysChanged: true) == .leave,
+                   "a display still at its size is left alone")
+            expect(DisplaySizeKeeper.action(kept: kept, live: roomier, displaysChanged: true) == .restore,
+                   "a size macOS changed on a reconnect is put back")
+            expect(DisplaySizeKeeper.action(kept: kept, live: roomier, displaysChanged: false) == .remember,
+                   "a size changed with the same displays connected is the new one to keep")
+            expect(DisplaySizeKeeper.mode(for: kept, in: [roomier, chosen]) == chosen, "the kept mode is found again")
+            expect(DisplaySizeKeeper.mode(for: DisplaySizeKeeper.key(mode(1470, 956, hiDPI: true, hz: 120)),
+                                          in: [roomier, chosen]) == chosen,
+                   "a kept size whose rate is gone comes back at another rate")
+            expect(DisplaySizeKeeper.mode(for: kept, in: [roomier]) == nil, "a size no longer offered is not guessed")
+            expect(DisplaySizeKeeper.signature(["b", "a"]) == DisplaySizeKeeper.signature(["a", "b"]),
+                   "the same displays in another order are the same set")
+        }
     }
 }

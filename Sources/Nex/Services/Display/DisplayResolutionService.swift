@@ -91,6 +91,82 @@ final class DisplayResolutionService: ObservableObject {
         rescanOverrides(Self.onlineDisplays())
     }
 
+    // MARK: Keeping sizes
+
+    /// Whether each display goes back to its size when macOS changes it on a reconnect.
+    var keepsSizes: Bool {
+        get { UserDefaults.standard.object(forKey: DefaultsKey.displayKeepSizes) as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: DefaultsKey.displayKeepSizes)
+            // Sizes saved before it was switched off may be long out of date.
+            UserDefaults.standard.removeObject(forKey: DefaultsKey.displayKeptSizes)
+            UserDefaults.standard.removeObject(forKey: DefaultsKey.displayKeptSizesSet)
+            objectWillChange.send()
+            syncWithPreferences()
+        }
+    }
+
+    private var screenObserver: NSObjectProtocol?
+    private var pendingCheck: DispatchWorkItem?
+
+    func syncWithPreferences() {
+        guard AppFeature.brightness.isAvailable, keepsSizes else {
+            if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+            screenObserver = nil
+            pendingCheck?.cancel()
+            return
+        }
+        guard screenObserver == nil else { return }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.scheduleCheck() }
+        }
+        // Sharp mode may still be making its stand-ins; check once they are up.
+        scheduleCheck()
+    }
+
+    private func scheduleCheck() {
+        pendingCheck?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.checkSizes() }
+        }
+        pendingCheck = work
+        // After macOS and sharp mode have settled the new arrangement.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: work)
+    }
+
+    /// Puts back each display macOS changed while the set of displays changed,
+    /// and remembers any size a person changed while it did not. The set is
+    /// kept on disk, so a change made while the app was not running counts.
+    private func checkSizes() {
+        let online = Self.onlineDisplays()
+        // Stand-ins count toward the set: making one is a change macOS answers
+        // with an old arrangement. Their own size is sharp mode's to keep.
+        let signature = DisplaySizeKeeper.signature(online.map { DisplaySharpModeSupport.identity(of: $0) })
+        let changed = signature != UserDefaults.standard.string(forKey: DefaultsKey.displayKeptSizesSet)
+        UserDefaults.standard.set(signature, forKey: DefaultsKey.displayKeptSizesSet)
+        var kept = UserDefaults.standard.dictionary(forKey: DefaultsKey.displayKeptSizes) as? [String: String] ?? [:]
+        for id in online where !DisplaySharpModeSupport.isMadeHere(id) && CGDisplayMirrorsDisplay(id) == kCGNullDirectDisplay {
+            guard let mode = CGDisplayCopyDisplayMode(id) else { continue }
+            let live = Self.resolution(from: mode, builtIn: CGDisplayIsBuiltin(id) != 0)
+            let identity = DisplaySharpModeSupport.identity(of: id)
+            switch DisplaySizeKeeper.action(kept: kept[identity], live: live, displaysChanged: changed) {
+            case .leave:
+                break
+            case .remember:
+                kept[identity] = DisplaySizeKeeper.key(live)
+            case .restore:
+                let offered = Self.modes(for: id)
+                guard let saved = kept[identity],
+                      let wanted = DisplaySizeKeeper.mode(for: saved, in: offered.map(\.resolution)),
+                      let target = offered.first(where: { $0.resolution.id == wanted.id })?.mode else { continue }
+                _ = switchMode(target, of: id)
+            }
+        }
+        UserDefaults.standard.set(kept, forKey: DefaultsKey.displayKeptSizes)
+    }
+
     /// Switches one display, inside a configuration transaction so the change
     /// applies atomically and reverts on its own if it cannot be completed.
     @discardableResult

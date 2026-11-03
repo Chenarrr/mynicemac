@@ -175,6 +175,44 @@ enum DisplayModesSupport {
     }
 }
 
+/// Putting a display back at the size it was set to when macOS changes it on
+/// its own. macOS saves one arrangement per set of connected displays, and
+/// when the set changes (a monitor comes or goes, a stand-in is made) it can
+/// bring back an old size for a display nobody touched. A size that changes
+/// while the set stays the same was picked by a person, wherever they picked
+/// it, and becomes the one to keep. Pure, so it can be checked without a
+/// display attached.
+enum DisplaySizeKeeper {
+    enum Action: Equatable { case leave, restore, remember }
+
+    /// "1470x956/2940@60": one mode at one refresh rate.
+    static func key(_ mode: DisplayResolution) -> String {
+        "\(sizeKey(mode))@\(Int(mode.refreshRate.rounded()))"
+    }
+
+    static func action(kept: String?, live: DisplayResolution, displaysChanged: Bool) -> Action {
+        guard let kept else { return .remember }
+        if kept == key(live) { return .leave }
+        return displaysChanged ? .restore : .remember
+    }
+
+    /// The offered mode a kept key names: at its refresh rate when that is
+    /// still there, else the same size at any rate.
+    static func mode(for kept: String, in modes: [DisplayResolution]) -> DisplayResolution? {
+        let size = kept.split(separator: "@").first.map(String.init)
+        return modes.first { key($0) == kept } ?? modes.first { sizeKey($0) == size }
+    }
+
+    /// Who is connected, as one value that changes when any display comes or goes.
+    static func signature(_ identities: [String]) -> String {
+        identities.sorted().joined(separator: ",")
+    }
+
+    private static func sizeKey(_ mode: DisplayResolution) -> String {
+        "\(mode.width)x\(mode.height)/\(mode.pixelWidth)"
+    }
+}
+
 /// The rotation request IOKit takes, worked out on its own so it can be
 /// checked without a display attached.
 ///

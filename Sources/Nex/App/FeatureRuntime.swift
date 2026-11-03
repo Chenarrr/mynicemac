@@ -264,6 +264,7 @@ final class FeatureRuntime: ObservableObject {
                 VirtualDisplayService.shared.syncWithPreferences()
                 DisplaySharpModeService.shared.syncWithPreferences()
                 DisplayArrangementService.shared.syncWithPreferences()
+                DisplayResolutionService.shared.syncWithPreferences()
                 DisplaysStatusItem.shared.sync()
             }
         },
