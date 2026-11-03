@@ -61,7 +61,9 @@ enum StatusItemMenu {
 /// instead of adding a second layer of glass.
 struct ClaudePopoverView: View {
     var body: some View {
+        // The popover is the card: the section sits straight on it.
         ClaudeSection(collapsible: false)
+            .environment(\.panelGrouped, true)
             .padding(14)
             .frame(width: 340)
             .fixedSize(horizontal: false, vertical: true)
