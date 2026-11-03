@@ -144,7 +144,7 @@ struct DisplaySettings: View {
     /// One line a spec sheet would print: diagonal, panel, density, shape, rate.
     private func summary(_ display: DisplayArrangement, source: CGDirectDisplayID) -> String {
         var parts: [String] = []
-        let millimeters = CGDisplayScreenSize(display.id)
+        let millimeters = sharp.screenSize(display.id)
         if let inches = DisplayInfoSupport.diagonalInches(millimeters: millimeters) {
             parts.append("\(Int(inches.rounded()))″")
         }

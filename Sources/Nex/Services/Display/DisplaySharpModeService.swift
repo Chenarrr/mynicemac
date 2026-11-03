@@ -44,6 +44,14 @@ final class DisplaySharpModeService: ObservableObject {
     private var pendingSync: DispatchWorkItem?
     /// Monitors whose stand-in is still coming up.
     private var starting = Set<CGDirectDisplayID>()
+    /// Each monitor's real size, read before it mirrors its stand-in: while it
+    /// mirrors, macOS reports the stand-in's made-up size for it instead.
+    private var physicalSizes: [CGDirectDisplayID: CGSize] = [:]
+
+    /// A monitor's physical size in millimetres, right even while sharpened.
+    func screenSize(_ id: CGDirectDisplayID) -> CGSize {
+        physicalSizes[id] ?? CGDisplayScreenSize(id)
+    }
 
     private init() {
         kept = UserDefaults.standard.dictionary(forKey: DefaultsKey.displaySharpMode) as? [String: String] ?? [:]
@@ -203,6 +211,10 @@ final class DisplaySharpModeService: ObservableObject {
         else {
             lastError = "macOS would not make the HiDPI display."
             return done(false)
+        }
+        if CGDisplayMirrorsDisplay(id) == 0 {
+            let real = CGDisplayScreenSize(id)
+            if real.width > 0, real.height > 0 { physicalSizes[id] = real }
         }
         handles[id] = made.handle
         starting.insert(id)
