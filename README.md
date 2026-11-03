@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" width="104" alt="Nex"> <img src="assets/logo-pip.png" width="104" alt="Pip">
+<img src="assets/logo.png" width="104" alt="Nex"> <img src="assets/logo-sprocket.png" width="104" alt="Sprocket"> <img src="assets/logo-bleep.png" width="104" alt="Bleep"> <img src="assets/logo-dot-matrix.png" width="104" alt="Dot Matrix">
 
 # Nex
 
@@ -61,12 +61,25 @@ any screen can wear either look (Settings › Notch › Shape). Turn on "On ever
 Brightness keys change the screen you are on; volume and brightness show there too, external monitors included, lid closed
 or not. Touchscreens get bigger controls, tap, drag and long press; OLED screens get care for what stays on screen.
 
-## Pip
+## Your pet
 
-<div align="center"><img src="assets/pip.gif" width="650" alt="Pip"></div>
+A little robot friend in your notch. It watches your pointer, types along with you, dances to music, poses for
+screenshots and tells you when Claude Code needs you. Choose one in Settings › Pet, in any of ten colors.
 
-A little electric friend in your notch. It watches your pointer, types along with you, poses for screenshots and
-dances to music.
+<div align="center">
+
+<img src="assets/pet-sprocket.gif" width="650" alt="Sprocket"><br>
+<b>Sprocket</b> · Tightens every bolt so you can ship.
+
+<img src="assets/pet-bleep.gif" width="650" alt="Bleep"><br>
+<b>Bleep</b> · Beeps when it matters, floats when it doesn't.
+
+<img src="assets/pet-dot-matrix.gif" width="650" alt="Dot Matrix"><br>
+<b>Dot Matrix</b> · Prints a smile, one pixel at a time.
+
+<img src="assets/pet-colours.png" width="650" alt="All three pets in ten colors">
+
+</div>
 
 ## Install
 
@@ -89,7 +102,7 @@ git clone https://github.com/Chenarrr/mynicemac.git && cd mynicemac
 | Do | Press |
 |---|---|
 | Open the notch | hover over it; click it to keep it open |
-| Keep it open, or let it close | click Pip in the open notch |
+| Keep it open, or let it close | click your pet in the open notch |
 | Quick Switch | middle click or right ⌥, then a letter |
 | Dictate | hold right ⌃ |
 | Clipboard history | ⌃⌥⌘V |
@@ -131,7 +144,7 @@ move windows. Nothing else uses it.
 **Will it slow my Mac down?** Idle: under 0.5% CPU and under 90 MB, even with every feature installed. Features you
 leave off do not run.
 
-**Can I turn things off?** Every feature, Pip and the notch included: in Settings › Features, or right-click it where
+**Can I turn things off?** Every feature, your pet and the notch included: in Settings › Features, or right-click it where
 it shows. Its settings stay for when you install it again.
 
 **Will an update add things I did not ask for?** No. New features arrive uninstalled, marked New in Settings › Features.
