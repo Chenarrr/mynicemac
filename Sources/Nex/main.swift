@@ -9,7 +9,7 @@ MouseAccelerationGuard.runIfRequestedAndExit()
 MouseAccelerationService.recoverPendingAtLaunch()
 
 UISnapshot.runIfRequestedAndExit()
-PipBench.runIfRequestedAndExit()
+PetBench.runIfRequestedAndExit()
 if CommandLine.arguments.contains("--selftest") {
     SelfTest.runAndExit()
 }
