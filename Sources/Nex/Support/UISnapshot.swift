@@ -60,36 +60,57 @@ enum UISnapshot {
                        to: folder.appendingPathComponent("settings-battery-\(name).png"))
                 render(AccentTinted { QuickSwitchSettings() }, size: NSSize(width: 760, height: 900), dark: dark,
                        to: folder.appendingPathComponent("settings-quickswitch-\(name).png"))
-                render(AccentTinted { PipSettings() }, size: NSSize(width: 760, height: 1900), dark: dark,
-                       to: folder.appendingPathComponent("settings-pip-\(name).png"))
+                render(AccentTinted { PetSettings() }, size: NSSize(width: 760, height: 1900), dark: dark,
+                       to: folder.appendingPathComponent("settings-pet-\(name).png"))
                 render(AccentTinted { KeySoundSettings() }, size: NSSize(width: 760, height: 700), dark: dark,
                        to: folder.appendingPathComponent("settings-keysounds-\(name).png"))
-                render(HStack(spacing: 18) {
-                    ForEach(PipMood.allCases) { mood in
-                        VStack(spacing: 6) {
-                            PipView(size: 56, mood: mood, frozenAt: 1.0)
-                            Text(mood.rawValue).font(.caption).foregroundStyle(.secondary)
+                // Every friend in every mood, then every friend in every colourway.
+                render(VStack(alignment: .leading, spacing: 10) {
+                    ForEach(PetCharacter.allCases) { character in
+                        HStack(spacing: 18) {
+                            ForEach(PetMood.allCases) { mood in
+                                VStack(spacing: 6) {
+                                    PetView(size: 56, mood: mood, frozenAt: 1.0, character: character)
+                                    Text(mood.rawValue).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
                         }
                     }
-                }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pip-\(name).png"))
+                }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pet-\(name).png"))
+                render(VStack(alignment: .leading, spacing: 8) {
+                    ForEach(PetCharacter.allCases) { character in
+                        HStack(spacing: 14) {
+                            ForEach(PetColorway.allCases) { colorway in
+                                PetView(size: 52, mood: .idle, frozenAt: 1.0, character: character, colorway: colorway)
+                            }
+                        }
+                    }
+                }.padding(24), size: nil, dark: dark, to: folder.appendingPathComponent("pet-colours-\(name).png"))
                 render(HStack(spacing: 22) {
                     ForEach(AppIconVariant.allCases) { AppIconTile(variant: $0, size: 128) }
                 }.padding(28), size: nil, dark: dark, to: folder.appendingPathComponent("icons-\(name).png"))
-                for variant in [AppIconVariant.standard, .pip] {
-                    render(AppIconTile(variant: variant, size: 256, docked: true), size: nil, dark: dark,
-                           to: folder.appendingPathComponent("icon-\(variant.rawValue)-\(name).png"))
+                render(AppIconTile(variant: .standard, size: 256, docked: true), size: nil, dark: dark,
+                       to: folder.appendingPathComponent("icon-standard-\(name).png"))
+                // The Nex logo with each pet in it, for the README.
+                for pet in PetCharacter.allCases {
+                    render(AppIconTile(variant: .pet, size: 256, docked: true, pet: pet), size: nil, dark: dark,
+                           to: folder.appendingPathComponent("icon-pet-\(pet.rawValue)-\(name).png"))
                 }
-                // Frames of Pip moving, for the README's GIF: NEX_SNAPSHOT_PIP_FRAMES=1.
-                if dark, ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PIP_FRAMES"] != nil {
-                    let frames = folder.appendingPathComponent("pip-frames", isDirectory: true)
-                    try? FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)
-                    for index in 0..<60 {
-                        render(HStack(spacing: 26) {
-                            ForEach([PipMood.idle, .happy, .typing, .charging, .snap, .sleepy]) { mood in
-                                PipView(size: 64, mood: mood, frozenAt: 100 + Double(index) / 20)
-                            }
-                        }.padding(28), size: nil, dark: true,
-                               to: frames.appendingPathComponent(String(format: "frame-%03d.png", locale: Locale(identifier: "en_US_POSIX"), index)))
+                // Frames of each pet moving, six moods side by side, for its README
+                // GIF: NEX_SNAPSHOT_PET_FRAMES=1 writes pet-frames/<pet>/frame-000.png….
+                if dark, ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PET_FRAMES"] != nil {
+                    let moods: [PetMood] = [.idle, .happy, .typing, .dancing, .alert, .sleepy]
+                    for pet in PetCharacter.allCases {
+                        let frames = folder.appendingPathComponent("pet-frames/\(pet.rawValue)", isDirectory: true)
+                        try? FileManager.default.createDirectory(at: frames, withIntermediateDirectories: true)
+                        for index in 0..<60 {
+                            render(HStack(spacing: 26) {
+                                ForEach(moods) { mood in
+                                    PetView(size: 64, mood: mood, frozenAt: 100 + Double(index) / 20, character: pet)
+                                }
+                            }.padding(28), size: nil, dark: true,
+                                   to: frames.appendingPathComponent(String(format: "frame-%03d.png", locale: Locale(identifier: "en_US_POSIX"), index)))
+                        }
                     }
                 }
                 render(AccentTinted { EdgeRailSettings() }, size: NSSize(width: 760, height: 1100), dark: dark,
@@ -108,7 +129,7 @@ enum UISnapshot {
                     ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
                     ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop), ("wallpaper", .wallpaper),
                     ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
-                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation), ("pip", .pip), ("worldClock", .worldClock), ("selectionBar", .selectionBar), ("linkRouter", .linkRouter), ("keyClick", .keyClick), ("downloader", .downloader),
+                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation), ("pet", .pet), ("worldClock", .worldClock), ("selectionBar", .selectionBar), ("linkRouter", .linkRouter), ("keyClick", .keyClick), ("downloader", .downloader),
                 ]
                 let only = ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
                 for (pageName, page) in pages where only?.contains(pageName) ?? (pageName == "general") {
@@ -116,13 +137,13 @@ enum UISnapshot {
                     render(AccentTinted { SettingsView() }, size: NSSize(width: 980, height: 720), dark: dark,
                            to: folder.appendingPathComponent("page-\(pageName)-\(name).png"))
                 }
-                // Pip drawn live beside Pip played as a loop: they must match.
+                // The pet drawn live beside the pet played as a loop: they must match.
                 if only?.contains("piploop") == true {
                     render(HStack(spacing: 24) {
-                        PipView(size: 17, mood: .working, frozenAt: 100)
-                        PipView(size: 17, mood: .working, still: true)
-                        PipView(size: 76, mood: .idle, frozenAt: 100)
-                        PipView(size: 76, mood: .idle, still: true)
+                        PetView(size: 17, mood: .working, frozenAt: 100)
+                        PetView(size: 17, mood: .working, still: true)
+                        PetView(size: 76, mood: .idle, frozenAt: 100)
+                        PetView(size: 76, mood: .idle, still: true)
                     }.padding(20).background(Color.black), size: nil, dark: dark,
                            to: folder.appendingPathComponent("piploop-\(name).png"))
                 }
@@ -250,16 +271,16 @@ enum UISnapshot {
     }
 }
 
-/// `NEX_PIP_BENCH=1 Nex --pip-bench`: what Pip costs to draw, in CPU
+/// `NEX_PET_BENCH=1 Nex --pet-bench`: what the pet costs to draw, in CPU
 /// milliseconds per second, in each way the app hosts it. A small window at
 /// the bottom left for a few seconds per setup, one line each, then quits.
 /// Nothing is started, nothing is saved.
-enum PipBench {
+enum PetBench {
     static func runIfRequestedAndExit() {
-        guard CommandLine.arguments.contains("--pip-bench") else { return }
+        guard CommandLine.arguments.contains("--pet-bench") else { return }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let only = ProcessInfo.processInfo.environment["NEX_PIP_ONLY"].flatMap(Int.init)
+        let only = ProcessInfo.processInfo.environment["NEX_PET_ONLY"].flatMap(Int.init)
         MainActor.assumeIsolated { next(only ?? 0, only: only != nil) }
         app.run()
     }
@@ -267,9 +288,9 @@ enum PipBench {
     @MainActor private static var window: NSWindow?
 
     @MainActor private static let setups: [(name: String, size: NSSize, view: () -> AnyView)] = {
-        func wing<Pip: View>(_ pip: Pip) -> AnyView {
+        func wing<Pet: View>(_ pet: Pet) -> AnyView {
             AnyView(HStack {
-                pip
+                pet
                 Spacer()
                 Text("Claude").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.white)
             }
@@ -280,17 +301,17 @@ enum PipBench {
         return [
             ("nothing", NSSize(width: 40, height: 40), { AnyView(Color.black) }),
             ("alone, working, pointer still", NSSize(width: 40, height: 40),
-             { AnyView(PipView(size: 17, mood: .working, still: true)) }),
+             { AnyView(PetView(size: 17, mood: .working, still: true)) }),
             ("alone, working, pointer moving", NSSize(width: 40, height: 40),
-             { AnyView(PipView(size: 17, mood: .working, still: false)) }),
+             { AnyView(PetView(size: 17, mood: .working, still: false)) }),
             ("alone, dancing, pointer moving", NSSize(width: 40, height: 40),
-             { AnyView(PipView(size: 17, mood: .dancing)) }),
+             { AnyView(PetView(size: 17, mood: .dancing)) }),
             ("alone, dancing, pointer still", NSSize(width: 40, height: 40),
-             { AnyView(PipView(size: 17, mood: .dancing, still: true)) }),
+             { AnyView(PetView(size: 17, mood: .dancing, still: true)) }),
             ("desktop size, idle, pointer still", NSSize(width: 140, height: 140),
-             { AnyView(PipView(size: 76, mood: .idle, still: true)) }),
+             { AnyView(PetView(size: 76, mood: .idle, still: true)) }),
             ("in a wide surface", NSSize(width: 600, height: 40),
-             { wing(PipView(size: 17, mood: .working, still: true)) }),
+             { wing(PetView(size: 17, mood: .working, still: true)) }),
             ("waveform playing", NSSize(width: 40, height: 40),
              { AnyView(NotchWaveform(playing: true).frame(width: 18, height: 12)) }),
         ]
