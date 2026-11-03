@@ -87,7 +87,7 @@ final class StatusItemController {
         // A fresh NSStatusItem starts blank; the memoized icon state belongs
         // to the previous instance and must not suppress the first apply.
         lastIconStateKey = ""
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem = NexStatusBar.item(withLength: NSStatusItem.variableLength)
         // A stable identity so macOS remembers the item's position across launches
         // and across rebuilds, instead of re-placing it at the crowded default spot.
         statusItem.autosaveName = StatusItemPlacementSupport.mainAutosaveName(in: .standard)
@@ -621,7 +621,7 @@ final class StatusItemController {
     }
 
     private func installMetricStatusItem(for group: MetricStatusGroup) -> NSStatusItem {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let item = NexStatusBar.item(withLength: NSStatusItem.variableLength)
         item.autosaveName = "\(Self.metricAutosavePrefix).\(group.id)"
         item.behavior = []
         // Registered before it is shown: showing it writes its remembered

@@ -16,7 +16,7 @@ final class BatteryCareStatusItem: NSObject {
 
     func sync() {
         if wanted, item == nil {
-            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            let item = NexStatusBar.item(withLength: NSStatusItem.variableLength)
             // A name, so macOS keeps its place, and the menu bar divider finds it.
             item.autosaveName = "nex.battery-care"
             item.button?.target = self

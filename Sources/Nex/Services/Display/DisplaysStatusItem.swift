@@ -32,7 +32,7 @@ final class DisplaysStatusItem: NSObject {
 
     func sync() {
         if wanted, item == nil {
-            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            let item = NexStatusBar.item(withLength: NSStatusItem.squareLength)
             // A name, so macOS keeps its place, and the menu bar divider finds it.
             item.autosaveName = "nex.displays"
             let image = NSImage(systemSymbolName: "display", accessibilityDescription: "Displays")
