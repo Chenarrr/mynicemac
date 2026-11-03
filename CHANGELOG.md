@@ -4,6 +4,12 @@
 
 ### New in this round
 
+- **Displays keep their size**: macOS can bring back an old size for a display when another one connects or a
+  sharp-text stand-in is made. Each display is now put back at the size it was set to, while a size changed in
+  System Settings with the same displays connected becomes the one kept. On by default, in All displays.
+- **Sharp text only where it helps**: a monitor that already offers HiDPI sizes of its own runs them natively,
+  with no stand-in display between the desktop and the panel. Picking such a size on a sharpened monitor
+  switches to it, and a monitor kept sharp that gains its own sizes leaves sharp mode on its next connect.
 - **Typing sounds, recorded**: thirteen real switches recorded on real boards instead of sounds made in code:
   Cream, Alpaca, MX Black, Black Ink, Red Ink and Tealios linears, Holy Panda and MX Brown tactiles, MX Blue, Box
   Navy, Blue Alps and buckling spring clickies, and Topre. Every row of keys has its own recording, as do the space
