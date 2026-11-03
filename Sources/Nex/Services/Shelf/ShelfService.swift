@@ -640,6 +640,10 @@ final class ShelfService: ObservableObject {
     private func summonEdgePeek(_ match: ShelfEdgeMatch, mouse: CGPoint) {
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
+        if AppFeature.notch.isAvailable, MainActor.assumeIsolated({ NotchService.shared.showsShelf }) {
+            MainActor.assumeIsolated { NotchService.shared.openShelf() }
+            return
+        }
         edgePeekMatch = match
         edgeDwellMatch = nil
         edgeDwellStart = nil
@@ -1924,11 +1928,16 @@ final class ShelfService: ObservableObject {
         }
     }
 
-    /// Opens the classic shelf at the cursor. The shake and the shortcut mean
-    /// "bring it to me, here".
+    /// Opens the shelf. With the notch on, the shelf lives there and nowhere
+    /// else: the shake and the shortcut open the notch on it. Without the
+    /// notch, the classic shelf comes to the cursor.
     func summon() {
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
+        if AppFeature.notch.isAvailable, MainActor.assumeIsolated({ NotchService.shared.showsShelf }) {
+            MainActor.assumeIsolated { NotchService.shared.openShelf() }
+            return
+        }
         let panel = ensurePanel()
         cancelAutoHide()
         position(panel)

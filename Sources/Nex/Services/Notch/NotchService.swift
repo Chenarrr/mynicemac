@@ -787,6 +787,9 @@ final class NotchService: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
+    /// Whether the shelf lives in the notch here; when it does, it shows only there.
+    var showsShelf: Bool { panel != nil && modules.contains(.shelf) }
+
     /// Opens on the shelf. Without the notch, the shelf comes to the pointer.
     func openShelf() {
         guard panel != nil, modules.contains(.shelf) else { ShelfService.shared.summon(); return }
