@@ -51,8 +51,14 @@ final class DisplaySharpModeService: ObservableObject {
 
     static var isSupported: Bool { VirtualDisplayBridge.isAvailable }
 
-    /// A real external monitor, not one of the displays made here.
+    /// A real external monitor, not one of the displays made here, without
+    /// HiDPI sizes of its own worth working at: one that has them runs them
+    /// natively, with no stand-in between the desktop and the panel.
     func canSharpen(_ id: CGDirectDisplayID) -> Bool {
+        isMonitor(id) && !DisplayResolutionService.shared.roomyHiDPI.contains(id)
+    }
+
+    private func isMonitor(_ id: CGDirectDisplayID) -> Bool {
         Self.isSupported && CGDisplayIsBuiltin(id) == 0 && !DisplaySharpModeSupport.isMadeHere(id)
     }
 
@@ -82,6 +88,15 @@ final class DisplaySharpModeService: ObservableObject {
     /// at that size: a virtual display has one HiDPI size it can run at.
     func setSize(_ size: DisplayResolution, for id: CGDirectDisplayID) {
         guard twins[id] != nil, sizes[id] != size else { return }
+        // A size the monitor offers as HiDPI itself needs no stand-in.
+        if let native = DisplayResolutionService.shared.nativeHiDPI(id, width: size.width, height: size.height) {
+            setSharp(false, for: id)
+            // Once macOS has handed the monitor back its own desktop.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                DisplayResolutionService.shared.apply(native, to: id)
+            }
+            return
+        }
         stop(id)
         start(id, points: (size.width, size.height)) { [weak self] ok in
             guard let self, ok, self.trial?.id != id else { return }
@@ -125,6 +140,19 @@ final class DisplaySharpModeService: ObservableObject {
             sizes[physical] = nil
         }
         guard !kept.isEmpty else { return }
+        // A kept monitor that now offers HiDPI sizes of its own (an override,
+        // or a newer macOS) runs its kept size natively and leaves sharp mode.
+        DisplayResolutionService.shared.refresh()
+        for id in online where !isSharp(id) && isMonitor(id) && !canSharpen(id) {
+            let identity = DisplaySharpModeSupport.identity(of: id)
+            guard let saved = kept[identity] else { continue }
+            if let points = DisplaySharpModeSupport.points(from: saved),
+               let native = DisplayResolutionService.shared.nativeHiDPI(id, width: points.width, height: points.height) {
+                DisplayResolutionService.shared.apply(native, to: id)
+            }
+            kept[identity] = nil
+            persist()
+        }
         for id in online where !isSharp(id) && canSharpen(id) {
             guard let saved = kept[DisplaySharpModeSupport.identity(of: id)],
                   let points = DisplaySharpModeSupport.points(from: saved) else { continue }

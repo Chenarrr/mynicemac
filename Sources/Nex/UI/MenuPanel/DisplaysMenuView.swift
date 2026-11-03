@@ -525,7 +525,7 @@ private struct DisplayMenuCard: View {
 
     private var tiles: [MenuTileModel] {
         var tiles: [MenuTileModel] = []
-        if sharp.canSharpen(id) {
+        if sharp.canSharpen(id) || sharpened {
             tiles.append(.init(id: "sharp", title: "Sharp Text", icon: "textformat.size", on: sharpened,
                                state: sharpened ? "HiDPI" : "Off") {
                 sharp.setSharp(!sharpened, for: id)

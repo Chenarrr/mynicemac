@@ -205,6 +205,19 @@ enum DisplayModesTests {
                "a point size is written as its pixel size")
 
         do {
+            // A 4K monitor offers sharp sizes of its own; a 1440p one only its
+            // panel halved, which is too large to work at.
+            var fourK = [mode(3840, 2160), mode(1920, 1080, hiDPI: true), mode(2560, 1440, hiDPI: true),
+                         mode(2560, 1440, hiDPI: true, hz: 30)]
+            fourK[0].isNative = true
+            expect(DisplayModesSupport.hasRoomyHiDPI(fourK), "a 4K monitor's own HiDPI sizes need no stand-in")
+            expect(!DisplayModesSupport.hasRoomyHiDPI([mode(2560, 1440), mode(1280, 720, hiDPI: true)]),
+                   "a monitor offering only its panel halved still needs one")
+            expect(DisplayModesSupport.hiDPIMode(fourK, width: 2560, height: 1440)?.refreshRate == 60,
+                   "the native HiDPI mode at a size, fastest rate first")
+            expect(DisplayModesSupport.hiDPIMode(fourK, width: 3008, height: 1692) == nil,
+                   "a size the monitor does not offer as HiDPI has no native mode")
+
             // Keeping sizes: a reconnect puts a changed size back; a change with
             // the same displays connected was a person's pick and is kept.
             let chosen = mode(1470, 956, hiDPI: true), roomier = mode(1710, 1112, hiDPI: true)

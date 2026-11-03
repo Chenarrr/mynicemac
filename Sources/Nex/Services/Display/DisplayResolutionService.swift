@@ -26,6 +26,8 @@ final class DisplayResolutionService: ObservableObject {
     @Published private(set) var defaultSizes: [CGDirectDisplayID: DisplayResolution] = [:]
     /// Each panel's own pixel size.
     @Published private(set) var nativeSizes: [CGDirectDisplayID: CGSize] = [:]
+    /// The displays whose own HiDPI sizes reach a size worth working at.
+    @Published private(set) var roomyHiDPI: Set<CGDirectDisplayID> = []
 
     private init() {}
 
@@ -57,8 +59,10 @@ final class DisplayResolutionService: ObservableObject {
         var natives: [CGDirectDisplayID: CGSize] = [:]
         var every: [CGDirectDisplayID: [DisplayResolution]] = [:]
         var defaults: [CGDirectDisplayID: DisplayResolution] = [:]
+        var roomy: Set<CGDirectDisplayID> = []
         for id in Self.onlineDisplays() {
             let all = Self.modes(for: id)
+            if DisplayModesSupport.hasRoomyHiDPI(all.map(\.resolution)) { roomy.insert(id) }
             if let native = all.map(\.resolution).first(where: \.isNative)
                 ?? all.map(\.resolution).max(by: { $0.pixelWidth < $1.pixelWidth }) {
                 natives[id] = CGSize(width: native.pixelWidth, height: native.pixelHeight)
@@ -88,7 +92,13 @@ final class DisplayResolutionService: ObservableObject {
         nativeSizes = natives
         everySize = every
         defaultSizes = defaults
+        roomyHiDPI = roomy
         rescanOverrides(Self.onlineDisplays())
+    }
+
+    /// The HiDPI mode a display itself offers at this point size, if any.
+    func nativeHiDPI(_ id: CGDirectDisplayID, width: Int, height: Int) -> DisplayResolution? {
+        DisplayModesSupport.hiDPIMode(Self.modes(for: id).map(\.resolution), width: width, height: height)
     }
 
     // MARK: Keeping sizes

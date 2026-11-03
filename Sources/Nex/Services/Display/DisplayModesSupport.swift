@@ -163,6 +163,23 @@ enum DisplayModesSupport {
         return 0
     }
 
+    /// The HiDPI mode a display itself offers at one point size, fastest
+    /// refresh rate first. With one there, a stand-in is not needed for it.
+    static func hiDPIMode(_ modes: [DisplayResolution], width: Int, height: Int) -> DisplayResolution? {
+        modes.filter { $0.isHiDPI && $0.width == width && $0.height == height }
+            .max { $0.refreshRate < $1.refreshRate }
+    }
+
+    /// Whether a display's own HiDPI sizes reach a size worth working at, so a
+    /// stand-in would only add a layer between the desktop and the panel.
+    /// Almost every monitor offers its panel halved as HiDPI, which is too
+    /// large to work at, so the sizes have to reach past that.
+    static func hasRoomyHiDPI(_ modes: [DisplayResolution]) -> Bool {
+        guard let native = modes.first(where: \.isNative)?.pixelWidth
+                ?? modes.filter({ !$0.isHiDPI }).map(\.pixelWidth).max() else { return false }
+        return modes.contains { $0.isHiDPI && Double($0.width) >= Double(native) * 0.6 }
+    }
+
     /// The index a slider should sit at for the mode currently in use, or the
     /// nearest one when the active mode was filtered out of the list.
     static func index(of current: DisplayResolution?, in list: [DisplayResolution]) -> Int {
