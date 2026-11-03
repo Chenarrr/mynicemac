@@ -1840,6 +1840,7 @@ enum Defaults {
 
     static func register() {
         let defaults = UserDefaults.standard
+        migrateOldPetName(in: defaults)
         migrateFanControlVisibility(in: defaults)
         migrateScrollInverterAxes(in: defaults)
         migrateWhatsAppDownloadsEnabled(in: defaults)
@@ -1858,6 +1859,35 @@ enum Defaults {
         migrateOrphanedCaptureShortcut(in: defaults)
         migrateSilentHeadphonesDisconnectVolume(in: defaults)
         migrateSwitcherWindowlessFinder(in: defaults)
+    }
+
+    /// The pet used to be called Pip: its settings, its install, its app icon
+    /// and its sounds folder move to the new names once, so nothing anyone
+    /// set is lost. Runs before anything reads them.
+    static func migrateOldPetName(in defaults: UserDefaults) {
+        let suffixes = ["Enabled", "Sounds", "Volume", "OnDesktop", "DesktopOrigin", "DesktopSize", "ReactMusic", "ReactFocus",
+                        "ReactAgents", "ReactMoments", "Sleeps", "ReactTyping", "ReactScreenshots", "ReactCopy",
+                        "FollowsPointer", "Character", "Colorway"]
+        var pairs = suffixes.map { ("pip" + $0, "pet" + $0) }
+        pairs.append((DefaultsKey.featureAvailable("pip"), DefaultsKey.featureAvailable("pet")))
+        for (old, new) in pairs {
+            guard let value = defaults.object(forKey: old) else { continue }
+            if defaults.object(forKey: new) == nil { defaults.set(value, forKey: new) }
+            defaults.removeObject(forKey: old)
+        }
+        if let seen = defaults.string(forKey: DefaultsKey.featuresSeen), seen.split(separator: ",").contains("pip") {
+            defaults.set(seen.split(separator: ",").map { $0 == "pip" ? "pet" : String($0) }.joined(separator: ","),
+                         forKey: DefaultsKey.featuresSeen)
+        }
+        if let icon = defaults.string(forKey: DefaultsKey.appIconVariant), icon.hasPrefix("pip") {
+            defaults.set("pet" + icon.dropFirst(3), forKey: DefaultsKey.appIconVariant)
+        }
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let oldSounds = support.appendingPathComponent("Nex/Pip Sounds", isDirectory: true)
+        let newSounds = support.appendingPathComponent("Nex/Pet Sounds", isDirectory: true)
+        if FileManager.default.fileExists(atPath: oldSounds.path), !FileManager.default.fileExists(atPath: newSounds.path) {
+            try? FileManager.default.moveItem(at: oldSounds, to: newSounds)
+        }
     }
 
     /// Installs used to be registered defaults, so a feature an update added
