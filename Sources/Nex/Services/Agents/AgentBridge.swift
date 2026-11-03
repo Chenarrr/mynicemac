@@ -191,7 +191,7 @@ final class AgentBridge: ObservableObject {
                                                            always: always ? AgentHookSupport.shown(approval.suggestions) : nil)
         finish(approval, with: (try? JSONSerialization.data(withJSONObject: decision)) ?? Data("{}".utf8))
         NexHaptic.align()
-        if allow { PipBrain.shared.react(.happy, for: 1.2) }
+        if allow { PetBrain.shared.react(.happy, for: 1.2) }
     }
 
     /// Hands the question back to Claude Code's own prompt in the terminal.
@@ -258,7 +258,7 @@ final class AgentBridge: ObservableObject {
                 $0.steps = $0.steps.map { AgentBridge.Session.Step(tool: $0.tool, done: true) }
             }
             if UserDefaults.standard.object(forKey: DefaultsKey.notchMomentAgents) as? Bool ?? true {
-                PipBrain.shared.react(.happy, for: 2.5, sound: .happy)
+                PetBrain.shared.react(.happy, for: 2.5, sound: .happy)
                 NotchService.shared.flash(NotchHUD(kind: .note(symbol: "checkmark.circle.fill", warn: false),
                                                    text: "\(project) done"), duration: 3)
             }
@@ -270,10 +270,10 @@ final class AgentBridge: ObservableObject {
         respond(empty)
     }
 
-    /// A permission to answer: Pip perks up, and the notch opens on the
+    /// A permission to answer: the pet perks up, and the notch opens on the
     /// question, staying until it is answered.
     private func needsYou(project: String) {
-        PipBrain.shared.react(.alert, for: 3, sound: .alert)
+        PetBrain.shared.react(.alert, for: 3, sound: .alert)
         let notch = NotchService.shared
         if UserDefaults.standard.object(forKey: DefaultsKey.agentBridgeOpensNotch) as? Bool ?? true,
            notch.modules.contains(.agents) {

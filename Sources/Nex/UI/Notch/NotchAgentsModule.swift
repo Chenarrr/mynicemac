@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Notch › Claude Code: Pip, large, with the session that matters most and
+/// Notch › Claude Code: the pet, large, with the session that matters most and
 /// its last steps on the left; a permission waiting for you, or every
 /// session, on the right.
 struct NotchAgentsModule: View {
@@ -8,7 +8,7 @@ struct NotchAgentsModule: View {
 
     /// The one session to show large: waiting for you, else working, else
     /// the latest.
-    /// A short notch shows fewer steps and a smaller Pip, so nothing spills
+    /// A short notch shows fewer steps and a smaller pet, so nothing spills
     /// past its edges.
     private var short: Bool { NotchService.shared.contentHeight < 130 }
 
@@ -38,7 +38,7 @@ struct NotchAgentsModule: View {
     private func focusCard(_ session: AgentBridge.Session) -> some View {
         NotchCard {
             HStack(alignment: .top, spacing: 12) {
-                NotchPip(size: short ? 34 : 46, greets: false)
+                NotchPet(size: short ? 34 : 46, greets: false)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.project)
                         .font(.nex(size: 15, weight: .bold))
@@ -86,7 +86,7 @@ struct NotchAgentsModule: View {
     private var emptyCard: some View {
         NotchCard {
             HStack(spacing: 16) {
-                NotchPip(size: 46, greets: false)
+                NotchPet(size: 46, greets: false)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("No sessions yet").font(.nex(size: 15, weight: .bold))
                     Text(bridge.listening ? "Start Claude Code in a terminal and it shows up here"
