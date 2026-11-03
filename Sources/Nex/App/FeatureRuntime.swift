@@ -154,7 +154,7 @@ final class FeatureRuntime: ObservableObject {
     /// the notch never wait on video decoders, sensors and event taps.
     func syncAtLaunch() {
         let installed = AppFeature.allCases.filter(\.isAvailable)
-        let onScreen: Set<AppFeature> = [.notch, .pip, .edgeRail]
+        let onScreen: Set<AppFeature> = [.notch, .pet, .edgeRail]
         for feature in installed where onScreen.contains(feature) {
             Self.bindings[feature]?()
         }
@@ -312,9 +312,9 @@ final class FeatureRuntime: ObservableObject {
             NotchService.shared.syncWithPreferences()
             AgentBridge.shared.syncWithPreferences()
         } },
-        // The notch draws its Pip from the install key itself; only the
+        // The notch draws its pet from the install key itself; only the
         // desktop one has a window to open or close.
-        .pip: { MainActor.assumeIsolated { PipDesktop.shared.syncWithPreferences() } },
+        .pet: { MainActor.assumeIsolated { PetDesktop.shared.syncWithPreferences() } },
         .quickSwitch: { QuickSwitchService.shared.syncWithPreferences() },
         .keySounds: { KeySoundService.shared.syncWithPreferences() },
         .batteryCare: { BatteryCareService.shared.syncWithPreferences() },
