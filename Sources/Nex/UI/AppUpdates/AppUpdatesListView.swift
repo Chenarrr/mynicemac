@@ -251,10 +251,10 @@ struct AppUpdatesListView: View {
         .padding(.horizontal, 7)
         .padding(.vertical, 5)
         .frame(height: compact ? Self.compactRowHeight : nil)
-        .background(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
-                .fill(Color.primary.opacity(0.035))
-        )
+        // Rows part by a hairline, not a tile each inside the group's card.
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.primary.opacity(0.06)).frame(height: 1).padding(.leading, 34)
+        }
     }
 
     private func icon(for item: AppUpdatesSupport.Item) -> NSImage {
