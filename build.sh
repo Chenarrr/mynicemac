@@ -1092,6 +1092,8 @@ echo "✓ Bundle ready: $BUILD_STAGE"
 
 if (( INSTALL )); then
     echo "▸ Installing into /Applications…"
+    was_running=0
+    process_is_running "$EXECUTABLE" && was_running=1
     stop_process "$EXECUTABLE"
     # Remove the pre-rename apps so two menu bar items never coexist. Same bundle
     # id, so macOS keeps the granted permissions for the new bundle.
@@ -1108,4 +1110,8 @@ if (( INSTALL )); then
     ditto --noextattr --noqtn "$STAGE" "$INSTALL_DEST"
     sign_installed_bundle "$INSTALL_DEST"
     echo "✓ Installed: $INSTALL_DEST"
+    # An install never leaves the menu bar empty: what was running comes back.
+    if (( was_running )); then
+        open "$INSTALL_DEST" && echo "✓ Relaunched"
+    fi
 fi
