@@ -97,11 +97,7 @@ struct KeepAwakeAutomationEditor: View {
             .frame(maxWidth: .infinity, minHeight: compact ? 65 : 78, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous)
-                    .fill(selected ? Theme.accent.opacity(0.11) : Color.primary.opacity(0.045))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous)
-                    .strokeBorder(selected ? Theme.accent.opacity(0.32) : Color.primary.opacity(0.08))
+                    .fill(selected ? Theme.accent.opacity(0.13) : Color.clear)
             )
             .contentShape(RoundedRectangle(cornerRadius: compact ? 9 : 11, style: .continuous))
         }
