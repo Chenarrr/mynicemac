@@ -25795,7 +25795,11 @@ struct MetricsTests {
             let code = source.components(separatedBy: "\n")
                 .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
                 .joined(separator: "\n")
+            // Owners make their taps through NexEventTap (the guard that keeps a
+            // drawing-only process from tapping); the guard itself owns none.
+            if file.hasSuffix("RenderOnlyGuards.swift") { continue }
             let taps = code.components(separatedBy: "CGEvent.tapCreate").count - 1
+                + code.components(separatedBy: "NexEventTap.create").count - 1
             guard taps > 0 else { continue }
             tapOwners += 1
             // A tap served by the pointer thread is handed back there, which
