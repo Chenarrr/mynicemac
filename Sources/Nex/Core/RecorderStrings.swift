@@ -254,7 +254,7 @@ extension RecorderFeatureStrings {
         textContentLabel: "Text",
         textSizeLabel: "Size",
         textPositionLabel: "Position",
-        textColorLabel: "Colour",
+        textColorLabel: "Color",
         removeText: "Remove",
         copyAndDeleteButton: "Copy and delete",
         saveAsButton: "Save as…",

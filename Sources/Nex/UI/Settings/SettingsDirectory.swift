@@ -86,7 +86,7 @@ enum SettingsDirectory {
             // The Mac itself: its screens, its power and its sensors.
             (categories.hardware, [
                 SettingsDirectoryItem(page: .displays, title: "Displays", icon: "display",
-                                       keywords: ["Displays", "Resolution", "HiDPI", "Colour profile",
+                                       keywords: ["Displays", "Resolution", "HiDPI", "Color profile", "Colour profile",
                                                   "Color profile", "Mirror", "Rotation", "Virtual display",
                                                   "Picture in Picture", "Automatic brightness", "Sharp text",
                                                   "Refresh rate", "Hz", "Notch", "Dim", "Darker", "Invert",

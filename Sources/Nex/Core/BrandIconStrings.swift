@@ -45,7 +45,7 @@ extension BrandIconStrings {
         outline: "Outline",
         dot: "Dot",
         letter: "N",
-        tintToggle: "Tint the icon with the accent colour",
+        tintToggle: "Tint the icon with the accent color",
         appIconLabel: "App icon",
         appIconDefault: "Default",
         appIconLight: "Light",

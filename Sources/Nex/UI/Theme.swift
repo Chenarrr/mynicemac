@@ -377,7 +377,7 @@ struct AccentPickerRow: View {
                     set: { if let hex = AppAppearanceController.hex(from: $0) { appearance.accentHex = hex } }
                 ), supportsOpacity: false)
                 .labelsHidden()
-                .help("Any colour")
+                .help("Any color")
             }
         }
     }

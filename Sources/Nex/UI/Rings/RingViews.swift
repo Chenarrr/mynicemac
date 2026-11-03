@@ -198,7 +198,7 @@ struct RingListEditor: View {
         actionMenu("Click", gauge: gauge, item: pref.click, alternate: false)
         actionMenu("⌥-click", gauge: gauge, item: pref.altClick, alternate: true)
         if colorMode == RingColorMode.custom.rawValue {
-            ColorPicker("Colour", selection: color(gauge), supportsOpacity: false)
+            ColorPicker("Color", selection: color(gauge), supportsOpacity: false)
         }
     }
 

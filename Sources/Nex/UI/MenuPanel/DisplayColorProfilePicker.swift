@@ -15,7 +15,7 @@ struct DisplayColorProfilePicker: View {
                     .font(.nex(size: 10))
                     .foregroundStyle(.secondary)
                     .frame(width: 16)
-                Picker("Colour profile", selection: Binding(
+                Picker("Color profile", selection: Binding(
                     get: { service.current[displayID]?.path ?? "" },
                     set: { path in
                         guard let profile = service.profiles.first(where: { $0.id == path }) else { return }

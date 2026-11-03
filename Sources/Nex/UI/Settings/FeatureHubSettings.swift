@@ -773,7 +773,7 @@ extension FeaturePreset {
         case .windows: return hub.presetWindowsDesc
         case .battery: return hub.presetBatteryDesc
         case .developer: return "Window layouts, clipboard history, snippets, command bar, Homebrew."
-        case .designer: return "Window layouts, colour picker, screen text, screenshots, living wallpapers."
+        case .designer: return "Window layouts, color picker, screen text, screenshots, living wallpapers."
         }
     }
 

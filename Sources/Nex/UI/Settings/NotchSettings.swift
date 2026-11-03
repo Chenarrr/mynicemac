@@ -150,7 +150,7 @@ struct NotchSettings: View {
 
     private var ringsGroup: some View {
         NexSettingsGroup("Rings card") {
-            NexSettingsNote("Add Rings to Home above, then choose up to six rings for it. Colours are shared with the Edge Rail.")
+            NexSettingsNote("Add Rings to Home above, then choose up to six rings for it. Colors are shared with the Edge Rail.")
             RingListEditor(key: DefaultsKey.notchRingItems, fallback: RingGauge.notchDefault, limit: 6)
         }
     }

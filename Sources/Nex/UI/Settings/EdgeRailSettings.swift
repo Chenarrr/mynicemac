@@ -57,7 +57,7 @@ struct EdgeRailSettings: View {
                     Slider(value: $thickness, in: 2...7).frame(width: 200)
                 }
                 NexToggleRow(title: "Values under the rings", icon: "textformat.123", isOn: $showValues)
-                NexSettingsRow("Colour", icon: "paintpalette",
+                NexSettingsRow("Color", icon: "paintpalette",
                                subtitle: "Near a limit a ring turns orange, then red") {
                     NexSegmented(options: RingColorMode.allCases.map { ($0.rawValue, $0.title) }, selection: $colorMode)
                 }

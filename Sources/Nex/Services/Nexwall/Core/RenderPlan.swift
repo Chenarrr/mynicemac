@@ -21,7 +21,7 @@ public struct RenderPlan: Equatable, Sendable {
 
         public var label: String {
             switch self {
-            case .center: "Centre"
+            case .center: "Center"
             case .top: "Top"
             case .bottom: "Bottom"
             case .leading: "Left"

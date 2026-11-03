@@ -296,7 +296,7 @@ struct QuickTogglesList: View {
         // ponytail: English only, like the rest of what this fork adds.
         case .nightShift:
             PanelToggleRow(title: "Night Shift",
-                           caption: "Warmer colours for the evening.",
+                           caption: "Warmer colors for the evening.",
                            systemImage: "moon.circle.fill",
                            isOn: Binding(
                                get: { _ = warmthRevision; return DisplayWarmth.nightShiftOn },
