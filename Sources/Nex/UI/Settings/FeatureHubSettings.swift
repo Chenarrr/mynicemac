@@ -773,7 +773,7 @@ extension FeaturePreset {
     func caption(_ hub: FeatureHubStrings) -> String {
         switch self {
         case .compact: return "Keep awake and the Mac's vital signs in the menu bar. Nothing else on screen."
-        case .essential: return "The notch and Pip, clipboard history, the shelf, the mixer, keep awake and the monitor. No permissions."
+        case .essential: return "The notch and your pet, clipboard history, the shelf, the mixer, keep awake and the monitor. No permissions."
         case .everything: return "Every feature installed, each still waiting for its own switch. Betas stay out."
         case .windows: return hub.presetWindowsDesc
         case .battery: return hub.presetBatteryDesc
@@ -809,7 +809,7 @@ extension AppFeature {
         case .batteryCare: return "Battery Care"
         case .edgeRail: return "Edge Rail"
         case .dictation: return "Dictation"
-        case .pip: return "Pip"
+        case .pet: return "Pet"
         case .worldClock: return "World Clock"
         case .keyClick: return "Keyboard Clicking"
         case .downloader: return "Downloader"
@@ -901,8 +901,8 @@ extension AppFeature {
             return "Press the middle mouse button or tap right ⌥, type a letter, and the app is in front. It learns your habits."
         case .notch:
             return "The notch opens on hover into music, calendar, shelf, clipboard, system and a focus timer, with live activities while closed."
-        case .pip:
-            return "A little electric friend in the notch, or loose on the desktop. It watches the pointer and reacts to what you do."
+        case .pet:
+            return "Sprocket, Bleep or Dot Matrix, in the notch or loose on the desktop. Watches the pointer and reacts to what you do."
         case .selectionBar:
             return "Select text in any app and a small bar appears above it: copy, search, look up, open or clean a link, change case, keep it on the Shelf."
         case .linkRouter:
