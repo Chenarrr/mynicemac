@@ -142,8 +142,9 @@ private struct PanelCardModifier: ViewModifier {
     @Environment(\.panelGrouped) private var grouped
     @ObservedObject private var appearance = AppAppearanceController.shared
 
-    /// Cards sit on the panel's glass, so they stay plain fills: glass on
-    /// glass is what the system's own guidelines rule out.
+    /// A section sits straight on the panel, no tile of its own: a box
+    /// inside the popover's box is what this panel avoids. Sections part by
+    /// space and a hairline under each; Increase Contrast brings edges back.
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
         if grouped && padding > 0 {
@@ -151,8 +152,12 @@ private struct PanelCardModifier: ViewModifier {
                 .padding(.vertical, 8 * appearance.layoutDensity.scale)
         } else {
             content
-                .padding(padding * appearance.layoutDensity.scale)
-                .background(shape.fill(PanelSurface.cardFill(for: colorScheme)))
+                .padding(.horizontal, padding * appearance.layoutDensity.scale)
+                .padding(.vertical, padding * 0.6 * appearance.layoutDensity.scale)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.07)).frame(height: 1)
+                        .padding(.horizontal, padding * appearance.layoutDensity.scale)
+                }
                 .overlay(shape.strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
         }
     }
