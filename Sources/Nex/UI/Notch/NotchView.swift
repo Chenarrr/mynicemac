@@ -318,10 +318,10 @@ private struct NotchActivityView: View {
     @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
-    @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
-    @AppStorage(AppFeature.pip.availabilityKey) private var pipInstalled = false
+    @AppStorage(DefaultsKey.petEnabled) private var petEnabled = true
+    @AppStorage(AppFeature.pet.availabilityKey) private var petInstalled = false
     /// Installed, and wanted in the notch.
-    private var pipShown: Bool { pipInstalled && pipEnabled }
+    private var petShown: Bool { petInstalled && petEnabled }
 
     @ViewBuilder
     private var leading: some View {
@@ -331,8 +331,8 @@ private struct NotchActivityView: View {
             if let hud = notch.hud, !hud.isLevel {
                 let device = hud.battery != nil || hud.detail != nil
                 HStack(spacing: 6) {
-                    // A moment gets Pip's reaction beside its symbol.
-                    if case .note = hud.kind, pipShown, !device { NotchPip(size: 17, greets: false) }
+                    // A moment gets the pet's reaction beside its symbol.
+                    if case .note = hud.kind, petShown, !device { NotchPet(size: 17, greets: false) }
                     Image(systemName: hud.symbol)
                         .font(.nex(size: device ? 17 : 13, weight: .semibold))
                         .symbolRenderingMode(.hierarchical)
@@ -390,15 +390,15 @@ private struct NotchActivityView: View {
                 .font(.nex(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
         case .agents:
-            if pipShown {
-                NotchPip(size: 17, greets: false)
+            if petShown {
+                NotchPet(size: 17, greets: false)
             } else {
                 Image(systemName: "terminal").font(.nex(size: 12, weight: .semibold)).foregroundStyle(.white)
             }
         case nil:
-            // At rest, Pip is what the closed notch shows.
-            if pipShown {
-                NotchPip(size: 17, greets: false, resting: true)
+            // At rest, the pet is what the closed notch shows.
+            if petShown {
+                NotchPet(size: 17, greets: false, resting: true)
             } else if let gauge = notch.idleLeft {
                 NotchIdleItem(gauge: gauge)
             }
@@ -469,7 +469,7 @@ private struct NotchActivityView: View {
         case .recording:
             NotchRecordingTime()
         case .agents:
-            // Pip on the left says it all; no words here.
+            // The pet on the left says it all; no words here.
             EmptyView()
         case .keepAwake:
             NotchKeepAwakeTime()
@@ -604,21 +604,21 @@ private func hudTint(_ hud: NotchHUD) -> Color {
     }
 }
 
-/// Pip as the notch carries it: says hello as the notch opens, feels what
+/// The pet as the notch carries it: says hello as the notch opens, feels what
 /// the Mac is doing, and can be poked.
-struct NotchPip: View {
+struct NotchPet: View {
     var size: CGFloat
-    /// The header's Pip waves hello; the one beside a moment shows the
+    /// The header's pet waves hello; the one beside a moment shows the
     /// moment's own reaction instead.
     var greets = true
-    /// The closed notch's Pip: it plays its loop whatever the pointer does,
-    /// so a Pip that is always there costs nothing to keep there.
+    /// The closed notch's pet: it plays its loop whatever the pointer does,
+    /// so a pet that is always there costs nothing to keep there.
     var resting = false
-    @ObservedObject private var brain = PipBrain.shared
+    @ObservedObject private var brain = PetBrain.shared
     @ObservedObject private var notch = NotchService.shared
 
     var body: some View {
-        PipView(size: size, mood: brain.mood, still: resting || brain.pointerStill)
+        PetView(size: size, mood: brain.mood, still: resting || brain.pointerStill)
             .overlay(alignment: .topTrailing) {
                 if notch.isPinned, notch.isExpanded {
                     Image(systemName: "pin.fill")
@@ -635,25 +635,25 @@ struct NotchPip: View {
                 withAnimation(AppAppearanceController.shared.motion.spring) { notch.togglePin() }
                 brain.react(notch.isPinned ? .happy : .idle, for: 0.8)
             }
-            // Pulled down out of the notch, Pip moves to the desktop.
+            // Pulled down out of the notch, the pet moves to the desktop.
             .gesture(DragGesture(minimumDistance: 8).onEnded { value in
                 guard value.translation.height > 40 else { return }
                 NotchService.shared.collapse()
-                PipDesktop.shared.release(at: NSEvent.mouseLocation)
+                PetDesktop.shared.release(at: NSEvent.mouseLocation)
             })
-            .help("Click Pip to keep the notch open, again to let it close. Drag Pip down to set it loose on the desktop")
+            .help("Click your pet to keep the notch open, again to let it close. Drag it down to set it loose on the desktop")
             .contextMenu {
-                Button("Pip Settings…") {
+                Button("Pet Settings…") {
                     NotchService.shared.collapse()
-                    SettingsRouter.shared.page = .pip
+                    SettingsRouter.shared.page = .pet
                     appDelegate()?.openSettingsWindow()
                 }
-                Button("Hide Pip in the Notch") {
-                    UserDefaults.standard.set(false, forKey: DefaultsKey.pipEnabled)
+                Button("Hide Your Pet in the Notch") {
+                    UserDefaults.standard.set(false, forKey: DefaultsKey.petEnabled)
                     NotchService.shared.syncWithPreferences()
                 }
                 Divider()
-                Button("Remove Pip") { FeatureRuntime.shared.setAvailable(.pip, false) }
+                Button("Remove Your Pet") { FeatureRuntime.shared.setAvailable(.pet, false) }
             }
             .onAppear {
                 brain.appeared()
@@ -740,10 +740,10 @@ private struct NotchExpandedView: View {
     @AppStorage(DefaultsKey.notchShowBattery) private var showBattery = true
     @AppStorage(DefaultsKey.notchShowSearch) private var showSearch = true
     @AppStorage(DefaultsKey.notchShowGear) private var showGear = true
-    @AppStorage(DefaultsKey.pipEnabled) private var pipEnabled = true
-    @AppStorage(AppFeature.pip.availabilityKey) private var pipInstalled = false
+    @AppStorage(DefaultsKey.petEnabled) private var petEnabled = true
+    @AppStorage(AppFeature.pet.availabilityKey) private var petInstalled = false
     /// Installed, and wanted in the notch.
-    private var pipShown: Bool { pipInstalled && pipEnabled }
+    private var petShown: Bool { petInstalled && petEnabled }
     @AppStorage(DefaultsKey.notchFloatingTabs) private var floatingTabs = true
     let barHeight: CGFloat
     let cameraWidth: CGFloat
@@ -768,14 +768,14 @@ private struct NotchExpandedView: View {
 
     /// Module tabs on both sides of the camera, actions at the far right,
     /// so nothing sits under the housing and no tab is ever cut off. When
-    /// the tabs float in their own bar, only Pip and the battery stay here.
+    /// the tabs float in their own bar, only the pet and the battery stay here.
     private var header: some View {
         let modules = floatingTabs ? [] : notch.modules
         let split = (modules.count + 1) / 2
         return HStack(spacing: 0) {
-            if pipShown, notch.activeModule.showsPip {
-                // Down a little, so its spark never touches the screen's edge.
-                NotchPip(size: 18)
+            if petShown, notch.activeModule.showsPet {
+                // Down a little, so its antenna never touches the screen's edge.
+                NotchPet(size: 18)
                     .offset(y: 3)
                     .padding(.trailing, 4)
             }
