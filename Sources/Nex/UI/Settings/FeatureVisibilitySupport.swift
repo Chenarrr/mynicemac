@@ -17,7 +17,7 @@ enum SettingsPage: Hashable {
     case edgeRail
     case layout
     case dictation
-    case pip
+    case pet
     case worldClock
     case selectionBar
     case linkRouter
@@ -224,7 +224,7 @@ extension AppFeature {
         case .batteryCare: return FeatureSettingsDestination(.batteryCare)
         case .edgeRail: return FeatureSettingsDestination(.edgeRail)
         case .dictation: return FeatureSettingsDestination(.dictation)
-        case .pip: return FeatureSettingsDestination(.pip)
+        case .pet: return FeatureSettingsDestination(.pet)
         case .worldClock: return FeatureSettingsDestination(.worldClock)
         case .keyClick: return FeatureSettingsDestination(.keyClick)
         case .downloader: return FeatureSettingsDestination(.downloader)
@@ -328,7 +328,7 @@ enum FeatureVisibilitySupport {
         case .desktop: return [.nexpad, .nexfold]
         case .wallpaper: return [.nexwall]
         case .notch: return [.notch]
-        case .pip: return [.pip]
+        case .pet: return [.pet]
         case .quickSwitch: return [.quickSwitch]
         case .keySounds: return [.keySounds]
         case .batteryCare: return [.batteryCare]

@@ -358,7 +358,7 @@ struct SettingsView: View {
         case .edgeRail: EdgeRailSettings()
         case .layout: LayoutSettings()
         case .dictation: DictationSettings()
-        case .pip: PipSettings()
+        case .pet: PetSettings()
         case .worldClock: WorldClockSettings()
         case .keyClick: KeyClickSettings()
         case .downloader: DownloaderSettings()
