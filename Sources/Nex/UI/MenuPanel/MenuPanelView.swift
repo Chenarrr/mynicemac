@@ -411,14 +411,6 @@ struct MenuPanelView: View {
             }
         }
         .padding(4)
-        .background(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
-                .fill(PanelSurface.cardFill(for: colorScheme))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: NexRadius.scaled(12), style: .continuous)
-                .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7)
-        )
     }
 
     /// Right-click a tab: hide it or move it, without a trip to Settings.
@@ -472,11 +464,6 @@ struct MenuPanelView: View {
             }
         }
         .frame(height: Self.pinnedRingsHeight)
-        // A card like every other section, not a black slab.
-        .background(RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
-            .fill(PanelSurface.cardFill(for: colorScheme)))
-        .overlay(RoundedRectangle(cornerRadius: appearance.cornerStyle.card, style: .continuous)
-            .strokeBorder(PanelSurface.border(for: colorScheme), lineWidth: 0.7))
     }
 
     private var navigationActiveFill: Color {
