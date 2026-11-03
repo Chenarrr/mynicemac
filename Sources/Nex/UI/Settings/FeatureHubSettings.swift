@@ -345,7 +345,7 @@ private struct PresetCard: View {
         .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
-                .fill(Color.secondary.opacity(inUse ? 0.14 : 0.08))
+                .fill(inUse ? Theme.accent.opacity(0.1) : Color.clear)
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(name). \(count) features. \(caption)")
@@ -701,12 +701,7 @@ private struct PermissionPortalRow: View {
 
     private var unusedCard: some View {
         NexSettingsNote(hub.unusedBanner)
-            .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
-                    .fill(Color.primary.opacity(0.05))
-            )
     }
 
     private var hasRequestFlow: Bool {
