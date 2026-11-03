@@ -433,7 +433,7 @@ enum DefaultsKey {
     static let notchGestures = "notchGestures"                // swipe the closed notch: sideways skips, down opens
     static let edgeRailHideInFullScreen = "edgeRailHideInFullScreen"
     static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
-    static let pipEnabled = "pipEnabled"                      // Pip, Nex's character, in the notch
+    static let petEnabled = "petEnabled"                      // The pet, Nex's character, in the notch
     static let agentBridgeEnabled = "agentBridgeEnabled"      // Claude Code's hooks post to Nex
     static let dictationEnabled = "dictationEnabled"          // hold right ⌃, speak, let go to type
     static let dictationLanguage = "dictationLanguage"        // a locale identifier; empty follows the Mac
@@ -444,23 +444,22 @@ enum DefaultsKey {
     static let agentBridgeToken = "agentBridgeToken"
     static let agentBridgeOpensNotch = "agentBridgeOpensNotch" // a permission request opens the notch on Claude Code
     static let notchMomentAgents = "notchMomentAgents"        // a Claude Code session finishing flashes in the notch
-    static let pipSounds = "pipSounds"
-    static let pipVolume = "pipVolume"
-    static let pipOnDesktop = "pipOnDesktop"
-    static let pipDesktopOrigin = "pipDesktopOrigin"          // "x,y" where Pip was left on the desktop
-    static let pipDesktopSize = "pipDesktopSize"              // scale of the desktop Pip: 0.75, 1 or 1.35
-    static let pipReactMusic = "pipReactMusic"                // dances while music plays
-    static let pipReactFocus = "pipReactFocus"                // works along with a focus session
-    static let pipReactAgents = "pipReactAgents"              // follows Claude Code sessions
-    static let pipReactMoments = "pipReactMoments"            // reacts to the notch's moments
-    static let pipSleeps = "pipSleeps"                        // dozes off when you step away
-    static let pipReactTyping = "pipReactTyping"              // types along while you type
-    static let pipReactScreenshots = "pipReactScreenshots"    // poses for a screenshot
-    static let pipReactCopy = "pipReactCopy"                  // nods when something is copied
-    static let pipFollowsPointer = "pipFollowsPointer"        // eyes follow the pointer
-    static let pipColor = "pipColor"                          // body colour, six hex digits
-    static let pipSparkColor = "pipSparkColor"                // spark colour, six hex digits; empty is the accent
-    static let pipElectricity = "pipElectricity"              // sparks: 0 none, 1 calm, 2 lively, 3 wild
+    static let petSounds = "petSounds"
+    static let petVolume = "petVolume"
+    static let petOnDesktop = "petOnDesktop"
+    static let petDesktopOrigin = "petDesktopOrigin"          // "x,y" where the pet was left on the desktop
+    static let petDesktopSize = "petDesktopSize"              // scale of the desktop pet: 0.75, 1 or 1.35
+    static let petReactMusic = "petReactMusic"                // dances while music plays
+    static let petReactFocus = "petReactFocus"                // works along with a focus session
+    static let petReactAgents = "petReactAgents"              // follows Claude Code sessions
+    static let petReactMoments = "petReactMoments"            // reacts to the notch's moments
+    static let petSleeps = "petSleeps"                        // dozes off when you step away
+    static let petReactTyping = "petReactTyping"              // types along while you type
+    static let petReactScreenshots = "petReactScreenshots"    // poses for a screenshot
+    static let petReactCopy = "petReactCopy"                  // nods when something is copied
+    static let petFollowsPointer = "petFollowsPointer"        // eyes follow the pointer
+    static let petCharacter = "petCharacter"                  // PetCharacter raw value: sprocket, bleep, dotMatrix
+    static let petColorway = "petColorway"                    // PetColorway raw value: milk, peach, … midnight
     static let notchClosedClick = "notchClosedClick"          // NotchClosedClick raw value
     static let notchScreenTime = "notchScreenTime"
     static let windowStyle = "windowStyle"
@@ -1619,27 +1618,26 @@ enum Defaults {
         DefaultsKey.notchMomentClaude: true,
         DefaultsKey.notchMomentShelf: true,
         DefaultsKey.notchMomentMic: true,
-        DefaultsKey.pipEnabled: true,
+        DefaultsKey.petEnabled: true,
         DefaultsKey.agentBridgeEnabled: false,
         DefaultsKey.dictationEnabled: false,
         DefaultsKey.agentBridgeOpensNotch: true,
         DefaultsKey.notchMomentAgents: true,
-        DefaultsKey.pipSounds: true,
-        DefaultsKey.pipVolume: 0.5,
-        DefaultsKey.pipOnDesktop: false,
-        DefaultsKey.pipDesktopSize: 1.0,
-        DefaultsKey.pipReactMusic: true,
-        DefaultsKey.pipReactFocus: true,
-        DefaultsKey.pipReactAgents: true,
-        DefaultsKey.pipReactMoments: true,
-        DefaultsKey.pipSleeps: true,
-        DefaultsKey.pipReactTyping: true,
-        DefaultsKey.pipReactScreenshots: true,
-        DefaultsKey.pipReactCopy: true,
-        DefaultsKey.pipFollowsPointer: true,
-        DefaultsKey.pipColor: "F4F4F6",
-        DefaultsKey.pipSparkColor: "",
-        DefaultsKey.pipElectricity: 2,
+        DefaultsKey.petSounds: true,
+        DefaultsKey.petVolume: 0.5,
+        DefaultsKey.petOnDesktop: false,
+        DefaultsKey.petDesktopSize: 1.0,
+        DefaultsKey.petReactMusic: true,
+        DefaultsKey.petReactFocus: true,
+        DefaultsKey.petReactAgents: true,
+        DefaultsKey.petReactMoments: true,
+        DefaultsKey.petSleeps: true,
+        DefaultsKey.petReactTyping: true,
+        DefaultsKey.petReactScreenshots: true,
+        DefaultsKey.petReactCopy: true,
+        DefaultsKey.petFollowsPointer: true,
+        DefaultsKey.petCharacter: "sprocket",
+        DefaultsKey.petColorway: "milk",
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
