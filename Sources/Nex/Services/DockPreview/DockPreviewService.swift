@@ -319,7 +319,7 @@ final class DockPreviewService: ObservableObject {
             | CGEventMask(1 << CGEventType.rightMouseDown.rawValue)
             | CGEventMask(1 << CGEventType.otherMouseDown.rawValue)
 
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .tailAppendEventTap,
             options: .listenOnly,

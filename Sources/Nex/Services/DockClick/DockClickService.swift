@@ -84,7 +84,7 @@ final class DockClickService {
 
     private func start() {
         guard tap == nil else { return }
-        guard let tap = CGEvent.tapCreate(
+        guard let tap = NexEventTap.create(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,

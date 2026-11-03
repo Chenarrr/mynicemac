@@ -22,7 +22,7 @@ final class WindowSwipeService {
                 WindowSwipeService.observe(type: type, event: event)
                 return Unmanaged.passUnretained(event)
             }
-            guard let created = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
+            guard let created = NexEventTap.create(tap: .cgSessionEventTap, place: .tailAppendEventTap, options: .listenOnly,
                                                   eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue),
                                                   callback: callback, userInfo: nil) else { return }
             tap = created
