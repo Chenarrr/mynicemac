@@ -22,8 +22,8 @@ final class NotchService: ObservableObject {
     /// shape starts to open in one frame, and the heavier pages are built
     /// while it is already on its way.
     @Published private(set) var showsContent = false
-    /// Opened by a click, or kept open with a click on Pip: the pointer
-    /// leaving and clicks elsewhere leave it open. Pip, Esc or the notch's
+    /// Opened by a click, or kept open with a click on the pet: the pointer
+    /// leaving and clicks elsewhere leave it open. The pet, Esc or the notch's
     /// own click let it go.
     @Published private(set) var isPinned = false
     /// Pinned because Claude Code asked for permission; answering lets go.
@@ -179,10 +179,10 @@ final class NotchService: ObservableObject {
             SettingsRouter.shared.page = .notch
             appDelegate()?.openSettingsWindow()
         })
-        if AppFeature.pip.isAvailable {
-            let shown = UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true
-            menu.addItem(ClosureMenuItem(shown ? "Hide Pip in the Notch" : "Show Pip in the Notch") { [weak self] in
-                UserDefaults.standard.set(!shown, forKey: DefaultsKey.pipEnabled)
+        if AppFeature.pet.isAvailable {
+            let shown = UserDefaults.standard.object(forKey: DefaultsKey.petEnabled) as? Bool ?? true
+            menu.addItem(ClosureMenuItem(shown ? "Hide Your Pet in the Notch" : "Show Your Pet in the Notch") { [weak self] in
+                UserDefaults.standard.set(!shown, forKey: DefaultsKey.petEnabled)
                 self?.syncWithPreferences()
             })
         }
@@ -214,13 +214,13 @@ final class NotchService: ObservableObject {
     }
 
     /// The closed notch only grows for an activity when there is one, or
-    /// for Pip, who rests there whenever it is installed and wanted.
+    /// for the pet, who rests there whenever it is installed and wanted.
     var hasLiveActivity: Bool {
-        closedActivity != nil || pipRests || idleLeft != nil || idleRight != nil
+        closedActivity != nil || petRests || idleLeft != nil || idleRight != nil
     }
 
-    var pipRests: Bool {
-        AppFeature.pip.isAvailable && (UserDefaults.standard.object(forKey: DefaultsKey.pipEnabled) as? Bool ?? true)
+    var petRests: Bool {
+        AppFeature.pet.isAvailable && (UserDefaults.standard.object(forKey: DefaultsKey.petEnabled) as? Bool ?? true)
     }
 
     /// What sits beside the camera while nothing runs, if the person picked
@@ -238,7 +238,7 @@ final class NotchService: ObservableObject {
         guard hasLiveActivity else { return 0 }
         switch closedActivity {
         case nil:
-            let gauges = idleRight != nil || (idleLeft != nil && !pipRests)
+            let gauges = idleRight != nil || (idleLeft != nil && !petRests)
             return gauges ? NotchMetrics.idleWing : NotchMetrics.activityWing
         case .hud:
             // A device's battery ring sits beside its name.
@@ -883,7 +883,7 @@ final class NotchService: ObservableObject {
         scheduleMediaPolling()
     }
 
-    /// Pip in the open notch is its pin: one click keeps the notch open
+    /// The pet in the open notch is its pin: one click keeps the notch open
     /// whatever the pointer does, the next lets it close once the pointer
     /// leaves, as hovering always does.
     func togglePin() {
