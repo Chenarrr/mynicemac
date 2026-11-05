@@ -10072,6 +10072,13 @@ struct MetricsTests {
                && shelfToggleCode.contains("NotchService.shared.isExpanded")
                && shelfToggleCode.contains("NotchService.shared.collapse()"),
                "the Shelf shortcut closes the open Shelf notch without collapsing another page")
+        let sharpModeSource = (try? String(contentsOfFile: "Sources/Nex/Services/Display/DisplaySharpModeService.swift", encoding: .utf8)) ?? ""
+        let sharpStopCode = sharpModeSource.components(separatedBy: "func stopAll() {").last?
+            .components(separatedBy: "private func scheduleSync()").first ?? ""
+        expect(sharpStopCode.contains("Array(handles.keys)") && sharpStopCode.contains("pendingSync?.cancel()"),
+               "sharp-mode shutdown includes displays still starting and cancels queued reconnect work")
+        expect(sharpModeSource.contains("handle.value(forKey: \"displayID\") as? CGDirectDisplayID == twin"),
+               "a stale mirror callback cannot mutate a replacement display")
         expect(dockPreviewServiceCode.contains("startDockVisibilityTimerIfNeeded()")
                && dockPreviewServiceCode.contains("CGWindowListCopyWindowInfo(.optionOnScreenOnly")
                && dockPreviewServiceCode.contains("DockPreviewSupport.panelFrameWhenDockHidden("),

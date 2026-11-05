@@ -143,10 +143,12 @@ final class DisplaySharpModeService: ObservableObject {
         }
         let online = Set(DisplaySharpModeSupport.onlineDisplays())
         // A monitor that left takes its stand-in with it.
-        for physical in twins.keys where !online.contains(physical) {
+        for physical in Array(handles.keys) where !online.contains(physical) {
+            starting.remove(physical)
             handles[physical] = nil
             twins[physical] = nil
             sizes[physical] = nil
+            physicalSizes[physical] = nil
         }
         guard !kept.isEmpty else { return }
         // A kept monitor that now offers HiDPI sizes of its own (an override,
@@ -173,9 +175,11 @@ final class DisplaySharpModeService: ObservableObject {
 
     func stopAll() {
         endTrial()
-        for id in Array(twins.keys) { stop(id) }
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
         screenObserver = nil
+        pendingSync?.cancel()
+        pendingSync = nil
+        for id in Array(handles.keys) { stop(id) }
     }
 
     private func scheduleSync() {
@@ -237,7 +241,8 @@ final class DisplaySharpModeService: ObservableObject {
     /// it once it has.
     private func mirror(_ id: CGDirectDisplayID, onto twin: CGDirectDisplayID, size: DisplayResolution,
                         attempt: Int, done: @escaping (Bool) -> Void) {
-        guard handles[id] != nil else { return done(false) }
+        guard let handle = handles[id],
+              handle.value(forKey: "displayID") as? CGDirectDisplayID == twin else { return done(false) }
         guard CGDisplayCopyDisplayMode(twin) != nil else {
             guard attempt < 30 else {
                 lastError = "The HiDPI display did not come up."
