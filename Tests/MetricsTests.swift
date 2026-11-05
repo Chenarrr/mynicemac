@@ -10064,6 +10064,8 @@ struct MetricsTests {
                "cancelling a Dock hover cancels its load without a synchronous fallback")
         expect(!dockPreviewServiceCode.contains("WindowPreviewProvider.shared.cancel()"),
                "closing a Dock preview must not cancel the switcher's thumbnail capture")
+        expect(!dockPreviewServiceCode.contains("setFrame(frame, display: true, animate: true)"),
+               "resizing a Dock preview must not block the input tap with an AppKit animation")
         expect(dockPreviewServiceCode.contains("startDockVisibilityTimerIfNeeded()")
                && dockPreviewServiceCode.contains("CGWindowListCopyWindowInfo(.optionOnScreenOnly")
                && dockPreviewServiceCode.contains("DockPreviewSupport.panelFrameWhenDockHidden("),

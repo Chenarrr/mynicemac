@@ -953,7 +953,7 @@ final class DockPreviewService: ObservableObject {
             panelFrame: frame,
             orientation: preferences.orientation
         )
-        panel.setFrame(frame, display: true, animate: true)
+        panel.setFrame(frame, display: true, animate: false)
         panel.contentViewController?.view.layoutSubtreeIfNeeded()
     }
 
