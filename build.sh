@@ -302,6 +302,7 @@ if (( TEST )); then
     # test harness compile time without reducing the code the tests exercise.
     # The harness builds on its last run too: only what changed recompiles.
     TEST_SOURCES=(
+        Sources/Nex/Support/RenderOnlyGuards.swift
         Sources/Nex/Services/Media/MediaSupport.swift
         Sources/Nex/Core/QuitProtectionSupport.swift
         Sources/Nex/Core/QuitProtectionStrings.swift
@@ -538,6 +539,8 @@ if (( TEST )); then
     # `set -e` would end the script on a failing run before the sweep below.
     test_status=0
     ./build/metrics-tests || test_status=$?
+    ./build/metrics-tests --render-guard-selftest --snapshot || test_status=1
+    ./build/metrics-tests --render-guard-selftest --pet-bench || test_status=1
     # The two side suites run only when what they test changed since they
     # last passed: the preference sweep lives in this script, the wallpaper
     # engine in its own folder. --clean runs them regardless.

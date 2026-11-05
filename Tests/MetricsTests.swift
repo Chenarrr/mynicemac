@@ -48,6 +48,32 @@ struct MetricsTests {
             if actual != expected { failures.append("\(label): got \(actual), expected \(expected)") }
         }
 
+        if CommandLine.arguments.contains("--render-guard-selftest") {
+            expect(RenderOnly.active, "render probe requires a render-only launch flag")
+            let domain = ProcessInfo.processInfo.processName
+            let before = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
+            Defaults.register()
+            expect(NSDictionary(dictionary: before).isEqual(to: UserDefaults.standard.persistentDomain(forName: domain) ?? [:]),
+                   "render startup must not migrate or persist preferences")
+            expect(NexStatusBar.item(withLength: NSStatusItem.variableLength) == nil,
+                   "rendering must not allocate a live menu bar item")
+            expect(NexEventTap.create(tap: .cgSessionEventTap, place: .headInsertEventTap,
+                                      options: .listenOnly, eventsOfInterest: 0,
+                                      callback: { _, _, event, _ in Unmanaged.passUnretained(event) },
+                                      userInfo: nil) == nil,
+                   "rendering must not install a live input tap")
+            if !failures.isEmpty {
+                failures.forEach { print("FAIL: \($0)") }
+                exit(1)
+            }
+            print("RENDER GUARDS OK (\(checks) checks)")
+            return
+        }
+        expect(RenderOnly.isActive(arguments: ["Nex", "--snapshot", "/tmp/render"]), "snapshot launch is render-only")
+        expect(RenderOnly.isActive(arguments: ["Nex", "--pet-bench"]), "pet benchmark is render-only")
+        expect(!RenderOnly.isActive(arguments: ["Nex", "--snapshot-old"]), "unrelated flags are not render-only")
+        expect(!RenderOnly.isActive(arguments: ["Nex"]), "ordinary launch remains live")
+
         // MARK: Byte / rate formatting
 
         // Pinned, because everything below reads a decimal point and this
