@@ -645,6 +645,7 @@ final class ShelfService: ObservableObject {
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
         if AppFeature.notch.isAvailable, MainActor.assumeIsolated({ NotchService.shared.showsShelf }) {
+            hide()
             MainActor.assumeIsolated { NotchService.shared.openShelf() }
             return
         }
@@ -1919,6 +1920,10 @@ final class ShelfService: ObservableObject {
     // MARK: - Panel
 
     func toggle() {
+        if MainActor.assumeIsolated({ NotchService.shared.isExpanded && NotchService.shared.activeModule == .shelf }) {
+            MainActor.assumeIsolated { NotchService.shared.collapse() }
+            return
+        }
         isVisible ? hide() : summon()
     }
 
@@ -1940,6 +1945,7 @@ final class ShelfService: ObservableObject {
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
         if AppFeature.notch.isAvailable, MainActor.assumeIsolated({ NotchService.shared.showsShelf }) {
+            hide()
             MainActor.assumeIsolated { NotchService.shared.openShelf() }
             return
         }

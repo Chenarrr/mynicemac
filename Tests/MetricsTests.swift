@@ -10066,6 +10066,12 @@ struct MetricsTests {
                "closing a Dock preview must not cancel the switcher's thumbnail capture")
         expect(!dockPreviewServiceCode.contains("setFrame(frame, display: true, animate: true)"),
                "resizing a Dock preview must not block the input tap with an AppKit animation")
+        let shelfToggleCode = shelfServiceSource.components(separatedBy: "func toggle() {").last?
+            .components(separatedBy: "func togglePin()").first ?? ""
+        expect(shelfToggleCode.contains("activeModule == .shelf")
+               && shelfToggleCode.contains("NotchService.shared.isExpanded")
+               && shelfToggleCode.contains("NotchService.shared.collapse()"),
+               "the Shelf shortcut closes the open Shelf notch without collapsing another page")
         expect(dockPreviewServiceCode.contains("startDockVisibilityTimerIfNeeded()")
                && dockPreviewServiceCode.contains("CGWindowListCopyWindowInfo(.optionOnScreenOnly")
                && dockPreviewServiceCode.contains("DockPreviewSupport.panelFrameWhenDockHidden("),
