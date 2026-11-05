@@ -3692,6 +3692,8 @@ struct MetricsTests {
         expect(panelBodyCode("private var navigablePanel: some View {").contains(".panelGlassSurface()")
                    && panelBodyCode("private var metricPanel: some View {").contains(".panelGlassSurface()"),
                "both the navigable panel and the metric panel wear that surface")
+        expect(panelBodyCode("required init(rootView: Content) {").contains("sizingOptions = [.intrinsicContentSize]"),
+               "the panel's scroll content measures only its ideal size, not min and max on every pass")
 
         // The panel keeps its top edge and its center while its content resizes.
         let panelArea = CGRect(x: 0, y: 0, width: 1470, height: 932)

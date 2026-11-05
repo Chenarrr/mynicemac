@@ -2485,6 +2485,11 @@ private final class HeightReportingHostingView<Content: View>: NSHostingView<Con
 
     required init(rootView: Content) {
         super.init(rootView: rootView)
+        // Its width is pinned to the scroll view, so only the ideal height is
+        // needed. The default (.standardBounds) also measured the content at
+        // zero and at infinite size on every constraint pass: three full
+        // layouts each time the panel opened, most of a cold open's cost.
+        sizingOptions = [.intrinsicContentSize]
     }
 
     @available(*, unavailable)
