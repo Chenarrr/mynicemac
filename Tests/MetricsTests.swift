@@ -10052,6 +10052,18 @@ struct MetricsTests {
             .split(separator: "\n", omittingEmptySubsequences: false)
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
             .joined(separator: "\n")
+        let hoverLoadCode = dockPreviewServiceCode.components(separatedBy: "private func loadHoverWindows(token:")
+            .last?.components(separatedBy: "private func beginHoverIfStillValid").first ?? ""
+        expect(hoverLoadCode.contains("Task.detached(priority:")
+               && hoverLoadCode.contains("snapshot: snapshot")
+               && hoverLoadCode.contains("await MainActor.run")
+               && hoverLoadCode.contains("self.pendingHover?.token == token"),
+               "Dock hover enumeration leaves main and checks the request identity before publishing")
+        expect(dockPreviewServiceCode.contains("pendingWindowLoad?.cancel()")
+               && !dockPreviewServiceCode.contains("Self.previewableWindows(for:"),
+               "cancelling a Dock hover cancels its load without a synchronous fallback")
+        expect(!dockPreviewServiceCode.contains("WindowPreviewProvider.shared.cancel()"),
+               "closing a Dock preview must not cancel the switcher's thumbnail capture")
         expect(dockPreviewServiceCode.contains("startDockVisibilityTimerIfNeeded()")
                && dockPreviewServiceCode.contains("CGWindowListCopyWindowInfo(.optionOnScreenOnly")
                && dockPreviewServiceCode.contains("DockPreviewSupport.panelFrameWhenDockHidden("),

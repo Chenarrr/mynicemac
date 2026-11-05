@@ -41,6 +41,8 @@ final class DockPreviewService: ObservableObject {
     /// travels, it is judged against the panel where the panel actually is.
     private var reattachGraceOrigin: CGPoint?
     private var pendingHover: PendingHover?
+    private var pendingWindowLoad: Task<Void, Never>?
+    private let previewProvider = WindowPreviewProvider()
     private var pendingHide: DispatchWorkItem?
     private var lastMoveSampledAt: TimeInterval = 0
     private var pendingMove: DispatchWorkItem?
@@ -637,63 +639,71 @@ final class DockPreviewService: ObservableObject {
         let delay = delay ?? openDelay
         let token = UUID()
         let work = DispatchWorkItem { [weak self] in
-            self?.beginHoverIfStillValid(token: token, initialHit: hit)
+            guard let self, self.pendingHover?.token == token else { return }
+            self.pendingHover?.delayElapsed = true
+            self.beginHoverIfStillValid(token: token)
         }
         pendingHover = PendingHover(token: token, app: hit.app, iconFrame: hit.iconFrame, workItem: work)
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
-        schedulePrefetch(token: token, pid: hit.app.processIdentifier, delay: delay)
+        schedulePrefetch(token: token, delay: delay)
     }
 
     /// Reads the app's window list part-way through the arming delay, so the
     /// panel the timer opens has one ready instead of reading it on the way up.
     ///
-    /// Skipped while a panel is up: a switch runs on a delay as short as the
-    /// reading's own head start, so the reading would land the moment the
-    /// cursor does, and a reading under way cannot be called back.
-    private func schedulePrefetch(token: UUID, pid: pid_t, delay: TimeInterval) {
-        guard !isVisible else { return }
+    /// Switching apps uses the same cancellable background reading.
+    private func schedulePrefetch(token: UUID, delay: TimeInterval) {
         let work = DispatchWorkItem { [weak self] in
-            guard let self, self.pendingHover?.token == token else { return }
-            let list = Self.previewableWindows(for: pid)
-            // The list took Accessibility round trips to read: the hover it was
-            // taken for can have been cancelled or handed on in the meantime.
-            guard self.pendingHover?.token == token else { return }
-            self.pendingHover?.windows = list
+            self?.loadHoverWindows(token: token)
         }
         pendingHover?.prefetchWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + DockPreviewSupport.prefetchDelay(openDelay: delay),
                                       execute: work)
     }
 
-    private static func previewableWindows(for pid: pid_t) -> [SwitcherItem] {
-        WindowEnumerator.listWindows(for: pid, maximumCount: 12)
-            .filter { $0.windowID != nil }
+    private func loadHoverWindows(token: UUID) {
+        guard let pendingHover, pendingHover.token == token,
+              pendingHover.windows == nil, pendingWindowLoad == nil else { return }
+        let pid = pendingHover.app.processIdentifier
+        let snapshot = WindowEnumerator.snapshot()
+        pendingWindowLoad = Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            let list = WindowEnumerator.listWindows(for: pid, maximumCount: 12,
+                                                     snapshot: snapshot,
+                                                     isCancelled: { Task.isCancelled })
+                .filter { $0.windowID != nil }
+            await MainActor.run {
+                guard !Task.isCancelled, self.pendingHover?.token == token else { return }
+                self.pendingWindowLoad = nil
+                self.pendingHover?.windows = list
+                if self.pendingHover?.delayElapsed == true {
+                    self.beginHoverIfStillValid(token: token)
+                }
+            }
+        }
     }
 
-    private func beginHoverIfStillValid(token: UUID, initialHit: DockHit) {
-        guard pendingHover?.token == token else { return }
-        let point = lastAXMousePoint ?? axPoint(fromAppKit: initialHit.iconFrame.center)
+    private func beginHoverIfStillValid(token: UUID) {
+        guard isRunning, let pendingHover, pendingHover.token == token else { return }
+        let point = axPoint(fromAppKit: NSEvent.mouseLocation)
         guard let hit = dockHit(at: point),
-              hit.app.processIdentifier == initialHit.app.processIdentifier
+              hit.app.processIdentifier == pendingHover.app.processIdentifier
         else {
             cancelPendingHover()
             return
         }
-        beginSession(hit)
+        guard let list = pendingHover.windows else {
+            loadHoverWindows(token: token)
+            return
+        }
+        beginSession(hit, windows: list)
     }
 
-    private func beginSession(_ hit: DockHit) {
+    private func beginSession(_ hit: DockHit, windows list: [SwitcherItem]) {
         guard !(isPinned && isVisible) else { return }
-        // A prefetched list counts only for the app it was taken for: a hover
-        // handed over to a neighbouring icon must not open on the previous
-        // app's windows.
-        let prefetched = pendingHover.flatMap {
-            $0.app.processIdentifier == hit.app.processIdentifier ? $0.windows : nil
-        }
         cancelPendingHover()
         cancelPendingHide()
 
-        let list = prefetched ?? Self.previewableWindows(for: hit.app.processIdentifier)
         // An app with no real windows shows nothing; if a panel is already up
         // (the user moved here from another app), close it cleanly.
         guard !list.isEmpty else {
@@ -714,12 +724,12 @@ final class DockPreviewService: ObservableObject {
         windows = list
         previews = Dictionary(uniqueKeysWithValues: list.compactMap { item in
             item.previewWindowID.flatMap { id in
-                WindowPreviewProvider.shared.cachedPreview(for: id).map { (id, $0) }
+                previewProvider.cachedPreview(for: id).map { (id, $0) }
             }
         })
         selectedWindowID = nil
 
-        WindowPreviewProvider.shared.refreshPreviews(for: list, maxPixelSize: 420 * PreviewSizing.scale) { [weak self] windowID, image in
+        previewProvider.refreshPreviews(for: list, maxPixelSize: 420 * PreviewSizing.scale) { [weak self] windowID, image in
             guard let self, self.isVisible, self.windows.contains(where: { $0.previewWindowID == windowID }) else { return }
             self.previews[windowID] = image
         }
@@ -733,7 +743,7 @@ final class DockPreviewService: ObservableObject {
         DockPreviewDragGhost.shared.end()
         cancelPendingHover()
         cancelPendingHide()
-        WindowPreviewProvider.shared.cancel()
+        previewProvider.cancel()
         dockVisibilityTimer?.invalidate()
         dockVisibilityTimer = nil
         tearDownVisuals()
@@ -764,6 +774,8 @@ final class DockPreviewService: ObservableObject {
     }
 
     private func cancelPendingHover() {
+        pendingWindowLoad?.cancel()
+        pendingWindowLoad = nil
         pendingHover?.workItem.cancel()
         pendingHover?.prefetchWorkItem?.cancel()
         pendingHover = nil
@@ -1400,6 +1412,7 @@ private struct PendingHover {
     /// with the hover it belongs to.
     var prefetchWorkItem: DispatchWorkItem?
     var windows: [SwitcherItem]?
+    var delayElapsed = false
 }
 
 private enum DockPreviewMinimizeConfirmation {

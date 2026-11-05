@@ -157,7 +157,9 @@ enum WindowEnumerator {
                            isCancelled: isCancelled)
     }
 
-    static func listWindows(for pid: pid_t, maximumCount: Int = 12) -> [SwitcherItem] {
+    static func listWindows(for pid: pid_t, maximumCount: Int = 12,
+                            snapshot: Snapshot? = nil,
+                            isCancelled: @escaping () -> Bool = { false }) -> [SwitcherItem] {
         // The current-desktop choice belongs to the switcher alone
         //: its caption promises it trims the switcher list, nothing
         // else. Dock previews keep showing windows from every desktop, the
@@ -178,7 +180,8 @@ enum WindowEnumerator {
                     preservingGroupedWindows: false,
                     currentSpaceOnly: false,
                     marksHiddenSpaces: false,
-                    snapshot: snapshot()).items
+                    snapshot: snapshot ?? Self.snapshot(),
+                    isCancelled: isCancelled).items
     }
 
     private static func listWindows(filterPID: pid_t?,
