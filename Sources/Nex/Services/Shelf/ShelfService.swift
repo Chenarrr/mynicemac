@@ -273,6 +273,7 @@ final class ShelfService: ObservableObject {
     // MARK: - Lifecycle
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         reloadAutomaticExclusions()
         if AppFeature.shelf.isAvailable, UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) {
             syncHotkey()
@@ -311,6 +312,7 @@ final class ShelfService: ObservableObject {
     /// open and the edge peek); the monitor lives only while the shelf is on
     /// and at least one of them wants it.
     func syncDragMonitor() {
+        guard !RenderOnly.active else { return }
         let defaults = UserDefaults.standard
         let wanted = defaults.bool(forKey: DefaultsKey.shelfEnabled)
             && (defaults.bool(forKey: DefaultsKey.shelfShakeToOpen)
@@ -321,6 +323,7 @@ final class ShelfService: ObservableObject {
     // MARK: - Triggers
 
     func syncHotkey() {
+        guard !RenderOnly.active else { return }
         let wanted = UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled)
             && UserDefaults.standard.bool(forKey: DefaultsKey.shelfShortcutEnabled)
         if wanted { registerHotkey() } else { unregisterHotkey() }
@@ -638,6 +641,7 @@ final class ShelfService: ObservableObject {
     /// callback firing mid-drag, say) can't fade the panel out from under a
     /// still-live drag.
     private func summonEdgePeek(_ match: ShelfEdgeMatch, mouse: CGPoint) {
+        guard !RenderOnly.active else { return }
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
         if AppFeature.notch.isAvailable, MainActor.assumeIsolated({ NotchService.shared.showsShelf }) {
@@ -1932,6 +1936,7 @@ final class ShelfService: ObservableObject {
     /// else: the shake and the shortcut open the notch on it. Without the
     /// notch, the classic shelf comes to the cursor.
     func summon() {
+        guard !RenderOnly.active else { return }
         guard AppFeature.shelf.isAvailable,
               UserDefaults.standard.bool(forKey: DefaultsKey.shelfEnabled) else { return }
         if AppFeature.notch.isAvailable, MainActor.assumeIsolated({ NotchService.shared.showsShelf }) {

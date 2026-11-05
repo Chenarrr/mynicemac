@@ -21,11 +21,13 @@ final class MouseAccelerationService {
     private init() {}
 
     static func recoverPendingAtLaunch() {
+        guard !RenderOnly.active else { return }
         guard MouseAccelerationRecovery.hasPendingEntries() else { return }
         _ = shared.pauseAndRestore()
     }
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         guard featureWanted else {
             stop()
             return

@@ -20,6 +20,7 @@ final class ClaudeUsageService {
     private init() {}
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         guard AppFeature.claudeUsage.isAvailable else {
             store.stop()
             removeStatusItem()

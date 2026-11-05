@@ -129,6 +129,7 @@ final class DisplaySharpModeService: ObservableObject {
     // MARK: Lifecycle
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         guard AppFeature.brightness.isAvailable, Self.isSupported else {
             stopAll()
             return

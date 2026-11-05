@@ -322,6 +322,7 @@ final class NotchService: ObservableObject {
     }
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         preferencesRevision &+= 1
         guard isEnabled else {
             tearDown()

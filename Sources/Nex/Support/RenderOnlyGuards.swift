@@ -7,7 +7,11 @@ import CoreGraphics
 /// shelf floats over the desktop. Every event tap and status item goes
 /// through here, and a drawing-only process gets none.
 enum RenderOnly {
-    static let active = UISnapshot.isRunning || CommandLine.arguments.contains("--pet-bench")
+    static let active = isActive(arguments: CommandLine.arguments)
+
+    static func isActive(arguments: [String]) -> Bool {
+        arguments.contains("--snapshot") || arguments.contains("--pet-bench")
+    }
 }
 
 enum NexEventTap {

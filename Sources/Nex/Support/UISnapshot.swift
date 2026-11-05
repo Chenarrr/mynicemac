@@ -9,7 +9,11 @@ enum UISnapshot {
 
     static func runIfRequestedAndExit() {
         let args = CommandLine.arguments
-        guard let index = args.firstIndex(of: "--snapshot"), args.indices.contains(index + 1) else { return }
+        guard let index = args.firstIndex(of: "--snapshot") else { return }
+        guard args.indices.contains(index + 1), !args[index + 1].hasPrefix("--") else {
+            fputs("Usage: Nex --snapshot <folder>\n", stderr)
+            exit(64)
+        }
         let folder = URL(fileURLWithPath: args[index + 1], isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let app = NSApplication.shared

@@ -73,6 +73,7 @@ final class DockPreviewService: ObservableObject {
     }
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         let enabled = AppFeature.dockPreview.isAvailable
             && UserDefaults.standard.bool(forKey: DefaultsKey.dockPreviewEnabled)
         cachedPreferences = readDockPreferences()

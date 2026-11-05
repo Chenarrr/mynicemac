@@ -20,6 +20,7 @@ final class PetDesktop {
     }
 
     func syncWithPreferences() {
+        guard !RenderOnly.active else { return }
         // A new size rebuilds the window around it.
         if let panel, abs(panel.frame.width - Self.side) > 1 { hide() }
         isOn ? show() : hide()
@@ -39,6 +40,7 @@ final class PetDesktop {
     }
 
     private func show() {
+        guard !RenderOnly.active else { return }
         if panel == nil {
             let panel = NSPanel(contentRect: NSRect(origin: savedOrigin, size: NSSize(width: Self.side, height: Self.side)),
                                 styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)

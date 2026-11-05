@@ -1840,6 +1840,10 @@ enum Defaults {
 
     static func register() {
         let defaults = UserDefaults.standard
+        guard !RenderOnly.active else {
+            defaults.register(defaults: registeredDefaults)
+            return
+        }
         migrateOldPetName(in: defaults)
         migrateFanControlVisibility(in: defaults)
         migrateScrollInverterAxes(in: defaults)

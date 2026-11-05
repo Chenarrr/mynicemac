@@ -6,7 +6,6 @@ DisplayColorProfileService.runIfRequestedAndExit()
 SuperKeyMappingGuard.runIfRequestedAndExit()
 Defaults.register()
 MouseAccelerationGuard.runIfRequestedAndExit()
-MouseAccelerationService.recoverPendingAtLaunch()
 
 UISnapshot.runIfRequestedAndExit()
 PetBench.runIfRequestedAndExit()
@@ -20,6 +19,7 @@ if CommandLine.arguments.contains("--uninstall") {
     Uninstaller.runAndExit()
 }
 
+MouseAccelerationService.recoverPendingAtLaunch()
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
