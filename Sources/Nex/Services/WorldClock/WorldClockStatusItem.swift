@@ -17,7 +17,7 @@ final class WorldClockStatusItem: NSObject {
     func sync() {
         if wanted {
             if item == nil {
-                let item = NexStatusBar.item(withLength: NSStatusItem.variableLength)
+                guard let item = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return }
                 item.autosaveName = "nex.world-clock"
                 item.button?.target = self
                 item.button?.action = #selector(clicked)

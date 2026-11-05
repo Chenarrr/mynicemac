@@ -51,7 +51,7 @@ final class ClaudeUsageService {
             return
         }
 
-        let item = statusItem ?? installStatusItem()
+        guard let item = statusItem ?? installStatusItem() else { return }
         let showWeekly = UserDefaults.standard.bool(forKey: DefaultsKey.claudeMenuBarShowsWeekly)
         let now = Date()
         let parts: [String] = shown.compactMap { account in
@@ -112,8 +112,8 @@ final class ClaudeUsageService {
         return image
     }
 
-    private func installStatusItem() -> NSStatusItem {
-        let item = NexStatusBar.item(withLength: NSStatusItem.variableLength)
+    private func installStatusItem() -> NSStatusItem? {
+        guard let item = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return nil }
         item.autosaveName = "nex.claude-usage"
         item.behavior = []
         statusItem = item

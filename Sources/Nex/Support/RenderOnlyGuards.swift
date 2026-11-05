@@ -21,10 +21,9 @@ enum NexEventTap {
 }
 
 enum NexStatusBar {
-    /// A status item that a drawing-only process keeps out of the menu bar.
-    static func item(withLength length: CGFloat) -> NSStatusItem {
-        let item = NSStatusBar.system.statusItem(withLength: length)
-        if RenderOnly.active { item.isVisible = false }
-        return item
+    /// Do not create an item that callers could make visible again.
+    static func item(withLength length: CGFloat) -> NSStatusItem? {
+        guard !RenderOnly.active else { return nil }
+        return NSStatusBar.system.statusItem(withLength: length)
     }
 }

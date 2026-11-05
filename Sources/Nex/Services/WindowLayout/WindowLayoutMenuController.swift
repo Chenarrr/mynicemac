@@ -14,7 +14,7 @@ final class WindowLayoutMenuController: NSObject, NSMenuDelegate {
     func sync(shown: Bool) {
         guard shown else { return remove() }
         guard item == nil else { return }
-        let status = NexStatusBar.item(withLength: NSStatusItem.squareLength)
+        guard let status = NexStatusBar.item(withLength: NSStatusItem.squareLength) else { return }
         status.autosaveName = "nex.windowlayout"
         status.button?.image = NSImage(systemSymbolName: "rectangle.split.2x1",
                                        accessibilityDescription: "Window layout")

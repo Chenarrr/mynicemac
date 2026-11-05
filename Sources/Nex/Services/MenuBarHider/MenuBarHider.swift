@@ -156,15 +156,15 @@ final class MenuBarHider: NSObject {
     }
 
     private func install() {
-        guard arrow == nil else { return }
+        guard !RenderOnly.active, arrow == nil else { return }
         placeOnFirstUse()
-        let arrow = NexStatusBar.item(withLength: NSStatusItem.variableLength)
+        guard let arrow = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return }
         arrow.autosaveName = Self.arrowName
         arrow.behavior = []
         arrow.button?.target = self
         arrow.button?.action = #selector(arrowClicked)
         arrow.button?.setAccessibilityLabel("Hidden menu bar icons")
-        let divider = NexStatusBar.item(withLength: NSStatusItem.variableLength)
+        guard let divider = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return }
         divider.autosaveName = Self.dividerName
         divider.behavior = []
         divider.button?.image = Self.dividerImage

@@ -53,7 +53,7 @@ final class StatusItemController {
         return formatter
     }()
 
-    var button: NSStatusBarButton? { statusItem.button }
+    var button: NSStatusBarButton? { statusItem?.button }
 
     func containsStatusItem(at screenPoint: NSPoint) -> Bool {
         let buttons = ([statusItem?.button] + metricStatusItems.values.map(\.button)).compactMap { $0 }
@@ -69,6 +69,7 @@ final class StatusItemController {
     }
 
     init() {
+        guard !RenderOnly.active else { return }
         installStatusItem()
         bind()
     }
@@ -87,7 +88,8 @@ final class StatusItemController {
         // A fresh NSStatusItem starts blank; the memoized icon state belongs
         // to the previous instance and must not suppress the first apply.
         lastIconStateKey = ""
-        statusItem = NexStatusBar.item(withLength: NSStatusItem.variableLength)
+        guard let statusItem = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return }
+        self.statusItem = statusItem
         // A stable identity so macOS remembers the item's position across launches
         // and across rebuilds, instead of re-placing it at the crowded default spot.
         statusItem.autosaveName = StatusItemPlacementSupport.mainAutosaveName(in: .standard)
@@ -532,7 +534,7 @@ final class StatusItemController {
             if title.length > 0 { rendered += 1 }
 
             metricStatusItemFocus[group.id] = group.focusMetric
-            let item = metricStatusItems[group.id] ?? installMetricStatusItem(for: group)
+            guard let item = metricStatusItems[group.id] ?? installMetricStatusItem(for: group) else { continue }
             if item.length != NSStatusItem.variableLength {
                 item.length = NSStatusItem.variableLength
             }
@@ -620,8 +622,8 @@ final class StatusItemController {
         return groups
     }
 
-    private func installMetricStatusItem(for group: MetricStatusGroup) -> NSStatusItem {
-        let item = NexStatusBar.item(withLength: NSStatusItem.variableLength)
+    private func installMetricStatusItem(for group: MetricStatusGroup) -> NSStatusItem? {
+        guard let item = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return nil }
         item.autosaveName = "\(Self.metricAutosavePrefix).\(group.id)"
         item.behavior = []
         // Registered before it is shown: showing it writes its remembered

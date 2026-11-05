@@ -84,7 +84,7 @@ final class NexpadService: ObservableObject {
         let wanted = UserDefaults.standard.object(forKey: DefaultsKey.nexpadMenuBarButton) as? Bool ?? false
         guard wanted else { return removeStatusItem() }
         guard statusItem == nil else { return }
-        let item = NexStatusBar.item(withLength: NSStatusItem.squareLength)
+        guard let item = NexStatusBar.item(withLength: NSStatusItem.squareLength) else { return }
         item.autosaveName = "nex.nexpad"
         item.behavior = []
         item.isVisible = true
