@@ -56,6 +56,10 @@
 Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
 ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
 
+Shelf's shortcut opens and closes it in the notch when that module is available. Dock previews load window lists
+in the background, so an app that is slow to respond does not block pointer handling. Enabling the notch leaves
+other apps running.
+
 Macs with a camera cutout get a floating island instead of a notch, and on macOS 27 it steps aside for the system's own;
 any screen can wear either look (Settings › Notch › Shape). Turn on "On every display" and each screen gets its notch.
 Brightness keys change the screen you are on; volume and brightness show there too, external monitors included, lid closed
@@ -121,6 +125,8 @@ Every shortcut can be changed in Settings.
 NEX_REPOSITORY_URL=https://github.com/you/fork ./build.sh --install   # a fork's own updates and issues
 ```
 
+Snapshot and pet-benchmark runs skip preference migrations, mouse recovery and live menu bar items.
+
 ```
 Sources/Nex/
 ├── App/        start-up, menu bar, windows
@@ -141,8 +147,8 @@ Sources/Nex/
 **Why does it ask for Accessibility?** Window snapping, key remapping, Quick Switch and typing sounds read keys and
 move windows. Nothing else uses it.
 
-**Will it slow my Mac down?** Idle: under 0.5% CPU and under 90 MB, even with every feature installed. Features you
-leave off do not run.
+**Will it slow my Mac down?** Resource use depends on enabled features, displays and activity. Turn off features
+you do not use in Settings › Features.
 
 **Can I turn things off?** Every feature, your pet and the notch included: in Settings › Features, or right-click it where
 it shows. Its settings stay for when you install it again.
