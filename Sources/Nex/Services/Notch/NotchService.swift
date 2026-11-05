@@ -336,7 +336,6 @@ final class NotchService: ObservableObject {
         syncEyeBreak()
         syncActivityWatch()
         NotchMoments.shared.sync(running: true)
-        takeOverOtherNotch()
         RingStore.shared.setClient("notch.idle", gauges: Set([idleLeft, idleRight].compactMap { $0 }))
         NotchDeveloper.shared.syncXcodeWatch()
         NotchScreenTime.shared.sync(enabled: modules.contains(.screenTime))
@@ -597,32 +596,7 @@ final class NotchService: ObservableObject {
                 duration: 3.5)
     }
 
-    // MARK: One notch
-
-    /// Another notch app drawn over the same strip catches the pointer before
-    /// this one can, and the two open over each other. While this notch is on,
-    /// that one is asked to quit, now and whenever it launches again.
-    static let otherNotchBundleIDs: Set<String> = ["com.macnotch.app", "com.cshariq.sapphire"]
-    private var otherNotchObserver: NSObjectProtocol?
-
-    private func takeOverOtherNotch() {
-        guard !UISnapshot.isRunning else { return }
-        NSWorkspace.shared.runningApplications
-            .filter { Self.otherNotchBundleIDs.contains($0.bundleIdentifier ?? "") }
-            .forEach { $0.terminate() }
-        guard otherNotchObserver == nil else { return }
-        otherNotchObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
-        ) { note in
-            guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                  Self.otherNotchBundleIDs.contains(app.bundleIdentifier ?? "") else { return }
-            app.terminate()
-        }
-    }
-
     private func tearDown() {
-        if let otherNotchObserver { NSWorkspace.shared.notificationCenter.removeObserver(otherNotchObserver) }
-        otherNotchObserver = nil
         collapse(animated: false)
         mediaTimer?.invalidate()
         mediaTimer = nil
