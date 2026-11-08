@@ -9,9 +9,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
     @AppStorage(DefaultsKey.notchMusicLeft) private var musicLeft = NotchMusicLeft.artwork.rawValue
     @AppStorage(DefaultsKey.notchMusicRight) private var musicRight = NotchMusicRight.waveform.rawValue
-    @AppStorage(DefaultsKey.notchActivityOrder) private var activityOrderRaw: String?
-    @AppStorage(DefaultsKey.notchIdleLeft) private var idleLeft = ""
-    @AppStorage(DefaultsKey.notchIdleRight) private var idleRight = ""
     @AppStorage(DefaultsKey.notchEnabled) private var enabled = true
     @AppStorage(DefaultsKey.notchScreen) private var screenRaw = NotchScreenChoice.builtIn.rawValue
     @AppStorage(DefaultsKey.notchHoverDelay) private var hoverDelay = 0.05
@@ -50,8 +47,6 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchDevCodex) private var devCodex = true
     @AppStorage(DefaultsKey.notchDevDocker) private var devDocker = true
     @AppStorage(DefaultsKey.notchDevGitHub) private var devGitHub = true
-    @AppStorage(DefaultsKey.notchModuleOrder) private var orderRaw = ""
-    @AppStorage(DefaultsKey.notchHiddenModules) private var hiddenRaw = ""
     /// Bumped when a moment's switch flips, so its row redraws.
     @State private var momentsRevision = 0
 
@@ -59,8 +54,6 @@ struct NotchSettings: View {
         NexSettingsPage(title: "Notch", subtitle: "Turn the notch into music, calendar, files and timers") {
             behaviorGroup
             sizeAndShapeGroup
-            homeGroup
-            ringsGroup
             headerGroup
             appearanceGroup
             petGroup
@@ -70,7 +63,14 @@ struct NotchSettings: View {
             weatherGroup
             healthGroup
             developerGroup
-            modulesGroup
+            NexSettingsGroup {
+                // Tabs, Home cards, rings, live activities and idle content live in Layout.
+                Button("Arrange tabs and cards…") {
+                    UserDefaults.standard.set(LayoutSettings.Surface.notch.rawValue, forKey: "layoutSettingsSurface")
+                    SettingsRouter.shared.page = .layout
+                }
+                .padding(14)
+            }
         }
         // One signature for everything the running notch reads, so any
         // change re-syncs it once.
@@ -81,8 +81,7 @@ struct NotchSettings: View {
     private var syncSignature: String {
         let flags = [enabled, hideInCaptures, systemHUD, allScreens,
                      eyeBreak, xcodeActivity, devXcode, floatingTabs, fitPages].map { $0 ? "1" : "0" }.joined()
-        let values: [String] = [screenRaw, styleRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", orderRaw, hiddenRaw, backgroundRaw,
-                                activityOrderRaw ?? "", idleLeft, idleRight]
+        let values: [String] = [screenRaw, styleRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", backgroundRaw]
         return flags + "|" + values.joined(separator: "|")
     }
 
@@ -145,20 +144,6 @@ struct NotchSettings: View {
                 valueSlider($cornerRadius, in: 8...48, step: 1) { "\(Int($0))" }
             }
             NexToggleRow(title: "Shadow", icon: "shadow", subtitle: "A soft shadow under the open notch", isOn: $shadow)
-        }
-    }
-
-    private var ringsGroup: some View {
-        NexSettingsGroup("Rings card") {
-            NexSettingsNote("Add Rings to Home above, then choose up to six rings for it. Colors are shared with the Edge Rail.")
-            RingListEditor(key: DefaultsKey.notchRingItems, fallback: RingGauge.notchDefault, limit: 6)
-        }
-    }
-
-    private var homeGroup: some View {
-        NexSettingsGroup("Home") {
-            NexSettingsNote("Up to four cards. Drag one to move it.")
-            NotchHomeEditor()
         }
     }
 
@@ -263,8 +248,6 @@ struct NotchSettings: View {
     @ViewBuilder
     private var liveActivitiesGroup: some View {
         NexSettingsGroup("Live activities") {
-            NexSettingsNote("Shown beside the camera while they run. When two run, the first one here wins.")
-            NotchActivitiesEditor()
             NexToggleRow(title: "Synced lyrics", icon: "quote.bubble",
                          subtitle: "The line being sung under the track, from the open LRCLIB database",
                          isOn: $lyrics)
@@ -273,7 +256,6 @@ struct NotchSettings: View {
                          isOn: $systemHUD)
         }
         NexSettingsGroup("Closed notch") {
-            NexSettingsNote("What sits left and right of the camera while the notch is closed.")
             NexSettingsRow("Focus, left", icon: "timer") {
                 NexSegmented(options: NotchFocusLeft.allCases.map { ($0.rawValue, $0.title) }, selection: $focusLeft)
             }
@@ -286,7 +268,6 @@ struct NotchSettings: View {
             NexSettingsRow("Music, right", icon: "music.note") {
                 NexSegmented(options: NotchMusicRight.allCases.map { ($0.rawValue, $0.title) }, selection: $musicRight)
             }
-            NotchIdleAndClickRows()
         }
     }
 
@@ -321,23 +302,11 @@ struct NotchSettings: View {
 
     private var developerGroup: some View {
         NexSettingsGroup("Developer") {
-            NexToggleRow(title: "Xcode builds", icon: "hammer",
-                         subtitle: "The last build's result, from Xcode's own build index", isOn: $devXcode)
-            NexToggleRow(title: "Build result in the closed notch", icon: "checkmark.seal",
-                         subtitle: "Built or failed shows beside the camera when a build ends", isOn: $xcodeActivity)
-            NexToggleRow(title: "Codex limits", icon: "terminal",
-                         subtitle: "Five hour and weekly use, read from Codex's own session logs", isOn: $devCodex)
-            NexToggleRow(title: "Docker containers", icon: "shippingbox",
-                         subtitle: "What is running, through the docker command", isOn: $devDocker)
-            NexToggleRow(title: "Pull requests", icon: "arrow.triangle.pull",
-                         subtitle: "Your open pull requests, through the GitHub CLI", isOn: $devGitHub)
-        }
-    }
-
-    private var modulesGroup: some View {
-        NexSettingsGroup("Tabs") {
-            NexSettingsNote("The notch's tabs, left to right. Drag one to move it.")
-            NotchTabsEditor()
+            NexToggleRow(title: "Xcode builds", icon: "hammer", isOn: $devXcode)
+            NexToggleRow(title: "Build result in the closed notch", icon: "checkmark.seal", isOn: $xcodeActivity)
+            NexToggleRow(title: "Codex limits", icon: "terminal", isOn: $devCodex)
+            NexToggleRow(title: "Docker containers", icon: "shippingbox", isOn: $devDocker)
+            NexToggleRow(title: "Pull requests", icon: "arrow.triangle.pull", isOn: $devGitHub)
         }
     }
 
