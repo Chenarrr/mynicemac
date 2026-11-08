@@ -306,9 +306,6 @@ enum DefaultsKey {
     static let panelControlMouseAcceleration = "panelControlMouseAcceleration"
     static let panelControlMouseClickDebounce = "panelControlMouseClickDebounce"
     // Quick-control categories start collapsed and remember being opened.
-    static let panelControlWindowsExpanded = "panelControlWindowsExpanded"
-    static let panelControlInputExpanded = "panelControlInputExpanded"
-    static let panelControlFilesExpanded = "panelControlFilesExpanded"
     // Show/hide whole panel sections that have no monitorShow* key of their own.
     static let panelShowKeepAwake = "panelShowKeepAwake"
     static let panelShowClaude = "panelShowClaude"
@@ -1364,9 +1361,6 @@ enum Defaults {
         DefaultsKey.panelControlMouseButtonShortcuts: true,
         DefaultsKey.panelControlMouseAcceleration: true,
         DefaultsKey.panelControlMouseClickDebounce: true,
-        DefaultsKey.panelControlWindowsExpanded: false,
-        DefaultsKey.panelControlInputExpanded: false,
-        DefaultsKey.panelControlFilesExpanded: false,
         DefaultsKey.panelShowKeepAwake: true,
         DefaultsKey.panelShowBrightness: true,
         DefaultsKey.panelShowUtilities: true,

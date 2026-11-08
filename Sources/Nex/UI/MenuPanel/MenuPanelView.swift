@@ -1332,9 +1332,6 @@ struct QuickControlsSection: View {
     @AppStorage(DefaultsKey.panelControlSuperKey) private var showSuperKey = true
     @AppStorage(DefaultsKey.panelControlMouseAcceleration) private var showMouseAcceleration = true
     @AppStorage(DefaultsKey.panelControlMouseClickDebounce) private var showMouseClickDebounce = true
-    @AppStorage(DefaultsKey.panelControlWindowsExpanded) private var windowsExpanded = false
-    @AppStorage(DefaultsKey.panelControlInputExpanded) private var inputExpanded = false
-    @AppStorage(DefaultsKey.panelControlFilesExpanded) private var filesExpanded = false
     @AppStorage(DefaultsKey.panelControlOrder) private var controlOrderRaw = ""
     @State private var draggingItem: ControlPanelItem?
     var collapsible = true
@@ -1360,20 +1357,18 @@ struct QuickControlsSection: View {
         if !categoryItems.isEmpty {
             VStack(alignment: .leading, spacing: 7) {
                 categoryHeader(category, items: categoryItems, editing: editing)
-                if editing || isExpanded(category) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(categoryItems.enumerated()), id: \.element) { index, item in
-                            if index > 0 { Divider().padding(.leading, 10) }
-                            PanelReorderableItem(item: item,
-                                                 isEnabled: editing,
-                                                 order: itemOrderBinding,
-                                                 dragging: $draggingItem) {
-                                itemView(item, editing: editing)
-                            }
+                VStack(spacing: 0) {
+                    ForEach(Array(categoryItems.enumerated()), id: \.element) { index, item in
+                        if index > 0 { Divider().padding(.leading, 10) }
+                        PanelReorderableItem(item: item,
+                                             isEnabled: editing,
+                                             order: itemOrderBinding,
+                                             dragging: $draggingItem) {
+                            itemView(item, editing: editing)
                         }
                     }
-                    .panelGroup()
                 }
+                .panelGroup()
             }
         }
     }
@@ -1381,19 +1376,10 @@ struct QuickControlsSection: View {
     private func categoryHeader(_ category: ControlCategory,
                                 items categoryItems: [ControlPanelItem],
                                 editing: Bool) -> some View {
+        // Always open: a folded group hid Shelf and Cut & Paste behind "2/2".
         let enabledCount = categoryItems.filter(isEnabled).count
-        return Button {
-            guard !editing else { return }
-            withAnimation(AppAppearanceController.shared.motion.spring) {
-                setExpanded(category, !isExpanded(category))
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "chevron.right")
-                    .font(.nex(size: 9, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .rotationEffect(.degrees(editing || isExpanded(category) ? 90 : 0))
-                Text(title(for: category))
+        return HStack(spacing: 6) {
+            Text(title(for: category))
                     .font(.nex(size: 11, weight: .bold))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
@@ -1403,10 +1389,6 @@ struct QuickControlsSection: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
             }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.nexPress)
-        .disabled(editing)
     }
 
     private func title(for category: ControlCategory) -> String {
@@ -1414,22 +1396,6 @@ struct QuickControlsSection: View {
         case .windows: return l10n.s.panelCategoryWindows
         case .inputDevices: return l10n.s.panelCategoryInput
         case .files: return l10n.s.panelCategoryFiles
-        }
-    }
-
-    private func isExpanded(_ category: ControlCategory) -> Bool {
-        switch category {
-        case .windows: return windowsExpanded
-        case .inputDevices: return inputExpanded
-        case .files: return filesExpanded
-        }
-    }
-
-    private func setExpanded(_ category: ControlCategory, _ expanded: Bool) {
-        switch category {
-        case .windows: windowsExpanded = expanded
-        case .inputDevices: inputExpanded = expanded
-        case .files: filesExpanded = expanded
         }
     }
 
@@ -1961,9 +1927,6 @@ struct QuickControlsSection: View {
         showSuperKey = true
         showMouseAcceleration = true
         showMouseClickDebounce = true
-        windowsExpanded = false
-        inputExpanded = false
-        filesExpanded = false
     }
 
     private func caption(_ text: String, needsAccessibility: Bool) -> String {
