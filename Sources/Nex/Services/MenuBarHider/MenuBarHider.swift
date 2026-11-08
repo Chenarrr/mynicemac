@@ -26,15 +26,9 @@ final class MenuBarHider: NSObject {
     var isInstalled: Bool { divider != nil }
 
     /// Moves an icon behind the line, or out from behind it: the line opens,
-    /// the icon is ⌘-dragged across, the line closes. The arrow appears with
-    /// the first hidden icon and leaves with the last.
+    /// the icon is ⌘-dragged across, the line closes.
     func move(_ entry: MenuBarEntry, hidden: Bool, then done: @escaping () -> Void) {
-        guard !entry.isFixed else { return done() }
-        if hidden, !isInstalled {
-            UserDefaults.standard.set(true, forKey: DefaultsKey.menuBarHiderEnabled)
-            install()
-        }
-        guard isInstalled else { return done() }
+        guard !entry.isFixed, isInstalled else { return done() }
         isRevealed = true
         collapseWork?.cancel()
         apply()
@@ -56,11 +50,6 @@ final class MenuBarHider: NSObject {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         MainActor.assumeIsolated {
                             self.collapse()
-                            // Nothing left behind the line: the arrow goes too.
-                            if !hidden, MenuBarItems.read(withImages: false).hidden.isEmpty {
-                                UserDefaults.standard.set(false, forKey: DefaultsKey.menuBarHiderEnabled)
-                                self.remove()
-                            }
                             done()
                         }
                     }
@@ -73,14 +62,6 @@ final class MenuBarHider: NSObject {
         if UserDefaults.standard.bool(forKey: DefaultsKey.menuBarHiderEnabled) { install() } else { remove() }
     }
 
-    /// The arrow goes when nothing is left behind the line, however the
-    /// last icon left: dragged out, switched off or its app quit. Never at
-    /// launch: the apps whose icons hide may not have started yet.
-    func tidy() {
-        guard isInstalled, !isRevealed, MenuBarItems.read(withImages: false).hidden.isEmpty else { return }
-        UserDefaults.standard.set(false, forKey: DefaultsKey.menuBarHiderEnabled)
-        remove()
-    }
 
     /// Shows the hidden icons for a moment, then hides them again; or, for
     /// the panel of an icon behind the line, until the panel closes.
