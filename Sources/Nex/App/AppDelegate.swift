@@ -1543,6 +1543,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         // metrics option must not immediately re-hide what the user just
         // asked to see (and then trip the "still hidden" alert).
         UserDefaults.standard.set(false, forKey: DefaultsKey.menuBarHideIconWithMetrics)
+        // Behind the arrow it is only out of sight: it comes out where it is.
+        let movedOut = MainActor.assumeIsolated {
+            let hider = MenuBarHider.shared
+            guard hider.isInstalled,
+                  let main = MenuBarItems.read(withImages: false).hidden.first(where: \.isNexMain) else { return false }
+            hider.move(main, hidden: false) {}
+            return true
+        }
+        if movedOut { return }
         statusController?.recreateStatusItem()
         verifyIconReappeared(attemptsLeft: Self.reshowVerifyAttempts)
     }
