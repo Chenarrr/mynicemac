@@ -4,6 +4,24 @@
 
 ### New in this round
 
+- **Settings, regrouped**: seven groups instead of nine, about 40 pages instead of 50, Tools first. Files (Shelf,
+  cut and paste, rename), Quitting, Keyboard and Power each gather what was spread over several pages; brightness
+  moved to Displays. Layout is the one place for what shows where: the Notch, Edge Rail and General pages no
+  longer repeat its editors, and feature pages lost their own menu bar switches.
+- **Less text everywhere**: pages show a title only, rows and panel switches a name only; the explanation moved
+  into a tooltip. A caption stays visible only when something needs doing, such as a missing permission.
+- **Panel controls always open**: the Windows, Input and Files groups no longer fold, so Shelf and Cut & Paste
+  are in sight.
+- **Edge Rail hover**: moving between rings slides the card instead of flickering, and a rail with many rings
+  shrinks to fit the screen. It folds at once when switched to Peek and hides over full screen apps on notched Macs.
+- **Menu bar editor, by click**: Shown, Hidden and Off rows. A click hides or shows an icon; its − removes it; a
+  click under Off adds Nex's icons, Control Center's (Wi-Fi, Bluetooth, Sound…) or a switched-off app back.
+  Removing no longer ⌘-drags: that switched off every icon of the app on macOS 26, Nex's own included.
+  The hiding arrow is a switch now, off unless turned on; without it a click removes. Icons the bar has no room
+  for are dimmed. A Nex icon switched back on starts in sight instead of under the notch or behind the arrow,
+  and Show menu bar icon brings Nex's icon out from behind the arrow.
+- **One Nex at a time**: a second copy (a build copy, the Developer variant) quits at launch when the installed
+  app runs, and build copies are no longer registered with macOS, so a link can't start one.
 - **Displays keep their size**: macOS can bring back an old size for a display when another one connects or a
   sharp-text stand-in is made. Each display is now put back at the size it was set to, while a size changed in
   System Settings with the same displays connected becomes the one kept. On by default, in All displays.

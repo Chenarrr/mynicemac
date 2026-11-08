@@ -25,7 +25,9 @@
   Essentials or with Everything; a feature you remove stops loading.
 - **Yours alone.** No account, no telemetry, everything on device.
 - **Your menu bar, arranged.** Settings › Layout › Menu bar shows every icon in your menu bar as it looks;
-  drag any app's icon to show it, hide it behind the arrow, take it out, or bring it back.
+  click an icon to remove it, anything under Off to add it. Optional hiding arrow: click hides, − removes.
+- **Settings in one place.** Layout decides what shows where; each page only how it behaves. Tools (Clipboard,
+  Files, Screenshot…) come first.
 
 ## Features
 
