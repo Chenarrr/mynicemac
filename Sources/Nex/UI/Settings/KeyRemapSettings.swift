@@ -31,7 +31,7 @@ struct KeyRemapSettings: View {
     private var bindings: [KeyRemapBinding] { KeyActionSupport.decodeBindings(storedBindings) }
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.keyRemap), subtitle: SettingsPageSubtitles.pageSubtitle(.keyRemap)) {
+        NexSettingsPage(title: FeatureStrings.keyRemap(L10n.shared.language).pageTitle, subtitle: "") {
             NexSettingsGroup {
                 NexToggleRow(title: strings.pageTitle, icon: "keyboard.badge.ellipsis",
                              subtitle: strings.enableCaption, isOn: $enabled)

@@ -9,7 +9,7 @@ struct AutoQuitSettings: View {
     @State private var showingAppPicker = false
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.autoQuit), subtitle: SettingsPageSubtitles.pageSubtitle(.autoQuit)) {
+        NexSettingsPage(title: L10n.shared.s.autoQuitName, subtitle: "") {
             NexSettingsGroup {
                 NexToggleRow(title: l10n.s.autoQuitEnable, icon: "xmark.app", subtitle: l10n.s.autoQuitEnableCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, _ in

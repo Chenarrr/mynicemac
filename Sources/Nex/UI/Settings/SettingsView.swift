@@ -684,7 +684,7 @@ struct EnergySettings: View {
     @AppStorage(DefaultsKey.keepAwakeMouseJiggleInterval) private var keepAwakeMouseJiggleInterval = 5
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.energy), subtitle: SettingsPageSubtitles.pageSubtitle(.energy)) {
+        NexSettingsPage(title: "Keep awake", subtitle: "") {
             if AppFeature.keepAwake.isAvailable {
                 NexSettingsGroup(l10n.s.sessionSection) {
                     NexSettingsRow(l10n.s.defaultDurationLabel, icon: "timer") {

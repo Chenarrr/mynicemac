@@ -15,7 +15,7 @@ struct ShelfSettings: View {
 
     var body: some View {
         NexSettingsPage(title: l10n.s.shelfName,
-                        subtitle: SettingsPageSubtitles.subtitle(for: .shelf) ?? "") {
+                        subtitle: "") {
             NexSettingsGroup {
                 NexToggleRow(title: l10n.s.shelfEnable, icon: "tray.full",
                              subtitle: l10n.s.shelfEnableCaption, isOn: $enabled)

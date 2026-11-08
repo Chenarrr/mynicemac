@@ -29,7 +29,7 @@ struct QuitProtectionSettings: View {
     }
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.quitProtection), subtitle: SettingsPageSubtitles.pageSubtitle(.quitProtection)) {
+        NexSettingsPage(title: FeatureStrings.quitProtection(L10n.shared.language).name, subtitle: "") {
             NexSettingsGroup {
                 NexSettingsNote(strings.intro)
                 Label(strings.accessibilityCaption, systemImage: "hand.raised.fill")

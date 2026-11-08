@@ -18,7 +18,7 @@ struct KeyboardDebounceSettings: View {
     @State private var selectedWindow = Defaults.defaultKeyboardDebounceWindowMs
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.keyDebounce), subtitle: SettingsPageSubtitles.pageSubtitle(.keyDebounce)) {
+        NexSettingsPage(title: L10n.shared.s.keyDebounceName, subtitle: "") {
             NexSettingsGroup(l10n.s.keyDebounceName) {
                 NexToggleRow(title: l10n.s.keyDebounceEnable, icon: "hand.tap", subtitle: l10n.s.keyDebounceCaption, isOn: $enabled)
                     .onChange(of: enabled) { _, value in

@@ -65,8 +65,7 @@ struct RadialMenuSettings: View {
             if embedded {
                 groups
             } else {
-                NexSettingsPage(title: SettingsPageSubtitles.title(.radialMenu),
-                                subtitle: SettingsPageSubtitles.pageSubtitle(.radialMenu)) {
+                NexSettingsPage(title: "Wheel", subtitle: "") {
                     groups
                 }
             }

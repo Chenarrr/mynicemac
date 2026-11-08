@@ -27,7 +27,7 @@ struct CutPasteSettings: View {
     }
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.cutPaste), subtitle: SettingsPageSubtitles.pageSubtitle(.cutPaste)) {
+        NexSettingsPage(title: FeatureStrings.finderRename(L10n.shared.language).pageTitle, subtitle: "") {
             if AppFeature.finderCutPaste.isAvailable {
                 NexSettingsGroup {
                     NexToggleRow(title: l10n.s.cutPasteEnable, icon: "doc.on.clipboard", subtitle: l10n.s.cutPasteEnableCaption, isOn: $enabled)

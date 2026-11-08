@@ -29,7 +29,7 @@ struct SuperKeySettings: View {
     ]
 
     var body: some View {
-        NexSettingsPage(title: SettingsPageSubtitles.title(.superKey), subtitle: SettingsPageSubtitles.pageSubtitle(.superKey)) {
+        NexSettingsPage(title: FeatureStrings.superKey(L10n.shared.language).pageTitle, subtitle: "") {
             NexSettingsGroup(text.pageTitle) {
                 NexToggleRow(title: text.enableToggle, icon: "command", isOn: $enabled)
                     .onChange(of: enabled) { _, value in
