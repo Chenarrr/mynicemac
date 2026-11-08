@@ -9340,8 +9340,8 @@ struct MetricsTests {
                 && genericFeaturesRoute.targetFeature == nil,
                "a generic Features selection carries no feature target")
 
-        let hiddenPageItem = SettingsSearchItem(id: .page(.shelf),
-                                                destination: FeatureSettingsDestination(.shelf),
+        let hiddenPageItem = SettingsSearchItem(id: .page(.files),
+                                                destination: FeatureSettingsDestination(.files),
                                                 title: "Shelf", icon: "tray.full")
         let hiddenPageRoute = SettingsSearchSupport.route(for: hiddenPageItem) { _ in false }
         expect(hiddenPageRoute.destination == FeatureSettingsDestination(.features)
@@ -9419,13 +9419,13 @@ struct MetricsTests {
                "a matching main page is shown once before grouped keyword matches")
 
         let settingPage = SettingsSearchItem(
-            id: .page(.energy), destination: FeatureSettingsDestination(.energy),
-            title: "Energy", icon: "bolt.fill",
+            id: .page(.power), destination: FeatureSettingsDestination(.power),
+            title: "Power", icon: "bolt.fill",
             keywords: ["Keep awake", "Show countdown", "Show remaining duration"])
         let settingGroups = SettingsSearchSupport.groupedMatchingItems(
             query: "show", items: [settingPage], isAvailable: { _ in true })
         expect(settingGroups.count == 1
-                && settingGroups[0].id == .energy
+                && settingGroups[0].id == .power
                 && !settingGroups[0].parentMatches
                 && settingGroups[0].suggestions.map(\.title)
                     == ["Show countdown", "Show remaining duration"],
@@ -14627,10 +14627,10 @@ struct MetricsTests {
         expect(AppFeature.legacyInstalled(.bluetoothSleep, in: .standard),
                "Bluetooth on sleep stays installed for existing setups, switched off, so its section is findable")
         expect(AppFeature.bluetoothSleep.settingsDestination
-                == FeatureSettingsDestination(.energy, sectionAnchor: .bluetoothSleep)
+                == FeatureSettingsDestination(.power, sectionAnchor: .bluetoothSleep)
                 && AppFeature.bluetoothSleep.settingsDestination.hasValidSectionAnchor
-                && FeatureVisibilitySupport.features(for: .energy).contains(.bluetoothSleep),
-               "Bluetooth on sleep owns a section of the Energy page and can keep it alive alone")
+                && FeatureVisibilitySupport.features(for: .power).contains(.bluetoothSleep),
+               "Bluetooth on sleep owns a section of the Power page and can keep it alive alone")
         expect(BluetoothSleepSupport.sleepPlan(isPoweredOn: true, restoresOnWake: true)
                 == BluetoothSleepSupport.SleepPlan(powersOff: true, owesRestore: true),
                "Bluetooth on before sleep is switched off and owed back")
@@ -15826,7 +15826,7 @@ struct MetricsTests {
                "The pet is a feature of its own, with its own page")
         expect(FeatureVisibilitySupport.soleFeature(for: .notch) == .notch
                 && FeatureVisibilitySupport.soleFeature(for: .pet) == .pet
-                && FeatureVisibilitySupport.soleFeature(for: .energy) == nil
+                && FeatureVisibilitySupport.soleFeature(for: .power) == nil
                 && FeatureVisibilitySupport.soleFeature(for: .general) == nil,
                "only a page that is one feature offers to uninstall it")
         for preset in FeaturePreset.allCases {
@@ -15911,25 +15911,22 @@ struct MetricsTests {
                "mouse click debounce alone keeps its Settings page reachable")
         expect(!pageVisible(.mouse, available: []),
                "the mouse page hides only with all eight mouse features off")
-        expect(!pageVisible(.energy, available: allFeatures.subtracting([.keepAwake, .brightness,
-                                                                         .extraBrightness,
-                                                                         .bluetoothSleep])),
-               "energy hides when all four of its features are off")
-        expect(pageVisible(.energy, available: [.extraBrightness]), "XDR alone keeps the energy page")
-        expect(pageVisible(.energy, available: [.brightness]),
-               "brightness control alone keeps the energy page")
+        expect(!pageVisible(.power, available: allFeatures.subtracting([.keepAwake, .bluetoothSleep, .batteryCare])),
+               "power hides when all three of its features are off")
+        expect(pageVisible(.power, available: [.batteryCare]), "battery care alone keeps the power page")
+        expect(pageVisible(.displays, available: []), "displays never hides")
         expect(!pageVisible(.monitor, available: allFeatures.subtracting(Set(FeatureVisibilitySupport.monitorFeatures))),
                "monitor page hides with every metric off")
         expect(pageVisible(.monitor, available: [.monitorNetwork]), "one metric keeps the monitor page")
         expect(pageVisible(.general, available: []) && pageVisible(.about, available: [])
                 && pageVisible(.shortcuts, available: []),
                "app pages never hide")
-        expect(!pageVisible(.shelf, available: allFeatures.subtracting([.shelf])),
+        expect(!pageVisible(.edgeRail, available: allFeatures.subtracting([.edgeRail])),
                "single-feature pages follow their feature")
-        expect(pageVisible(.cutPaste, available: [.finderRename])
-                && pageVisible(.cutPaste, available: [.finderCutPaste])
-                && !pageVisible(.cutPaste, available: []),
-               "either Finder shortcut keeps their shared page visible")
+        expect(pageVisible(.files, available: [.finderRename])
+                && pageVisible(.files, available: [.shelf])
+                && !pageVisible(.files, available: []),
+               "any of its tools keeps the Files page visible")
         expect(!pageVisible(.cleaner,
                             available: allFeatures.subtracting([.cleaner])),
                "cleaner settings, including WhatsApp downloads, follow the cleaner module")
@@ -20159,8 +20156,8 @@ struct MetricsTests {
                 && AppFeature.superKey.group == .mouseKeyboard
                 && AppFeature.superKey.energyProfile == .keyboard,
                "the hub knows the super key's switch and native input switching needs no Automation")
-        expect(FeatureVisibilitySupport.features(for: .superKey) == [.superKey]
-                && !FeatureVisibilitySupport.isPageVisible(.superKey, isAvailable: { _ in false }),
+        expect(FeatureVisibilitySupport.features(for: .keyboard).contains(.superKey)
+                && !FeatureVisibilitySupport.isPageVisible(.keyboard, isAvailable: { _ in false }),
                "the page leaves the sidebar when the feature is off in the hub")
         expect(SuperKeySoloAction.sanitized("escape") == .escape
                 && SuperKeySoloAction.sanitized("capsLock") == .capsLock

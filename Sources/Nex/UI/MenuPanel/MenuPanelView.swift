@@ -1802,7 +1802,7 @@ struct QuickControlsSection: View {
                                : nil,
                            accessoryTitle: radialMenuEnabled ? radialStrings.manageButton : nil,
                            accessoryAction: {
-                               SettingsRouter.shared.page = .radialMenu
+                               SettingsRouter.shared.request(AppFeature.radialMenu.settingsDestination)
                                appDelegate()?.openSettingsWindow()
                            })
                 .onChange(of: radialMenuEnabled) { _, enabled in
@@ -1859,7 +1859,7 @@ struct QuickControlsSection: View {
                            permissionAction: accessibilityPermissionAction(superKeyEnabled),
                            accessoryTitle: superKeyEnabled ? superKeyStrings.manageButton : nil,
                            accessoryAction: {
-                               SettingsRouter.shared.page = .superKey
+                               SettingsRouter.shared.page = .keyboard
                                appDelegate()?.openSettingsWindow()
                            })
                 .onChange(of: superKeyEnabled) { _, enabled in

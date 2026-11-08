@@ -128,7 +128,7 @@ final class RingStore: ObservableObject {
         case .cpu, .memory, .gpu, .cpuTemp, .fan:
             NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"))
         case .battery:
-            SettingsRouter.shared.page = .batteryCare
+            SettingsRouter.shared.page = .power
             Self.delegate?.openSettingsWindow()
         case .disk:
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.settings.Storage")!)

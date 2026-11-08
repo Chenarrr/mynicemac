@@ -122,18 +122,18 @@ enum UISnapshot {
                 render(DisplaysMenuView().frame(width: 380).nexDesign().background(Color(nsColor: .windowBackgroundColor)), size: nil, dark: dark,
                        to: folder.appendingPathComponent("displays-menu-\(name).png"))
                 let pages: [(String, SettingsPage)] = [
-                    ("general", .general), ("features", .features), ("energy", .energy), ("monitor", .monitor),
-                    ("displays", .displays), ("mouse", .mouse), ("switcher", .switcher), ("keyDebounce", .keyDebounce),
-                    ("keyRemap", .keyRemap), ("superKey", .superKey), ("passwords", .passwords), ("cutPaste", .cutPaste),
-                    ("autoQuit", .autoQuit), ("quitProtection", .quitProtection), ("cleaner", .cleaner),
-                    ("uninstaller", .uninstaller), ("urlCleaner", .urlCleaner), ("homebrew", .homebrew),
-                    ("appUpdates", .appUpdates), ("media", .media), ("clipboard", .clipboard),
-                    ("windowLayout", .windowLayout), ("shelf", .shelf), ("quickTools", .quickTools),
-                    ("textSnippets", .textSnippets), ("screenshot", .screenshot), ("radialMenu", .radialMenu),
-                    ("commandBar", .commandBar), ("killProcess", .killProcess), ("shortcuts", .shortcuts),
-                    ("advanced", .advanced), ("about", .about), ("support", .support), ("desktop", .desktop), ("wallpaper", .wallpaper),
-                    ("notch", .notch), ("quickSwitch", .quickSwitch), ("keySounds", .keySounds),
-                    ("batteryCare", .batteryCare), ("edgeRail", .edgeRail), ("layout", .layout), ("dictation", .dictation), ("pet", .pet), ("worldClock", .worldClock), ("selectionBar", .selectionBar), ("linkRouter", .linkRouter), ("keyClick", .keyClick), ("downloader", .downloader),
+                    ("general", .general), ("features", .features), ("layout", .layout),
+                    ("clipboard", .clipboard), ("files", .files), ("screenshot", .screenshot), ("quickTools", .quickTools),
+                    ("textSnippets", .textSnippets), ("downloader", .downloader), ("media", .media), ("urlCleaner", .urlCleaner),
+                    ("windowLayout", .windowLayout), ("switcher", .switcher), ("quickSwitch", .quickSwitch),
+                    ("quitting", .quitting), ("commandBar", .commandBar), ("linkRouter", .linkRouter),
+                    ("mouse", .mouse), ("keyboard", .keyboard), ("keyClick", .keyClick), ("selectionBar", .selectionBar),
+                    ("dictation", .dictation), ("displays", .displays), ("power", .power), ("monitor", .monitor),
+                    ("notch", .notch), ("edgeRail", .edgeRail), ("wallpaper", .wallpaper), ("desktop", .desktop),
+                    ("worldClock", .worldClock), ("pet", .pet), ("cleaner", .cleaner), ("uninstaller", .uninstaller),
+                    ("appUpdates", .appUpdates), ("homebrew", .homebrew), ("passwords", .passwords),
+                    ("killProcess", .killProcess), ("shortcuts", .shortcuts), ("advanced", .advanced),
+                    ("about", .about), ("releaseNotes", .releaseNotes), ("support", .support),
                 ]
                 let only = ProcessInfo.processInfo.environment["NEX_SNAPSHOT_PAGES"].map { Set($0.split(separator: ",").map(String.init)) }
                 for (pageName, page) in pages where only?.contains(pageName) ?? (pageName == "general") {

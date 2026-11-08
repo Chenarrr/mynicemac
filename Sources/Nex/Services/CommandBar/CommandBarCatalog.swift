@@ -422,7 +422,7 @@ enum CommandBarCatalog {
                 subtitle: area(.shelf, under: s.shelfName),
                 icon: .symbol("tray.full"),
                 shortcut: enabled ? roleShortcut(.shelf) : nil,
-                trouble: enabled ? nil : .needsSetup(featureTitle: s.shelfName, page: .shelf),
+                trouble: enabled ? nil : .needsSetup(featureTitle: s.shelfName, page: .files),
                 run: { _ in afterBeat { ShelfService.shared.summon() } }))
         }
         if AppFeature.pastePlain.isAvailable {
@@ -508,7 +508,7 @@ enum CommandBarCatalog {
                 icon: .symbol("sun.max"),
                 trouble: enabled ? nil
                     : .needsSetup(featureTitle: FeatureStrings.brightness(language).pageTitle,
-                                  page: .energy),
+                                  page: .displays),
                 numericRange: enabled ? 0...100 : nil,
                 run: { value in
                     guard let value else { return }

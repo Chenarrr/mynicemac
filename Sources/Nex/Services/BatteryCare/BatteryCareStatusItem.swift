@@ -55,7 +55,7 @@ final class BatteryCareStatusItem: NSObject {
         if NSApp.currentEvent?.type == .rightMouseUp {
             StatusItemMenu.show(from: sender, items: [
                 .init(title: "Top Up to 100%") { BatteryCareService.shared.topUpNow() },
-            ], settingsPage: .batteryCare, hide: {
+            ], settingsPage: .power, hide: {
                 UserDefaults.standard.set(false, forKey: DefaultsKey.batteryCareMenuBar)
                 BatteryCareStatusItem.shared.sync()
             })
