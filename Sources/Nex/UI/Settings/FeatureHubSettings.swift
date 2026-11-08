@@ -320,11 +320,6 @@ private struct PresetCard: View {
                     .font(.nex(size: 11, weight: .semibold).monospacedDigit())
                     .foregroundStyle(.secondary)
             }
-            Text(caption)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
             if inUse {
                 Label("In use", systemImage: "checkmark.circle.fill")
@@ -369,19 +364,6 @@ private struct FeatureHubRow: View {
     private var accessibilityTitle: String {
         let title = feature.hubTitle(l10n.s, hub: hub)
         return feature.isBeta ? "\(title). \(l10n.s.betaFeatureWarning)" : title
-    }
-
-    private var energyLabel: String {
-        switch feature.energyProfile {
-        case .idle: return hub.energyIdle
-        case .mouse: return hub.energyMouse
-        case .pointer: return hub.energyPointer
-        case .keyboard: return hub.energyKeyboard
-        case .inputs: return hub.energyInputs
-        case .periodic: return hub.energyPeriodic
-        // ponytail: English only, like the rest of what this fork adds.
-        case .continuous: return "Plays video while on"
-        }
     }
 
     var body: some View {
@@ -474,19 +456,9 @@ private struct FeatureHubRow: View {
                             .help(permission.name(hub))
                             .accessibilityHidden(true)
                     }
-                    Text(energyLabel)
-                        .font(.nex(size: 10))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 1)
-                        .background(Capsule().fill(Color.secondary.opacity(0.12)))
-                        .help(hub.energyHelp)
-                        .accessibilityHidden(true)
                 }
-                Text(feature.hubDescription(hub))
-                    .font(.caption)
-                    .foregroundStyle(installed ? Color.secondary : Color.secondary.opacity(0.6))
             }
+            .help(feature.hubDescription(hub))
             Spacer(minLength: 8)
             if showsChevron {
                 Image(systemName: "chevron.forward")
