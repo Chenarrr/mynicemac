@@ -28,8 +28,6 @@ struct AdvancedSettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.advanced), subtitle: SettingsPageSubtitles.pageSubtitle(.advanced)) {
             NexSettingsGroup(backup.title) {
-                NexSettingsNote(backup.description)
-                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
                     Button {
                         importFailed = false
@@ -64,7 +62,7 @@ struct AdvancedSettings: View {
 
             // ponytail: English only, like the rest of what this fork adds.
             NexSettingsGroup("iCloud Drive") {
-                NexSettingsNote("Keep your setup in iCloud Drive and bring it to another Mac in one click. Restoring replaces every setting and relaunches Nex.")
+                NexSettingsNote("Restoring replaces every setting and relaunches Nex.")
                     .fixedSize(horizontal: false, vertical: true)
                 if SettingsBackup.iCloudFile == nil {
                     NexSettingsNote("iCloud Drive is off on this Mac.", color: .orange)
@@ -96,7 +94,7 @@ struct AdvancedSettings: View {
 
             // ponytail: English only, like the rest of what this fork adds.
             NexSettingsGroup("Profiles") {
-                NexSettingsNote("A whole set of settings, saved under a name. Switching to one replaces every setting and relaunches Nex — the same thing importing a backup does.")
+                NexSettingsNote("Switching replaces every setting and relaunches Nex.")
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(profiles, id: \.self) { profile in
                     HStack {

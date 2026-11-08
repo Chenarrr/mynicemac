@@ -208,7 +208,6 @@ struct NotchSettings: View {
 
     private var momentsGroup: some View {
         NexSettingsGroup("Moments") {
-            NexSettingsNote("A few seconds beside the camera when something happens.")
             ForEach(NotchMoments.Moment.allCases) { moment in
                 NexToggleRow(title: moment.title, icon: moment.symbol, isOn: momentBinding(moment))
                 if moment == .devices, moment.isOn, !BluetoothPermission.isAllowed {

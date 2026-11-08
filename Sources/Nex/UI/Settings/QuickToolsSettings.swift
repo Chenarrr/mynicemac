@@ -30,7 +30,6 @@ struct QuickToolsSettings: View {
                     } label: {
                         Label(l10n.s.launcherOpenNow, systemImage: "square.grid.2x2")
                     }
-                    NexSettingsNote(l10n.s.launcherCaption)
                     Text(l10n.s.launcherEditHint)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -71,7 +70,6 @@ struct QuickToolsSettings: View {
                         }
                     }
                     DiskExclusionsList()
-                    NexSettingsNote(FeatureStrings.quickToggles(l10n.language).panelCaption)
                 } header: {
                     Text(FeatureStrings.quickToggles(l10n.language).pageTitle)
                 }
@@ -92,7 +90,6 @@ struct QuickToolsSettings: View {
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }
-                    NexSettingsNote(l10n.s.micMuteCaption)
                     NexToggleRow(title: l10n.s.micMuteMenuBarToggle, icon: "filemenu.and.selection", subtitle: l10n.s.micMuteMenuBarCaption, isOn: $micMenuBarIndicator)
                     NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $micShortcutEnabled)
                         .onChange(of: micShortcutEnabled) { _, _ in
@@ -119,7 +116,6 @@ struct QuickToolsSettings: View {
                         Label(FeatureStrings.cameraPreview(l10n.language).openButton,
                               systemImage: "web.camera")
                     }
-                    NexSettingsNote(FeatureStrings.cameraPreview(l10n.language).panelCaption)
                     NexToggleRow(title: l10n.s.quickToolShortcutToggle, icon: "keyboard", isOn: $cameraShortcutEnabled)
                         .onChange(of: cameraShortcutEnabled) { _, _ in
                             CameraPreviewService.shared.syncWithPreferences()
@@ -148,7 +144,6 @@ struct QuickToolsSettings: View {
                         Label(FeatureStrings.scratchpad(l10n.language).openButton,
                               systemImage: "note.text")
                     }
-                    NexSettingsNote(FeatureStrings.scratchpad(l10n.language).panelCaption)
                     Picker(FeatureStrings.scratchpad(l10n.language).retentionTitle,
                            selection: $scratchpadRetention) {
                         Text(FeatureStrings.scratchpad(l10n.language).retentionNever)
@@ -160,7 +155,6 @@ struct QuickToolsSettings: View {
                         Text(FeatureStrings.scratchpad(l10n.language).retentionMonth)
                             .tag(ScratchpadRetention.month.rawValue)
                     }
-                    NexSettingsNote(FeatureStrings.scratchpad(l10n.language).retentionCaption)
                     Toggle(FeatureStrings.scratchpad(l10n.language).closeOnClickOutside,
                            isOn: $scratchpadCloseOnClickOutside)
                         .onChange(of: scratchpadCloseOnClickOutside) { _, _ in
@@ -203,7 +197,6 @@ struct QuickToolsSettings: View {
                     } label: {
                         Label(l10n.s.cleaningStartNow, systemImage: "bubbles.and.sparkles")
                     }
-                    NexSettingsNote(l10n.s.cleaningPanelCaption)
                     NexToggleRow(title: l10n.s.cleaningKeepScreenVisibleToggle, icon: "display", subtitle: l10n.s.cleaningKeepScreenVisibleCaption, isOn: $cleaningModeKeepScreenVisible)
                 } header: {
                     Text(l10n.s.cleaningMenuItem)

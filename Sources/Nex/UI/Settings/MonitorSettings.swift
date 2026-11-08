@@ -81,11 +81,7 @@ struct MonitorSettings: View {
                 NexToggleRow(title: brandIconStrings.tintToggle, icon: "app.badge", isOn: $menuBarIconTinted)
                 NexToggleRow(title: l10n.s.menuBarHideIconToggle, icon: "filemenu.and.selection", subtitle: l10n.s.menuBarHideIconCaption, isOn: $hideIconWithMetrics)
                 NexToggleRow(title: l10n.s.monitorSeparateMenuBarMetrics, icon: "filemenu.and.selection", isOn: $separateMetrics)
-                if appearance.allowsCombinedTemperatures {
-                    NexSettingsNote(l10n.s.monitorSeparateMenuBarMetricsCaption)
-                }
                 MenuBarMetricOrderEditor()
-                NexSettingsNote(l10n.s.monitorMenuBarCaption)
             }
             NexSettingsGroup {
                 NexSettingsRow(l10n.s.monitorIntervalLabel, icon: "slider.horizontal.3") {
@@ -109,7 +105,6 @@ struct MonitorSettings: View {
             monitorAlertsSection
             NexSettingsGroup(l10n.s.monitorPanelSection) {
                 MonitorPanelConfig()
-                NexSettingsNote(l10n.s.monitorPanelConfigHint)
             }
             if AppFeature.fanControl.isAvailable {
                 let fanStrings = FeatureStrings.fanControl(l10n.language)
@@ -151,7 +146,6 @@ struct MonitorSettings: View {
                         NexToggleRow(title: l10n.s.batteryLabel, icon: "battery.75percent", isOn: $graphBattery)
                     }
                 }
-                NexSettingsNote(l10n.s.monitorGraphsCaption)
             }
         }
         .onAppear {

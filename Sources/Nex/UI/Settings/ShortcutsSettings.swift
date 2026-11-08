@@ -34,10 +34,6 @@ struct ShortcutsSettings: View {
 
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.shortcuts), subtitle: SettingsPageSubtitles.pageSubtitle(.shortcuts)) {
-            NexSettingsGroup {
-                NexSettingsNote(l10n.s.shortcutsPageCaption)
-            }
-
             ForEach(visibleGroups, id: \.self) { group in
                 NexSettingsGroup(groupTitle(group)) {
                     ForEach(featuresWithShortcuts(in: group), id: \.self) { feature in
@@ -61,7 +57,6 @@ struct ShortcutsSettings: View {
                         Label(FeatureStrings.commandBar(l10n.language).appCenterTitle,
                               systemImage: "app.badge")
                     }
-                    NexSettingsNote(FeatureStrings.commandBar(l10n.language).appCenterCaption)
                 }
             }
         }

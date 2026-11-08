@@ -69,27 +69,22 @@ struct LayoutSettings: View {
                 }
             case .panel:
                 NexSettingsGroup("Tabs") {
-                    NexSettingsNote("The panel's tabs, left to right. Drag one to move it, click it to remove it, click a dashed one to add it.")
                     PanelTabsEditor()
                 }
                 NexSettingsGroup("Pinned rings") {
-                    NexSettingsNote("Rings over the panel's tabs, live while it is open. Leave empty for none.")
                     RingListEditor(key: DefaultsKey.panelRingItems, fallback: "", limit: 6)
                 }
             case .notch:
                 NexSettingsGroup("Open notch: tabs") {
-                    NexSettingsNote("Left to right. Drag one to move it, click it to remove it, click a dashed one to add it.")
                     NotchTabsEditor()
                 }
                 NexSettingsGroup("Open notch: Home") {
-                    NexSettingsNote("Up to four cards.")
                     NotchHomeEditor()
                 }
                 NexSettingsGroup("Open notch: rings card") {
                     RingListEditor(key: DefaultsKey.notchRingItems, fallback: RingGauge.notchDefault, limit: 6)
                 }
                 NexSettingsGroup("Closed notch: live activities") {
-                    NexSettingsNote("Shown beside the camera while they run. When two run, the first one wins.")
                     NotchActivitiesEditor()
                 }
                 NexSettingsGroup("Closed notch: idle and click") {

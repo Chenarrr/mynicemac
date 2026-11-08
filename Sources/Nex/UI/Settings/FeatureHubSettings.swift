@@ -48,7 +48,6 @@ struct FeatureHubSettings: View {
             NexSettingsGroup {
                 NexSegmented(options: [(Tab.features, hub.tabFeatures), (Tab.permissions, hub.tabPermissions)], selection: $tab)
                 .labelsHidden()
-                NexSettingsNote(tab == .features ? hub.intro : hub.permissionsIntro)
                 if tab == .features {
                     HStack(spacing: 8) {
                         Text(String(format: hub.activeCountFormat,
@@ -202,7 +201,6 @@ struct FeatureHubSettings: View {
         } header: {
             Text("Start from")
         } footer: {
-            NexSettingsNote(hub.presetsCaption)
         }
     }
 
@@ -281,9 +279,6 @@ struct FeatureHubSettings: View {
             } header: {
                 Text(groupTitle(group))
             }
-        }
-        NexSettingsGroup {
-            NexSettingsNote(hub.footerNote)
         }
     }
 

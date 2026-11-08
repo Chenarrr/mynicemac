@@ -51,7 +51,6 @@ struct CutPasteSettings: View {
                 NexSettingsGroup(l10n.s.cutPasteHowTitle) {
                     howRow(keys: ["⌘", "X"], text: l10n.s.cutPasteStep1)
                     howRow(keys: ["⌘", "V"], text: l10n.s.cutPasteStep2)
-                    NexSettingsNote(l10n.s.cutPasteTextNote)
                 }
             }
 
@@ -87,8 +86,6 @@ struct CutPasteSettings: View {
                     }
                     if let renameError {
                         NexSettingsNote(renameError, color: .orange)
-                    } else if recordingRename {
-                        NexSettingsNote(ShortcutRecordingCaption.text(l10n.s, canClear: false))
                     }
                 } header: {
                     Text(renameText.hubTitle)
@@ -99,9 +96,6 @@ struct CutPasteSettings: View {
             if needsAccessibility, !permissions.accessibility {
                 NexSettingsGroup(l10n.s.permissionRequired) {
                     PermissionRow(kind: .accessibility)
-                    if AppFeature.finderCutPaste.isAvailable, enabled {
-                        NexSettingsNote(l10n.s.cutPasteAutomationNote)
-                    }
                 }
             }
         }

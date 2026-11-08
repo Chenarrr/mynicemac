@@ -25,7 +25,6 @@ struct AutoQuitSettings: View {
             NexSettingsGroup(l10n.s.autoQuitHowTitle) {
                 bullet("rectangle.badge.xmark", l10n.s.autoQuitStep1)
                 bullet("bolt.fill", l10n.s.autoQuitStep2)
-                NexSettingsNote(l10n.s.autoQuitPredictableNote)
             }
 
             // The exception list has one reader, the window check, and that only
@@ -67,7 +66,6 @@ struct AutoQuitSettings: View {
                 }
                 .disabled(!enabled)
 
-                NexSettingsNote(l10n.s.autoQuitExceptionsCaption)
             }
 
             if enabled, !permissions.accessibility {

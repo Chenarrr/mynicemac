@@ -31,7 +31,6 @@ struct QuitProtectionSettings: View {
     var body: some View {
         NexSettingsPage(title: FeatureStrings.quitProtection(L10n.shared.language).name, subtitle: "") {
             NexSettingsGroup {
-                NexSettingsNote(strings.intro)
                 Label(strings.accessibilityCaption, systemImage: "hand.raised.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -89,7 +88,6 @@ struct QuitProtectionSettings: View {
         NexSettingsGroup(shortcut.symbol) {
             Toggle(strings.enabled, isOn: enabled)
                 .onChange(of: enabled.wrappedValue) { _, _ in service.syncWithPreferences() }
-            NexSettingsNote(strings.enabledCaption)
 
             NexSettingsRow(strings.mode, icon: "slider.horizontal.3") {
 

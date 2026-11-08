@@ -172,7 +172,6 @@ private struct ScreenTextCaptureSettings: View {
             } label: {
                 Label(l10n.s.ocrName, systemImage: "text.viewfinder")
             }
-            NexSettingsNote(l10n.s.ocrCaption)
             NexToggleRow(title: l10n.s.ocrRemoveLineBreaksToggle, icon: "trash", subtitle: l10n.s.ocrRemoveLineBreaksCaption, isOn: $removesLineBreaks)
             NexToggleRow(title: l10n.s.ocrQRToggle, icon: "slider.horizontal.3", subtitle: l10n.s.ocrQRCaption, isOn: $detectsQRCodes)
             if !permissions.screenRecording {
@@ -197,7 +196,6 @@ private struct ColorCaptureSettings: View {
             } label: {
                 Label(l10n.s.colorPickerPickNow, systemImage: "eyedropper")
             }
-            NexSettingsNote(l10n.s.colorPickerCaption)
             NexSettingsRow(l10n.s.colorPickerFormatLabel, icon: "eyedropper") {
                 NexSegmented(options: ColorCopyFormat.allCases.map { ($0.rawValue, $0.label) }, selection: $format)
             }

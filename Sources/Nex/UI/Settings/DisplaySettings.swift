@@ -60,7 +60,6 @@ struct DisplaySettings: View {
             if VirtualDisplayService.isSupported {
                 NexSettingsGroup("Virtual displays") {
                     VirtualDisplaysView().nexGroupInset()
-                    NexSettingsNote("Displays that exist only in software: somewhere to park windows, a desktop for a Mac with no screen, or a surface to show in a window.")
                 }
             }
 
@@ -316,9 +315,6 @@ struct DisplaySettings: View {
     private var arrangementGroup: some View {
         NexSettingsGroup("Arrangement") {
             DisplayArrangementCanvas().nexGroupInset()
-            NexSettingsNote(monitors.count > 1
-                            ? "Drag a display to where it sits on your desk. The bar marks the main display, with the menu bar."
-                            : "Connect another display and drag them into place here.")
             if monitors.count > 1 {
                 NexToggleRow(title: "Mirror displays", icon: "rectangle.on.rectangle",
                              isOn: Binding(get: { monitors.contains { $0.mirrorsDisplay.map { !DisplaySharpModeSupport.isTwin($0) } ?? false } },

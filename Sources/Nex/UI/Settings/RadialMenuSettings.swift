@@ -161,7 +161,6 @@ struct RadialMenuSettings: View {
             )
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
 
-            NexSettingsNote(text.canvasHint)
 
             if level.count < RadialMenuSupport.maxItemsPerWheel {
                 Button {
@@ -201,7 +200,7 @@ struct RadialMenuSettings: View {
         } header: {
             Text(text.actionsHeader)
         } footer: {
-            NexSettingsNote(level.count >= RadialMenuSupport.maxItemsPerWheel ? text.limitCaption : text.hubDescription)
+            if level.count >= RadialMenuSupport.maxItemsPerWheel { NexSettingsNote(text.limitCaption) }
         }
     }
 

@@ -45,7 +45,6 @@ struct KeyboardDebounceSettings: View {
             }
 
             NexSettingsGroup(l10n.s.keyDebouncePerKeySection) {
-                NexSettingsNote(l10n.s.keyDebouncePerKeyCaption)
                 HStack(spacing: 8) {
                     NexSettingsRow(l10n.s.keyDebounceKeyLabel, icon: "hand.tap") {
                         Picker("", selection: $selectedKeyCode) {

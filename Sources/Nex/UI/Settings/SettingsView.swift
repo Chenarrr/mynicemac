@@ -565,7 +565,6 @@ struct UpdatesView: View {
                     .onChange(of: includeBetas) { _, value in
                         UpdateService.shared.includeBetaUpdates = value
                     }
-                SettingsCaptionText(l10n.s.includeBetaUpdatesCaption)
             }
 
             statusRow
@@ -698,7 +697,6 @@ struct EnergySettings: View {
                 }
                 .settingsSectionAnchor(.keepAwake)
                 NexSettingsGroup(automationStrings.automationSection) {
-                    SettingsCaptionText(automationStrings.automationCaption)
                     KeepAwakeAutomationEditor()
                         .nexGroupInset()
                     SettingsToggleWithCaption(title: automationStrings.pauseWhenLockedToggle,
@@ -859,7 +857,6 @@ struct MouseSettings: View {
                             NexSettingsNote(l10n.s.scrollActiveNow, color: .green)
                         }
                     }
-                    NexSettingsNote(l10n.s.scrollTrackpadNote)
                     if scrollDirectionEnabled {
                         MouseExceptionsList(scope: .scrollDirection)
                     }
@@ -982,7 +979,6 @@ struct MouseSettings: View {
                                         .monospacedDigit()
                                 }
                             }
-                            SettingsCaptionText(mouseClickDebounceText.windowCaption)
                         } label: {
                             Text(mouseClickDebounceText.moreOptions)
                         }
@@ -1152,14 +1148,12 @@ struct SwitcherSettings: View {
                                           label: l10n.s.switcherShortcutHintWindows) {
                         AppSwitcher.shared.syncWithPreferences()
                     }
-                    NexSettingsNote(l10n.s.switcherWindowShortcutCaption)
                     Toggle(l10n.s.switcherTakeOverSystemShortcuts,
                            isOn: $switcherTakeOverSystemShortcuts)
                         .disabled(!switcherEnabled)
                         .onChange(of: switcherTakeOverSystemShortcuts) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
-                    NexSettingsNote(l10n.s.switcherTakeOverSystemShortcutsCaption)
                     Text(String(format: l10n.s.switcherUsageHintFormat,
                                 GlobalShortcutRole.switcher.savedShortcut.displayString))
                         .font(.caption)
@@ -1177,7 +1171,6 @@ struct SwitcherSettings: View {
                             .foregroundStyle(.secondary)
                             .frame(width: 72, alignment: .trailing)
                     }
-                    SettingsCaptionText(l10n.s.switcherAppearanceDelayCaption)
 
                     NexToggleRow(title: l10n.s.switcherSearchPin, icon: "magnifyingglass", subtitle: l10n.s.switcherSearchPinCaption, isOn: $switcherSearchPinEnabled)
                         .disabled(!switcherEnabled)
@@ -1194,13 +1187,11 @@ struct SwitcherSettings: View {
                         .onChange(of: switcherIconRowMode) { _, _ in
                             AppSwitcher.shared.syncWithPreferences()
                         }
-                    NexSettingsNote(l10n.s.switcherIconRowModeCaption)
 
                     if switcherSimpleMode || switcherIconRowMode {
                         Toggle(l10n.s.switcherShowShortcutHints,
                                isOn: $switcherShowShortcutHints)
                             .disabled(!switcherEnabled)
-                        NexSettingsNote(l10n.s.switcherShowShortcutHintsCaption)
                     }
 
                     NexToggleRow(title: l10n.s.switcherMergeTabs, icon: "slider.horizontal.3", subtitle: l10n.s.switcherMergeTabsCaption, isOn: $switcherMergeTabs)
@@ -1258,7 +1249,6 @@ struct SwitcherSettings: View {
                         Text(l10n.s.switcherWindowlessAppsAll).tag(SwitcherWindowlessApps.all.rawValue)
                     }
                     .disabled(!switcherEnabled || switcherTakeOverSystemShortcuts)
-                    NexSettingsNote(l10n.s.switcherWindowlessAppsCaption)
                     SwitcherAppRulesList()
                 }
                 .settingsSectionAnchor(.switcher)
@@ -1289,7 +1279,6 @@ struct SwitcherSettings: View {
                                     .foregroundStyle(.secondary)
                             }
                             .fixedSize(horizontal: false, vertical: true)
-                            SettingsCaptionText(l10n.s.dockPreviewOpenDelayCaption)
                             HStack {
                                 Text(l10n.s.dockPreviewBackgroundOpacity)
                                 Slider(value: dockPreviewBackgroundOpacityBinding,
@@ -1300,10 +1289,8 @@ struct SwitcherSettings: View {
                                     .foregroundStyle(.secondary)
                                     .frame(width: 52, alignment: .trailing)
                             }
-                            SettingsCaptionText(l10n.s.dockPreviewBackgroundOpacityCaption)
                             Toggle(l10n.s.dockPreviewQuitAppOnClose,
                                    isOn: $dockPreviewQuitAppOnClose)
-                            SettingsCaptionText(l10n.s.dockPreviewQuitAppOnCloseCaption)
                         }
                     }
                 } header: {

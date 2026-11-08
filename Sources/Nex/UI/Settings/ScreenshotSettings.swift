@@ -62,7 +62,6 @@ struct ScreenshotCaptureSettings: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
-                NexSettingsNote(strings.panelCaption)
                 NexToggleRow(title: strings.fullScreenShortcutTitle, icon: "keyboard", isOn: $fullScreenShortcutEnabled)
                     .onChange(of: fullScreenShortcutEnabled) { _, _ in
                         ScreenshotService.shared.syncWithPreferences()
@@ -135,7 +134,6 @@ struct ScreenshotCaptureSettings: View {
                         NexSegmented(options: [(false, strings.loupeZoomFast), (true, strings.loupeZoomStepped)],
                                      selection: $steppedLoupeZoomByDefault)
                     }
-                    NexSettingsNote(strings.loupeZoomOptionCaption)
                     previewPositionRow
                     previewFocusRow
                     defaultActionRow
@@ -276,7 +274,6 @@ struct ScreenshotCaptureSettings: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            NexSettingsNote(strings.subfolderCaption)
         }
     }
 
@@ -294,7 +291,6 @@ struct ScreenshotCaptureSettings: View {
                     .truncationMode(.middle)
             }
             .fixedSize(horizontal: false, vertical: true)
-            NexSettingsNote(strings.fileNamePatternCaption)
             if ScreenshotSupport.fileNamePatternUsesNumber(fileNamePattern) {
                 HStack {
                     Text(strings.fileNumberStartLabel)

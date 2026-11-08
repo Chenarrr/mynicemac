@@ -109,7 +109,6 @@ struct WindowLayoutSettings: View {
                     WindowGestureHints(modifierStorage: gestureModifiers,
                                        moveText: text.gestureMove,
                                        resizeText: text.gestureResize)
-                    NexSettingsNote(text.gestureResizeHint)
                     NexToggleRow(title: text.gestureRaiseWindow, icon: "macwindow", isOn: $gestureRaiseWindow)
                 }
             }
@@ -192,7 +191,6 @@ struct WindowLayoutSettings: View {
             NexSettingsGroup(text.gapsSection) {
                 gapPicker(text.windowGap, selection: $windowGap)
                 gapPicker(text.screenGap, selection: $screenGap)
-                NexSettingsNote(text.gapsCaption)
             }
 
             NexSettingsGroup(text.shortcuts) {
@@ -207,7 +205,6 @@ struct WindowLayoutSettings: View {
                 Toggle(WindowDirectionalStrings.localized(l10n.language).title,
                        isOn: $directionalEnabled)
                     .onChange(of: directionalEnabled) { _, _ in service.syncWithPreferences() }
-                NexSettingsNote(WindowDirectionalStrings.localized(l10n.language).caption)
                 if directionalEnabled {
                     ShortcutRecorderButton(shortcut: directionalShortcut,
                                            // Editable without Accessibility,
@@ -510,8 +507,6 @@ private struct WindowLayoutActionRow: View {
             }
             if let errorText {
                 NexSettingsNote(errorText, color: .orange)
-            } else if isRecording {
-                NexSettingsNote(ShortcutRecordingCaption.text(l10n.s, canClear: true))
             }
         }
         .onChange(of: l10n.language) { _, _ in errorText = nil }

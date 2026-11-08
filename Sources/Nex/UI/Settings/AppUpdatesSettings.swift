@@ -18,7 +18,6 @@ struct AppUpdatesSettings: View {
     var body: some View {
         NexSettingsPage(title: SettingsPageSubtitles.title(.appUpdates), subtitle: SettingsPageSubtitles.pageSubtitle(.appUpdates)) {
             NexSettingsGroup(text.pageTitle) {
-                NexSettingsNote(text.caption)
                 AppUpdatesListView()
                     .padding(.vertical, 2)
             }

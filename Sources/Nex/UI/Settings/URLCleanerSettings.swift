@@ -82,11 +82,9 @@ struct URLCleanerSettings: View {
                     addSiteRow
                         .disclosureIndent()
                 }
-                NexSettingsNote(l10n.s.urlCleanerRulesCaption)
                 // Why the list is as long as it is. Without this the length
                 // reads as "we delete a lot from your links", when a real link
                 // only ever carries a handful of these.
-                NexSettingsNote(l10n.s.urlCleanerRulesCoverageCaption)
             }
 
             NexSettingsGroup(l10n.s.urlCleanerManualTitle) {

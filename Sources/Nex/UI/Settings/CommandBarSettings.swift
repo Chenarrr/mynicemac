@@ -98,7 +98,6 @@ struct CommandBarSettings: View {
                 } label: {
                     Label(text.appCenterTitle, systemImage: "app.badge")
                 }
-                NexSettingsNote(text.appCenterCaption)
             }
 
             NexSettingsGroup {
@@ -111,11 +110,9 @@ struct CommandBarSettings: View {
             } header: {
                 Text(text.sourcesTitle)
             } footer: {
-                NexSettingsNote(text.sourcesCaption)
             }
 
             NexSettingsGroup {
-                NexSettingsNote(text.filesCaption)
                 if fileScopes.isEmpty {
                     NexSettingsNote(text.filesEmpty)
                 }
@@ -146,7 +143,6 @@ struct CommandBarSettings: View {
                 }
                 if showsFileOptions {
                     Group {
-                        NexSettingsNote(text.filesIgnoreCaption)
                         ForEach(fileIgnores, id: \.self) { pattern in
                             HStack(spacing: 8) {
                                 Image(systemName: "eye.slash")

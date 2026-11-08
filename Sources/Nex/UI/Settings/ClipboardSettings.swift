@@ -164,7 +164,6 @@ struct ClipboardSettings: View {
             if enabled, shortcutEnabled, history.shortcutRegistrationFailed {
                 NexSettingsNote(l10n.s.shortcutUnavailable, color: .orange)
             }
-            NexSettingsNote(text.shortcutCaption)
             Button {
                 ClipboardHistoryService.shared.showHistoryWindow()
             } label: {

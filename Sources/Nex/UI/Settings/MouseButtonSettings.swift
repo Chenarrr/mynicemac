@@ -123,8 +123,6 @@ struct MouseButtonShortcutsSection: View {
             }
             if let recordError, recordErrorButton == button {
                 NexSettingsNote(recordError, color: .orange)
-            } else if recordingButton == button {
-                NexSettingsNote(ShortcutRecordingCaption.text(l10n.s, canClear: false))
             }
             if shortcut != nil, RadialMenuSupport.claimsMouseButton(button) {
                 NexSettingsNote(text.rowWheelNote, color: .orange)
@@ -152,7 +150,6 @@ struct MouseButtonShortcutsSection: View {
                 if let captureFeedback {
                     NexSettingsNote(captureFeedback, color: .orange)
                 }
-                NexSettingsNote(text.captureHint)
             }
             .onReceive(service.$lastInputSeen) { seen in
                 handleCapture(seen)
