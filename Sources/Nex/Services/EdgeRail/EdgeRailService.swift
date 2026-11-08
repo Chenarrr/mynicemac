@@ -72,7 +72,12 @@ final class EdgeRailService: ObservableObject {
                                  fallback: RingGauge.railDefault)
         guard isEnabled, !gauges.isEmpty else { return tearDown() }
         if panel == nil { setUp() }
-        if Self.visibility == .always { expanded = true }
+        if Self.visibility == .always {
+            expanded = true
+        } else if expanded, hovered == nil {
+            // Switched from Always to Peek: fold now, not on the next visit.
+            expanded = false
+        }
         layout()
         syncReading()
         syncFullScreen()
@@ -130,12 +135,15 @@ final class EdgeRailService: ObservableObject {
         let primaryHeight = NSScreen.screens.first?.frame.height ?? screen.frame.height
         let frame = screen.frame
         let target = CGRect(x: frame.minX, y: primaryHeight - frame.maxY, width: frame.width, height: frame.height)
+        // On a notched screen a full screen window can start below the notch.
+        let notch = screen.safeAreaInsets.top
         return windows.contains { info in
             guard info[kCGWindowOwnerPID as String] as? pid_t == pid,
                   info[kCGWindowLayer as String] as? Int == 0,
                   let bounds = info[kCGWindowBounds as String] as? NSDictionary,
                   let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
-            return rect == target
+            return abs(rect.minX - target.minX) < 1 && abs(rect.width - target.width) < 1
+                && abs(rect.maxY - target.maxY) < 1 && rect.height >= target.height - notch - 1
         }
     }
 
