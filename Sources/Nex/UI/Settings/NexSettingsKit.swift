@@ -8,8 +8,21 @@ struct NexSettingsPage<Content: View>: View {
     let subtitle: String
     @ViewBuilder var content: Content
     @ObservedObject private var appearance = AppAppearanceController.shared
+    @Environment(\.nexSettingsEmbedded) private var embedded
 
     var body: some View {
+        if embedded {
+            // One part of a page that holds several: a heading, no scroll of its own.
+            VStack(alignment: .leading, spacing: 26 * appearance.layoutDensity.scale) {
+                Text(title).font(.nex(size: 20, weight: .bold)).padding(.top, 6)
+                content
+            }
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26 * appearance.layoutDensity.scale) {
                 SettingsHero(title: title, subtitle: subtitle)
@@ -359,4 +372,20 @@ struct NexRowLabeledContentStyle: LabeledContentStyle {
             configuration.content
         }
     }
+}
+
+private struct NexSettingsEmbeddedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Drawn inside another settings page, as one of its parts.
+    var nexSettingsEmbedded: Bool {
+        get { self[NexSettingsEmbeddedKey.self] }
+        set { self[NexSettingsEmbeddedKey.self] = newValue }
+    }
+}
+
+extension View {
+    func nexEmbedded() -> some View { environment(\.nexSettingsEmbedded, true) }
 }
