@@ -97,7 +97,6 @@ struct LayoutSettings: View {
                 }
             case .rail:
                 NexSettingsGroup("Edge Rail") {
-                    NexToggleRow(title: "Edge Rail", icon: "sidebar.right", isOn: $railEnabled)
                     RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
                 }
             case .wheel:
@@ -106,7 +105,7 @@ struct LayoutSettings: View {
             }
             .id(revision)
         }
-        .onChange(of: "\(railEnabled)\(railItems)") { _, _ in EdgeRailService.shared.syncWithPreferences() }
+        .onChange(of: railItems) { _, _ in EdgeRailService.shared.syncWithPreferences() }
     }
 }
 

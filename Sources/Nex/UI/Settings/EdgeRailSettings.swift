@@ -15,7 +15,6 @@ struct EdgeRailSettings: View {
     @AppStorage(DefaultsKey.edgeRailShowValues) private var showValues = true
     @AppStorage(DefaultsKey.ringColorMode) private var colorMode = RingColorMode.mono.rawValue
     @AppStorage(DefaultsKey.edgeRailHideInFullScreen) private var hideInFullScreen = true
-    @AppStorage(DefaultsKey.edgeRailItems) private var itemsRaw = RingGauge.railDefault
 
     var body: some View {
         NexSettingsPage(title: "Edge Rail",
@@ -62,12 +61,15 @@ struct EdgeRailSettings: View {
                     NexSegmented(options: RingColorMode.allCases.map { ($0.rawValue, $0.title) }, selection: $colorMode)
                 }
             }
-            NexSettingsGroup("Rings") {
-                NexSettingsNote("Drag a ring to move it. Click one for what it does and how it looks.")
-                RingListEditor(key: DefaultsKey.edgeRailItems, fallback: RingGauge.railDefault)
+            NexSettingsGroup {
+                Button("Choose rings…") {
+                    UserDefaults.standard.set(LayoutSettings.Surface.rail.rawValue, forKey: "layoutSettingsSurface")
+                    SettingsRouter.shared.page = .layout
+                }
+                .padding(14)
             }
         }
-        .onChange(of: "\(enabled)\(sideRaw)\(visibilityRaw)\(screenRaw)\(position)\(scale)\(thickness)\(showValues)\(itemsRaw)\(hideInFullScreen)") { _, _ in
+        .onChange(of: "\(enabled)\(sideRaw)\(visibilityRaw)\(screenRaw)\(position)\(scale)\(thickness)\(showValues)\(hideInFullScreen)") { _, _ in
             EdgeRailService.shared.syncWithPreferences()
         }
     }
