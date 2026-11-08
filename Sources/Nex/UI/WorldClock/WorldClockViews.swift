@@ -128,7 +128,7 @@ struct WorldClockSettings: View {
     @State private var query = ""
 
     var body: some View {
-        NexSettingsPage(title: "World Clock", subtitle: "The cities you keep in mind, in the menu bar, the panel and the notch") {
+        NexSettingsPage(title: "World Clock", subtitle: "Cities and their times") {
             NexSettingsGroup("Cities") {
                 let cities = WorldClock.load()
                 ForEach(cities) { city in

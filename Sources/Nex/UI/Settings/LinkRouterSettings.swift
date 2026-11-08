@@ -13,7 +13,7 @@ struct LinkRouterSettings: View {
 
     var body: some View {
         let browsers = LinkRouter.browsers
-        NexSettingsPage(title: "Link Router", subtitle: "Every link opens in the right browser, by rules you set") {
+        NexSettingsPage(title: "Link Router", subtitle: "Links open in the right browser") {
             NexSettingsGroup("Links") {
                 NexSettingsRow("Default browser", icon: "link",
                                subtitle: isDefault ? "Nex receives links and sends each on" : "Links go straight to your browser") {

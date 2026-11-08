@@ -8,7 +8,7 @@ struct KeyClickSettings: View {
 
     var body: some View {
         NexSettingsPage(title: "Keyboard Clicking",
-                        subtitle: "Click anything in the window in front without the mouse") {
+                        subtitle: "Click without the mouse") {
             NexSettingsGroup("Clicking") {
                 NexToggleRow(title: "Keyboard Clicking", icon: "keyboard.badge.eye",
                              subtitle: "The shortcut puts a label on every button, link and field; type one to click it",

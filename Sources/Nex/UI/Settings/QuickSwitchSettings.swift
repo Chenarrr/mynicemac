@@ -17,7 +17,7 @@ struct QuickSwitchSettings: View {
 
     var body: some View {
         NexSettingsPage(title: "Quick Switch",
-                        subtitle: "Press the middle mouse button or tap right ⌥, type a letter, and you are there") {
+                        subtitle: "Switch apps by letter") {
             if !permissions.accessibility {
                 NexSettingsGroup {
                     NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",

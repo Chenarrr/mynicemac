@@ -276,7 +276,7 @@ struct DownloaderSettings: View {
     @AppStorage(DefaultsKey.downloaderFolder) private var folderPath = ""
 
     var body: some View {
-        NexSettingsPage(title: "Downloader", subtitle: "Save a video, or just its sound, from a page link") {
+        NexSettingsPage(title: "Downloader", subtitle: "Save video or audio") {
             NexSettingsGroup {
                 DownloaderView().padding(14)
             }

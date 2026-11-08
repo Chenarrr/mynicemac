@@ -18,7 +18,7 @@ struct EdgeRailSettings: View {
 
     var body: some View {
         NexSettingsPage(title: "Edge Rail",
-                        subtitle: "Rings on the side of the screen for your limits and your Mac, details on hover") {
+                        subtitle: "Rings on the screen edge") {
             NexSettingsGroup("Rail") {
                 NexToggleRow(title: "Edge Rail", icon: "sidebar.right",
                              subtitle: "Click a ring to open or toggle what it stands for", isOn: $enabled)

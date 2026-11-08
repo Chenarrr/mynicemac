@@ -11,7 +11,7 @@ struct SelectionBarSettings: View {
 
     var body: some View {
         NexSettingsPage(title: "Selection Bar",
-                        subtitle: "Select text in any app and what you can do with it appears right above it") {
+                        subtitle: "Actions for selected text") {
             NexSettingsGroup("Bar") {
                 NexToggleRow(title: "Selection Bar", icon: "text.cursor",
                              subtitle: "Copy, search, look up, open or clean a link, change case, keep on the Shelf",

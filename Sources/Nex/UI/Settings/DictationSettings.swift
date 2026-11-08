@@ -13,7 +13,7 @@ struct DictationSettings: View {
     @AppStorage(DefaultsKey.dictationWordsToday) private var wordsToday = 0
 
     var body: some View {
-        NexSettingsPage(title: "Dictation", subtitle: "Hold a key, speak, let go: your words are typed where the cursor is") {
+        NexSettingsPage(title: "Dictation", subtitle: "Hold a key, speak") {
             NexSettingsGroup {
                 HStack(spacing: 16) {
                     if AppFeature.pet.isAvailable {

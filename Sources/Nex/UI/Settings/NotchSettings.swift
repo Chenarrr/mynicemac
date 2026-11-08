@@ -51,7 +51,7 @@ struct NotchSettings: View {
     @State private var momentsRevision = 0
 
     var body: some View {
-        NexSettingsPage(title: "Notch", subtitle: "Turn the notch into music, calendar, files and timers") {
+        NexSettingsPage(title: "Notch", subtitle: "Look and behavior") {
             behaviorGroup
             sizeAndShapeGroup
             headerGroup

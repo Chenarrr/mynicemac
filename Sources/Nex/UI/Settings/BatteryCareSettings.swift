@@ -7,7 +7,7 @@ struct BatteryCareSettings: View {
     @ObservedObject private var care = BatteryCareService.shared
 
     var body: some View {
-        NexSettingsPage(title: "Battery Care", subtitle: "Stop charging at a limit so the battery lasts for years") {
+        NexSettingsPage(title: "Battery Care", subtitle: "Charge limit") {
             BatteryCareView()
             if let error = care.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")

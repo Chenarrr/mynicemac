@@ -37,7 +37,7 @@ struct LayoutSettings: View {
     @State private var revision = 0
 
     var body: some View {
-        NexSettingsPage(title: "Layout", subtitle: "What sits where, what each thing does, and how it looks") {
+        NexSettingsPage(title: "Layout", subtitle: "What shows where") {
             NexSettingsGroup {
                 NexSettingsRow("Start from", icon: "wand.and.stars",
                                subtitle: "Sets every surface at once; change anything after") {

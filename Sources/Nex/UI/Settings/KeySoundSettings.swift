@@ -15,7 +15,7 @@ struct KeySoundSettings: View {
     private var pack: KeySoundPack { KeySoundPack(stored: packRaw) }
 
     var body: some View {
-        NexSettingsPage(title: "Typing Sounds", subtitle: "Real mechanical keyboards, recorded, as you type") {
+        NexSettingsPage(title: "Typing Sounds", subtitle: "Keyboard sounds") {
             if !permissions.accessibility {
                 NexSettingsGroup {
                     NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",
