@@ -39,8 +39,7 @@ struct LayoutSettings: View {
     var body: some View {
         NexSettingsPage(title: "Layout", subtitle: "What shows where") {
             NexSettingsGroup {
-                NexSettingsRow("Start from", icon: "wand.and.stars",
-                               subtitle: "Sets every surface at once; change anything after") {
+                NexSettingsRow("Start from", icon: "wand.and.stars") {
                     HStack(spacing: 8) {
                         Menu("Starter") {
                             ForEach(LayoutPreset.allCases) { preset in

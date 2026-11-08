@@ -40,12 +40,9 @@ struct PetSettings: View {
             }
             NexSettingsGroup("Where it lives") {
                 NexToggleRow(title: "In the notch", icon: "rectangle.topthird.inset.filled",
-                             subtitle: "Waves as the notch opens and reacts to what your Mac is doing",
                              isOn: $enabled)
-                NexToggleRow(title: "Eyes follow the pointer", icon: "eyes",
-                             subtitle: "Watches the pointer and perks up when it comes close", isOn: $followsPointer)
+                NexToggleRow(title: "Eyes follow the pointer", icon: "eyes", isOn: $followsPointer)
                 NexToggleRow(title: "On the desktop", icon: "macwindow",
-                             subtitle: "Floats over your desktop; drag it anywhere, or pull it down out of the notch",
                              isOn: $onDesktop)
                 if onDesktop {
                     NexSettingsRow("Size on the desktop", icon: "arrow.up.left.and.arrow.down.right") {
@@ -56,16 +53,13 @@ struct PetSettings: View {
             NexSettingsGroup("What your pet reacts to") {
                 NexToggleRow(title: "Music", icon: "music.note", subtitle: "Dances while something plays", isOn: $reactMusic)
                 NexToggleRow(title: "Focus", icon: "timer", subtitle: "Works along with a focus session", isOn: $reactFocus)
-                NexToggleRow(title: "Claude Code", icon: "terminal",
-                             subtitle: "Works while a session runs, perks up when it asks for permission", isOn: $reactAgents)
-                NexToggleRow(title: "Moments", icon: "sparkles",
-                             subtitle: "Charges up on power, hops when focus ends, frowns at a Claude limit", isOn: $reactMoments)
+                NexToggleRow(title: "Claude Code", icon: "terminal", isOn: $reactAgents)
+                NexToggleRow(title: "Moments", icon: "sparkles", isOn: $reactMoments)
                 NexToggleRow(title: "Typing", icon: "keyboard",
                              subtitle: "Types along with you, eyes on the keys", isOn: $reactTyping)
                 NexToggleRow(title: "Screenshots", icon: "camera.viewfinder",
                              subtitle: "Poses for the camera when you take one", isOn: $reactScreenshots)
-                NexToggleRow(title: "Copying and the shelf", icon: "doc.on.doc",
-                             subtitle: "Carries what you copy or drop on the shelf, tosses what you take off", isOn: $reactCopy)
+                NexToggleRow(title: "Copying and the shelf", icon: "doc.on.doc", isOn: $reactCopy)
                 NexToggleRow(title: "Sleeps when you're away", icon: "moon.zzz",
                              subtitle: "Dozes off after five quiet minutes", isOn: $sleeps)
             }
@@ -80,8 +74,7 @@ struct PetSettings: View {
                         }
                     }
                 }
-                NexSettingsRow("Your own sounds", icon: "folder",
-                               subtitle: "A file named after a sound (hello.wav, zap.m4a…) plays instead") {
+                NexSettingsRow("Your own sounds", icon: "folder") {
                     Button("Open folder") {
                         try? FileManager.default.createDirectory(at: PetVoice.folder, withIntermediateDirectories: true)
                         NSWorkspace.shared.open(PetVoice.folder)

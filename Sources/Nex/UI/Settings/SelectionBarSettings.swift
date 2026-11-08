@@ -14,10 +14,8 @@ struct SelectionBarSettings: View {
                         subtitle: "Actions for selected text") {
             NexSettingsGroup("Bar") {
                 NexToggleRow(title: "Selection Bar", icon: "text.cursor",
-                             subtitle: "Copy, search, look up, open or clean a link, change case, keep on the Shelf",
                              isOn: $enabled)
                 NexToggleRow(title: "After a double-click", icon: "cursorarrow.click.2",
-                             subtitle: "Also when a word or line is selected with a double or triple click",
                              isOn: $onDoubleClick)
                 NexSettingsRow("Actions shown", icon: "square.grid.3x1.below.line.grid.1x2") {
                     NexSegmented(options: [(4, "4"), (5, "5"), (7, "7"), (9, "9")], selection: $maxActions)

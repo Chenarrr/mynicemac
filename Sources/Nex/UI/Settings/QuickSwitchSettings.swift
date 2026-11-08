@@ -20,15 +20,13 @@ struct QuickSwitchSettings: View {
                         subtitle: "Switch apps by letter") {
             if !permissions.accessibility {
                 NexSettingsGroup {
-                    NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",
-                                   subtitle: "Quick Switch listens for its trigger through Accessibility") {
+                    NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill") {
                         Button("Open Settings") { Permissions.shared.openAccessibilitySettings() }
                     }
                 }
             }
             NexSettingsGroup("Trigger") {
-                NexToggleRow(title: "Quick Switch", icon: "bolt.horizontal.fill",
-                             subtitle: "Learns which apps you use most and puts them first", isOn: $enabled)
+                NexToggleRow(title: "Quick Switch", icon: "bolt.horizontal.fill", isOn: $enabled)
                 NexSettingsRow("Open with", icon: "computermouse") {
                     Picker("", selection: $triggerRaw) {
                         ForEach(QuickSwitchTrigger.allCases) { Text($0.title).tag($0.rawValue) }
@@ -36,8 +34,7 @@ struct QuickSwitchSettings: View {
                     .labelsHidden()
                     .frame(width: 210)
                 }
-                NexSettingsRow("Double tap", icon: "hand.tap",
-                               subtitle: "Also opens with two quick taps of a modifier") {
+                NexSettingsRow("Double tap", icon: "hand.tap") {
                     NexSegmented(options: QuickSwitchDoubleTap.allCases.map { ($0.rawValue, $0.title) },
                                  selection: $doubleTapRaw)
                 }
@@ -56,7 +53,6 @@ struct QuickSwitchSettings: View {
             }
             NexSettingsGroup("Behavior") {
                 NexToggleRow(title: "Switch on a unique letter", icon: "hare.fill",
-                             subtitle: "When only one running app starts with the letter, go straight to it",
                              isOn: $instant)
                 NexToggleRow(title: "Open apps that are not running", icon: "app.badge",
                              subtitle: "Typing also finds installed apps", isOn: $launchApps)
@@ -67,8 +63,7 @@ struct QuickSwitchSettings: View {
                 }
             }
             NexSettingsGroup("Letters") {
-                NexSettingsRow("Your own letters", icon: "character",
-                               subtitle: "Give an app a letter of its own, for example T for Ghostty") {
+                NexSettingsRow("Your own letters", icon: "character") {
                     EmptyView()
                 }
                 ForEach(runningApps, id: \.bundleIdentifier) { app in

@@ -88,7 +88,6 @@ struct NotchSettings: View {
     private var behaviorGroup: some View {
         NexSettingsGroup("Behavior") {
             NexToggleRow(title: "Show the Nex notch", icon: "rectangle.topthird.inset.filled",
-                         subtitle: "Hover over the notch to open it. Works on screens without one too.",
                          isOn: $enabled)
             NexSettingsRow("Display", icon: "display",
                            subtitle: "Which screen carries the notch") {
@@ -98,33 +97,26 @@ struct NotchSettings: View {
                 .labelsHidden()
                 .frame(width: 210)
             }
-            NexSettingsRow("Shape", icon: "capsule",
-                           subtitle: "Automatic gives an island on Macs whose camera sits in a cutout, a notch elsewhere") {
+            NexSettingsRow("Shape", icon: "capsule") {
                 NexSegmented(options: NotchStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $styleRaw)
             }
             NexToggleRow(title: "On every display", icon: "rectangle.on.rectangle",
-                         subtitle: "Hover the top middle of any screen to open the notch there",
                          isOn: $allScreens)
             NexSettingsRow("Opens on", icon: "cursorarrow.click") {
                 NexSegmented(options: NotchOpenTrigger.allCases.map { ($0.rawValue, $0.title) },
                              selection: $openTriggerRaw)
             }
-            NexSettingsRow("Close delay", icon: "timer",
-                           subtitle: "How long it waits after the pointer leaves") {
+            NexSettingsRow("Close delay", icon: "timer") {
                 valueSlider($closeDelay, in: 0.05...1.0, step: 0.05) { String(format: "%.2f s", locale: Locale(identifier: "en_US_POSIX"), $0) }
             }
-            NexSettingsRow("Open delay", icon: "timer",
-                           subtitle: "How long the pointer rests on the notch before it opens") {
+            NexSettingsRow("Open delay", icon: "timer") {
                 NexSegmented(options: [(0.0, "Instant"), (0.1, "Short"), (0.25, "Medium"), (0.45, "Long")],
                              selection: $hoverDelay)
             }
             NexToggleRow(title: "Swipe gestures", icon: "hand.draw",
-                         subtitle: "Two fingers on the closed notch: sideways skips a track, down opens it",
                          isOn: $gestures)
-            NexToggleRow(title: "Haptic feedback", icon: "hand.tap",
-                         subtitle: "A light tap on the trackpad as the notch opens", isOn: $haptics)
+            NexToggleRow(title: "Haptic feedback", icon: "hand.tap", isOn: $haptics)
             NexToggleRow(title: "Hide in screenshots and recordings", icon: "eye.slash",
-                         subtitle: "The notch stays out of captures, screen sharing and calls",
                          isOn: $hideInCaptures)
         }
     }
@@ -132,7 +124,6 @@ struct NotchSettings: View {
     private var sizeAndShapeGroup: some View {
         NexSettingsGroup("Size and shape") {
             NexToggleRow(title: "Each page at its own size", icon: "rectangle.3.group",
-                         subtitle: "Music opens small, Clipboard and Shelf grow with what they hold",
                          isOn: $fitPages)
             NexSettingsRow(fitPages ? "Largest width" : "Width", icon: "arrow.left.and.right") {
                 valueSlider($width, in: 520...900, step: 10) { "\(Int($0)) pt" }
@@ -164,12 +155,10 @@ struct NotchSettings: View {
             }
             if backgroundRaw != NotchBackground.solid.rawValue {
                 NexPercentSliderRow(title: "Tint strength", icon: "circle.lefthalf.filled",
-                                    subtitle: "How dark the top of the notch is. Higher reads better.",
                                     value: $tint)
                 NexPercentSliderRow(title: "Dark gradient reach", icon: "square.tophalf.filled",
                                     subtitle: "How far down the dark tint extends", value: $reach)
-                NexPercentSliderRow(title: "Clear bottom edge", icon: "square.bottomhalf.filled",
-                                    subtitle: "How much clear glass shows along the bottom", value: $clearBottom)
+                NexPercentSliderRow(title: "Clear bottom edge", icon: "square.bottomhalf.filled", value: $clearBottom)
                 NexPercentSliderRow(title: "Glass depth", icon: "drop.fill",
                                     subtitle: "Extra darkness inside the glass itself", value: $depth)
             }
@@ -178,8 +167,7 @@ struct NotchSettings: View {
 
     private var petGroup: some View {
         NexSettingsGroup("Pet") {
-            NexSettingsRow("Your pet has its own page", icon: "face.smiling",
-                           subtitle: "Which pet, its color, what it reacts to and its sounds") {
+            NexSettingsRow("Your pet has its own page", icon: "face.smiling") {
                 Button("Open") { SettingsRouter.shared.page = .pet }
             }
         }
@@ -221,8 +209,7 @@ struct NotchSettings: View {
     @ViewBuilder
     private var bluetoothRow: some View {
         if BluetoothPermission.isUndecided {
-            NexSettingsRow("Bluetooth", icon: "dot.radiowaves.left.and.right",
-                           subtitle: "Needed to see AirPods and other devices connect") {
+            NexSettingsRow("Bluetooth", icon: "dot.radiowaves.left.and.right") {
                 Button("Allow Bluetooth") {
                     NotchMoments.shared.askForBluetooth()
                     momentsRevision &+= 1
@@ -248,10 +235,8 @@ struct NotchSettings: View {
     private var liveActivitiesGroup: some View {
         NexSettingsGroup("Live activities") {
             NexToggleRow(title: "Synced lyrics", icon: "quote.bubble",
-                         subtitle: "The line being sung under the track, from the open LRCLIB database",
                          isOn: $lyrics)
             NexToggleRow(title: "Volume and brightness", icon: "speaker.wave.2.fill",
-                         subtitle: "The new level drops from the notch in place of the system's own overlay",
                          isOn: $systemHUD)
         }
         NexSettingsGroup("Closed notch") {
@@ -288,7 +273,6 @@ struct NotchSettings: View {
     private var healthGroup: some View {
         NexSettingsGroup("Health") {
             NexToggleRow(title: "Eye break reminder", icon: "eye",
-                         subtitle: "Look 20 feet away for 20 seconds, counted down in the notch",
                          isOn: $eyeBreak)
             if eyeBreak {
                 NexSettingsRow("Every", icon: "timer") {

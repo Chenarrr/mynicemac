@@ -56,7 +56,6 @@ struct WindowLayoutSettings: View {
 
             NexSettingsGroup(text.gestureSection) {
                 NexToggleRow(title: "Layouts from the notch", icon: "rectangle.3.group",
-                             subtitle: "Drag any window: five layouts drop out of the notch; let go on a tile.",
                              isOn: $dropPicker)
                     .onChange(of: dropPicker) { _, _ in
                         WindowLayoutService.shared.syncWithPreferences()
@@ -114,8 +113,7 @@ struct WindowLayoutSettings: View {
             }
 
             NexSettingsGroup("Title bar swipes") {
-                NexToggleRow(title: "Swipe on title bars", icon: "hand.draw",
-                             subtitle: "Two fingers across a window's title bar on the trackpad place it", isOn: $swipeEnabled)
+                NexToggleRow(title: "Swipe on title bars", icon: "hand.draw", isOn: $swipeEnabled)
                 if swipeEnabled {
                     ForEach(WindowSwipeDirection.allCases, id: \.self) { direction in
                         WindowSwipeChoiceRow(direction: direction)
@@ -125,7 +123,7 @@ struct WindowLayoutSettings: View {
             .onChange(of: swipeEnabled) { _, _ in WindowSwipeService.shared.sync() }
 
             NexSettingsGroup("Window zoom") {
-                NexSettingsRow("Zoom animation", icon: "wand.and.stars", subtitle: "How long a window takes to grow when its title bar is double-clicked.") {
+                NexSettingsRow("Zoom animation", icon: "wand.and.stars") {
                     Picker("", selection: $zoomDuration) {
                         ForEach(WindowMaximizer.zoomDurationChoices, id: \.self) { duration in
                             Text(WindowMaximizer.zoomDurationTitle(duration)).tag(duration)
@@ -156,7 +154,7 @@ struct WindowLayoutSettings: View {
                         .frame(width: 200)
                     .onChange(of: todoSide) { _, _ in service.applyTodoPlacement() }
                 }
-                NexSettingsRow("And takes", icon: "slider.horizontal.3", subtitle: "Rectangle's todo mode: a list or a notes window down one side, all day, with every layout placed in the rest of the screen.") {
+                NexSettingsRow("And takes", icon: "slider.horizontal.3") {
                     Picker("", selection: $todoWidth) {
                         ForEach([0.15, 0.2, 0.25, 0.3, 0.33, 0.4, 0.5], id: \.self) { fraction in
                             Text("\(Int((fraction * 100).rounded()))% of the screen").tag(fraction)

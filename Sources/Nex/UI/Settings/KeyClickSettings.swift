@@ -11,11 +11,9 @@ struct KeyClickSettings: View {
                         subtitle: "Click without the mouse") {
             NexSettingsGroup("Clicking") {
                 NexToggleRow(title: "Keyboard Clicking", icon: "keyboard.badge.eye",
-                             subtitle: "The shortcut puts a label on every button, link and field; type one to click it",
                              isOn: $enabled)
                 ShortcutPreferenceRow(role: .keyClick, isEnabled: enabled) { KeyClickService.shared.sync() }
-                NexSettingsRow("While labels show", icon: "info.circle",
-                               subtitle: "⇧ with the last letter right-clicks · ⌥ only moves the pointer · ⌫ takes a letter back · Esc lets go") {
+                NexSettingsRow("While labels show", icon: "info.circle") {
                     EmptyView()
                 }
             }

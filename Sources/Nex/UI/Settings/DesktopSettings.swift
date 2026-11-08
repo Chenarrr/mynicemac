@@ -47,14 +47,12 @@ struct DesktopSettings: View {
                         .onChange(of: nexfoldEnabled) { _, _ in NexfoldService.shared.syncWithPreferences() }
                     switch nexfold.status {
                     case .noSensor:
-                        NexSettingsRow("No lid angle sensor", icon: "exclamationmark.triangle",
-                                       subtitle: "This Mac has no lid angle sensor. Nexfold needs a MacBook Air (M2 or later), a 14/16-inch MacBook Pro (2021 or later) or the 2019 16-inch MacBook Pro.") {
+                        NexSettingsRow("No lid angle sensor", icon: "exclamationmark.triangle") {
                             EmptyView()
                         }
                         .foregroundStyle(.orange)
                     case .needsPermission:
-                        NexSettingsRow("Screen Recording", icon: "exclamationmark.triangle",
-                                       subtitle: "Screen Recording is needed to see the desktop it folds. Nothing is stored.") {
+                        NexSettingsRow("Screen Recording", icon: "exclamationmark.triangle") {
                             Button("Grant…") { permissions.requestScreenRecording() }
                         }
                         .foregroundStyle(.orange)
@@ -76,8 +74,7 @@ struct DesktopSettings: View {
                             Slider(value: $nexfoldDarkness, in: 0...1, step: 0.05) { Text("Darkness") }
                         }
                     }
-                    NexSettingsRow("Preview Fold", icon: "play.circle",
-                                   subtitle: "Close the lid slowly to see it. Preview plays one close-and-reopen without touching the lid.") {
+                    NexSettingsRow("Preview Fold", icon: "play.circle") {
                         HStack {
                             if nexfold.sensorAvailable {
                                 Text("Lid at \(Int(nexfold.angle))°").font(.caption).foregroundStyle(.secondary)

@@ -18,15 +18,13 @@ struct KeySoundSettings: View {
         NexSettingsPage(title: "Typing Sounds", subtitle: "Keyboard sounds") {
             if !permissions.accessibility {
                 NexSettingsGroup {
-                    NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",
-                                   subtitle: "Typing Sounds hears key presses through Accessibility. It never sees what you type.") {
+                    NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill") {
                         Button("Open Settings") { Permissions.shared.openAccessibilitySettings() }
                     }
                 }
             }
             NexSettingsGroup {
-                NexToggleRow(title: "Typing sounds", icon: "keyboard.fill",
-                             subtitle: "Plays on any keyboard, built in or plugged in", isOn: $enabled)
+                NexToggleRow(title: "Typing sounds", icon: "keyboard.fill", isOn: $enabled)
                 NexPercentSliderRow(title: "Volume", icon: "speaker.wave.2.fill", value: $volume)
             }
             NexSettingsGroup("Switch") {

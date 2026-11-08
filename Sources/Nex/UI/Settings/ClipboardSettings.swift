@@ -56,13 +56,12 @@ struct ClipboardSettings: View {
                     NexToggleRow(title: text.skipSensitive, icon: "lock", subtitle: text.skipSensitiveCaption, isOn: $skipSensitive)
                         .disabled(!enabled)
                     // ponytail: English only, like the rest of what this fork adds.
-                    NexToggleRow(title: "Read text in copied images", icon: "photo", subtitle: "Screenshots and images become searchable by the words in them. Done on this Mac.", isOn: $recognizeText)
+                    NexToggleRow(title: "Read text in copied images", icon: "photo", isOn: $recognizeText)
                         .disabled(!enabled)
-                    NexToggleRow(title: "Paste with ⌃⌘1 to ⌃⌘9", icon: "doc.on.clipboard", subtitle: "Pastes the first nine clips straight into the app in front. Search with @link, @image, @color, @code or @ and an app name.", isOn: $quickPasteKeys)
+                    NexToggleRow(title: "Paste with ⌃⌘1 to ⌃⌘9", icon: "doc.on.clipboard", isOn: $quickPasteKeys)
                         .disabled(!enabled)
                         .onChange(of: quickPasteKeys) { _, _ in ClipboardQuickPasteHotkeys.shared.syncWithPreferences() }
                     NexToggleRow(title: "Save screenshots to the history", icon: "camera.viewfinder",
-                                 subtitle: "Every screenshot macOS takes lands here too, searchable by its text. ⌃⌘↓ pastes clips one after another.",
                                  isOn: $saveScreenshots)
                         .disabled(!enabled)
                         .onChange(of: saveScreenshots) { _, _ in ScreenshotHistoryWatcher.shared.syncWithPreferences() }

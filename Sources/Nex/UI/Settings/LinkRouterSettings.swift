@@ -25,11 +25,9 @@ struct LinkRouterSettings: View {
                 NexSettingsRow("Otherwise", icon: "safari", subtitle: "Where links go when no rule matches") {
                     browserPicker(selection: Binding(get: { LinkRouter.fallback }, set: { fallback = $0 }), browsers)
                 }
-                NexToggleRow(title: "Ask when no rule matches", icon: "questionmark.circle",
-                             subtitle: "Holding ⌥ while clicking a link always asks", isOn: $askWhenUnmatched)
+                NexToggleRow(title: "Ask when no rule matches", icon: "questionmark.circle", isOn: $askWhenUnmatched)
                 if AppFeature.urlCleaner.isAvailable {
-                    NexToggleRow(title: "Take tracking off", icon: "wand.and.stars",
-                                 subtitle: "The URL cleaner tidies every link before it opens", isOn: $cleans)
+                    NexToggleRow(title: "Take tracking off", icon: "wand.and.stars", isOn: $cleans)
                 }
             }
             NexSettingsGroup("Rules") {
@@ -46,7 +44,7 @@ struct LinkRouterSettings: View {
                         }
                     }
                 }
-                NexSettingsRow("New rule", icon: "plus.circle", subtitle: "A site such as figma.com or github.com/work") {
+                NexSettingsRow("New rule", icon: "plus.circle") {
                     HStack(spacing: 8) {
                         TextField("Site", text: $newPattern)
                             .textFieldStyle(.roundedBorder)

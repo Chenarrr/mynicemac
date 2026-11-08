@@ -99,12 +99,10 @@ struct DisplaySettings: View {
             if !sharp.isSharp(display.id) { refreshRow(display.id) }
             if sharp.canSharpen(display.id) || sharp.isSharp(display.id) {
                 NexToggleRow(title: "Sharp text", icon: "textformat.size",
-                             subtitle: "HiDPI on this monitor right now, with no restart. Sizes then run from its native resolution halved to the full one.",
                              isOn: Binding(get: { sharp.isSharp(display.id) },
                                            set: { sharp.setSharp($0, for: display.id) }))
                 if let trial = sharp.trial, trial.id == display.id {
-                    NexSettingsRow("Keep sharp text?", icon: "timer",
-                                   subtitle: "Going back in \(trial.secondsLeft) s unless kept.") {
+                    NexSettingsRow("Keep sharp text?", icon: "timer") {
                         HStack(spacing: 8) {
                             Button("Go Back") { sharp.revert() }
                             Button("Keep") { sharp.keep() }
@@ -115,7 +113,6 @@ struct DisplaySettings: View {
             }
             if resolutions.notchModes[display.id] != nil {
                 NexToggleRow(title: "Hide the notch", icon: "rectangle.topthird.inset.filled",
-                             subtitle: "The desktop stops just below the camera, and the strip beside it turns black.",
                              isOn: Binding(get: { resolutions.isNotchHidden(display.id) },
                                            set: { resolutions.setNotchHidden($0, for: display.id) }))
             }
@@ -131,8 +128,7 @@ struct DisplaySettings: View {
                     .fixedSize()
                 }
             }
-            NexSettingsRow("Live window", icon: "pip",
-                           subtitle: "A floating picture of this display as it is now, for one you cannot see.") {
+            NexSettingsRow("Live window", icon: "pip") {
                 Button(streams.isShowing(source) ? "Close" : "Show") {
                     streams.toggle(source, name: display.name)
                 }
@@ -204,11 +200,10 @@ struct DisplaySettings: View {
             }
             if brightness.supportsAutoBrightness(display.id) {
                 NexToggleRow(title: "Adjust brightness automatically", icon: "sun.max.circle",
-                             subtitle: "The display follows its ambient light sensor.",
                              isOn: Binding(get: { brightness.autoBrightnessEnabled(display.id) },
                                            set: { brightness.setAutoBrightness($0, for: display.id) }))
             }
-            slider("Darker", icon: "moon", subtitle: "Past the lowest the monitor goes on its own.",
+            slider("Darker", icon: "moon",
                    value: binding(display.id, current, \.dim),
                    range: DisplayAdjustmentsSupport.minimumDim...1) { "\(Int(($0 * 100).rounded()))%" }
             slider("Contrast", icon: "circle.righthalf.filled", value: binding(display.id, current, \.contrast),
@@ -267,8 +262,7 @@ struct DisplaySettings: View {
             slider("Volume", icon: "speaker.wave.2",
                    value: ddcBinding(display.id, code: BrightnessSupport.audioVolumeCode, defaultValue: 25),
                    range: 0...100) { "\(Int($0.rounded()))" }
-            NexSettingsRow("Input", icon: "cable.connector",
-                           subtitle: "Switches the monitor to another computer or port.") {
+            NexSettingsRow("Input", icon: "cable.connector") {
                 Menu("Switch To") {
                     ForEach(BrightnessSupport.InputSource.allCases, id: \.rawValue) { source in
                         Button(source.label) {
@@ -286,8 +280,7 @@ struct DisplaySettings: View {
     private func override(_ display: DisplayArrangement) -> some View {
         NexSettingsGroup("HiDPI after a restart") {
             if resolutions.hasHiDPIOverride(display.id) {
-                NexSettingsRow("HiDPI sizes added", icon: "checkmark.seal",
-                               subtitle: "An override under /Library/Displays gives this monitor its HiDPI sizes.") {
+                NexSettingsRow("HiDPI sizes added", icon: "checkmark.seal") {
                     Button("Remove…") {
                         hiDPINotice = resolutions.removeHiDPIOverride(from: display.id, name: display.name)
                             ? "Removed. Restart the Mac to go back to the monitor's own sizes."
@@ -295,8 +288,7 @@ struct DisplaySettings: View {
                     }
                 }
             } else {
-                NexSettingsRow("Add HiDPI sizes", icon: "plus.magnifyingglass",
-                               subtitle: "Writes an override macOS reads at startup: no stand-in display, but it needs your password and a restart.") {
+                NexSettingsRow("Add HiDPI sizes", icon: "plus.magnifyingglass") {
                     Button("Add…") {
                         hiDPINotice = resolutions.forceHiDPI(on: display.id, name: display.name)
                             ? "Written. Restart the Mac for macOS to read it."
@@ -333,7 +325,6 @@ struct DisplaySettings: View {
                 }
                 if let main = monitors.first(where: { isMain($0) }) {
                     NexToggleRow(title: "Keep it the main display", icon: "pin",
-                                 subtitle: "macOS often hands the menu bar to another display when one reconnects; this hands it back.",
                                  isOn: Binding(get: { arrangement.keepsMain(main.id) },
                                                set: { arrangement.setKeepsMain($0, for: main.id) }))
                 }
@@ -344,18 +335,14 @@ struct DisplaySettings: View {
     private var allDisplays: some View {
         NexSettingsGroup("All displays") {
             if brightness.displays.filter({ $0.method != nil }).count > 1 {
-                NexToggleRow(title: "Move brightness together", icon: "sun.max",
-                             subtitle: "One slider or key press sets every display.", isOn: $linked)
+                NexToggleRow(title: "Move brightness together", icon: "sun.max", isOn: $linked)
             }
             NexToggleRow(title: "Keep each display's size", icon: "lock.rectangle",
-                         subtitle: "macOS sometimes changes a display's size when another one connects; this puts it back.",
                          isOn: Binding(get: { resolutions.keepsSizes }, set: { resolutions.keepsSizes = $0 }))
             NexToggleRow(title: "Only HiDPI sizes", icon: "textformat.size",
-                         subtitle: "Hide the sizes that would run at 1x and look soft.",
                          isOn: Binding(get: { resolutions.hiDPIOnly }, set: { resolutions.hiDPIOnly = $0 }))
                 .disabled(resolutions.showsEveryMode)
             NexToggleRow(title: "Every mode the display reports", icon: "list.bullet",
-                         subtitle: "Includes the ones macOS marks unusable. Some are sharp; some show nothing, so switch back from the same list.",
                          isOn: Binding(get: { resolutions.showsEveryMode }, set: { resolutions.showsEveryMode = $0 }))
         }
     }

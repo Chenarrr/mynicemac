@@ -20,12 +20,11 @@ struct EdgeRailSettings: View {
         NexSettingsPage(title: "Edge Rail",
                         subtitle: "Rings on the screen edge") {
             NexSettingsGroup("Rail") {
-                NexToggleRow(title: "Edge Rail", icon: "sidebar.right",
-                             subtitle: "Click a ring to open or toggle what it stands for", isOn: $enabled)
+                NexToggleRow(title: "Edge Rail", icon: "sidebar.right", isOn: $enabled)
                 NexSettingsRow("Side", icon: "arrow.left.and.right") {
                     NexSegmented(options: EdgeRailSide.allCases.map { ($0.rawValue, $0.title) }, selection: $sideRaw)
                 }
-                NexSettingsRow("Show", icon: "eye", subtitle: "Peek keeps only a thin tab on the edge until you reach it") {
+                NexSettingsRow("Show", icon: "eye") {
                     NexSegmented(options: EdgeRailVisibility.allCases.map { ($0.rawValue, $0.title) },
                                  selection: $visibilityRaw)
                 }
@@ -36,14 +35,11 @@ struct EdgeRailSettings: View {
                     .labelsHidden()
                     .frame(width: 210)
                 }
-                NexSettingsRow("Height on screen", icon: "arrow.up.and.down",
-                               subtitle: "Or drag the rail itself up and down its edge") {
+                NexSettingsRow("Height on screen", icon: "arrow.up.and.down") {
                     Slider(value: $position, in: 0...1).frame(width: 200)
                 }
-                NexToggleRow(title: "Hide in full screen", icon: "arrow.up.left.and.arrow.down.right",
-                             subtitle: "Out of the way of a full screen video, game or slide show", isOn: $hideInFullScreen)
-                NexSettingsRow("Background", icon: "paintbrush.pointed",
-                               subtitle: "The rail and its card. Like the app follows Settings › General") {
+                NexToggleRow(title: "Hide in full screen", icon: "arrow.up.left.and.arrow.down.right", isOn: $hideInFullScreen)
+                NexSettingsRow("Background", icon: "paintbrush.pointed") {
                     NexSegmented(options: NexInkLook.allCases.map { ($0.rawValue, $0.title) },
                                  selection: $lookRaw, minWidth: 90)
                 }
@@ -56,8 +52,7 @@ struct EdgeRailSettings: View {
                     Slider(value: $thickness, in: 2...7).frame(width: 200)
                 }
                 NexToggleRow(title: "Values under the rings", icon: "textformat.123", isOn: $showValues)
-                NexSettingsRow("Color", icon: "paintpalette",
-                               subtitle: "Near a limit a ring turns orange, then red") {
+                NexSettingsRow("Color", icon: "paintpalette") {
                     NexSegmented(options: RingColorMode.allCases.map { ($0.rawValue, $0.title) }, selection: $colorMode)
                 }
             }

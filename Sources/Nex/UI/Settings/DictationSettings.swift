@@ -64,8 +64,7 @@ struct DictationSettings: View {
             }
             if !permissions.accessibility {
                 NexSettingsGroup {
-                    NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill",
-                                   subtitle: "Dictation hears right ⌃ and types for you through Accessibility.") {
+                    NexSettingsRow("Accessibility needed", icon: "exclamationmark.triangle.fill") {
                         Button("Open Settings") { Permissions.shared.openAccessibilitySettings() }
                     }
                 }

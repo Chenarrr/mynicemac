@@ -21,8 +21,7 @@ struct BatteryCareSettings: View {
             }
             if care.isInstalled {
                 NexSettingsGroup("Setup") {
-                    NexSettingsRow("Remove Battery Care's charger access", icon: "trash",
-                                   subtitle: "Charging goes back to the system right away") {
+                    NexSettingsRow("Remove Battery Care's charger access", icon: "trash") {
                         Button("Remove") { care.uninstall { _ in } }
                     }
                 }
