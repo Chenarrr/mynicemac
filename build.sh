@@ -1092,6 +1092,12 @@ if ! codesign --verify --deep --strict "$BUILD_STAGE" >/dev/null 2>&1; then
     fi
 fi
 echo "✓ Bundle ready: $BUILD_STAGE"
+# Build copies are for checking only. Registered, macOS may open one for a
+# nex:// link or a login item and run a second Nex beside the installed one.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+for copy in build/stage/*.app(N) build/stage/*.app/Contents/Helpers/*.app(N) build/nexpad/Build/Products/Release/Nexpad.app; do
+    [[ -d "$copy" ]] && "$LSREGISTER" -u "$(cd "$copy" && pwd -P)" 2>/dev/null || true
+done
 
 if (( INSTALL )); then
     echo "▸ Installing into /Applications…"
