@@ -2120,6 +2120,7 @@ struct UtilityActionButton: View {
                 .buttonStyle(.nexPress)
             }
         }
+        .help(caption)
     }
 
     private var mainButton: some View {
@@ -2160,10 +2161,13 @@ struct UtilityActionButton: View {
                         PanelBetaBadge(text: badge)
                     }
                 }
-                Text(caption)
-                    .font(.nex(size: 11))
-                    .foregroundStyle(captionColor)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Shown only when it asks for something; otherwise a tooltip.
+                if needsAttention {
+                    Text(caption)
+                        .font(.nex(size: 11))
+                        .foregroundStyle(captionColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 0)
             if isEditing, let visibility {
@@ -2264,6 +2268,7 @@ struct PanelToggleRow: View {
     var body: some View {
         rowContent
             .panelCard()
+            .help(caption)
     }
 
     private var rowContent: some View {
@@ -2283,10 +2288,13 @@ struct PanelToggleRow: View {
                         PanelBetaBadge(text: badge)
                     }
                 }
-                Text(caption)
-                    .font(.nex(size: 11))
-                    .foregroundStyle(captionColor)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Shown only when it asks for something; otherwise a tooltip.
+                if needsAttention {
+                    Text(caption)
+                        .font(.nex(size: 11))
+                        .foregroundStyle(captionColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if isActive, let activeText {
                     Label(activeText, systemImage: "checkmark.circle.fill")
                         .font(.nex(size: 10, weight: .medium))
