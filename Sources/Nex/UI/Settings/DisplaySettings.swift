@@ -17,7 +17,6 @@ struct DisplaySettings: View {
     @ObservedObject private var sharp = DisplaySharpModeService.shared
     @ObservedObject private var streams = DisplayStreamService.shared
     @AppStorage(DefaultsKey.displayBrightnessLinked) private var linked = false
-    @AppStorage(DefaultsKey.displayMenuBar) private var menuBar = true
 
     @State private var selected: CGDirectDisplayID?
     @State private var hiDPINotice: String?
@@ -348,9 +347,6 @@ struct DisplaySettings: View {
 
     private var allDisplays: some View {
         NexSettingsGroup("All displays") {
-            NexToggleRow(title: "Show in the menu bar", icon: "menubar.arrow.up.rectangle",
-                         subtitle: "Brightness, resolution and sharp text for every display, one click away.",
-                         isOn: Binding(get: { menuBar }, set: { menuBar = $0; DisplaysStatusItem.shared.sync() }))
             if brightness.displays.filter({ $0.method != nil }).count > 1 {
                 NexToggleRow(title: "Move brightness together", icon: "sun.max",
                              subtitle: "One slider or key press sets every display.", isOn: $linked)

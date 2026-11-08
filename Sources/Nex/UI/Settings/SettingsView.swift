@@ -464,15 +464,6 @@ struct GeneralSettings: View {
                     .buttonStyle(.bordered)
                 }
             }
-            // The panel hosts more than monitoring, so its layout editor lives
-            // here with the app-wide options rather than on the Monitor page
-            // (which the hub can hide entirely).
-            NexSettingsGroup(l10n.s.monitorOrderSection) {
-                PanelOrderEditor()
-                    .nexGroupInset()
-                NexSettingsNote(l10n.s.monitorOrderHint)
-            }
-            .settingsSectionAnchor(.panelConfiguration)
             if AppFeature.keepAwake.isAvailable {
                 NexSettingsGroup(l10n.s.globalHotkeySection) {
                     NexSettingsRow(l10n.s.hotkeyToggle, icon: "keyboard", subtitle: l10n.s.hotkeyCaption) {

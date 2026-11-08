@@ -3,7 +3,6 @@ import SwiftUI
 
 struct WindowLayoutSettings: View {
     @ObservedObject private var l10n = L10n.shared
-    @AppStorage(DefaultsKey.windowLayoutMenuBarItem) private var menuBarItem = true
     @AppStorage(DefaultsKey.windowSwipeEnabled) private var swipeEnabled = false
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var service = WindowLayoutService.shared
@@ -285,8 +284,6 @@ struct WindowLayoutSettings: View {
             }
 
             NexSettingsGroup("Menu bar") {
-                NexToggleRow(title: "Show a layout menu in the menu bar", icon: "menubar.rectangle", isOn: $menuBarItem)
-                    .onChange(of: menuBarItem) { _, _ in service.syncWithPreferences() }
                 Text("Every layout with its shortcut, your saved layouts, and a way to save the front window as one.")
                     .font(.caption).foregroundStyle(.secondary)
             }

@@ -10,7 +10,6 @@ struct DesktopSettings: View {
 
     @AppStorage(DefaultsKey.nexpadShortcutEnabled) private var nexpadShortcutEnabled = true
     @AppStorage(DefaultsKey.nexpadShortcut) private var nexpadShortcutRaw = GlobalShortcut.nexpadDefault.storageValue
-    @AppStorage(DefaultsKey.nexpadMenuBarButton) private var nexpadMenuBarButton = false
     @AppStorage(DefaultsKey.nexfoldEnabled) private var nexfoldEnabled = true
     @AppStorage(DefaultsKey.nexfoldStartAngle) private var nexfoldStartAngle = 92.0
     @AppStorage(DefaultsKey.nexfoldFrost) private var nexfoldFrost = 125.0
@@ -35,10 +34,6 @@ struct DesktopSettings: View {
                                         reset: { nexpadShortcutRaw = GlobalShortcut.nexpadDefault.storageValue
                                                  NexpadService.shared.syncWithPreferences() },
                                         isDefault: nexpadShortcut == .nexpadDefault)
-                    NexToggleRow(title: "Extra menu bar button", icon: "menubar.rectangle",
-                                 subtitle: "Nexpad opens its own settings from the grid. This adds an icon beside Nex.",
-                                 isOn: $nexpadMenuBarButton)
-                        .onChange(of: nexpadMenuBarButton) { _, _ in NexpadService.shared.syncWithPreferences() }
                     NexSettingsRow("Open Nexpad", icon: "square.grid.3x3") {
                         Button("Open Nexpad") { NexpadService.shared.show() }
                     }
