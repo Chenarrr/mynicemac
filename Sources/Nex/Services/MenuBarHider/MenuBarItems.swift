@@ -104,6 +104,115 @@ enum NexMenuBarIcon: String, CaseIterable, Identifiable {
     }
 }
 
+/// Control Center's own icons. Each is shown or not by a number in its
+/// per-Mac settings: 18 puts it in the menu bar, 24 keeps it in Control
+/// Center only. Control Center reads them as it starts.
+enum SystemMenuBarModule: String, CaseIterable {
+    case wifi = "WiFi", bluetooth = "Bluetooth", sound = "Sound", battery = "Battery", display = "Display"
+    case nowPlaying = "NowPlaying", focus = "FocusModes", airDrop = "AirDrop", mirroring = "ScreenMirroring"
+    case keyboardBrightness = "KeyboardBrightness", userSwitcher = "UserSwitcher", spotlight = "Spotlight"
+    case weather = "Weather"
+
+    var title: String {
+        switch self {
+        case .wifi: "Wi-Fi"
+        case .nowPlaying: "Now Playing"
+        case .focus: "Focus"
+        case .mirroring: "Screen Mirroring"
+        case .keyboardBrightness: "Keyboard Brightness"
+        case .userSwitcher: "Fast User Switching"
+        default: rawValue
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .wifi: "wifi"
+        case .bluetooth: "antenna.radiowaves.left.and.right"
+        case .sound: "speaker.wave.2.fill"
+        case .battery: "battery.75percent"
+        case .display: "sun.max.fill"
+        case .nowPlaying: "play.fill"
+        case .focus: "moon.fill"
+        case .airDrop: "dot.radiowaves.up.forward"
+        case .mirroring: "rectangle.on.rectangle"
+        case .keyboardBrightness: "light.max"
+        case .userSwitcher: "person.crop.circle"
+        case .spotlight: "magnifyingglass"
+        case .weather: "cloud.sun.fill"
+        }
+    }
+
+    func set(_ on: Bool) {
+        let domain = "com.apple.controlcenter" as CFString
+        CFPreferencesSetValue(rawValue as CFString, (on ? 18 : 24) as CFNumber, domain,
+                              kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
+        CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesCurrentHost)
+        MenuBarAllowList.restartControlCenter()
+    }
+}
+
+/// System Settings › Menu Bar › Allow in the Menu Bar (macOS 26): one switch
+/// per app, kept by Control Center as key and value pairs in one array.
+enum MenuBarAllowList {
+    private static let domain = (NSHomeDirectory()
+        + "/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/group.com.apple.controlcenter") as CFString
+    private static let key = "trackedApplications" as CFString
+
+    private static func pairs() -> [Any]? {
+        guard let data = CFPreferencesCopyAppValue(key, domain) as? Data else { return nil }
+        return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [Any]
+    }
+
+    private static func bundleID(_ any: Any) -> String? {
+        ((any as? [String: Any])?["bundle"] as? [String: Any])?["_0"] as? String
+    }
+
+    /// Each app with its switch, and the apps whose icons it covers.
+    private static func entries(_ list: [Any]) -> [(index: Int, app: String?, items: [String], allowed: Bool)] {
+        stride(from: 0, to: list.count - 1, by: 2).compactMap { index in
+            guard let value = list[index + 1] as? [String: Any], let allowed = value["isAllowed"] as? Bool else { return nil }
+            let items = (value["menuItemLocations"] as? [Any] ?? []).compactMap(bundleID)
+            return (index, bundleID(list[index]), items, allowed)
+        }
+    }
+
+    /// Every app with a switch, and every app its icons come from.
+    static func tracked() -> Set<String> {
+        Set(entries(pairs() ?? []).flatMap { [$0.app].compactMap { $0 } + $0.items })
+    }
+
+    /// The apps switched off.
+    static func blocked() -> [String] {
+        entries(pairs() ?? []).filter { !$0.allowed }.compactMap(\.app)
+    }
+
+    /// Switches an app's icons on or off, all of them, as System Settings does.
+    static func set(_ bundle: String, allowed: Bool) {
+        guard var list = pairs() else { return }
+        let all = entries(list)
+        // The app's own switch; else the switch of whoever its icons belong to (Docker's helper).
+        var hits = all.filter { $0.app == bundle }
+        if hits.isEmpty { hits = all.filter { $0.items.contains(bundle) } }
+        guard !hits.isEmpty else { return }
+        for hit in hits {
+            guard var value = list[hit.index + 1] as? [String: Any] else { continue }
+            value["isAllowed"] = allowed
+            list[hit.index + 1] = value
+        }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: list, format: .binary, options: 0) else { return }
+        CFPreferencesSetAppValue(key, data as CFData, domain)
+        CFPreferencesAppSynchronize(domain)
+        restartControlCenter()
+    }
+
+    /// Control Center draws every icon and reads its settings only as it
+    /// starts; macOS starts it again at once.
+    static func restartControlCenter() {
+        NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.controlcenter").first?.forceTerminate()
+    }
+}
+
 /// The menu bar of the main display, split at the hiding line, and the one
 /// way to move an icon that the system offers any app: a ⌘-drag, the same
 /// as a person does by hand.
