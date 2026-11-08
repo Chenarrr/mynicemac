@@ -13,6 +13,9 @@ final class EdgeRailService: ObservableObject {
 
     @Published private(set) var expanded = false
     @Published private(set) var hovered: RingGauge?
+    /// What the card shows: the last ring hovered, kept while the card goes,
+    /// so it never flashes another ring's details on the way out.
+    @Published private(set) var cardGauge: RingGauge?
     @Published private(set) var gauges: [RingGauge] = RingGauge.parse(nil, fallback: RingGauge.railDefault)
     /// One ring's height: room for its value, shrunk so every ring fits the screen.
     @Published private(set) var slot: CGFloat = 66
@@ -193,13 +196,15 @@ final class EdgeRailService: ObservableObject {
             syncReading()
             return
         }
+        // Out of the rail: the card goes at once, the rail folds a moment later.
+        hover(nil)
         guard Self.visibility == .peek else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
-            self.hover(nil)
-            withAnimation(AppAppearanceController.shared.motion.spring) { self.expanded = false }
-            // Let the fold play before the window shrinks under it.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            withAnimation(AppAppearanceController.shared.motion.spring) {
+                self.expanded = false
+            } completion: {
+                // The window shrinks only once the fold has played, not under it.
                 guard !self.expanded else { return }
                 self.layout()
                 self.syncReading()
@@ -211,7 +216,12 @@ final class EdgeRailService: ObservableObject {
 
     func hover(_ gauge: RingGauge?) {
         guard hovered != gauge else { return }
-        withAnimation(.easeOut(duration: 0.14)) { hovered = gauge }
+        // Not animated: the card's window moves and resizes in one step, and
+        // content still animating inside it would be clipped. The rings
+        // animate their own growth.
+        hovered = gauge
+        guard gauge != nil else { return placeCallout() }
+        cardGauge = gauge
         // After SwiftUI has drawn the new card, so its size is current.
         DispatchQueue.main.async { [weak self] in self?.placeCallout() }
     }

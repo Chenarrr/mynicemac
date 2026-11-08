@@ -114,7 +114,7 @@ struct EdgeRailCallout: View {
         let right = EdgeRailService.side == .right
         HStack(spacing: 0) {
             if !right { pointer.rotationEffect(.degrees(180)) }
-            RingCard(gauge: rail.hovered ?? .claude)
+            RingCard(gauge: rail.cardGauge ?? .claude)
                 .padding(12)
                 .frame(width: 236, alignment: .leading)
                 .background(NexInk(shape: RoundedRectangle(cornerRadius: NexRadius.scaled(14), style: .continuous),
