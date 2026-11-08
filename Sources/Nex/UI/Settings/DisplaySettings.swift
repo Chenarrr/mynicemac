@@ -56,6 +56,7 @@ struct DisplaySettings: View {
                 arrangementGroup
                 allDisplays
             }
+            BrightnessSettingsGroups()
 
             if VirtualDisplayService.isSupported {
                 NexSettingsGroup("Virtual displays") {

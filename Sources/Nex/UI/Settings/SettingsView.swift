@@ -655,13 +655,6 @@ struct EnergySettings: View {
     @ObservedObject private var awake = KeepAwakeManager.shared
     @AppStorage(DefaultsKey.keepAwakeClosedLidHotkey) private var closedLidHotkey = true
     @ObservedObject private var permissions = Permissions.shared
-    @ObservedObject private var extraBrightness = ExtraBrightnessService.shared
-    @ObservedObject private var brightness = BrightnessService.shared
-    @AppStorage(DefaultsKey.brightnessControlEnabled) private var brightnessEnabled = false
-    @AppStorage(DefaultsKey.brightnessKeysEnabled) private var brightnessKeysEnabled = true
-    @AppStorage(DefaultsKey.brightnessOSDEnabled) private var brightnessOSDEnabled = false
-    @AppStorage(DefaultsKey.extraBrightnessEnabled) private var extraBrightnessEnabled = false
-    @AppStorage(DefaultsKey.extraBrightnessLevel) private var extraBrightnessLevel = 100
     @AppStorage(DefaultsKey.bluetoothSleepEnabled) private var bluetoothSleepEnabled = false
     @AppStorage(DefaultsKey.bluetoothSleepRestoreOnWake) private var bluetoothSleepRestoreOnWake = true
     @AppStorage(DefaultsKey.defaultDuration) private var defaultDuration = 0
@@ -772,85 +765,6 @@ struct EnergySettings: View {
                     }
                 }
             }
-            if AppFeature.brightness.isAvailable {
-                let strings = FeatureStrings.brightness(l10n.language)
-                NexSettingsGroup(strings.pageTitle) {
-                    SettingsToggleWithCaption(title: strings.enable,
-                                              caption: strings.enableCaption,
-                                              icon: "sun.max",
-                                              isOn: $brightnessEnabled)
-                        .onChange(of: brightnessEnabled) { _, _ in
-                            BrightnessService.shared.syncWithPreferences()
-                        }
-                    if brightnessEnabled {
-                        if brightness.displays.isEmpty {
-                            SettingsCaptionText(strings.noDisplays)
-                        } else {
-                            ForEach(brightness.displays) { display in
-                                brightnessRow(display)
-                                    .nexGroupInset()
-                            }
-                        }
-                        if let failure = brightness.displayControlFailure {
-                            SettingsCaptionText(displayControlFailureText(failure, strings: strings))
-                                .foregroundStyle(.red)
-                        }
-                        SettingsToggleWithCaption(title: strings.keysToggle,
-                                                  caption: strings.keysCaption,
-                                                  icon: "keyboard",
-                                                  isOn: $brightnessKeysEnabled)
-                            .onChange(of: brightnessKeysEnabled) { _, isOn in
-                                if isOn { Permissions.shared.requestAccessibility() }
-                                BrightnessService.shared.syncWithPreferences()
-                            }
-                        if brightness.brightnessOSDSupported {
-                            SettingsToggleWithCaption(title: strings.osdToggle,
-                                                      caption: strings.osdCaption,
-                                                      icon: "rectangle.inset.filled",
-                                                      isOn: $brightnessOSDEnabled)
-                                .onChange(of: brightnessOSDEnabled) { _, isOn in
-                                    if isOn { Permissions.shared.requestAccessibility() }
-                                    BrightnessService.shared.syncWithPreferences()
-                                }
-                        }
-                        if (brightnessKeysEnabled || brightnessOSDEnabled),
-                           !permissions.accessibility {
-                            PermissionRow(kind: .accessibility)
-                                .nexGroupInset()
-                        }
-                        SettingsCaptionText(strings.externalCaption)
-                    }
-                }
-                .settingsSectionAnchor(.brightness)
-            }
-            if AppFeature.extraBrightness.isAvailable {
-                NexSettingsGroup(l10n.s.extraBrightnessName) {
-                    if extraBrightness.supported {
-                        SettingsToggleWithCaption(title: l10n.s.extraBrightnessName,
-                                                  caption: l10n.s.extraBrightnessCaption,
-                                                  icon: "sun.max.fill",
-                                                  isOn: $extraBrightnessEnabled)
-                            .onChange(of: extraBrightnessEnabled) { _, _ in
-                                ExtraBrightnessService.shared.syncWithPreferences()
-                            }
-                        if extraBrightnessEnabled {
-                            NexSettingsRow(l10n.s.extraBrightnessLevelLabel, icon: "slider.horizontal.3") {
-                                HStack(spacing: 12) {
-                                    Slider(value: extraBrightnessLevelBinding, in: 10...100, step: 5)
-                                        .frame(width: 200)
-                                    Text("\(extraBrightnessLevel)%")
-                                        .font(.nex(size: 13, weight: .medium).monospacedDigit())
-                                        .frame(width: 44, alignment: .trailing)
-                                        .contentTransition(.numericText())
-                                }
-                            }
-                        }
-                    } else {
-                        SettingsCaptionText(l10n.s.extraBrightnessUnsupported)
-                    }
-                }
-                .settingsSectionAnchor(.extraBrightness)
-            }
             if AppFeature.bluetoothSleep.isAvailable {
                 let strings = FeatureStrings.bluetoothSleep(l10n.language)
                 NexSettingsGroup(strings.pageTitle) {
@@ -884,51 +798,7 @@ struct EnergySettings: View {
             keepAwakeActiveIcon = Defaults.sanitizedKeepAwakeActiveIcon(keepAwakeActiveIcon).rawValue
             keepAwakeMouseJiggleInterval = Defaults.sanitizedKeepAwakeMouseJiggleInterval(keepAwakeMouseJiggleInterval)
             awake.refreshPasswordlessStatus()
-            // Displays may have changed since launch (docked, clamshell);
-            // re-check so the section never shows a stale availability.
-            ExtraBrightnessService.shared.syncWithPreferences()
-            BrightnessService.shared.refresh()
         }
-    }
-
-    private func brightnessRow(_ display: BrightnessDisplay) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: display.isBuiltIn ? "laptopcomputer" : "display")
-                .foregroundStyle(.secondary)
-                .frame(width: 18)
-            Text(display.name)
-                .lineLimit(1)
-                .truncationMode(.middle)
-            if display.isActive, display.method != nil {
-                Slider(value: Binding(get: { display.brightness },
-                                      set: { BrightnessService.shared.setBrightness(
-                                          $0, for: display.id,
-                                          showOSD: brightnessOSDEnabled) }),
-                       in: 0...1)
-                    .disabled(brightness.isDisplayPending(display.id))
-                    .accessibilityLabel(display.name)
-                Text("\(Int((display.brightness * 100).rounded()))%")
-                    .font(.system(.body, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 52, alignment: .trailing)
-            } else {
-                Spacer()
-                if !display.isActive {
-                    Text(FeatureStrings.brightness(l10n.language).displayOff)
-                        .foregroundStyle(.secondary)
-                        .frame(width: 52, alignment: .trailing)
-                }
-            }
-            DisplayPowerButton(display: display)
-        }
-    }
-
-    private var extraBrightnessLevelBinding: Binding<Double> {
-        Binding(get: { Double(extraBrightnessLevel) },
-                set: { newValue in
-                    extraBrightnessLevel = Int(newValue)
-                    ExtraBrightnessService.shared.levelDidChange()
-                })
     }
 
     private var automationStrings: KeepAwakeAutomationStrings {
@@ -2080,5 +1950,147 @@ private struct SettingsTitlePill: View {
             .foregroundStyle(.secondary)
             .padding(.top, 15)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Brightness control and the boost past full, for Settings › Displays.
+struct BrightnessSettingsGroups: View {
+    @ObservedObject private var l10n = L10n.shared
+    @ObservedObject private var permissions = Permissions.shared
+    @ObservedObject private var extraBrightness = ExtraBrightnessService.shared
+    @ObservedObject private var brightness = BrightnessService.shared
+    @AppStorage(DefaultsKey.brightnessControlEnabled) private var brightnessEnabled = false
+    @AppStorage(DefaultsKey.brightnessKeysEnabled) private var brightnessKeysEnabled = true
+    @AppStorage(DefaultsKey.brightnessOSDEnabled) private var brightnessOSDEnabled = false
+    @AppStorage(DefaultsKey.extraBrightnessEnabled) private var extraBrightnessEnabled = false
+    @AppStorage(DefaultsKey.extraBrightnessLevel) private var extraBrightnessLevel = 100
+
+    var body: some View {
+        Group {
+        if AppFeature.brightness.isAvailable {
+            let strings = FeatureStrings.brightness(l10n.language)
+            NexSettingsGroup(strings.pageTitle) {
+                SettingsToggleWithCaption(title: strings.enable,
+                                          caption: strings.enableCaption,
+                                          icon: "sun.max",
+                                          isOn: $brightnessEnabled)
+                    .onChange(of: brightnessEnabled) { _, _ in
+                        BrightnessService.shared.syncWithPreferences()
+                    }
+                if brightnessEnabled {
+                    if brightness.displays.isEmpty {
+                        SettingsCaptionText(strings.noDisplays)
+                    } else {
+                        ForEach(brightness.displays) { display in
+                            brightnessRow(display)
+                                .nexGroupInset()
+                        }
+                    }
+                    if let failure = brightness.displayControlFailure {
+                        SettingsCaptionText(displayControlFailureText(failure, strings: strings))
+                            .foregroundStyle(.red)
+                    }
+                    SettingsToggleWithCaption(title: strings.keysToggle,
+                                              caption: strings.keysCaption,
+                                              icon: "keyboard",
+                                              isOn: $brightnessKeysEnabled)
+                        .onChange(of: brightnessKeysEnabled) { _, isOn in
+                            if isOn { Permissions.shared.requestAccessibility() }
+                            BrightnessService.shared.syncWithPreferences()
+                        }
+                    if brightness.brightnessOSDSupported {
+                        SettingsToggleWithCaption(title: strings.osdToggle,
+                                                  caption: strings.osdCaption,
+                                                  icon: "rectangle.inset.filled",
+                                                  isOn: $brightnessOSDEnabled)
+                            .onChange(of: brightnessOSDEnabled) { _, isOn in
+                                if isOn { Permissions.shared.requestAccessibility() }
+                                BrightnessService.shared.syncWithPreferences()
+                            }
+                    }
+                    if (brightnessKeysEnabled || brightnessOSDEnabled),
+                       !permissions.accessibility {
+                        PermissionRow(kind: .accessibility)
+                            .nexGroupInset()
+                    }
+                }
+            }
+            .settingsSectionAnchor(.brightness)
+        }
+        if AppFeature.extraBrightness.isAvailable {
+            NexSettingsGroup(l10n.s.extraBrightnessName) {
+                if extraBrightness.supported {
+                    SettingsToggleWithCaption(title: l10n.s.extraBrightnessName,
+                                              caption: l10n.s.extraBrightnessCaption,
+                                              icon: "sun.max.fill",
+                                              isOn: $extraBrightnessEnabled)
+                        .onChange(of: extraBrightnessEnabled) { _, _ in
+                            ExtraBrightnessService.shared.syncWithPreferences()
+                        }
+                    if extraBrightnessEnabled {
+                        NexSettingsRow(l10n.s.extraBrightnessLevelLabel, icon: "slider.horizontal.3") {
+                            HStack(spacing: 12) {
+                                Slider(value: extraBrightnessLevelBinding, in: 10...100, step: 5)
+                                    .frame(width: 200)
+                                Text("\(extraBrightnessLevel)%")
+                                    .font(.nex(size: 13, weight: .medium).monospacedDigit())
+                                    .frame(width: 44, alignment: .trailing)
+                                    .contentTransition(.numericText())
+                            }
+                        }
+                    }
+                } else {
+                    SettingsCaptionText(l10n.s.extraBrightnessUnsupported)
+                }
+            }
+            .settingsSectionAnchor(.extraBrightness)
+        }
+        }
+        .onAppear {
+            // Displays may have changed since launch (docked, clamshell);
+            // re-check so the section never shows a stale availability.
+            ExtraBrightnessService.shared.syncWithPreferences()
+            BrightnessService.shared.refresh()
+        }
+    }
+
+    private func brightnessRow(_ display: BrightnessDisplay) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: display.isBuiltIn ? "laptopcomputer" : "display")
+                .foregroundStyle(.secondary)
+                .frame(width: 18)
+            Text(display.name)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if display.isActive, display.method != nil {
+                Slider(value: Binding(get: { display.brightness },
+                                      set: { BrightnessService.shared.setBrightness(
+                                          $0, for: display.id,
+                                          showOSD: brightnessOSDEnabled) }),
+                       in: 0...1)
+                    .disabled(brightness.isDisplayPending(display.id))
+                    .accessibilityLabel(display.name)
+                Text("\(Int((display.brightness * 100).rounded()))%")
+                    .font(.system(.body, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 52, alignment: .trailing)
+            } else {
+                Spacer()
+                if !display.isActive {
+                    Text(FeatureStrings.brightness(l10n.language).displayOff)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 52, alignment: .trailing)
+                }
+            }
+            DisplayPowerButton(display: display)
+        }
+    }
+
+    private var extraBrightnessLevelBinding: Binding<Double> {
+        Binding(get: { Double(extraBrightnessLevel) },
+                set: { newValue in
+                    extraBrightnessLevel = Int(newValue)
+                    ExtraBrightnessService.shared.levelDidChange()
+                })
     }
 }
