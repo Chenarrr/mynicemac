@@ -196,7 +196,7 @@ final class MenuBarHider: NSObject {
                   y < 40, x >= 0, x < right else { continue }
             farthest = max(farthest, right - x)
             if let name = window[kCGWindowName as String] as? String,
-               name == "NexMenuBarItem" || name.hasPrefix("nex.") {
+               name.hasPrefix(StatusItemPlacementSupport.mainAutosaveName) || name.hasPrefix("nex.") {
                 places[name] = right - x - width
             }
         }
@@ -228,8 +228,9 @@ final class MenuBarHider: NSObject {
             defaults.set(true, forKey: icon.key)
             icon.sync()
         }
-        if places["NexMenuBarItem"] != nil {
-            appDelegate()?.rebuildStatusItem { keep("NexMenuBarItem") }
+        let main = StatusItemPlacementSupport.mainAutosaveName(in: defaults)
+        if places[main] != nil {
+            appDelegate()?.rebuildStatusItem { keep(main) }
         }
     }
 

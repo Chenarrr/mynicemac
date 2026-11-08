@@ -19,7 +19,8 @@ struct MenuBarEntry: Identifiable, Equatable {
     /// The clock and Control Center stay where macOS puts them.
     var isFixed: Bool { name == "Clock" || name.hasPrefix("BentoBox") }
     /// Nex's own icon is the way into Nex; it can hide, never go.
-    var isNexMain: Bool { name == "NexMenuBarItem" }
+    /// The name carries a placement generation after a recovery ("NexMenuBarItem.1").
+    var isNexMain: Bool { name.hasPrefix(StatusItemPlacementSupport.mainAutosaveName) }
 
     /// A readable name: the icon's own label, else its app's name.
     var title: String {
