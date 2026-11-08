@@ -13,16 +13,11 @@ struct SettingsHero: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.nex(size: 30, weight: .bold))
-                    .contentTransition(.opacity)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.nex(size: 14))
-                        .foregroundStyle(.secondary)
-                }
-            }
+            // The title alone; the subtitle is a tooltip.
+            Text(title)
+                .font(.nex(size: 30, weight: .bold))
+                .contentTransition(.opacity)
+                .help(subtitle ?? "")
             // A page that is one feature can take that feature out of Nex
             // right where it is set up. Its settings stay for its return.
             if let feature = page.flatMap(FeatureVisibilitySupport.soleFeature(for:)) {

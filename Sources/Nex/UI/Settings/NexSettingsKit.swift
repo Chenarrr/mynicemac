@@ -183,16 +183,10 @@ struct NexSettingsRow<Control: View>: View {
             if let image {
                 Image(nsImage: image).resizable().frame(width: 22, height: 22)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.nex(size: 14, weight: .medium))
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.nex(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            // Title only; the explanation waits in a tooltip, for a calm page.
+            Text(title)
+                .font(.nex(size: 14, weight: .medium))
+                .help(subtitle ?? "")
             Spacer(minLength: 12)
             control
         }
