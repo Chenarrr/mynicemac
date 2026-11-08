@@ -168,6 +168,7 @@ final class MenuBarHider: NSObject {
             ("nex.displays", DefaultsKey.displayMenuBar, true, { DisplaysStatusItem.shared.sync() }),
             ("nex.windowlayout", DefaultsKey.windowLayoutMenuBarItem, true, { WindowLayoutService.shared.syncWithPreferences() }),
             ("nex.battery-care", DefaultsKey.batteryCareMenuBar, false, { BatteryCareStatusItem.shared.sync() }),
+            ("nex.world-clock", DefaultsKey.worldClockMenuBar, false, { WorldClockStatusItem.shared.sync() }),
         ]
         for icon in icons where places[icon.name] != nil && defaults.object(forKey: icon.key) as? Bool ?? icon.fallback {
             defaults.set(false, forKey: icon.key)

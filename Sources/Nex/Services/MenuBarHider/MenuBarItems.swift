@@ -41,7 +41,7 @@ struct MenuBarEntry: Identifiable, Equatable {
 /// Nex's own icons, each switched on and off by its own setting.
 enum NexMenuBarIcon: String, CaseIterable, Identifiable {
     case nexpad = "nex.nexpad", claude = "nex.claude-usage", displays = "nex.displays"
-    case windowLayout = "nex.windowlayout", batteryCare = "nex.battery-care"
+    case windowLayout = "nex.windowlayout", batteryCare = "nex.battery-care", worldClock = "nex.world-clock"
 
     var id: String { rawValue }
 
@@ -52,6 +52,7 @@ enum NexMenuBarIcon: String, CaseIterable, Identifiable {
         case .displays: "Displays"
         case .windowLayout: "Window layout"
         case .batteryCare: "Battery Care"
+        case .worldClock: "World clock"
         }
     }
 
@@ -62,6 +63,7 @@ enum NexMenuBarIcon: String, CaseIterable, Identifiable {
         case .displays: "display"
         case .windowLayout: "rectangle.split.2x1"
         case .batteryCare: "battery.75percent"
+        case .worldClock: "globe"
         }
     }
 
@@ -72,6 +74,7 @@ enum NexMenuBarIcon: String, CaseIterable, Identifiable {
         case .displays: DefaultsKey.displayMenuBar
         case .windowLayout: DefaultsKey.windowLayoutMenuBarItem
         case .batteryCare: DefaultsKey.batteryCareMenuBar
+        case .worldClock: DefaultsKey.worldClockMenuBar
         }
     }
 
@@ -82,6 +85,7 @@ enum NexMenuBarIcon: String, CaseIterable, Identifiable {
         case .displays: .brightness
         case .windowLayout: .windowLayout
         case .batteryCare: .batteryCare
+        case .worldClock: .worldClock
         }
     }
 
@@ -100,6 +104,7 @@ enum NexMenuBarIcon: String, CaseIterable, Identifiable {
         case .displays: DisplaysStatusItem.shared.sync()
         case .windowLayout: WindowLayoutService.shared.syncWithPreferences()
         case .batteryCare: BatteryCareStatusItem.shared.sync()
+        case .worldClock: WorldClockStatusItem.shared.sync()
         }
     }
 }
