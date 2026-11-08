@@ -14,14 +14,14 @@ final class EdgeRailService: ObservableObject {
     @Published private(set) var expanded = false
     @Published private(set) var hovered: RingGauge?
     @Published private(set) var gauges: [RingGauge] = RingGauge.parse(nil, fallback: RingGauge.railDefault)
+    /// One ring's height: room for its value, shrunk so every ring fits the screen.
+    @Published private(set) var slot: CGFloat = 66
 
     private var panel: EdgeRailPanel?
     private var callout: EdgeRailPanel?
     private var calloutHost: NSHostingView<AnyView>?
     private var collapseWork: DispatchWorkItem?
     private var cancellables = Set<AnyCancellable>()
-    /// Each ring's centre, in the rail's own coordinates (top-left origin).
-    var itemCentres: [RingGauge: CGFloat] = [:]
 
     private init() {
         // Mission Control: the rail fades out of its way and back, as the notch does.
@@ -212,10 +212,20 @@ final class EdgeRailService: ObservableObject {
 
     static let tabWidth: CGFloat = 6
 
-    static func railSize(items: Int) -> NSSize {
-        let s = scale
-        let ring = showsValues ? 66.0 : 50.0
-        return NSSize(width: 58 * s, height: (CGFloat(items) * ring + 22) * s)
+    /// Space above the first ring and below the last.
+    static var padding: CGFloat { 11 * scale }
+
+    /// A ring's height when there is room for all of them.
+    static var fullSlot: CGFloat { (showsValues ? 66 : 50) * scale }
+
+    var railSize: NSSize {
+        NSSize(width: 58 * Self.scale, height: CGFloat(gauges.count) * slot + 2 * Self.padding)
+    }
+
+    /// The ring at a height in the rail, top-left origin.
+    func gauge(at y: CGFloat) -> RingGauge? {
+        let index = Int(((y - Self.padding) / slot).rounded(.down))
+        return gauges.indices.contains(index) ? gauges[index] : nil
     }
 
     var screenFrame: CGRect? { screen?.frame }
@@ -228,21 +238,24 @@ final class EdgeRailService: ObservableObject {
     private func layout() {
         guard let panel, let screen else { return }
         let visible = screen.visibleFrame
-        let size = Self.railSize(items: gauges.count)
+        let fitted = max(24, min(Self.fullSlot, (visible.height - 2 * Self.padding) / CGFloat(max(1, gauges.count))))
+        if fitted != slot { slot = fitted }
+        let size = railSize
         let position = UserDefaults.standard.object(forKey: DefaultsKey.edgeRailPosition) as? Double ?? 0.5
         let y = visible.minY + max(0, visible.height - size.height) * CGFloat(min(1, max(0, position)))
         let width = expanded ? size.width : Self.tabWidth
         let x = Self.side == .right ? screen.frame.maxX - width : screen.frame.minX
-        panel.setFrame(NSRect(x: x, y: y, width: width, height: min(size.height, visible.height)), display: true)
+        panel.setFrame(NSRect(x: x, y: y, width: width, height: size.height), display: true)
         placeCallout()
     }
 
     private func placeCallout() {
         guard let callout, let calloutHost, let panel else { return }
-        guard expanded, let gauge = hovered, let centre = itemCentres[gauge] else {
+        guard expanded, !hiddenForFullScreen, let gauge = hovered, let index = gauges.firstIndex(of: gauge) else {
             callout.orderOut(nil)
             return
         }
+        let centre = Self.padding + slot * (CGFloat(index) + 0.5)
         calloutHost.layoutSubtreeIfNeeded()
         let size = calloutHost.fittingSize
         let rail = panel.frame

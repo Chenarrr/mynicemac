@@ -13,7 +13,7 @@ struct EdgeRailView: View {
     private var scale: CGFloat { EdgeRailService.scale }
 
     var body: some View {
-        let size = EdgeRailService.railSize(items: rail.gauges.count)
+        let size = rail.railSize
         ZStack(alignment: side == .right ? .trailing : .leading) {
             if rail.expanded {
                 NexInk(shape: EdgeRailShape(shoulder: 11 * scale, corner: 20 * scale), elevation: .raised,
@@ -48,23 +48,16 @@ struct EdgeRailView: View {
     }
 
     private var rings: some View {
-        VStack(spacing: 0) {
+        // Shrunk to fit a screen too short for every ring at full size.
+        let fit = rail.slot / EdgeRailService.fullSlot
+        return VStack(spacing: 0) {
             ForEach(rail.gauges) { gauge in
-                RingView(gauge: gauge, diameter: 36 * scale, thickness: EdgeRailService.thickness * scale,
-                         showsValue: EdgeRailService.showsValues, highlighted: rail.hovered == gauge)
+                RingView(gauge: gauge, diameter: 36 * scale * fit, thickness: EdgeRailService.thickness * scale * fit,
+                         showsValue: EdgeRailService.showsValues && fit > 0.85, highlighted: rail.hovered == gauge)
                     .scaleEffect(magnification(gauge), anchor: side == .right ? .trailing : .leading)
                     .animation(.spring(response: 0.28, dampingFraction: 0.72), value: rail.hovered)
-                    .frame(height: (EdgeRailService.showsValues ? 66 : 50) * scale)
-                    .background(GeometryReader { proxy in
-                        Color.clear.onAppear {
-                            rail.itemCentres[gauge] = proxy.frame(in: .named("rail")).midY
-                        }
-                        .onChange(of: proxy.frame(in: .named("rail")).midY) { _, y in rail.itemCentres[gauge] = y }
-                    })
+                    .frame(height: rail.slot)
                     .contentShape(Rectangle())
-                    .onHover { inside in
-                        if inside { rail.hover(gauge) } else if rail.hovered == gauge { rail.hover(nil) }
-                    }
                     .accessibilityAddTraits(.isButton)
                     .onTapGesture { RingStore.shared.activate(gauge) }
                     .contextMenu { EdgeRailMenu(gauge: gauge) }
@@ -73,9 +66,16 @@ struct EdgeRailView: View {
         .gesture(DragGesture(minimumDistance: 6)
             .onChanged { _ in rail.drag(ended: false) }
             .onEnded { _ in rail.drag(ended: true) })
-        .padding(.vertical, 11 * scale)
+        .padding(.vertical, EdgeRailService.padding)
         .padding(side == .right ? .leading : .trailing, 2 * scale)
-        .coordinateSpace(name: "rail")
+        // One hover for the whole column: moving from ring to ring never
+        // passes through "no ring", so the card moves instead of flickering.
+        .onContinuousHover { phase in
+            switch phase {
+            case .active(let point): if let gauge = rail.gauge(at: point.y) { rail.hover(gauge) }
+            case .ended: rail.hover(nil)
+            }
+        }
     }
 }
 
