@@ -255,7 +255,10 @@ enum MenuBarItems {
             switch name {
             case MenuBarHider.dividerName: layout.divider = frame
             case MenuBarHider.arrowName: layout.arrow = frame
-            default: entries.append(MenuBarEntry(id: CGWindowID(number), name: name, frame: frame))
+            default:
+                var entry = MenuBarEntry(id: CGWindowID(number), name: name, frame: frame)
+                entry.isOnScreen = window[kCGWindowIsOnscreen as String] as? Bool ?? true
+                entries.append(entry)
             }
         }
         entries.sort { $0.frame.minX < $1.frame.minX }

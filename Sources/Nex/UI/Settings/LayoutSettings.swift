@@ -31,7 +31,7 @@ struct LayoutSettings: View {
     }
 
     @AppStorage("layoutSettingsSurface") private var surfaceRaw = Surface.menuBar.rawValue
-    @AppStorage(DefaultsKey.edgeRailEnabled) private var railEnabled = false
+    @AppStorage(DefaultsKey.menuBarHiderEnabled) private var arrow = false
     @AppStorage(DefaultsKey.edgeRailItems) private var railItems = RingGauge.railDefault
     /// Bumped by a starter or an import, so every editor reads the new layout.
     @State private var revision = 0
@@ -64,8 +64,8 @@ struct LayoutSettings: View {
             switch surface {
             case .menuBar:
                 NexSettingsGroup("Menu bar") {
-                    NexSettingsNote("Your menu bar as it is right now, every app's icons included. Drag an icon between the rows to show it, hide it behind the arrow, or take it out; drag it back up to add it again. Right-click an icon for the same.")
-                    MenuBarLayoutEditor()
+                    NexToggleRow(title: "Hiding arrow", icon: "chevron.compact.left", isOn: $arrow)
+                    MenuBarLayoutEditor(arrow: arrow)
                 }
             case .panel:
                 NexSettingsGroup("Tabs") {
@@ -112,55 +112,54 @@ struct LayoutSettings: View {
 
 // MARK: - Menu bar
 
-/// The menu bar of this Mac, read live: what is in the bar, what hides
-/// behind the arrow and what was taken out, each icon as it looks.
+/// The menu bar of this Mac, read live. With the arrow, a click hides or
+/// shows an icon and its − takes it out; without, a click takes it out. An
+/// icon under Off comes back with a click.
 struct MenuBarLayoutEditor: View {
-    private enum Row { case shown, hidden, removed }
-
+    let arrow: Bool
     @State private var layout = MenuBarItems.Layout()
-    @State private var removed = RemovedMenuBarIcon.load()
-    @State private var nexOff: [NexMenuBarIcon] = []
+    @State private var off: [OffIcon] = []
+    /// Apps with a switch under System Settings › Menu Bar: those can go.
+    @State private var tracked: Set<String> = []
+    /// Clicks waiting their turn: each move is a real ⌘-drag in the bar, one at a time.
+    @State private var queue: [(entry: MenuBarEntry, hidden: Bool)] = []
     @State private var busy = false
-    @State private var problem: String?
+    @Namespace private var icons
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            row("In the menu bar", .shown) { ForEach(layout.shown) { barIcon($0, in: .shown) } }
-            row("Hidden behind the arrow", .hidden) { ForEach(layout.hidden) { barIcon($0, in: .hidden) } }
-            row("Removed", .removed) {
-                ForEach(removed) { removedIcon($0) }
-                ForEach(nexOff) { nexIcon($0) }
-            }
-            if let problem {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.circle").foregroundStyle(.orange)
-                    Text(problem).font(.nex(size: 12)).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                    Button("Open Menu Bar Settings") { Self.openMenuBarSettings() }
-                }
-            }
-            HStack {
-                if busy {
-                    ProgressView().controlSize(.small)
-                    Text("Moving…").font(.nex(size: 11)).foregroundStyle(.secondary)
-                }
-                Spacer()
-                if !layout.hidden.isEmpty {
-                    Button("Show Hidden") {
-                        MenuBarHider.shared.reveal()
-                        refresh(after: 0.6)
+        VStack(alignment: .leading, spacing: 12) {
+            row("Shown", busy: busy) {
+                ForEach(layout.shown) { entry in
+                    if arrow {
+                        MenuBarIconButton(entry: entry, help: "Hide", remove: removal(for: entry)) { toggle(entry, hide: true) }
+                            .matchedGeometryEffect(id: entry.id, in: icons)
+                    } else {
+                        let remove = removal(for: entry)
+                        MenuBarIconButton(entry: entry, help: remove == nil ? nil : "Remove", remove: nil) { remove?() }
+                            .matchedGeometryEffect(id: entry.id, in: icons)
                     }
-                    .help("Brings the hidden icons into the menu bar for ten seconds")
                 }
-                Button("More in System Settings…") { Self.openMenuBarSettings() }
-                    .help("System icons and the apps allowed in the menu bar")
-                Button("Refresh") { refresh() }
+            }
+            if arrow {
+                row("Hidden") {
+                    ForEach(layout.hidden) { entry in
+                        MenuBarIconButton(entry: entry, help: "Show", remove: removal(for: entry)) { toggle(entry, hide: false) }
+                            .matchedGeometryEffect(id: entry.id, in: icons)
+                    }
+                }
+            }
+            row("Off") {
+                ForEach(off) { icon in OffIconButton(icon: icon) { add(icon) } }
             }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
         .onAppear { refresh() }
+        .onChange(of: arrow) { _, _ in
+            MenuBarHider.shared.syncWithPreferences()
+            refresh(after: 0.5)
+        }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
             refresh(after: 1.5)
         }
@@ -169,174 +168,238 @@ struct MenuBarLayoutEditor: View {
         }
     }
 
-    private var empty: [Row: String] {
-        [.shown: "Drag icons here to show them", .hidden: "Drag icons here to hide them",
-         .removed: "Drag icons here to take them out of the menu bar"]
-    }
-
-    private func row<Content: View>(_ title: String, _ row: Row, @ViewBuilder content: () -> Content) -> some View {
-        let isEmpty = switch row {
-        case .shown: layout.shown.isEmpty
-        case .hidden: layout.hidden.isEmpty
-        case .removed: removed.isEmpty && nexOff.isEmpty
-        }
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.nex(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+    private func row<Content: View>(_ title: String, busy: Bool = false, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(title).font(.nex(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                if busy { ProgressView().controlSize(.mini) }
+            }
             // A full menu bar is wider than the page: it scrolls sideways
             // inside its strip instead of stretching the page past the window.
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    content()
-                    if isEmpty {
-                        Text(empty[row] ?? "")
-                            .font(.nex(size: 12))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 10)
-                    }
-                }
+                HStack(spacing: 2) { content() }.padding(.horizontal, 4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 36)
-            .padding(.horizontal, 6)
+            .frame(height: 40)
             .background(RoundedRectangle(cornerRadius: NexRadius.scaled(10), style: .continuous)
                 .fill(Color.gray.opacity(colorScheme == .dark ? 0.32 : 0.4)))
-            .dropDestination(for: String.self) { payloads, _ in
-                guard let payload = payloads.first else { return false }
-                drop(payload, on: row)
-                return true
-            }
         }
     }
 
-    /// An icon in the bar or behind the arrow, exactly as the menu bar draws it.
-    private func barIcon(_ entry: MenuBarEntry, in row: Row) -> some View {
-        picture(entry.image, title: entry.title, size: entry.frame.size)
-            .opacity(entry.isFixed ? 0.6 : 1)
-            .help(entry.isFixed ? "\(entry.title) stays where macOS puts it" : entry.title)
-            .draggable("bar:\(entry.id)")
-            .contextMenu {
-                if !entry.isFixed {
-                    Button(row == .hidden ? "Show in the Menu Bar" : "Hide Behind the Arrow") { move(entry, hidden: row != .hidden) }
-                    if !entry.isNexMain {
-                        Button("Remove from the Menu Bar") { remove(entry) }
-                    }
-                }
-            }
-    }
+    // MARK: Hide and show
 
-    private func removedIcon(_ icon: RemovedMenuBarIcon) -> some View {
-        picture(icon.image, title: icon.title, size: CGSize(width: max(32, icon.image?.size.width ?? 32), height: 24))
-            .opacity(0.75)
-            .help("\(icon.title): drag it up, or right-click, to bring it back")
-            .draggable("removed:\(icon.id)")
-            .contextMenu { Button("Add to the Menu Bar") { add(icon) } }
-    }
-
-    private func nexIcon(_ icon: NexMenuBarIcon) -> some View {
-        Image(systemName: icon.symbol)
-            .font(.nex(size: 14, weight: .medium))
-            .frame(width: 36, height: 24)
-            .opacity(0.75)
-            .help("\(icon.title): drag it up, or right-click, to bring it back")
-            .draggable("nex:\(icon.rawValue)")
-            .contextMenu { Button("Add to the Menu Bar") { icon.set(true); refresh(after: 0.6) } }
-            .accessibilityLabel(icon.title)
-    }
-
-    @ViewBuilder
-    private func picture(_ image: NSImage?, title: String, size: CGSize) -> some View {
-        Group {
-            if let image {
-                // Scaled into its slot: a capture can come back larger than the
-                // item (a Retina capture read as points), and drawn as is it
-                // spread over its neighbours and widened the whole page.
-                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    .frame(width: size.width, height: size.height).clipped()
-            } else {
-                Text(title).font(.nex(size: 11)).padding(.horizontal, 6).frame(height: size.height)
-            }
+    /// Moves the icon on the page at once, then in the menu bar behind it.
+    private func toggle(_ entry: MenuBarEntry, hide: Bool) {
+        guard !entry.isFixed else { return }
+        withAnimation(.snappy(duration: 0.22)) {
+            drop(entry)
+            // Hidden icons sit just left of the line; shown ones just right of the arrow.
+            if hide { layout.hidden.append(entry) } else { layout.shown.insert(entry, at: 0) }
         }
-        .accessibilityLabel(title)
+        queue.append((entry, hide))
+        if !busy { next() }
     }
 
-    private func drop(_ payload: String, on row: Row) {
-        let parts = payload.split(separator: ":", maxSplits: 1).map(String.init)
-        guard parts.count == 2 else { return }
-        switch (parts[0], row) {
-        case ("bar", _):
-            guard let id = UInt32(parts[1]),
-                  let entry = (layout.shown + layout.hidden).first(where: { $0.id == id }) else { return }
-            let hidden = layout.hidden.contains(entry)
-            switch row {
-            case .removed: remove(entry)
-            case .hidden where !hidden: move(entry, hidden: true)
-            case .shown where hidden: move(entry, hidden: false)
-            default: break
-            }
-        case ("removed", .shown), ("removed", .hidden):
-            if let icon = removed.first(where: { $0.id == parts[1] }) { add(icon) }
-        case ("nex", .shown), ("nex", .hidden):
-            NexMenuBarIcon(rawValue: parts[1])?.set(true)
-            refresh(after: 0.6)
-        default:
-            break
-        }
-    }
-
-    private func move(_ entry: MenuBarEntry, hidden: Bool) {
-        guard !busy else { return }
-        busy = true
-        problem = nil
-        MenuBarHider.shared.move(entry, hidden: hidden) {
+    private func next() {
+        guard !queue.isEmpty else {
             busy = false
-            refresh()
+            return refresh()
         }
-    }
-
-    private func remove(_ entry: MenuBarEntry) {
-        guard !busy else { return }
-        if entry.isNexMain {
-            problem = "Nex's own icon can hide behind the arrow, but stays: it is the way into Nex."
-            return
-        }
+        let job = queue.removeFirst()
         busy = true
-        problem = nil
-        MenuBarHider.shared.remove(entry) { gone in
-            busy = false
-            if !gone {
-                problem = "\(entry.title) keeps its icon. Switch it off in the app, or under System Settings › Menu Bar."
-            }
-            refresh()
+        MenuBarHider.shared.move(job.entry, hidden: job.hidden) { next() }
+    }
+
+    // MARK: Off and on
+
+    /// How an icon leaves the bar, when it can: Nex's own by their setting,
+    /// Control Center's by its own, any other app's by its switch under
+    /// System Settings › Menu Bar, which takes all that app's icons.
+    private func removal(for entry: MenuBarEntry) -> (() -> Void)? {
+        guard !entry.isFixed, !entry.isNexMain else { return nil }
+        let leave: (() -> Void, TimeInterval)?
+        if let own = NexMenuBarIcon(rawValue: entry.name) {
+            leave = ({ own.set(false) }, 0.3)
+        } else if entry.name.hasPrefix("nex.") {
+            leave = nil
+        } else if let module = SystemMenuBarModule(rawValue: entry.name) {
+            leave = ({ module.set(false) }, 1.5)
+        } else if let app = entry.bundleID, app != "com.apple.controlcenter", tracked.contains(app) {
+            leave = ({ MenuBarAllowList.set(app, allowed: false) }, 1.5)
+        } else {
+            leave = nil
+        }
+        guard let (action, settle) = leave else { return nil }
+        return {
+            withAnimation(.snappy(duration: 0.22)) { drop(entry) }
+            action()
+            refresh(after: settle)
         }
     }
 
-    private func add(_ icon: RemovedMenuBarIcon) {
-        problem = nil
-        MenuBarHider.shared.restore(icon)
-        removed = RemovedMenuBarIcon.load()
-        refresh(after: 3)
+    private func add(_ icon: OffIcon) {
+        withAnimation(.snappy(duration: 0.22)) { off.removeAll { $0.id == icon.id } }
+        icon.add()
+        refresh(after: icon.settle)
+    }
+
+    private func drop(_ entry: MenuBarEntry) {
+        layout.shown.removeAll { $0.id == entry.id }
+        layout.hidden.removeAll { $0.id == entry.id }
+    }
+
+    /// What could be in the bar and is not: Nex's icons switched off,
+    /// Control Center's left out, and apps switched off in System Settings.
+    private static func offIcons(in layout: MenuBarItems.Layout) -> [OffIcon] {
+        let names = Set((layout.shown + layout.hidden).map(\.name))
+        let symbol = { (name: String) in NSImage(systemSymbolName: name, accessibilityDescription: nil) }
+        let nex = NexMenuBarIcon.allCases.filter { $0.isAvailable && !$0.isOn }.map { icon in
+            OffIcon(id: icon.rawValue, title: icon.title, image: symbol(icon.symbol), template: true, settle: 0.3) { icon.set(true) }
+        }
+        // Without the icons' names (no Screen Recording) every module would look missing.
+        let system = !names.contains("Clock") ? [] : SystemMenuBarModule.allCases.filter { !names.contains($0.rawValue) }.map { module in
+            OffIcon(id: module.rawValue, title: module.title, image: symbol(module.symbol), template: true, settle: 1.5) { module.set(true) }
+        }
+        let apps = MenuBarAllowList.blocked().compactMap { app -> OffIcon? in
+            guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app) else { return nil }
+            return OffIcon(id: app, title: FileManager.default.displayName(atPath: url.path),
+                           image: NSWorkspace.shared.icon(forFile: url.path), template: false, settle: 1.5) {
+                MenuBarAllowList.set(app, allowed: true)
+            }
+        }
+        return nex + system + apps
     }
 
     private func refresh(after delay: TimeInterval = 0) {
         DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + delay) {
             let read = MenuBarItems.read()
+            let tracked = MenuBarAllowList.tracked()
             DispatchQueue.main.async {
-                if read.hidden.isEmpty { MenuBarHider.shared.tidy() }
-                layout = read
-                removed = RemovedMenuBarIcon.load()
-                nexOff = NexMenuBarIcon.allCases.filter { $0.isAvailable && !$0.isOn }
+                // Mid-move the bar is half way; the page already shows the end.
+                guard !busy else { return }
+                withAnimation(.snappy(duration: 0.22)) {
+                    layout = read
+                    off = Self.offIcons(in: read)
+                }
+                self.tracked = tracked
             }
         }
     }
+}
 
-    /// System Settings › Menu Bar: the system's own icons, and which apps
-    /// may show one at all.
-    static func openMenuBarSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.ControlCenter-Settings.extension") {
-            NSWorkspace.shared.open(url)
+/// An icon that could be in the bar and is not.
+private struct OffIcon: Identifiable {
+    let id: String
+    let title: String
+    let image: NSImage?
+    /// A symbol, tinted like the bar; else an app icon in colour.
+    let template: Bool
+    /// How long the bar takes to show it: Control Center restarts for its own and apps'.
+    let settle: TimeInterval
+    let add: () -> Void
+}
+
+/// A small round badge in an icon's corner, shown on hover.
+private struct CornerBadge: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .bold))
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, Color.black.opacity(0.75))
         }
+        .buttonStyle(.plain)
+        .help(help)
+        .offset(x: 4, y: -2)
+    }
+}
+
+/// One icon, exactly as the menu bar draws it. A click hides or shows it;
+/// its − takes it out of the bar.
+private struct MenuBarIconButton: View {
+    let entry: MenuBarEntry
+    /// What a click does; nil when it does nothing.
+    let help: String?
+    let remove: (() -> Void)?
+    let action: () -> Void
+    @State private var hovering = false
+
+    private var inert: Bool { entry.isFixed || help == nil }
+    /// Behind the arrow every icon is off screen on purpose.
+    private var hiddenRow: Bool { help == "Show" }
+
+    var body: some View {
+        Button(action: action) {
+            picture
+                .padding(.horizontal, 4)
+                .frame(height: 32)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color.primary.opacity(hovering && !inert ? 0.14 : 0)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(inert)
+        .opacity(inert ? 0.5 : 1)
+        // No room in the bar: macOS dropped it under the notch.
+        .opacity(entry.isOnScreen || hiddenRow ? 1 : 0.35)
+        .overlay(alignment: .topTrailing) {
+            if hovering, let remove { CornerBadge(symbol: "minus.circle.fill", help: "Remove", action: remove) }
+        }
+        .onHover { hovering = $0 }
+        .help((entry.isOnScreen || hiddenRow ? "" : "No room · ") + (inert ? entry.title : "\(entry.title) · \(help ?? "")"))
+        .accessibilityLabel(entry.title)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let image = entry.image {
+            // Scaled into its slot: a capture can come back larger than the
+            // item (a Retina capture read as points), and drawn as is it
+            // spread over its neighbours and widened the whole page.
+            Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                .frame(width: entry.frame.width, height: entry.frame.height).clipped()
+        } else {
+            Text(entry.title).font(.nex(size: 11)).padding(.horizontal, 6)
+        }
+    }
+}
+
+/// An icon under Off: a click puts it in the bar.
+private struct OffIconButton: View {
+    let icon: OffIcon
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if let image = icon.image {
+                    if icon.template {
+                        Image(nsImage: image).renderingMode(.template).font(.system(size: 14, weight: .medium))
+                    } else {
+                        Image(nsImage: image).resizable().interpolation(.high).frame(width: 20, height: 20)
+                    }
+                } else {
+                    Text(icon.title).font(.nex(size: 11))
+                }
+            }
+            .foregroundStyle(.secondary)
+            .frame(width: 34, height: 32)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(Color.primary.opacity(hovering ? 0.14 : 0)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .topTrailing) {
+            if hovering { CornerBadge(symbol: "plus.circle.fill", help: "Add", action: action) }
+        }
+        .onHover { hovering = $0 }
+        .help("\(icon.title) · Add")
+        .accessibilityLabel(icon.title)
     }
 }
 
@@ -423,8 +486,7 @@ struct NotchIdleAndClickRows: View {
     @AppStorage(DefaultsKey.notchClosedClick) private var click = NotchClosedClick.open.rawValue
 
     var body: some View {
-        NexSettingsRow("When idle, left", icon: "rectangle.lefthalf.inset.filled",
-                       subtitle: "Shown while nothing runs; the notch stays a little wider") {
+        NexSettingsRow("When idle, left", icon: "rectangle.lefthalf.inset.filled") {
             picker($idleLeft)
         }
         NexSettingsRow("When idle, right", icon: "rectangle.righthalf.inset.filled") {
