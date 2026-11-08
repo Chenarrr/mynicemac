@@ -269,6 +269,22 @@ enum MenuBarSpacingSupport {
 
 enum StatusItemPlacementSupport {
     static let mainAutosaveName = "NexMenuBarItem"
+    static let hiderArrowName = "nex.hider.arrow"
+    static let hiderDividerName = "nex.hider.divider"
+
+    /// macOS puts an item with no remembered place at the far left: under
+    /// the notch on a full bar, or behind the hiding line. A Nex icon
+    /// switched on starts just right of the arrow instead, or of Nex's own
+    /// icon, where it can be seen.
+    static func placeInSight(_ name: String, in defaults: UserDefaults = .standard) {
+        func key(_ name: String) -> String { "NSStatusItem Preferred Position \(name)" }
+        let anchor = defaults.bool(forKey: DefaultsKey.menuBarHiderEnabled) ? hiderArrowName : mainAutosaveName(in: defaults)
+        guard name != anchor, name != hiderArrowName, name != hiderDividerName, defaults.object(forKey: key(name)) == nil,
+              let place = (defaults.object(forKey: key(anchor)) as? NSNumber)?.doubleValue else { return }
+        // The bar orders by left edge, so a wide icon a point past the anchor
+        // still lands left of it; a margin wider than any icon clears it.
+        defaults.set(max(1, place - 200), forKey: key(name))
+    }
     static let maxPlacementGeneration = 10_000
 
     static func placementGeneration(in defaults: UserDefaults) -> Int {

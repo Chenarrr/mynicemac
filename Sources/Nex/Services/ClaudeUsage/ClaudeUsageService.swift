@@ -114,8 +114,7 @@ final class ClaudeUsageService {
     }
 
     private func installStatusItem() -> NSStatusItem? {
-        guard let item = NexStatusBar.item(withLength: NSStatusItem.variableLength) else { return nil }
-        item.autosaveName = "nex.claude-usage"
+        guard let item = NexStatusBar.item(withLength: NSStatusItem.variableLength, name: "nex.claude-usage") else { return nil }
         item.behavior = []
         statusItem = item
         item.isVisible = true

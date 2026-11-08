@@ -26,8 +26,12 @@ enum NexEventTap {
 
 enum NexStatusBar {
     /// Do not create an item that callers could make visible again.
-    static func item(withLength length: CGFloat) -> NSStatusItem? {
+    /// `name` is the autosave name macOS files the item's place under.
+    static func item(withLength length: CGFloat, name: String? = nil) -> NSStatusItem? {
         guard !RenderOnly.active else { return nil }
-        return NSStatusBar.system.statusItem(withLength: length)
+        if let name { StatusItemPlacementSupport.placeInSight(name) }
+        let item = NSStatusBar.system.statusItem(withLength: length)
+        if let name { item.autosaveName = name }
+        return item
     }
 }

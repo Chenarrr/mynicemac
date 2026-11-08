@@ -9,8 +9,8 @@ import AppKit
 final class MenuBarHider: NSObject {
     static let shared = MenuBarHider()
 
-    static let arrowName = "nex.hider.arrow"
-    static let dividerName = "nex.hider.divider"
+    nonisolated static let arrowName = StatusItemPlacementSupport.hiderArrowName
+    nonisolated static let dividerName = StatusItemPlacementSupport.hiderDividerName
 
     private var arrow: NSStatusItem?
     private var divider: NSStatusItem?
