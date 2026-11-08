@@ -19,6 +19,7 @@ if CommandLine.arguments.contains("--uninstall") {
     Uninstaller.runAndExit()
 }
 
+SingleInstance.claim()
 MouseAccelerationService.recoverPendingAtLaunch()
 let app = NSApplication.shared
 let delegate = AppDelegate()
