@@ -176,7 +176,9 @@ struct SettingsView: View {
                 SidebarSectionHeader(title: section.title)
                 ForEach(items) { item in
                     SidebarPageRow(title: item.title, icon: item.icon,
-                                   isSelected: router.page == item.page, namespace: sidebarSelection,
+                                   isSelected: router.page == item.page
+                                       || (item.page == .about && [.releaseNotes, .support].contains(router.page)),
+                                   namespace: sidebarSelection,
                                    badge: item.page == .features && featuresSeen != nil && AppFeature.hasNew
                                        ? "New" : nil) {
                         withAnimation(AppAppearanceController.shared.motion.spring) {
@@ -1444,6 +1446,10 @@ struct AboutSettings: View {
         Form {
             Section {
                 aboutContent
+            }
+            Section {
+                Button(l10n.s.tabReleaseNotes) { SettingsRouter.shared.page = .releaseNotes }
+                Button(l10n.s.tabSupport) { SettingsRouter.shared.page = .support }
             }
 
             if UpdateService.hasReleaseChannel {
