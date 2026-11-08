@@ -20,6 +20,7 @@ if CommandLine.arguments.contains("--uninstall") {
 }
 
 SingleInstance.claim()
+MenuBarItems.retireRemovedList()
 MouseAccelerationService.recoverPendingAtLaunch()
 let app = NSApplication.shared
 let delegate = AppDelegate()

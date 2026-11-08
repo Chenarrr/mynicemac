@@ -10,6 +10,9 @@ struct MenuBarEntry: Identifiable, Equatable {
     let name: String
     /// In global display points, top-left origin, as mouse events use.
     let frame: CGRect
+    /// False for an icon the bar has no room for: macOS drops the leftmost
+    /// ones under the notch, or off the edge.
+    var isOnScreen = true
     var image: NSImage?
     /// The app the icon belongs to, and what Accessibility calls the icon.
     var bundleID: String?
@@ -31,26 +34,7 @@ struct MenuBarEntry: Identifiable, Equatable {
 
     static func == (lhs: MenuBarEntry, rhs: MenuBarEntry) -> Bool {
         lhs.id == rhs.id && lhs.frame == rhs.frame && lhs.name == rhs.name && lhs.title == rhs.title
-    }
-}
-
-/// An icon taken out of the menu bar from Nex, kept so it can come back.
-struct RemovedMenuBarIcon: Codable, Identifiable, Equatable {
-    var bundleID: String
-    var name: String
-    var title: String
-    var png: Data?
-    var id: String { "\(bundleID) \(name)" }
-
-    var image: NSImage? { png.flatMap(NSImage.init(data:)) }
-
-    static func load() -> [RemovedMenuBarIcon] {
-        guard let data = UserDefaults.standard.data(forKey: DefaultsKey.menuBarRemovedIcons) else { return [] }
-        return (try? JSONDecoder().decode([RemovedMenuBarIcon].self, from: data)) ?? []
-    }
-
-    static func save(_ icons: [RemovedMenuBarIcon]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(icons), forKey: DefaultsKey.menuBarRemovedIcons)
+            && lhs.isOnScreen == rhs.isOnScreen
     }
 }
 
@@ -129,6 +113,13 @@ enum MenuBarItems {
         var hidden: [MenuBarEntry] = []
         var divider: CGRect?
         var arrow: CGRect?
+    }
+
+    /// The old Removed row took icons out with a ⌘-drag, which on macOS 26
+    /// switches off every icon of that app under System Settings › Menu Bar.
+    /// Its list goes; other apps' icons come back from System Settings.
+    static func retireRemovedList() {
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.menuBarRemovedIcons)
     }
 
     /// Every icon in the main display's menu bar, off-screen ones included,
@@ -243,24 +234,6 @@ enum MenuBarItems {
         }
     }
 
-    /// ⌘-drags an icon down off the bar and holds it there until macOS
-    /// shows "Remove", the way an icon is taken out by hand.
-    static func dragOff(from start: CGPoint) {
-        let end = CGPoint(x: start.x, y: start.y + 160)
-        press(at: start) { post in
-            for step in 1...16 {
-                let t = CGFloat(step) / 16
-                post(.leftMouseDragged, CGPoint(x: start.x, y: start.y + (end.y - start.y) * t))
-                usleep(16_000)
-            }
-            for _ in 0..<10 {
-                post(.leftMouseDragged, end)
-                usleep(100_000)
-            }
-            return end
-        }
-    }
-
     private static func press(at start: CGPoint, moves: ((CGEventType, CGPoint) -> Void) -> CGPoint) {
         let source = CGEventSource(stateID: .combinedSessionState)
         let resting = CGEvent(source: nil)?.location
@@ -277,37 +250,5 @@ enum MenuBarItems {
         post(.leftMouseUp, end)
         usleep(80_000)
         if let resting { CGWarpMouseCursorPosition(resting) }
-    }
-
-    /// Undoes a removal: the flag macOS wrote into the app's own settings
-    /// goes back on, and the app starts again to read it. Control Center's
-    /// icons come back when Control Center restarts, which it does at once.
-    static func restore(_ icon: RemovedMenuBarIcon) {
-        let key = "NSStatusItem VisibleCC \(icon.name)" as CFString
-        CFPreferencesSetAppValue(key, kCFBooleanTrue, icon.bundleID as CFString)
-        CFPreferencesAppSynchronize(icon.bundleID as CFString)
-        // A sandboxed app reads its settings from its container.
-        let container = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Containers/\(icon.bundleID)/Data/Library/Preferences/\(icon.bundleID).plist")
-        if FileManager.default.fileExists(atPath: container.path) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
-            process.arguments = ["write", container.deletingPathExtension().path, key as String, "-bool", "true"]
-            try? process.run()
-            process.waitUntilExit()
-        }
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: icon.bundleID).first else { return }
-        if icon.bundleID == "com.apple.controlcenter" {
-            app.forceTerminate()
-            return
-        }
-        let url = app.bundleURL
-        app.terminate()
-        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 1.5) {
-            guard let url else { return }
-            let configuration = NSWorkspace.OpenConfiguration()
-            configuration.activates = false
-            NSWorkspace.shared.openApplication(at: url, configuration: configuration)
-        }
     }
 }
