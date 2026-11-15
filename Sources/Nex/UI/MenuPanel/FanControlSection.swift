@@ -125,14 +125,16 @@ struct FanControlCardContent: View {
         }
     }
 
+    // ponytail: English only details, like the rest of what this fork adds.
     private var modePicker: some View {
-        Picker(strings.mode, selection: $mode) {
-            Text(strings.systemControl).tag(FanControlMode.system)
-            Text(strings.manualControl).tag(FanControlMode.manual)
-            Text(strings.customCurve).tag(FanControlMode.curve)
-        }
-        .pickerStyle(.segmented)
-        .controlSize(.small)
+        NexChoicePicker(choices: [
+            .init(value: FanControlMode.system, title: strings.systemControl, detail: "macOS decides",
+                  symbol: "fanblades", color: .teal),
+            .init(value: FanControlMode.manual, title: strings.manualControl, detail: "One speed you pick",
+                  symbol: "dial.medium.fill", color: .orange),
+            .init(value: FanControlMode.curve, title: strings.customCurve, detail: "Faster as it heats up",
+                  symbol: "chart.xyaxis.line", color: .purple),
+        ], selection: $mode)
         .disabled(isWorking)
     }
 
