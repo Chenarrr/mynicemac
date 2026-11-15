@@ -247,24 +247,17 @@ struct NexDesignSettingsRows: View {
                 NexSegmented(options: NexGlassStyle.allCases.map { ($0, $0.title) }, selection: $appearance.glassStyle)
             }
         }
-        NexSettingsRow("Touch", icon: "hand.point.up.left",
-                       subtitle: "Bigger controls, and tap, drag and long press on the notch, when a touchscreen is connected") {
-            NexSegmented(options: NexTouchMode.allCases.map { ($0, $0.title) }, selection: $appearance.touchMode)
-        }
-        NexSettingsRow("OLED care", icon: "sparkles.tv",
-                       subtitle: "On OLED screens, what Nex keeps on screen drifts a point now and then and dims while you are away") {
-            NexSegmented(options: OLEDCare.Mode.allCases.map { ($0.rawValue, $0.title) }, selection: $oledCare)
-        }
-        .onChange(of: oledCare) { _, _ in OLEDCare.shared.sync() }
+        NexSettingsChoiceRow("Touch", choices: NexChoices.touch, selection: $appearance.touchMode)
+        NexSettingsChoiceRow("OLED care", choices: NexChoices.oledCare, selection: $oledCare)
+            .help("What Nex keeps on screen drifts a point now and then and dims while you are away")
+            .onChange(of: oledCare) { _, _ in OLEDCare.shared.sync() }
         NexSettingsRow("Window style", icon: "macwindow", subtitle: "Settings and the panel: depth, accent glow, pure black or frosted glass") {
             NexSegmented(options: NexWindowStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $windowStyle)
         }
         NexSettingsRow("Haptics", icon: "hand.tap", subtitle: "A light tap on a Force Touch trackpad when a choice lands") {
             Toggle("", isOn: $haptics).labelsHidden().toggleStyle(.nexSwitch)
         }
-        NexSettingsRow("Animations", icon: "wand.and.stars", subtitle: "Reduce Motion always wins") {
-            NexSegmented(options: NexMotion.allCases.map { ($0, $0.title) }, selection: $appearance.motion)
-        }
+        NexSettingsChoiceRow("Animations", choices: NexChoices.motion, selection: $appearance.motion)
     }
 }
 

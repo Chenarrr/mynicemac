@@ -24,10 +24,7 @@ struct EdgeRailSettings: View {
                 NexSettingsRow("Side", icon: "arrow.left.and.right") {
                     NexSegmented(options: EdgeRailSide.allCases.map { ($0.rawValue, $0.title) }, selection: $sideRaw)
                 }
-                NexSettingsRow("Show", icon: "eye") {
-                    NexSegmented(options: EdgeRailVisibility.allCases.map { ($0.rawValue, $0.title) },
-                                 selection: $visibilityRaw)
-                }
+                NexSettingsChoiceRow("Show", choices: NexChoices.railShows, selection: $visibilityRaw)
                 NexSettingsRow("Screen", icon: "display") {
                     Picker("", selection: $screenRaw) {
                         ForEach(NotchScreenChoice.allCases) { Text($0.title).tag($0.rawValue) }

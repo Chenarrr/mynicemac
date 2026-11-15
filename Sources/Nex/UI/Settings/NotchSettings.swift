@@ -97,15 +97,10 @@ struct NotchSettings: View {
                 .labelsHidden()
                 .frame(width: 210)
             }
-            NexSettingsRow("Shape", icon: "capsule") {
-                NexSegmented(options: NotchStyle.allCases.map { ($0.rawValue, $0.title) }, selection: $styleRaw)
-            }
+            NexSettingsChoiceRow("Shape", choices: NexChoices.notchShape, selection: $styleRaw)
             NexToggleRow(title: "On every display", icon: "rectangle.on.rectangle",
                          isOn: $allScreens)
-            NexSettingsRow("Opens on", icon: "cursorarrow.click") {
-                NexSegmented(options: NotchOpenTrigger.allCases.map { ($0.rawValue, $0.title) },
-                             selection: $openTriggerRaw)
-            }
+            NexSettingsChoiceRow("Opens on", choices: NexChoices.notchOpens, selection: $openTriggerRaw)
             NexSettingsRow("Close delay", icon: "timer") {
                 valueSlider($closeDelay, in: 0.05...1.0, step: 0.05) { String(format: "%.2f s", locale: Locale(identifier: "en_US_POSIX"), $0) }
             }

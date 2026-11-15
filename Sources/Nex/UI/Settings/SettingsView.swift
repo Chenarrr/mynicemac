@@ -439,10 +439,8 @@ struct GeneralSettings: View {
             // How Nex looks, then how it feels: two short groups instead of
             // one long list, the way System Settings splits Appearance.
             NexSettingsGroup(appearanceStrings.label) {
-                NexSettingsRow("Theme", icon: "circle.lefthalf.filled", subtitle: "Follow the system or pick a side") {
-                    NexSegmented(options: AppAppearance.allCases.map { ($0, $0.title(appearanceStrings)) },
-                                 selection: $appearance.appearance)
-                }
+                NexSettingsChoiceRow("Theme", choices: NexChoices.theme(appearanceStrings),
+                                     selection: $appearance.appearance)
                 AccentPickerRow()
                 AppIconPickerRow()
             }
