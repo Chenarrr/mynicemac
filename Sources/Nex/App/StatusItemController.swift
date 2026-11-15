@@ -324,9 +324,7 @@ final class StatusItemController {
         // the same image every 2 seconds would be wasted composition, so the
         // image is only touched when some ingredient actually changed.
         let stateKey = [String(hidden), String(mainItemHidden), String(updateAvailable),
-                        String(keepAwakeActive), KeepAwakeIconTint.current.rawValue,
-                        KeepAwakeActiveIcon.current.rawValue,
-                        String(micBadgeActive)].joined(separator: "|")
+                        String(keepAwakeActive), String(micBadgeActive)].joined(separator: "|")
         guard stateKey != lastIconStateKey else { return }
         lastIconStateKey = stateKey
 
@@ -717,9 +715,8 @@ enum BlackHoleGlyph {
     static var bundledMark: NSImage? { base }
 
     static func image(active: Bool) -> NSImage? {
-        let tint = KeepAwakeIconTint.current
         guard active else { return idleImage() ?? fallback(active: false) }
-        return activeImage(style: .current, tint: tint)
+        return activeImage()
     }
 
     /// The idle glyph the person chose — the mark, a dot, or a plain N — in
@@ -804,20 +801,10 @@ enum BlackHoleGlyph {
         return image
     }
 
-    static func activeImage(style: KeepAwakeActiveIcon,
-                            tint: KeepAwakeIconTint = .orange) -> NSImage? {
-        let source: NSImage?
-        if let symbolName = style.systemSymbolName {
-            source = fixedSizeSymbol(named: symbolName, drop: style.menuBarDrop)
-        } else {
-            source = base
-        }
-        guard let source else { return fallback(active: tint != .none) }
-        guard let color = color(for: tint) else {
-            source.isTemplate = true
-            return source
-        }
-        return tintedImage(source, color: color) ?? fallback(active: true)
+    /// While Keep awake runs: the mark itself, in orange.
+    static func activeImage() -> NSImage? {
+        guard let base else { return fallback(active: true) }
+        return tintedImage(base, color: .systemOrange) ?? fallback(active: true)
     }
 
     /// System symbols have different natural widths. Center them inside the
@@ -939,17 +926,6 @@ enum BlackHoleGlyph {
         }
         tinted.isTemplate = false
         return tinted
-    }
-
-    private static func color(for tint: KeepAwakeIconTint) -> NSColor? {
-        switch tint {
-        case .orange: return .systemOrange
-        case .green: return .systemGreen
-        case .blue: return .systemBlue
-        case .purple: return .systemPurple
-        case .pink: return .systemPink
-        case .none: return nil
-        }
     }
 
     /// Keeps a recognizable presence if the bundled asset is ever missing

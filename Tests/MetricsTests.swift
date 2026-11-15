@@ -1798,10 +1798,6 @@ struct MetricsTests {
                "global hotkey is on for clean installs")
         expect(registeredDefaults[DefaultsKey.keepAwakeShortcut] as? String == "control+option+command:40",
                "keep awake shortcut defaults to Ctrl+Opt+Cmd+K")
-        expect(registeredDefaults[DefaultsKey.keepAwakeIconTint] as? String == KeepAwakeIconTint.orange.rawValue,
-               "keep-awake active icon tint defaults to orange")
-        expect(registeredDefaults[DefaultsKey.keepAwakeActiveIcon] as? String == KeepAwakeActiveIcon.nex.rawValue,
-               "keep-awake active icon defaults to the Nex glyph")
         expect(registeredDefaults[DefaultsKey.keepAwakeMouseJiggleEnabled] as? Bool == false,
                "Keep Awake mouse movement is opt-in")
         expect(registeredDefaults[DefaultsKey.keepAwakeMouseJiggleInterval] as? Int == 5,
@@ -1810,18 +1806,6 @@ struct MetricsTests {
                "valid Keep Awake mouse movement interval is preserved")
         expect(Defaults.sanitizedKeepAwakeMouseJiggleInterval(3) == 5,
                "invalid Keep Awake mouse movement interval falls back to five minutes")
-        expect(Defaults.sanitizedKeepAwakeIconTint("pink") == .pink,
-               "valid keep-awake active icon tint is preserved")
-        expect(Defaults.sanitizedKeepAwakeIconTint("bad") == .orange,
-               "invalid keep-awake active icon tint falls back to orange")
-        expect(Defaults.sanitizedKeepAwakeActiveIcon("bolt") == .bolt,
-               "valid keep-awake active icon is preserved")
-        expect(Defaults.sanitizedKeepAwakeActiveIcon("coffee") == .nex,
-               "a removed keep-awake icon falls back to the Nex glyph")
-        expect(Defaults.sanitizedKeepAwakeActiveIcon("bad") == .nex,
-               "invalid keep-awake active icon falls back to the Nex glyph")
-        expect(KeepAwakeActiveIcon.bolt.systemSymbolName == "bolt.fill",
-               "keep-awake bolt option maps to its menu bar symbol")
         expect(!KeepAwakeAutomationSupport.hasExternalDisplay(builtInFlags: []),
                "no online display does not count as an external display")
         expect(!KeepAwakeAutomationSupport.hasExternalDisplay(builtInFlags: [true]),
@@ -21264,9 +21248,8 @@ struct MetricsTests {
                 && backupKeys.contains(DefaultsKey.appVolumes)
                 && backupKeys.contains(DefaultsKey.mixerShowFinder)
                 && backupKeys.contains(DefaultsKey.mixerHideInactiveApps)
-                && backupKeys.contains(DefaultsKey.keepAwakeActiveIcon)
                 && backupKeys.contains(AppFeature.dockPreview.availabilityKey),
-               "backup carries preferences, menu bar pins, Keep Awake appearance, language and hub availability")
+               "backup carries preferences, menu bar pins, language and hub availability")
         expect(backupKeys.contains(DefaultsKey.launchAtLoginWanted),
                "the launch at login choice travels with the settings backup")
         expect(backupKeys.contains(DefaultsKey.cleaningModeKeepScreenVisible),

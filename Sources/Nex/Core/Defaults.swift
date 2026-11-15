@@ -43,8 +43,6 @@ enum DefaultsKey {
     static let hotkeyEnabled = "hotkeyEnabled"
     static let launchAtLoginWanted = "launchAtLoginWanted"  // the user's choice; the system record can be lost
     static let keepAwakeShortcut = "keepAwakeShortcut"    // GlobalShortcut storage value
-    static let keepAwakeIconTint = "keepAwakeIconTint"    // KeepAwakeIconTint.rawValue
-    static let keepAwakeActiveIcon = "keepAwakeActiveIcon" // KeepAwakeActiveIcon.rawValue
     static let showCountdown = "showCountdownInMenuBar"
     static let statusItemPlacementGeneration = "statusItemPlacementGeneration"
     static let hasOnboarded = "hasOnboarded"
@@ -976,88 +974,6 @@ enum SupportUpdateIntroInfo {
     }
 }
 
-enum KeepAwakeIconTint: String, CaseIterable, Identifiable {
-    case orange, green, blue, purple, pink, none
-
-    var id: String { rawValue }
-
-    static var current: KeepAwakeIconTint {
-        Defaults.sanitizedKeepAwakeIconTint(
-            UserDefaults.standard.string(forKey: DefaultsKey.keepAwakeIconTint)
-        )
-    }
-
-    func title(_ strings: Strings) -> String {
-        switch self {
-        case .orange: return strings.keepAwakeIconTintOrange
-        case .green: return strings.keepAwakeIconTintGreen
-        case .blue: return strings.keepAwakeIconTintBlue
-        case .purple: return strings.keepAwakeIconTintPurple
-        case .pink: return strings.keepAwakeIconTintPink
-        case .none: return strings.keepAwakeIconTintNone
-        }
-    }
-}
-
-enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
-    // The older cup, eye, moon and bulb are gone; a stored one falls back to nex.
-    case nex
-    case bolt, flame, sun, star, sparkles, leaf, heart, infinity, pawprint, hourglass, crown
-
-    var id: String { rawValue }
-
-    static var current: KeepAwakeActiveIcon {
-        Defaults.sanitizedKeepAwakeActiveIcon(
-            UserDefaults.standard.string(forKey: DefaultsKey.keepAwakeActiveIcon)
-        )
-    }
-
-    var systemSymbolName: String? {
-        switch self {
-        case .nex: return nil
-        case .bolt: return "bolt.fill"
-        case .flame: return "flame.fill"
-        case .sun: return "sun.max.fill"
-        case .star: return "star.fill"
-        case .sparkles: return "sparkles"
-        case .leaf: return "leaf.fill"
-        case .heart: return "heart.fill"
-        case .infinity: return "infinity"
-        case .pawprint: return "pawprint.fill"
-        case .hourglass: return "hourglass"
-        case .crown: return "crown.fill"
-        }
-    }
-
-    /// Nudge down the menu bar canvas, in points. Symbols carrying their mass
-    /// above the shape's middle — steam over a cup, a bulb over its base — read
-    /// as sitting high when their ink is centered geometrically.
-    var menuBarDrop: CGFloat {
-        switch self {
-        case .flame: return 0.5
-        default: return 0
-        }
-    }
-
-    func title(_ strings: Strings) -> String {
-        switch self {
-        case .nex: return strings.keepAwakeActiveIconNex
-        // ponytail: English only, like the rest of what this fork adds.
-        case .bolt: return "Bolt"
-        case .flame: return "Flame"
-        case .sun: return "Sun"
-        case .star: return "Star"
-        case .sparkles: return "Sparkles"
-        case .leaf: return "Leaf"
-        case .heart: return "Heart"
-        case .infinity: return "Infinity"
-        case .pawprint: return "Paw"
-        case .hourglass: return "Hourglass"
-        case .crown: return "Crown"
-        }
-    }
-}
-
 /// Thumbnail size for the app switcher and Dock preview, scaled from one user
 /// preference so both grow together. Captures scale by the same factor, so
 /// larger previews stay sharp.
@@ -1131,8 +1047,6 @@ enum Defaults {
         DefaultsKey.hotkeyEnabled: true,
         DefaultsKey.launchAtLoginWanted: false,
         DefaultsKey.keepAwakeShortcut: "control+option+command:40",
-        DefaultsKey.keepAwakeIconTint: KeepAwakeIconTint.orange.rawValue,
-        DefaultsKey.keepAwakeActiveIcon: KeepAwakeActiveIcon.nex.rawValue,
         DefaultsKey.showCountdown: false,
         DefaultsKey.scrollInverterEnabled: false,
         DefaultsKey.scrollInverterHorizontalEnabled: false,
@@ -2153,22 +2067,6 @@ enum Defaults {
 
     static func sanitizedKeepAwakeMouseJiggleInterval(_ minutes: Int) -> Int {
         allowedKeepAwakeMouseJiggleIntervals.contains(minutes) ? minutes : 5
-    }
-
-    static func sanitizedKeepAwakeIconTint(_ rawValue: String?) -> KeepAwakeIconTint {
-        guard let rawValue,
-              let tint = KeepAwakeIconTint(rawValue: rawValue) else {
-            return .orange
-        }
-        return tint
-    }
-
-    static func sanitizedKeepAwakeActiveIcon(_ rawValue: String?) -> KeepAwakeActiveIcon {
-        guard let rawValue,
-              let icon = KeepAwakeActiveIcon(rawValue: rawValue) else {
-            return .nex
-        }
-        return icon
     }
 
     static func sanitizedMonitorInterval(_ seconds: Int) -> Int {

@@ -168,19 +168,6 @@ struct Strings {
     let keepAwakeMouseJiggle: String
     let keepAwakeMouseJiggleCaption: String
     let keepAwakeMouseJiggleInterval: String
-    let keepAwakeActiveIconLabel: String
-    let keepAwakeActiveIconNex: String
-    let keepAwakeActiveIconCoffee: String
-    let keepAwakeActiveIconEye: String
-    let keepAwakeActiveIconMoon: String
-    let keepAwakeActiveIconLight: String
-    let keepAwakeIconTintLabel: String
-    let keepAwakeIconTintOrange: String
-    let keepAwakeIconTintGreen: String
-    let keepAwakeIconTintBlue: String
-    let keepAwakeIconTintPurple: String
-    let keepAwakeIconTintPink: String
-    let keepAwakeIconTintNone: String
     let durationLabel: String
     let clamshellTitle: String
     let clamshellNeedsSession: String
@@ -1219,19 +1206,6 @@ extension Strings {
         keepAwakeMouseJiggle: "Mover cursor levemente",
         keepAwakeMouseJiggleCaption: "Durante uma sessão, move o cursor um pouco no intervalo escolhido.",
         keepAwakeMouseJiggleInterval: "Intervalo",
-        keepAwakeActiveIconLabel: "Ícone ativo",
-        keepAwakeActiveIconNex: "Nex",
-        keepAwakeActiveIconCoffee: "Café",
-        keepAwakeActiveIconEye: "Olho",
-        keepAwakeActiveIconMoon: "Lua",
-        keepAwakeActiveIconLight: "Lâmpada",
-        keepAwakeIconTintLabel: "Cor do ícone ativo",
-        keepAwakeIconTintOrange: "Laranja",
-        keepAwakeIconTintGreen: "Verde",
-        keepAwakeIconTintBlue: "Azul",
-        keepAwakeIconTintPurple: "Roxo",
-        keepAwakeIconTintPink: "Rosa",
-        keepAwakeIconTintNone: "Sem cor",
         durationLabel: "Duração",
         clamshellTitle: "Continuar com a tampa fechada",
         clamshellNeedsSession: "Será aplicada sempre que “Manter acordado” estiver ativo",
@@ -2227,19 +2201,6 @@ extension Strings {
         keepAwakeMouseJiggle: "Move pointer slightly",
         keepAwakeMouseJiggleCaption: "During a session, moves the pointer a little at the chosen interval.",
         keepAwakeMouseJiggleInterval: "Interval",
-        keepAwakeActiveIconLabel: "Active icon",
-        keepAwakeActiveIconNex: "Nex",
-        keepAwakeActiveIconCoffee: "Coffee",
-        keepAwakeActiveIconEye: "Eye",
-        keepAwakeActiveIconMoon: "Moon",
-        keepAwakeActiveIconLight: "Lightbulb",
-        keepAwakeIconTintLabel: "Active icon color",
-        keepAwakeIconTintOrange: "Orange",
-        keepAwakeIconTintGreen: "Green",
-        keepAwakeIconTintBlue: "Blue",
-        keepAwakeIconTintPurple: "Purple",
-        keepAwakeIconTintPink: "Pink",
-        keepAwakeIconTintNone: "No color",
         durationLabel: "Duration",
         clamshellTitle: "Keep going with the lid closed",
         clamshellNeedsSession: "Applied whenever “Keep awake” is active",
