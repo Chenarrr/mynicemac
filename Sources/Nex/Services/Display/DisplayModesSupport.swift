@@ -182,6 +182,17 @@ enum DisplayModesSupport {
 
     /// The index a slider should sit at for the mode currently in use, or the
     /// nearest one when the active mode was filtered out of the list.
+    /// The sizes offered as one click each: five spread from the largest
+    /// text to the most space, plus the current size and the default when
+    /// they fall between. Smallest first, like `list`.
+    static func quickPicks(_ list: [DisplayResolution], current: DisplayResolution?,
+                           default reference: DisplayResolution?, spread: Int = 5) -> [DisplayResolution] {
+        guard list.count > spread else { return list }
+        var picked = Set((0..<spread).map { Int((Double($0) * Double(list.count - 1) / Double(spread - 1)).rounded()) })
+        for kept in [current, reference].compactMap({ $0 }) { picked.insert(index(of: kept, in: list)) }
+        return picked.sorted().map { list[$0] }
+    }
+
     static func index(of current: DisplayResolution?, in list: [DisplayResolution]) -> Int {
         guard let current, !list.isEmpty else { return 0 }
         if let exact = list.firstIndex(where: { $0.width == current.width && $0.height == current.height }) {

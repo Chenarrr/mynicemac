@@ -201,9 +201,7 @@ private struct DisplayMenuCard: View {
     @ObservedObject private var streams = DisplayStreamService.shared
     /// Remembered values and stars live in defaults, which nothing observes.
     @State private var writes = 0
-    /// Where the size slider is while it is held, and the size asked for
-    /// until the display has switched to it.
-    @State private var scrubbing: Double?
+    /// The size asked for, until the display has switched to it.
     @State private var asked: DisplayResolution?
 
     private var id: CGDirectDisplayID { display.id }
@@ -335,17 +333,15 @@ private struct DisplayMenuCard: View {
     // MARK: Size
 
     /// The size in points, said plainly: whether it is HiDPI, the pixels
-    /// behind it and how large text reads next to the default. Then a slider
-    /// from larger text to more space over the sharp sizes, which shows where
-    /// it will land while held and switches once when let go.
+    /// behind it and how large text reads next to the default. Below it a few
+    /// sizes, one click each, from larger text to more space; every other
+    /// size is in the full list.
     @ViewBuilder
     private var sizeSlider: some View {
-        let steps = self.steps
-        let index = DisplayModesSupport.index(of: size, in: steps)
-        let shown = scrubbing.map { Int(($0 * Double(max(steps.count - 1, 1))).rounded()) } ?? index
-        let target = steps.isEmpty ? size : steps[min(max(shown, 0), steps.count - 1)]
         let reference = sharpened ? nil : resolutions.defaultSizes[id]
-        VStack(alignment: .leading, spacing: 7) {
+        let target = asked ?? size
+        let picks = DisplayModesSupport.quickPicks(steps, current: size, default: reference)
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Text("Resolution").font(.nex(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
@@ -359,7 +355,7 @@ private struct DisplayMenuCard: View {
             if let target {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: target.label)
-                        .font(.nex(size: 17, weight: .semibold).monospacedDigit())
+                        .font(.nex(size: 15, weight: .semibold).monospacedDigit())
                         .contentTransition(.numericText())
                     sizeBadge(target)
                     Spacer(minLength: 4)
@@ -369,20 +365,13 @@ private struct DisplayMenuCard: View {
                         .lineLimit(1)
                 }
             }
-            if steps.count > 1 {
-                MenuBigSlider(
-                    value: Binding(get: { scrubbing ?? Double(index) / Double(steps.count - 1) },
-                                   set: { moved in
-                                       let before = scrubbing.map { Int(($0 * Double(steps.count - 1)).rounded()) } ?? index
-                                       scrubbing = moved
-                                       if Int((moved * Double(steps.count - 1)).rounded()) != before { NexHaptic.align() }
-                                   }),
-                    steps: steps.count,
-                    onEnd: {
-                        let chosen = steps[min(max(shown, 0), steps.count - 1)]
-                        scrubbing = nil
-                        if chosen.width != size?.width || chosen.height != size?.height { choose(chosen) }
-                    })
+            if picks.count > 1 {
+                HStack(spacing: 5) {
+                    ForEach(Array(picks.enumerated()), id: \.element.id) { offset, pick in
+                        sizeChip(pick, glyph: 17 - CGFloat(offset) * 7 / CGFloat(picks.count - 1),
+                                 on: same(pick, target), isDefault: reference.map { same(pick, $0) } ?? false)
+                    }
+                }
                 HStack {
                     Text("Larger text")
                     Spacer()
@@ -392,6 +381,40 @@ private struct DisplayMenuCard: View {
                 .foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// One size: an "A" as large as text would read there, and its width.
+    private func sizeChip(_ pick: DisplayResolution, glyph: CGFloat, on: Bool, isDefault: Bool) -> some View {
+        Button { if !on { choose(pick) } } label: {
+            VStack(spacing: 2) {
+                Text(verbatim: "A")
+                    .font(.nex(size: glyph, weight: .semibold))
+                    .frame(height: 20)
+                Text(verbatim: "\(pick.width)")
+                    .font(.nex(size: 10, weight: on ? .semibold : .regular).monospacedDigit())
+                    .foregroundStyle(on ? .primary : .secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
+                .fill(on ? Theme.accent.opacity(0.16) : Color.primary.opacity(0.06)))
+            .overlay(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous)
+                .strokeBorder(on ? Theme.accent : .clear, lineWidth: 1.5))
+            .overlay(alignment: .topTrailing) {
+                if isDefault {
+                    Circle().fill(Color.secondary).frame(width: 4, height: 4).padding(5)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.nexPress)
+        .help(isDefault ? "\(pick.label) · Default" : pick.label)
+        .accessibilityLabel(isDefault ? "\(pick.label), default" : pick.label)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func same(_ a: DisplayResolution, _ b: DisplayResolution?) -> Bool {
+        a.width == b?.width && a.height == b?.height
     }
 
     /// HiDPI, 1x or the sharp-text stand-in, as a small tag.
@@ -691,16 +714,13 @@ private struct DisplayMenuCard: View {
 // MARK: - Pieces
 
 /// A thick slider like Control Center's: the filled part is the level, an
-/// icon at each end, the value read out beside it. With `steps` it settles
-/// on stops and reports when it is let go.
+/// icon at each end, the value read out beside it.
 private struct MenuBigSlider: View {
     @Binding var value: Double
-    var steps: Int?
     var leading: String?
     var trailing: String?
     var marker: Double?
     var readout: String?
-    var onEnd: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -716,17 +736,6 @@ private struct MenuBigSlider: View {
                         Capsule().fill(value > marker ? Color.black.opacity(0.2) : Color.primary.opacity(0.3))
                             .frame(width: 2, height: height * 0.42)
                             .offset(x: height / 2 + (width - height) * marker - 1)
-                    }
-                    // One dot per stop, dark on the fill and light past it.
-                    if let steps, steps > 1, steps <= 40 {
-                        ForEach(0..<steps, id: \.self) { stop in
-                            let at = Double(stop) / Double(steps - 1)
-                            Circle()
-                                .fill(at <= value ? Color.black.opacity(0.22) : Color.primary.opacity(0.3))
-                                .frame(width: 4, height: 4)
-                                .offset(x: height / 2 + (width - height) * at - 2)
-                        }
-                        .allowsHitTesting(false)
                     }
                     HStack {
                         if let leading {
@@ -747,13 +756,9 @@ private struct MenuBigSlider: View {
                 .contentShape(Capsule())
                 .gesture(DragGesture(minimumDistance: 0)
                     .onChanged { drag in
-                        var moved = min(max((drag.location.x - height / 2) / max(width - height, 1), 0), 1)
-                        if let steps, steps > 1 {
-                            moved = (moved * Double(steps - 1)).rounded() / Double(steps - 1)
-                        }
+                        let moved = min(max((drag.location.x - height / 2) / max(width - height, 1), 0), 1)
                         if abs(moved - value) > 0.0005 { value = moved }
-                    }
-                    .onEnded { _ in onEnd?() })
+                    })
             }
             .frame(height: 28)
             if let readout {

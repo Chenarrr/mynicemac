@@ -35,6 +35,17 @@ enum DisplayModesTests {
         expect(DisplayModesSupport.index(of: nil, in: list) == 0, "no current mode should sit at the start")
         expect(DisplayModesSupport.index(of: mode(1512, 982), in: []) == 0, "an empty list should not trap")
 
+        // One-click sizes: five spread over fourteen, plus the current and
+        // the default when they fall between.
+        let sizeLadder = (0..<14).map { mode(1024 + $0 * 64, 640 + $0 * 40, hiDPI: true) }
+        let picks = DisplayModesSupport.quickPicks(sizeLadder, current: sizeLadder[4], default: sizeLadder[6])
+        expect(picks.first == sizeLadder[0] && picks.last == sizeLadder[13] && picks.contains(sizeLadder[4])
+                && picks.contains(sizeLadder[6]) && picks.count <= 7
+                && picks.map(\.width) == picks.map(\.width).sorted(),
+               "quick sizes span the ladder, keep the current and default, smallest first")
+        expect(DisplayModesSupport.quickPicks(Array(sizeLadder.prefix(4)), current: nil, default: nil).count == 4,
+               "a short ladder is offered whole")
+
         // A real monitor (P27FBB, 1080p at 165Hz) answers with a synthesized
         // ladder: one scaled size every sixteen points, forty-seven of them.
         // A slider with forty-seven stops is a hunt, not a choice.
