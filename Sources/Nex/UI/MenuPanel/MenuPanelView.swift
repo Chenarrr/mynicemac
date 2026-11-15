@@ -2619,12 +2619,18 @@ struct KeepAwakeCard: View {
                         statusLine
                     }
                     Spacer(minLength: 0)
-                    if !awake.isActive {
-                        DurationPicker(selection: $defaultDuration)
-                            .help(l10n.s.durationLabel)
-                    }
                 }
                 .animation(AppAppearanceController.shared.motion.spring, value: awake.isActive)
+
+                if !awake.isActive {
+                    HStack {
+                        Text("Keep awake for")
+                            .font(.nex(size: 11))
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        DurationPicker(selection: $defaultDuration)
+                    }
+                }
 
                 if awake.isActive, awake.endDate != nil {
                     HStack(spacing: 6) {
