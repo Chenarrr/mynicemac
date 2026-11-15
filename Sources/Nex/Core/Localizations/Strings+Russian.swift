@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "Без цвета",
         durationLabel: "Длительность",
         clamshellTitle: "Работать с закрытой крышкой",
-        clamshellOnCaption: "Сон полностью отключён. Следите за питанием",
         clamshellNeedsSession: "Применяется, когда активен режим «Не давать уснуть»",
         clamshellReady: "Готово. Переключается без пароля",
         clamshellNeedsPassword: "Один раз попросит пароль администратора",

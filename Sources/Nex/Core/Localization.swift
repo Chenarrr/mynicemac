@@ -183,7 +183,6 @@ struct Strings {
     let keepAwakeIconTintNone: String
     let durationLabel: String
     let clamshellTitle: String
-    let clamshellOnCaption: String
     let clamshellNeedsSession: String
     let clamshellReady: String
     let clamshellNeedsPassword: String
@@ -1235,7 +1234,6 @@ extension Strings {
         keepAwakeIconTintNone: "Sem cor",
         durationLabel: "Duração",
         clamshellTitle: "Continuar com a tampa fechada",
-        clamshellOnCaption: "Suspensão totalmente desativada. Atenção à energia",
         clamshellNeedsSession: "Será aplicada sempre que “Manter acordado” estiver ativo",
         clamshellReady: "Pronto. Liga e desliga sem senha",
         clamshellNeedsPassword: "Pedirá a senha de administrador uma vez",
@@ -2244,7 +2242,6 @@ extension Strings {
         keepAwakeIconTintNone: "No color",
         durationLabel: "Duration",
         clamshellTitle: "Keep going with the lid closed",
-        clamshellOnCaption: "Sleep fully disabled. Mind the power",
         clamshellNeedsSession: "Applied whenever “Keep awake” is active",
         clamshellReady: "Ready. Toggles without a password",
         clamshellNeedsPassword: "Will ask for the administrator password once",

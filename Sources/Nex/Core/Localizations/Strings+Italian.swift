@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "Nessun colore",
         durationLabel: "Durata",
         clamshellTitle: "Continua con il coperchio chiuso",
-        clamshellOnCaption: "Stop completamente disattivato. Attenzione alla carica",
         clamshellNeedsSession: "Si applica ogni volta che “Mantieni attivo” è attivo",
         clamshellReady: "Pronto. Si attiva e disattiva senza password",
         clamshellNeedsPassword: "Richiede la password di amministratore una volta",

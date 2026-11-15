@@ -16,7 +16,8 @@ enum DefaultsKey {
     static let designMotion = "designMotion"              // NexMotion raw value
     static let designTouch = "designTouch"                // NexTouchMode raw value
     static let oledCare = "oledCare"                      // OLEDCare.Mode raw value
-    static let clamshellPreferred = "clamshellPreferred"  // closed-lid mode: external display attached, or a session running
+    static let clamshellPreferred = "clamshellPreferred"  // older on/off lid rule, read once to pick lidCloseMode
+    static let lidCloseMode = "lidCloseMode"              // LidCloseMode raw value
     static let onboardingStep = "onboardingStep"          // resume point if onboarding is interrupted
     static let featuresOnboardingVersion = "featuresOnboardingVersion" // last feature-tour marker handled
     static let featureInstallsVersion = "featureInstallsVersion" // 1: every install written down, none registered

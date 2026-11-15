@@ -381,14 +381,10 @@ struct QuickLauncherView: View {
                 // Same guard as the panel's Keep awake card: enabling the
                 // closed-lid rule can run an admin setup step, and flipping
                 // the switch again mid-setup would race it.
-                Toggle(l10n.s.clamshellTitle, isOn: $keepAwake.clamshellPreferred)
-                    .disabled(keepAwake.clamshellSetupInProgress)
-                if !keepAwake.isActive {
-                    Button(FeatureStrings.keepAwakeClamshell(l10n.language).startButton) {
-                        keepAwake.startClosedLidSession()
-                    }
-                    .disabled(keepAwake.clamshellSetupInProgress)
+                Picker("When the lid closes", selection: $keepAwake.lidMode) {
+                    ForEach(LidCloseMode.allCases) { Text($0.title).tag($0) }
                 }
+                .disabled(keepAwake.clamshellSetupInProgress)
                 Picker(l10n.s.defaultDurationLabel, selection: $defaultDuration) {
                     Text(l10n.s.minutes15).tag(15)
                     Text(l10n.s.minutes30).tag(30)

@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "Renk yok",
         durationLabel: "Süre",
         clamshellTitle: "Kapak kapalıyken devam et",
-        clamshellOnCaption: "Uyku tamamen kapalı. Gücü göz önünde bulundur",
         clamshellNeedsSession: "“Uyanık tut” etkinken uygulanır",
         clamshellReady: "Hazır. Parola istemeden açılıp kapanır",
         clamshellNeedsPassword: "Yönetici parolasını bir kez isteyecek",

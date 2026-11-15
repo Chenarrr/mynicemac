@@ -1972,30 +1972,18 @@ struct MetricsTests {
             ignoringSources: [KeyRemapSupport.usage(0x39)]
         )?.isEmpty == true, "the super key reads past a key Nex remapped itself")
 
-        expect(!KeepAwakeAutomationSupport.clamshellDesired(
-            preference: false, sessionActive: false, sessionPaused: false,
-            externalDisplayConnected: true, batteryBelowLimit: false
-        ), "the lid rule off leaves sleep alone")
-        expect(KeepAwakeAutomationSupport.clamshellDesired(
-            preference: true, sessionActive: false, sessionPaused: false,
-            externalDisplayConnected: true, batteryBelowLimit: false
-        ), "an external display disables lid sleep with no session running")
-        expect(KeepAwakeAutomationSupport.clamshellDesired(
-            preference: true, sessionActive: true, sessionPaused: false,
-            externalDisplayConnected: false, batteryBelowLimit: false
-        ), "a running session disables lid sleep with no external display")
-        expect(!KeepAwakeAutomationSupport.clamshellDesired(
-            preference: true, sessionActive: false, sessionPaused: false,
-            externalDisplayConnected: false, batteryBelowLimit: false
-        ), "neither a display nor a session, no lid rule")
-        expect(!KeepAwakeAutomationSupport.clamshellDesired(
-            preference: true, sessionActive: true, sessionPaused: false,
-            externalDisplayConnected: true, batteryBelowLimit: true
-        ), "the battery floor releases the lid rule, session or not")
-        expect(!KeepAwakeAutomationSupport.clamshellDesired(
-            preference: true, sessionActive: true, sessionPaused: true,
-            externalDisplayConnected: false, batteryBelowLimit: false
-        ), "a session paused by the lock screen drops the lid rule")
+        let lid = { (mode: LidCloseMode, session: Bool, display: Bool, low: Bool) in
+            KeepAwakeAutomationSupport.clamshellDesired(mode: mode, closedLidSession: session,
+                                                        externalDisplayConnected: display, batteryBelowLimit: low)
+        }
+        expect(!lid(.sleep, false, true, false) && lid(.display, false, true, false)
+                && !lid(.display, false, false, false) && lid(.always, false, false, false),
+               "the lid sleeps, waits for a display, or stays awake, as chosen")
+        expect(lid(.sleep, true, false, false), "a closed-lid session keeps the Mac awake whatever the choice")
+        expect(!lid(.always, true, true, true), "the battery floor releases the lid, session or not")
+        expect(LidCloseMode.display.now(displayAttached: false, closedLidSession: false)
+                   == "Lid closed: sleeps until a display is attached",
+               "the lid's status says what closing it would do now")
         expect(KeepAwakeAutomationSupport.isScreenLocked(
             sessionDictionary: ["CGSSessionScreenIsLocked": true]
         ), "the Keep Awake lock guard reads a locked session")
@@ -15461,7 +15449,7 @@ struct MetricsTests {
             let clamshellValues = Mirror(
                 reflecting: FeatureStrings.keepAwakeClamshell(language)
             ).children.compactMap { $0.value as? String }
-            expect(clamshellValues.count == 5 && clamshellValues.allSatisfy { !$0.isEmpty },
+            expect(clamshellValues.count == 1 && clamshellValues.allSatisfy { !$0.isEmpty },
                    "every closed-lid string is set for \(language.rawValue)")
             expect(clamshellValues.allSatisfy { !$0.contains("—") },
                    "no em-dash in closed-lid strings (\(language.rawValue))")

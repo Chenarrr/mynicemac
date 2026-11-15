@@ -8,6 +8,39 @@ enum KeepAwakeAutomationCondition: String, CaseIterable, Hashable {
     case downloads
 }
 
+/// What closing the lid does. Picked once; the menu, the panel and
+/// Settings all show and set the same choice.
+///
+/// ponytail: English only, like the rest of what this fork adds.
+enum LidCloseMode: String, CaseIterable, Identifiable {
+    /// The Mac sleeps, as macOS does on its own.
+    case sleep
+    /// It stays awake while an external display is attached, on battery too.
+    case display
+    /// It stays awake, display or not.
+    case always
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .sleep: "Sleep"
+        case .display: "With a display"
+        case .always: "Always"
+        }
+    }
+
+    /// What closing the lid would do right now, in a few words.
+    func now(displayAttached: Bool, closedLidSession: Bool) -> String {
+        if closedLidSession { return "Lid closed: stays awake" }
+        switch self {
+        case .sleep: return "Lid closed: sleeps"
+        case .display: return displayAttached ? "Lid closed: stays awake" : "Lid closed: sleeps until a display is attached"
+        case .always: return "Lid closed: stays awake"
+        }
+    }
+}
+
 enum KeepAwakeAutomationAction: Equatable {
     case none
     case activate
@@ -21,18 +54,21 @@ enum KeepAwakeAutomationSupport {
         builtInFlags.contains(false)
     }
 
-    /// Whether lid sleep should be disabled right now. One preference, two
-    /// reasons to honour it: an external display is attached (so the lid can
-    /// close and that display keeps going, on battery as well as on the
-    /// charger), or a Keep Awake session is running. The battery floor vetoes
-    /// both, so a closed Mac is always allowed to sleep before it runs flat.
-    static func clamshellDesired(preference: Bool,
-                                 sessionActive: Bool,
-                                 sessionPaused: Bool,
+    /// Whether lid sleep should be disabled right now: the lid choice says
+    /// so, or a closed-lid session (fn+F4) is running. The battery floor
+    /// vetoes all of it, so a closed Mac is always allowed to sleep before it
+    /// runs flat.
+    static func clamshellDesired(mode: LidCloseMode,
+                                 closedLidSession: Bool,
                                  externalDisplayConnected: Bool,
                                  batteryBelowLimit: Bool) -> Bool {
-        guard preference, !batteryBelowLimit else { return false }
-        return externalDisplayConnected || (sessionActive && !sessionPaused)
+        guard !batteryBelowLimit else { return false }
+        if closedLidSession { return true }
+        switch mode {
+        case .sleep: return false
+        case .display: return externalDisplayConnected
+        case .always: return true
+        }
     }
 
     static func isScreenLocked(sessionDictionary: [String: Any]?) -> Bool {

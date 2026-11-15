@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "沒有顏色",
         durationLabel: "時間長度",
         clamshellTitle: "合上機蓋後繼續運作",
-        clamshellOnCaption: "已完全停用睡眠，請留意電池電量",
         clamshellNeedsSession: "每當「保持喚醒」啟用時生效",
         clamshellReady: "準備就緒，切換時無需輸入密碼",
         clamshellNeedsPassword: "只需要輸入一次管理員密碼",

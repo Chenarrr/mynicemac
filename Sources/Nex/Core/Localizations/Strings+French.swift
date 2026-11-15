@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "Sans couleur",
         durationLabel: "Durée",
         clamshellTitle: "Continuer écran rabattu",
-        clamshellOnCaption: "Veille entièrement désactivée. Attention à l’énergie",
         clamshellNeedsSession: "Appliqué dès que «\u{00A0}Garder éveillé\u{00A0}» est actif",
         clamshellReady: "Prêt. Bascule sans mot de passe",
         clamshellNeedsPassword: "Demandera le mot de passe administrateur une fois",

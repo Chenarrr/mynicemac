@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "Keine Farbe",
         durationLabel: "Dauer",
         clamshellTitle: "Bei zugeklapptem Mac weiterlaufen",
-        clamshellOnCaption: "Ruhezustand komplett deaktiviert. Auf den Akku achten",
         clamshellNeedsSession: "Gilt immer, wenn „Wachhalten“ aktiv ist",
         clamshellReady: "Bereit. Schaltet ohne Passwort um",
         clamshellNeedsPassword: "Fragt einmalig nach dem Administratorpasswort",

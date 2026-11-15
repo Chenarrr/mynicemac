@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "없음",
         durationLabel: "지속 시간",
         clamshellTitle: "덮개를 닫아도 계속 유지",
-        clamshellOnCaption: "절전이 완전히 비활성화됩니다. 전원 사용량에 유의하세요.",
         clamshellNeedsSession: "절전 방지가 켜져 있는 동안 항상 적용됩니다",
         clamshellReady: "준비되었습니다. 암호 없이 전환할 수 있습니다",
         clamshellNeedsPassword: "관리자 암호는 한 번만 요청됩니다",

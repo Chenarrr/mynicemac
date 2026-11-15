@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "Sin color",
         durationLabel: "Duración",
         clamshellTitle: "Seguir con la tapa cerrada",
-        clamshellOnCaption: "Reposo totalmente desactivado. Cuida la energía",
         clamshellNeedsSession: "Se aplica siempre que “Mantener activo” esté activo",
         clamshellReady: "Listo. Se alterna sin contraseña",
         clamshellNeedsPassword: "Pedirá la contraseña de administrador una vez",

@@ -24,19 +24,29 @@ final class KeepAwakeManager: ObservableObject {
     @Published private(set) var clamshellSetupInProgress = false
     @Published private(set) var clamshellSetupFailed = false
 
-    /// Persistent preference: when on, every keep-awake session also disables
-    /// lid sleep, and ending the session restores it — no per-session setup.
-    @Published var clamshellPreferred: Bool {
+    /// What closing the lid does: sleep, stay awake with a display attached,
+    /// or always stay awake.
+    @Published var lidMode: LidCloseMode {
         didSet {
-            guard clamshellPreferred != oldValue else { return }
-            UserDefaults.standard.set(clamshellPreferred, forKey: DefaultsKey.clamshellPreferred)
+            guard lidMode != oldValue else { return }
+            UserDefaults.standard.set(lidMode.rawValue, forKey: DefaultsKey.lidCloseMode)
             clamshellSetupFailed = false
-            if !clamshellPreferred { clamshellSetupInProgress = false }
+            if lidMode == .sleep { clamshellSetupInProgress = false }
             syncAutomationMonitoring()
             syncBatteryWatch()
             applyClamshellPreference()
         }
     }
+
+    /// Any choice but sleep needs the lid rule, and the watches that go with it.
+    var clamshellPreferred: Bool { lidMode != .sleep || closedLidSession }
+
+    /// fn+F4's session: awake with the lid closed until it is stopped,
+    /// whatever the lid choice.
+    @Published private(set) var closedLidSession = false
+
+    /// The display reading the lid status uses.
+    var externalDisplayAttached: Bool { externalDisplayConnectedNow() }
 
     /// Says so when a session ends on its own: its time ran out, or the
     /// battery ran low.
@@ -92,7 +102,9 @@ final class KeepAwakeManager: ObservableObject {
     private var preferenceSyncScheduled = false
 
     private init() {
-        clamshellPreferred = UserDefaults.standard.bool(forKey: DefaultsKey.clamshellPreferred)
+        // The older on/off rule meant a display, or a running session.
+        let stored = UserDefaults.standard.string(forKey: DefaultsKey.lidCloseMode).flatMap(LidCloseMode.init)
+        lidMode = stored ?? (UserDefaults.standard.bool(forKey: DefaultsKey.clamshellPreferred) ? .display : .sleep)
         closedLidHotkey.onPress = { [weak self] in self?.toggleClosedLidSession() }
         refreshPasswordlessStatus()
         // Every settings write announces itself, including the ones made from
@@ -204,13 +216,10 @@ final class KeepAwakeManager: ObservableObject {
         applyClamshellPreference()
     }
 
-    /// One button for the closed-lid case: turns the lid rule on (if it is
-    /// not already) and starts an indefinite manual session. The preference
-    /// alone asks for nothing while no session runs, so the session start is
-    /// what makes `syncClamshell` install the sudoers rule once and then run
-    /// `pmset disablesleep 1`. Stopping the session restores sleep as usual.
+    /// fn+F4: an indefinite session that keeps the Mac awake with the lid
+    /// closed whatever the lid choice. Stopping it restores the choice.
     func startClosedLidSession() {
-        if !clamshellPreferred { clamshellPreferred = true }
+        closedLidSession = true
         activate(minutes: 0)
         dimForClosedLid()
     }
@@ -262,6 +271,7 @@ final class KeepAwakeManager: ObservableObject {
 
     func deactivate(reason: EndReason) {
         let hadSession = isActive
+        closedLidSession = false
         restoreAfterClosedLid()
         if reason == .quit {
             stopAutomationMonitoring()
@@ -670,9 +680,8 @@ final class KeepAwakeManager: ObservableObject {
     private func clamshellDesired() -> Bool {
         guard AppFeature.keepAwake.isAvailable, recoveryCompleted else { return false }
         return KeepAwakeAutomationSupport.clamshellDesired(
-            preference: clamshellPreferred,
-            sessionActive: isActive,
-            sessionPaused: sessionPausedForScreenLock,
+            mode: lidMode,
+            closedLidSession: closedLidSession && isActive && !sessionPausedForScreenLock,
             externalDisplayConnected: externalDisplayConnectedNow(),
             batteryBelowLimit: Self.batteryBelowLimit()
         )
@@ -751,12 +760,13 @@ final class KeepAwakeManager: ObservableObject {
     }
 
     /// Turns the preference back off and surfaces the error, ending any retry
-    /// loop. Setting `clamshellPreferred` false runs its `didSet`, which clears
-    /// the in-progress/failed flags, so the failure flag is raised afterwards.
+    /// loop. Setting `lidMode` to sleep runs its `didSet`, which clears the
+    /// in-progress/failed flags, so the failure flag is raised afterwards.
     private func markClamshellSetupFailed() {
         clamshellSetupInProgress = false
         guard clamshellPreferred else { return }
-        clamshellPreferred = false
+        closedLidSession = false
+        lidMode = .sleep
         clamshellSetupFailed = true
     }
 

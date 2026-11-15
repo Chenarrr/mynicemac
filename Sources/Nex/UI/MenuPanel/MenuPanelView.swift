@@ -2580,8 +2580,6 @@ struct KeepAwakeCard: View {
     @AppStorage(DefaultsKey.keepAwakeRunningApps) private var keepAwakeRunningApps = false
     @AppStorage(DefaultsKey.keepAwakeDownloads) private var keepAwakeDownloads = false
     @AppStorage(DefaultsKey.keepAwakePauseWhenLocked) private var keepAwakePauseWhenLocked = false
-    @AppStorage(DefaultsKey.keepAwakeIconTint) private var keepAwakeIconTint = KeepAwakeIconTint.orange.rawValue
-    @AppStorage(DefaultsKey.keepAwakeActiveIcon) private var keepAwakeActiveIcon = KeepAwakeActiveIcon.nex.rawValue
     @AppStorage(DefaultsKey.keepAwakeMouseJiggleEnabled) private var keepAwakeMouseJiggle = false
     @AppStorage(DefaultsKey.keepAwakeMouseJiggleInterval) private var keepAwakeMouseJiggleInterval = 5
     @State private var optionsExpanded = false
@@ -2589,10 +2587,8 @@ struct KeepAwakeCard: View {
     var collapsible = true
 
     var body: some View {
-        // The collapsible header supplies the "Keep awake" title, so the card's
-        // first row is just the live status and the on/off switch.
         PanelSection(.keepAwake, title: l10n.s.keepAwakeTitle, collapsible: collapsible) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 // One big round control, the way Control Center shows a
                 // module that is either on or off: the state reads at a
                 // glance and the whole circle is the target.
@@ -2618,32 +2614,17 @@ struct KeepAwakeCard: View {
                     .accessibilityLabel(l10n.s.keepAwakeTitle)
                     .accessibilityValue(awake.isActive ? "On" : "Off")
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(l10n.s.keepAwakeTitle)
+                        Text(awake.isActive ? "On" : "Off")
                             .font(.nex(size: 13, weight: .semibold))
                         statusLine
                     }
                     Spacer(minLength: 0)
+                    if !awake.isActive {
+                        DurationPicker(selection: $defaultDuration)
+                            .help(l10n.s.durationLabel)
+                    }
                 }
                 .animation(AppAppearanceController.shared.motion.spring, value: awake.isActive)
-
-                // One press for the terminal-job case: lid rule on plus an
-                // indefinite session. The main switch above stops it.
-                if !awake.isActive {
-                    Button {
-                        awake.startClosedLidSession()
-                    } label: {
-                        Label(clamshellStrings.startButton, systemImage: "laptopcomputer")
-                            .font(.nex(size: 11, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .disabled(awake.clamshellSetupInProgress)
-                } else if awake.clamshellActive {
-                    Label(clamshellStrings.activeStatus, systemImage: "laptopcomputer")
-                        .font(.nex(size: 11, weight: .medium))
-                        .foregroundStyle(Theme.accent)
-                }
 
                 if awake.isActive, awake.endDate != nil {
                     HStack(spacing: 6) {
@@ -2654,32 +2635,18 @@ struct KeepAwakeCard: View {
                     }
                 }
 
-                if !awake.isActive {
-                    HStack {
-                        Text(l10n.s.durationLabel)
-                            .font(.nex(size: 11))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        DurationPicker(selection: $defaultDuration)
-                    }
-                }
+                Divider()
 
-                optionsDisclosure
+                LidCloseModeControl()
 
                 Divider()
 
-                optionRow(title: l10n.s.clamshellTitle,
-                          caption: clamshellCaption,
-                          isOn: $awake.clamshellPreferred,
-                          disabled: awake.clamshellSetupInProgress,
-                          captionIsError: awake.clamshellSetupFailed)
+                optionsDisclosure
             }
             .panelCard()
         }
         .onAppear {
             defaultDuration = Defaults.sanitizedDefaultDuration(defaultDuration)
-            keepAwakeIconTint = Defaults.sanitizedKeepAwakeIconTint(keepAwakeIconTint).rawValue
-            keepAwakeActiveIcon = Defaults.sanitizedKeepAwakeActiveIcon(keepAwakeActiveIcon).rawValue
             keepAwakeMouseJiggleInterval = Defaults.sanitizedKeepAwakeMouseJiggleInterval(keepAwakeMouseJiggleInterval)
         }
     }
@@ -2705,9 +2672,6 @@ struct KeepAwakeCard: View {
 
             if optionsExpanded {
                 VStack(alignment: .leading, spacing: 8) {
-                    KeepAwakeIconPicker(iconValue: $keepAwakeActiveIcon,
-                                        tintValue: $keepAwakeIconTint,
-                                        compact: true)
                     compactOptionToggle(
                         icon: "display",
                         title: displaySleepStrings.allowDisplaySleep,
@@ -2868,6 +2832,7 @@ struct KeepAwakeCard: View {
             : l10n.s.keepAwakeMouseJiggleCaption
     }
 
+    /// What keeps the Mac awake, or what would turn it on by itself.
     private var statusLine: some View {
         Group {
             if awake.isActive {
@@ -2880,6 +2845,8 @@ struct KeepAwakeCard: View {
                 } else {
                     Text(l10n.s.keepAwakeUntilDisabled)
                 }
+            } else if !automaticTriggers.isEmpty {
+                Text("Turns on by itself \(automaticTriggers.joined(separator: ", "))")
             } else {
                 Text(l10n.s.keepAwakeNormalRules)
             }
@@ -2892,28 +2859,15 @@ struct KeepAwakeCard: View {
         FeatureStrings.keepAwakeAutomation(l10n.language)
     }
 
+    // ponytail: English only, like the rest of what this fork adds.
+    private var automaticTriggers: [String] {
+        [(keepAwakeExternalDisplay, "with a display"), (keepAwakeConnectedToPower, "on power"),
+         (keepAwakeRunningApps, "with chosen apps"), (keepAwakeDownloads, "while downloading")]
+            .filter(\.0).map(\.1)
+    }
+
     private var displaySleepStrings: KeepAwakeDisplaySleepStrings {
         FeatureStrings.keepAwakeDisplaySleep(l10n.language)
-    }
-
-    private var clamshellCaption: String {
-        if awake.clamshellSetupInProgress {
-            return l10n.s.configuring
-        }
-        if awake.clamshellSetupFailed {
-            return l10n.s.sudoersFailed
-        }
-        if awake.clamshellActive {
-            return l10n.s.clamshellOnCaption
-        }
-        if awake.clamshellPreferred {
-            return clamshellStrings.waitingCaption
-        }
-        return clamshellStrings.caption
-    }
-
-    private var clamshellStrings: KeepAwakeClamshellStrings {
-        FeatureStrings.keepAwakeClamshell(l10n.language)
     }
 
     private var activeBinding: Binding<Bool> {
@@ -2932,32 +2886,6 @@ struct KeepAwakeCard: View {
     private func grantAccessibility() {
         Permissions.shared.requestAccessibility()
         Permissions.shared.openAccessibilitySettings()
-    }
-
-    private func optionRow(title: String,
-                           caption: String?,
-                           isOn: Binding<Bool>,
-                           disabled: Bool,
-                           captionIsError: Bool = false) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.nex(size: 12))
-                if let caption {
-                    Text(caption)
-                        .font(.nex(size: 10))
-                        .foregroundStyle(captionIsError ? Color.red : Color.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Spacer(minLength: 8)
-            Toggle("", isOn: isOn)
-                .toggleStyle(.nexSwitch)
-                .controlSize(.mini)
-                .labelsHidden()
-                .disabled(disabled)
-        }
     }
 
     private func extendButton(_ minutes: Int) -> some View {

@@ -739,21 +739,11 @@ struct EnergySettings: View {
                     }
                 }
                 NexSettingsGroup(l10n.s.clamshellSection) {
-                    SettingsToggleWithCaption(
-                        title: l10n.s.clamshellTitle,
-                        caption: FeatureStrings.keepAwakeClamshell(l10n.language).caption,
-                        icon: "laptopcomputer",
-                        isOn: $awake.clamshellPreferred
-                    )
-                    .disabled(awake.clamshellSetupInProgress)
+                    LidCloseModeControl()
+                        .nexGroupInset()
                     NexToggleRow(title: FeatureStrings.keepAwakeClamshell(l10n.language).hotkeyToggle,
                                  icon: "keyboard", isOn: $closedLidHotkey)
                         .onChange(of: closedLidHotkey) { _, _ in awake.syncWithPreferences() }
-                    if awake.clamshellSetupInProgress {
-                        NexSettingsNote(l10n.s.configuring)
-                    } else if awake.clamshellSetupFailed {
-                        NexSettingsNote(l10n.s.sudoersFailed, color: .red)
-                    }
                 }
             }
             if AppFeature.bluetoothSleep.isAvailable {

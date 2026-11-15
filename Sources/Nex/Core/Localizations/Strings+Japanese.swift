@@ -72,7 +72,6 @@ extension Strings {
         keepAwakeIconTintNone: "色なし",
         durationLabel: "継続時間",
         clamshellTitle: "ふたを閉じても続ける",
-        clamshellOnCaption: "スリープを完全に無効化中。電源にご注意ください",
         clamshellNeedsSession: "「スリープ防止」がオンのあいだ常に適用されます",
         clamshellReady: "準備完了。パスワードなしで切り替えられます",
         clamshellNeedsPassword: "管理者パスワードは一度だけ求められます",
