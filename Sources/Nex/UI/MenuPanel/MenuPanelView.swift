@@ -2597,11 +2597,10 @@ struct KeepAwakeCard: View {
                         activeBinding.wrappedValue.toggle()
                         NexHaptic.level()
                     } label: {
-                        Image(systemName: awake.isActive ? "cup.and.saucer.fill" : "moon.zzz.fill").accessibilityLabel("Keep awake")
-                            .font(.nex(size: 19, weight: .semibold))
-                            .contentTransition(.symbolEffect(.replace))
-                            .symbolEffect(.bounce, value: awake.isActive)
-                            .foregroundStyle(awake.isActive ? Color.white : Color.secondary)
+                        // The Nex mark, as in the menu bar: white on the accent while on.
+                        BrandMark(width: 17, tint: awake.isActive ? .white : .secondary,
+                                  dot: awake.isActive ? .white : nil)
+                            .accessibilityLabel("Keep awake")
                             .frame(width: 46, height: 46)
                             .background(
                                 Circle().fill(awake.isActive

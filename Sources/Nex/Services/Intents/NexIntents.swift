@@ -141,7 +141,7 @@ struct NexShortcuts: AppShortcutsProvider {
                     phrases: ["Keep my Mac awake with \(.applicationName)",
                               "Start keep awake in \(.applicationName)"],
                     shortTitle: "Keep Awake",
-                    systemImageName: "cup.and.saucer.fill")
+                    systemImageName: "moon.zzz.fill")
         AppShortcut(intent: StopKeepAwakeIntent(),
                     phrases: ["Let my Mac sleep with \(.applicationName)"],
                     shortTitle: "Let Mac Sleep",

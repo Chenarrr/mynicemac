@@ -386,9 +386,8 @@ private struct NotchActivityView: View {
                 .foregroundStyle(.red)
                 .symbolEffect(.pulse, options: .repeating)
         case .keepAwake:
-            Image(systemName: "cup.and.heat.waves.fill")
-                .font(.nex(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
+            // The mark the menu bar wears while Keep awake runs.
+            BrandMark(width: 11, tint: .orange, dot: .orange)
         case .agents:
             if petShown {
                 NotchPet(size: 17, greets: false)

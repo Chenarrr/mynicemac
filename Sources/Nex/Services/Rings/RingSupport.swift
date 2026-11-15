@@ -64,7 +64,7 @@ enum RingGauge: String, CaseIterable, Identifiable {
         case .cpuTemp: "thermometer.medium"
         case .fan: "fanblades.fill"
         case .volume: "speaker.wave.2.fill"
-        case .keepAwake: "cup.and.saucer.fill"
+        case .keepAwake: "moon.zzz.fill"
         case .media: "music.note"
         case .focus: "timer"
         case .display: "display.2"

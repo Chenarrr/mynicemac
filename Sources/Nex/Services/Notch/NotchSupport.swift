@@ -193,7 +193,7 @@ enum NotchActivityKind: String, CaseIterable, Identifiable {
         case .focus: "timer"
         case .music: "music.note"
         case .recording: "record.circle"
-        case .keepAwake: "cup.and.heat.waves"
+        case .keepAwake: "moon.zzz.fill"
         case .agents: "terminal"
         }
     }

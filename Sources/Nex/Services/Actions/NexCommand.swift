@@ -72,7 +72,7 @@ enum NexCommand: Hashable, Identifiable {
 
     var symbolName: String {
         switch self {
-        case .keepAwake: "cup.and.heat.waves"
+        case .keepAwake: "moon.zzz.fill"
         case .focus: "timer"
         case .playPause: "playpause.fill"
         case .openNotch: "rectangle.topthird.inset.filled"

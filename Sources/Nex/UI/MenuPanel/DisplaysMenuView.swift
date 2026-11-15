@@ -134,7 +134,7 @@ struct DisplaysMenuView: View {
             dark.toggle()
         })
         if AppFeature.keepAwake.isAvailable {
-            tiles.append(.init(id: "keepAwake", title: "Keep Screen On", icon: "cup.and.saucer.fill",
+            tiles.append(.init(id: "keepAwake", title: "Keep Screen On", icon: MenuTileModel.nexMark,
                                on: keepAwake.isActive, state: keepAwakeState,
                                menu: [("For 30 Minutes", { keepAwake.activate(minutes: 30) }),
                                       ("For 1 Hour", { keepAwake.activate(minutes: 60) }),
@@ -868,6 +868,8 @@ private struct MenuSlider: View {
 }
 
 struct MenuTileModel: Identifiable {
+    /// Stands for the Nex mark, drawn instead of a system symbol.
+    static let nexMark = "nex.mark"
     let id: String
     let title: String
     let icon: String
@@ -907,9 +909,15 @@ private struct MenuTile: View {
             withAnimation(AppAppearanceController.shared.motion.spring) { tile.action() }
         } label: {
             HStack(spacing: 9) {
-                Image(systemName: tile.icon)
-                    .font(.nex(size: 12, weight: .semibold))
-                    .foregroundStyle(tile.on ? Color.white : Color.primary)
+                Group {
+                    if tile.icon == MenuTileModel.nexMark {
+                        BrandMark(width: 11, tint: tile.on ? .white : .primary, dot: tile.on ? .white : nil)
+                    } else {
+                        Image(systemName: tile.icon)
+                            .font(.nex(size: 12, weight: .semibold))
+                            .foregroundStyle(tile.on ? Color.white : Color.primary)
+                    }
+                }
                     .frame(width: 28, height: 28)
                     .background(Circle().fill(tile.on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.primary.opacity(0.10))))
                 VStack(alignment: .leading, spacing: 0) {
