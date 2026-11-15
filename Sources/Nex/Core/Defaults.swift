@@ -429,7 +429,6 @@ enum DefaultsKey {
     static let notchIdleRight = "notchIdleRight"
     static let notchGestures = "notchGestures"                // swipe the closed notch: sideways skips, down opens
     static let edgeRailHideInFullScreen = "edgeRailHideInFullScreen"
-    static let panelRingItems = "panelRingItems"              // rings pinned over the menu bar panel's tabs
     static let petEnabled = "petEnabled"                      // The pet, Nex's character, in the notch
     static let agentBridgeEnabled = "agentBridgeEnabled"      // Claude Code's hooks post to Nex
     static let dictationEnabled = "dictationEnabled"          // hold right ⌃, speak, let go to type

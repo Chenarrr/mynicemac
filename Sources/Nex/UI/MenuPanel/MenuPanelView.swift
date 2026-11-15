@@ -80,7 +80,6 @@ struct MenuPanelView: View {
     @AppStorage(DefaultsKey.panelShowNexwall) private var showNexwall = true
     @AppStorage(DefaultsKey.panelShowWorldClock) private var showWorldClock = true
     @AppStorage(DefaultsKey.panelSectionOrder) private var sectionOrderRaw = ""
-    @AppStorage(DefaultsKey.panelRingItems) private var panelRingsRaw = ""
     @State private var navigableContentHeight: CGFloat = 0
     @State private var metricContentHeight: CGFloat = 0
     @State private var updateBannerHeight: CGFloat = 0
@@ -178,7 +177,6 @@ struct MenuPanelView: View {
             UpdateBanner()
                 .reportHeight($updateBannerHeight)
             header
-            if !panelRings.isEmpty { pinnedRings }
             if visibleSections.isEmpty {
                 emptyPanel
             } else {
@@ -294,7 +292,7 @@ struct MenuPanelView: View {
             ? (max(updateBannerHeight, 48) + 12)
             : 0
         // Toolbar, tabs, the gaps between them and the panel's padding.
-        return 120 + bannerHeight + (panelRings.isEmpty ? 0 : Self.pinnedRingsHeight + 12)
+        return 120 + bannerHeight
     }
 
     private var estimatedNavigableContentHeight: CGFloat {
@@ -438,32 +436,6 @@ struct MenuPanelView: View {
         guard let a = order.firstIndex(of: id), let b = order.firstIndex(of: sections[from + offset]) else { return }
         order.swapAt(a, b)
         withAnimation(appearance.motion.spring) { PanelLayout.setOrder(order) }
-    }
-
-    private var panelRings: [RingGauge] { RingGauge.shown(panelRingsRaw, fallback: "") }
-
-    private static let pinnedRingsHeight: CGFloat = 62
-
-    /// The rings the person pinned over the tabs, live while the panel is open.
-    private var pinnedRings: some View {
-        HStack(spacing: 0) {
-            ForEach(panelRings) { gauge in
-                RingView(gauge: gauge, diameter: 28, thickness: 3)
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .accessibilityAddTraits(.isButton)
-                    .onTapGesture { RingStore.shared.activate(gauge) }
-                    .help(gauge.title)
-                    .contextMenu {
-                        Button("Remove \(gauge.title) from the panel") {
-                            withAnimation(appearance.motion.spring) {
-                                RingGauge.remove(gauge, from: DefaultsKey.panelRingItems, fallback: "")
-                            }
-                        }
-                    }
-            }
-        }
-        .frame(height: Self.pinnedRingsHeight)
     }
 
     private var navigationActiveFill: Color {

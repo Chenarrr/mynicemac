@@ -70,9 +70,6 @@ struct LayoutSettings: View {
                 NexSettingsGroup("Tabs") {
                     PanelTabsEditor()
                 }
-                NexSettingsGroup("Pinned rings") {
-                    RingListEditor(key: DefaultsKey.panelRingItems, fallback: "", limit: 6)
-                }
             case .notch:
                 NexSettingsGroup("Open notch: tabs") {
                     NotchTabsEditor()
@@ -526,7 +523,7 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
     var title: String { rawValue.capitalized }
 
     static var keys: [String] {
-        [DefaultsKey.panelSectionOrder, DefaultsKey.panelRingItems, DefaultsKey.notchModuleOrder, DefaultsKey.notchHiddenModules,
+        [DefaultsKey.panelSectionOrder, DefaultsKey.notchModuleOrder, DefaultsKey.notchHiddenModules,
          DefaultsKey.notchHomeCards, DefaultsKey.notchRingItems, DefaultsKey.edgeRailItems, DefaultsKey.ringPrefs,
          DefaultsKey.ringColorMode, DefaultsKey.ringColors, DefaultsKey.notchActivityOrder, DefaultsKey.notchIdleLeft,
          DefaultsKey.notchIdleRight, DefaultsKey.notchClosedClick, DefaultsKey.edgeRailEnabled,
@@ -576,14 +573,6 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
         }
     }
 
-    private var panelRings: [RingGauge] {
-        switch self {
-        case .minimal: [.battery, .cpu]
-        case .developer: [.claude, .cpu, .memory, .network]
-        case .creator: [.battery, .disk, .media]
-        }
-    }
-
     private var notchRings: [RingGauge] {
         switch self {
         case .minimal: [.battery, .cpu, .memory]
@@ -622,7 +611,6 @@ enum LayoutPreset: String, CaseIterable, Identifiable {
         NotchActivityKind.setOrder(activities, defaults)
         defaults.set(self == .developer ? RingGauge.clock.rawValue : "", forKey: DefaultsKey.notchIdleLeft)
         defaults.set(self == .developer ? RingGauge.battery.rawValue : "", forKey: DefaultsKey.notchIdleRight)
-        defaults.set(RingGauge.serialize(panelRings), forKey: DefaultsKey.panelRingItems)
         defaults.set(RingGauge.serialize(notchRings), forKey: DefaultsKey.notchRingItems)
         // A rail with nothing on it is no help: minimal keeps the screen's edge clear.
         defaults.set(self != .minimal && AppFeature.edgeRail.isAvailable, forKey: DefaultsKey.edgeRailEnabled)

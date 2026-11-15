@@ -1097,9 +1097,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         if !popoverIsSwitchingAnchor {
             UpdateService.shared.checkIfStale()
         }
-        // The rings pinned over the tabs read only while the panel is open.
-        RingStore.shared.setClient("panel", gauges: Set(RingGauge.shown(
-            UserDefaults.standard.string(forKey: DefaultsKey.panelRingItems), fallback: "")))
     }
 
     func popoverShouldClose(_ popover: NSPopover) -> Bool {
@@ -1113,9 +1110,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
         if !popoverIsSwitchingAnchor {
             SystemMonitor.shared.setMenuPanelNeeds(.none)
-            // The panel's views stay alive while it is closed, so they never
-            // say they are gone; its rings stop here.
-            RingStore.shared.setClient("panel", gauges: [])
         }
         if !popoverIsSwitchingAnchor {
             MenuPanelFocus.shared.clearMetricFocus()
