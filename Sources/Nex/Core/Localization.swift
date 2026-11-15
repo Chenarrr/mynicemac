@@ -2195,8 +2195,8 @@ extension Strings {
 
         keepAwakeTitle: "Keep awake",
         keepAwakeEndsIn: "Ends in",
-        keepAwakeUntilDisabled: "Active until you turn it off",
-        keepAwakeNormalRules: "The Mac follows its normal energy rules",
+        keepAwakeUntilDisabled: "Until you turn it off",
+        keepAwakeNormalRules: "Sleeps as usual",
         keepAwakeOptions: "Options",
         keepAwakeMouseJiggle: "Move pointer slightly",
         keepAwakeMouseJiggleCaption: "During a session, moves the pointer a little at the chosen interval.",
