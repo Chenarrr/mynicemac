@@ -341,7 +341,7 @@ final class AgentBridge: ObservableObject {
                 guard let colon = line.firstIndex(of: ":") else { continue }
                 headers[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
-            let length = Int(headers["content-length"] ?? "") ?? 0
+            let length = max(0, Int(headers["content-length"] ?? "") ?? 0)
             let body = buffer[split.upperBound...]
             if body.count < length, !complete { return self.receive(connection, buffer: buffer, token: token) }
             guard head.hasPrefix("POST \(AgentHookSupport.path) "), headers["x-nex-token"] == token else {

@@ -282,17 +282,21 @@ struct DisplaySettings: View {
             if resolutions.hasHiDPIOverride(display.id) {
                 NexSettingsRow("HiDPI sizes added", icon: "checkmark.seal") {
                     Button("Remove…") {
-                        hiDPINotice = resolutions.removeHiDPIOverride(from: display.id, name: display.name)
-                            ? "Removed. Restart the Mac to go back to the monitor's own sizes."
-                            : "The override was not removed."
+                        resolutions.removeHiDPIOverride(from: display.id, name: display.name) { removed in
+                            hiDPINotice = removed
+                                ? "Removed. Restart the Mac to go back to the monitor's own sizes."
+                                : "The override was not removed."
+                        }
                     }
                 }
             } else {
                 NexSettingsRow("Add HiDPI sizes", icon: "plus.magnifyingglass") {
                     Button("Add…") {
-                        hiDPINotice = resolutions.forceHiDPI(on: display.id, name: display.name)
-                            ? "Written. Restart the Mac for macOS to read it."
-                            : "The override was not written."
+                        resolutions.forceHiDPI(on: display.id, name: display.name) { written in
+                            hiDPINotice = written
+                                ? "Written. Restart the Mac for macOS to read it."
+                                : "The override was not written."
+                        }
                     }
                 }
             }

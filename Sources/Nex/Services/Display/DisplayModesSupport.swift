@@ -180,8 +180,6 @@ enum DisplayModesSupport {
         return modes.contains { $0.isHiDPI && Double($0.width) >= Double(native) * 0.6 }
     }
 
-    /// The index a slider should sit at for the mode currently in use, or the
-    /// nearest one when the active mode was filtered out of the list.
     /// The sizes offered as one click each: five spread from the largest
     /// text to the most space, plus the current size and the default when
     /// they fall between. Smallest first, like `list`.
@@ -193,6 +191,8 @@ enum DisplayModesSupport {
         return picked.sorted().map { list[$0] }
     }
 
+    /// The index in the list for the mode currently in use, or the
+    /// nearest one when the active mode was filtered out of the list.
     static func index(of current: DisplayResolution?, in list: [DisplayResolution]) -> Int {
         guard let current, !list.isEmpty else { return 0 }
         if let exact = list.firstIndex(where: { $0.width == current.width && $0.height == current.height }) {

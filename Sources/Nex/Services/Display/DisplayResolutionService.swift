@@ -232,22 +232,23 @@ final class DisplayResolutionService: ObservableObject {
     /// Writes the display override that makes macOS offer HiDPI sizes on a
     /// monitor that hides them, and says whether it was written. The file
     /// needs an administrator, and macOS only reads it at startup — so the
-    /// caller tells the person to restart.
+    /// caller tells the person to restart. The password prompt waits off the
+    /// main thread, so the app and its event taps keep running while it is
+    /// up; `completion` runs on the main thread.
     ///
     /// ponytail: one `tee` under sudo rather than a privileged helper. It is a
     /// single file, written at the person's explicit request, and the app
     /// already prompts this way for its other administrator work.
-    @discardableResult
-    func forceHiDPI(on id: CGDirectDisplayID, name: String) -> Bool {
-        guard canForceHiDPI(id) else { return false }
+    func forceHiDPI(on id: CGDirectDisplayID, name: String, completion: @escaping (Bool) -> Void) {
+        guard canForceHiDPI(id) else { return completion(false) }
         let vendor = CGDisplayVendorNumber(id)
         let product = CGDisplayModelNumber(id)
         let native = Self.modes(for: id).map(\.resolution).first(where: \.isNative)
             ?? Self.modes(for: id).map(\.resolution).max(by: { $0.pixelWidth < $1.pixelWidth })
-        guard let native else { return false }
+        guard let native else { return completion(false) }
         let sizes = DisplayHiDPIOverride.suggestedSizes(nativeWidth: native.pixelWidth,
                                                         nativeHeight: native.pixelHeight)
-        guard !sizes.isEmpty else { return false }
+        guard !sizes.isEmpty else { return completion(false) }
         let path = DisplayHiDPIOverride.path(vendorID: vendor, productID: product)
         let contents = DisplayHiDPIOverride.plist(name: name, vendorID: vendor,
                                                   productID: product, sizes: sizes)
@@ -257,22 +258,26 @@ final class DisplayResolutionService: ObservableObject {
         let command = "/bin/mkdir -p '\(URL(fileURLWithPath: path).deletingLastPathComponent().path)' "
             + "&& /bin/echo '\(encoded)' | /usr/bin/base64 -d > '\(path)' "
             + "&& /bin/chmod 644 '\(path)'"
-        let written = AdminShell.runSync(
-            command, prompt: "Nex needs your password to add a display override for \(name).")
-        if written { overriddenDisplayIDs.insert(id) }
-        return written
+        AdminShell.run(command, prompt: "Nex needs your password to add a display override for \(name).") { written in
+            DispatchQueue.main.async {
+                if written { self.overriddenDisplayIDs.insert(id) }
+                completion(written)
+            }
+        }
     }
 
     /// Deletes the override, so the next restart is back to what the monitor
-    /// itself offers.
-    @discardableResult
-    func removeHiDPIOverride(from id: CGDirectDisplayID, name: String) -> Bool {
-        guard canForceHiDPI(id) else { return false }
+    /// itself offers. `completion` runs on the main thread.
+    func removeHiDPIOverride(from id: CGDirectDisplayID, name: String, completion: @escaping (Bool) -> Void) {
+        guard canForceHiDPI(id) else { return completion(false) }
         let path = DisplayHiDPIOverride.path(vendorID: CGDisplayVendorNumber(id), productID: CGDisplayModelNumber(id))
-        let removed = AdminShell.runSync("/bin/rm -f '\(path)'",
-                                         prompt: "Nex needs your password to remove the display override for \(name).")
-        if removed { overriddenDisplayIDs.remove(id) }
-        return removed
+        AdminShell.run("/bin/rm -f '\(path)'",
+                       prompt: "Nex needs your password to remove the display override for \(name).") { removed in
+            DispatchQueue.main.async {
+                if removed { self.overriddenDisplayIDs.remove(id) }
+                completion(removed)
+            }
+        }
     }
 
     /// Whether an override is already in place for this display. Answered from

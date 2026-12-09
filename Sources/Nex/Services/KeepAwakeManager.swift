@@ -675,13 +675,15 @@ final class KeepAwakeManager: ObservableObject {
 
     // MARK: - Closed lid (pmset disablesleep)
 
-    /// True while lid sleep should stay off: the preference is on and either
-    /// an external display is attached or a session is running.
+    /// True while lid sleep should stay off: the lid choice asks for it, or a
+    /// closed-lid session runs. That session ignores "pause when locked":
+    /// closing the lid locks the screen, and pausing then would put the Mac
+    /// to sleep the moment the session is needed.
     private func clamshellDesired() -> Bool {
         guard AppFeature.keepAwake.isAvailable, recoveryCompleted else { return false }
         return KeepAwakeAutomationSupport.clamshellDesired(
             mode: lidMode,
-            closedLidSession: closedLidSession && isActive && !sessionPausedForScreenLock,
+            closedLidSession: closedLidSession && isActive,
             externalDisplayConnected: externalDisplayConnectedNow(),
             batteryBelowLimit: Self.batteryBelowLimit()
         )

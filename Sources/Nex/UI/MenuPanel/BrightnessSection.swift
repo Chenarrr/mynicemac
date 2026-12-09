@@ -187,10 +187,10 @@ struct BrightnessSection: View {
                     .foregroundStyle(.secondary)
             } else {
                 Button("Force HiDPI on this display…") {
-                    if resolutions.forceHiDPI(on: display.id, name: display.name) {
-                        hiDPINotice = "Written. Restart the Mac for macOS to read it."
-                    } else {
-                        hiDPINotice = "The override was not written."
+                    resolutions.forceHiDPI(on: display.id, name: display.name) { written in
+                        hiDPINotice = written
+                            ? "Written. Restart the Mac for macOS to read it."
+                            : "The override was not written."
                     }
                 }
                 .font(.nex(size: 10))
