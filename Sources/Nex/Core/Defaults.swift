@@ -380,6 +380,12 @@ enum DefaultsKey {
     static let notchMomentMic = "notchMomentMic"
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
+    static let notchWaterReminder = "notchWaterReminder"
+    static let notchWaterMinutes = "notchWaterMinutes"
+    static let notchWaterGoal = "notchWaterGoal"
+    static let notchWaterLog = "notchWaterLog"                // "yyyy-MM-dd|count", today's glasses
+    static let notchCountdownTitle = "notchCountdownTitle"
+    static let notchCountdownDate = "notchCountdownDate"      // seconds since 1970; 0 = next New Year
     static let notchAllScreens = "notchAllScreens"
     static let selectionBarEnabled = "selectionBarEnabled"
     static let selectionBarOnDoubleClick = "selectionBarOnDoubleClick"
@@ -1549,6 +1555,11 @@ enum Defaults {
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
+        DefaultsKey.notchWaterReminder: false,
+        DefaultsKey.notchWaterMinutes: 60,
+        DefaultsKey.notchWaterGoal: 8,
+        DefaultsKey.notchCountdownTitle: "",
+        DefaultsKey.notchCountdownDate: 0.0,
         DefaultsKey.notchAllScreens: false,
         DefaultsKey.selectionBarEnabled: true,
         DefaultsKey.selectionBarOnDoubleClick: true,

@@ -42,6 +42,11 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchWeatherFahrenheit) private var fahrenheit = false
     @AppStorage(DefaultsKey.notchEyeBreak) private var eyeBreak = false
     @AppStorage(DefaultsKey.notchEyeBreakMinutes) private var eyeBreakMinutes = 20
+    @AppStorage(DefaultsKey.notchWaterReminder) private var waterReminder = false
+    @AppStorage(DefaultsKey.notchWaterMinutes) private var waterMinutes = 60
+    @AppStorage(DefaultsKey.notchWaterGoal) private var waterGoal = 8
+    @AppStorage(DefaultsKey.notchCountdownTitle) private var countdownTitle = ""
+    @AppStorage(DefaultsKey.notchCountdownDate) private var countdownDate = 0.0
     @AppStorage(DefaultsKey.notchDevXcode) private var devXcode = true
     @AppStorage(DefaultsKey.notchXcodeActivity) private var xcodeActivity = true
     @AppStorage(DefaultsKey.notchDevCodex) private var devCodex = true
@@ -62,6 +67,7 @@ struct NotchSettings: View {
             momentsGroup
             weatherGroup
             healthGroup
+            countdownGroup
             developerGroup
             NexSettingsGroup {
                 // Tabs, Home cards, rings, live activities and idle content live in Layout.
@@ -80,8 +86,10 @@ struct NotchSettings: View {
 
     private var syncSignature: String {
         let flags = [enabled, hideInCaptures, systemHUD, allScreens,
-                     eyeBreak, xcodeActivity, devXcode, floatingTabs, fitPages].map { $0 ? "1" : "0" }.joined()
-        let values: [String] = [screenRaw, styleRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", backgroundRaw]
+                     eyeBreak, xcodeActivity, devXcode, floatingTabs, fitPages,
+                     waterReminder].map { $0 ? "1" : "0" }.joined()
+        let values: [String] = [screenRaw, styleRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", backgroundRaw,
+                                "\(waterMinutes)"]
         return flags + "|" + values.joined(separator: "|")
     }
 
@@ -275,7 +283,47 @@ struct NotchSettings: View {
                                  selection: $eyeBreakMinutes)
                 }
             }
+            NexToggleRow(title: "Water reminder", icon: "drop",
+                         subtitle: "Between 8:00 and 22:00, until the day's goal is met", isOn: $waterReminder)
+            if waterReminder {
+                NexSettingsRow("Every", icon: "timer") {
+                    NexSegmented(options: [(30, "30 min"), (60, "1 h"), (90, "1.5 h"), (120, "2 h")],
+                                 selection: $waterMinutes)
+                }
+            }
+            NexSettingsRow("Daily goal", icon: "drop.fill", subtitle: "Glasses, for the Water card on Home") {
+                Stepper("\(waterGoal)", value: $waterGoal, in: 1...20)
+            }
         }
+    }
+
+    private var countdownGroup: some View {
+        NexSettingsGroup("Countdown") {
+            NexSettingsRow("Name", icon: "hourglass", subtitle: "For the Countdown card on Home") {
+                TextField("New Year", text: $countdownTitle)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 200)
+            }
+            NexSettingsRow("Date", icon: "calendar") {
+                HStack {
+                    DatePicker("", selection: countdownBinding, displayedComponents: .date)
+                        .labelsHidden()
+                    if countdownDate > 0 {
+                        Button("Reset") { countdownDate = 0; countdownTitle = "" }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The chosen day, or the next New Year shown while none is chosen.
+    private var countdownBinding: Binding<Date> {
+        Binding(
+            get: {
+                NotchCountdown.target(title: countdownTitle, timestamp: countdownDate,
+                                      now: Date(), calendar: .current).date
+            },
+            set: { countdownDate = Calendar.current.startOfDay(for: $0).timeIntervalSince1970 })
     }
 
     private var developerGroup: some View {

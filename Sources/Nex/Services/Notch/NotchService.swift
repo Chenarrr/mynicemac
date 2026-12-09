@@ -334,6 +334,7 @@ final class NotchService: ObservableObject {
         (mirrors + extraHits).forEach { $0.sharingType = panel?.sharingType ?? .readOnly }
         syncHUDWatchers()
         syncEyeBreak()
+        syncWaterReminder()
         syncActivityWatch()
         NotchMoments.shared.sync(running: true)
         RingStore.shared.setClient("notch.idle", gauges: Set([idleLeft, idleRight].compactMap { $0 }))
@@ -590,6 +591,48 @@ final class NotchService: ObservableObject {
         eyeBreakTimer = timer
     }
 
+    private var waterTimer: Timer?
+
+    /// A nudge to drink, every so often in waking hours until the day's
+    /// goal is met. Each glass logged starts the wait over.
+    private func syncWaterReminder() {
+        waterTimer?.invalidate()
+        waterTimer = nil
+        let defaults = UserDefaults.standard
+        guard panel != nil, defaults.bool(forKey: DefaultsKey.notchWaterReminder) else { return }
+        let minutes = max(15, defaults.integer(forKey: DefaultsKey.notchWaterMinutes))
+        let timer = Timer(timeInterval: TimeInterval(minutes * 60), repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState,
+                                                                   eventType: CGEventType(rawValue: ~0)!)
+                guard let self, SessionActivity.shared.isActive, idle < 300 else { return }
+                let defaults = UserDefaults.standard
+                let now = Date()
+                let calendar = Calendar.current
+                let count = NotchWaterLog.count(stored: defaults.string(forKey: DefaultsKey.notchWaterLog),
+                                                today: NotchWaterLog.dayKey(now, calendar: calendar))
+                let goal = max(1, defaults.integer(forKey: DefaultsKey.notchWaterGoal))
+                guard NotchWaterLog.reminderDue(count: count, goal: goal,
+                                                hour: calendar.component(.hour, from: now)) else { return }
+                NSSound(named: "Tink")?.play()
+                self.showHUD(NotchHUD(kind: .note(symbol: "drop.fill", warn: false),
+                                      text: "Time for water · \(count)/\(goal)"), duration: 6)
+            }
+        }
+        timer.tolerance = 60
+        RunLoop.main.add(timer, forMode: .common)
+        waterTimer = timer
+    }
+
+    /// One more glass today, from the Home card.
+    func drankWater() {
+        let defaults = UserDefaults.standard
+        let today = NotchWaterLog.dayKey(Date(), calendar: .current)
+        let count = NotchWaterLog.count(stored: defaults.string(forKey: DefaultsKey.notchWaterLog), today: today)
+        defaults.set(NotchWaterLog.encode(count: count + 1, day: today), forKey: DefaultsKey.notchWaterLog)
+        syncWaterReminder()
+    }
+
     private func showBuild(_ build: NotchDeveloper.XcodeBuild) {
         showHUD(NotchHUD(kind: .build(succeeded: build.succeeded),
                          text: build.succeeded ? "Built" : "\(build.errors) error\(build.errors == 1 ? "" : "s")"),
@@ -616,6 +659,8 @@ final class NotchService: ObservableObject {
         NotchScreenTime.shared.sync(enabled: false)
         eyeBreakTimer?.invalidate()
         eyeBreakTimer = nil
+        waterTimer?.invalidate()
+        waterTimer = nil
         NotchMoments.shared.sync(running: false)
         RingStore.shared.setClient("notch.idle", gauges: [])
         NotchDeveloper.shared.syncXcodeWatch()

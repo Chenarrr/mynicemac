@@ -791,3 +791,92 @@ struct NotchWindowsModule: View {
         }
     }
 }
+
+// MARK: - Glance cards
+
+/// Glasses of water today against the goal, one tap to add a glass.
+struct NotchWaterCard: View {
+    @AppStorage(DefaultsKey.notchWaterLog) private var log = ""
+    @AppStorage(DefaultsKey.notchWaterGoal) private var goal = 8
+
+    var body: some View {
+        NotchCard {
+            TimelineView(.periodic(from: .now, by: 300)) { context in
+                let count = NotchWaterLog.count(stored: log, today: NotchWaterLog.dayKey(context.date, calendar: .current))
+                let target = max(1, goal)
+                let fraction = min(1, Double(count) / Double(target))
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle().stroke(.white.opacity(0.1), lineWidth: 5)
+                        Circle().trim(from: 0, to: fraction)
+                            .stroke(Color.cyan, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .animation(AppAppearanceController.shared.motion.spring, value: fraction)
+                        Image(systemName: "drop.fill").font(.nex(size: 15)).foregroundStyle(.cyan)
+                    }
+                    .frame(width: 46, height: 46)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(count)/\(target)")
+                            .font(.nex(size: 18, weight: .bold).monospacedDigit())
+                            .contentTransition(.numericText())
+                        Button { NotchService.shared.drankWater() } label: {
+                            Label("Glass", systemImage: "plus")
+                        }
+                        .buttonStyle(.nexPress).font(.nex(size: 11, weight: .semibold)).foregroundStyle(.cyan)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Tonight's moon, worked out on this Mac.
+struct NotchMoonCard: View {
+    var body: some View {
+        NotchCard {
+            TimelineView(.periodic(from: .now, by: 3600)) { context in
+                let name = MoonPhase.name(at: context.date)
+                let lit = Int((MoonPhase.illumination(at: context.date) * 100).rounded())
+                let full = MoonPhase.daysUntilFull(at: context.date)
+                HStack(spacing: 12) {
+                    Image(systemName: name.symbol)
+                        .font(.nex(size: 32))
+                        .foregroundStyle(.white.opacity(0.9))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(name.rawValue).font(.nex(size: 12, weight: .semibold)).lineLimit(2)
+                        Text("\(lit)% lit").font(.nex(size: 11).monospacedDigit()).foregroundStyle(.white.opacity(0.6))
+                        Text(full == 0 ? "Full tonight" : "Full in \(full) day\(full == 1 ? "" : "s")")
+                            .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Days left to the day set in Settings, or to New Year while none is.
+struct NotchCountdownCard: View {
+    @AppStorage(DefaultsKey.notchCountdownTitle) private var title = ""
+    @AppStorage(DefaultsKey.notchCountdownDate) private var timestamp = 0.0
+
+    var body: some View {
+        NotchCard {
+            TimelineView(.periodic(from: .now, by: 600)) { context in
+                let calendar = Calendar.current
+                let target = NotchCountdown.target(title: title, timestamp: timestamp, now: context.date, calendar: calendar)
+                let days = NotchCountdown.days(from: context.date, to: target.date, calendar: calendar)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(days == 0 ? "Today" : "\(abs(days))")
+                        .font(.nex(size: 26, weight: .bold).monospacedDigit())
+                        .contentTransition(.numericText())
+                    Text(days == 0 ? target.title
+                         : days > 0 ? "day\(days == 1 ? "" : "s") to \(target.title)"
+                         : "day\(days == -1 ? "" : "s") since \(target.title)")
+                        .font(.nex(size: 11, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(2)
+                }
+            }
+        }
+    }
+}

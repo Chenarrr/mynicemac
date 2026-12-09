@@ -10,6 +10,42 @@ enum NotchGlanceTests {
             utc.date(from: DateComponents(year: y, month: m, day: d, hour: h))!
         }
 
+        // Moon: known phases (UTC). Full moon 2024-04-23, new moon 2024-04-08.
+        expect(MoonPhase.name(at: day(2024, 4, 8, 18)) == .new, "a known new moon reads as new")
+        expect(MoonPhase.name(at: day(2024, 4, 23, 23)) == .full, "a known full moon reads as full")
+        expect(MoonPhase.illumination(at: day(2024, 4, 23, 23)) > 0.97, "a full moon is almost fully lit")
+        expect(MoonPhase.illumination(at: day(2024, 4, 8, 18)) < 0.03, "a new moon is almost dark")
+        expect(MoonPhase.name(at: day(2024, 4, 15, 19)) == .firstQuarter, "a known first quarter reads as such")
+        expect((3...4).contains(MoonPhase.daysUntilFull(at: day(2024, 4, 20))), "days to the next full moon count down")
+        expect(MoonPhase.age(at: Date(timeIntervalSince1970: 0)) >= 0, "dates before the reference still give an age")
+
+        // Countdown
+        let now = day(2026, 12, 9)
+        let newYear = NotchCountdown.target(title: nil, timestamp: 0, now: now, calendar: utc)
+        expect(newYear.title == "New Year" && NotchCountdown.days(from: now, to: newYear.date, calendar: utc) == 23,
+               "with no date set it counts to the next New Year")
+        let trip = NotchCountdown.target(title: "  Trip ", timestamp: day(2026, 12, 20, 0).timeIntervalSince1970,
+                                         now: now, calendar: utc)
+        expect(trip.title == "Trip" && NotchCountdown.days(from: now, to: trip.date, calendar: utc) == 11,
+               "a chosen day counts calendar days, title trimmed")
+        expect(NotchCountdown.days(from: now, to: day(2026, 12, 9, 23), calendar: utc) == 0, "later today is today")
+        expect(NotchCountdown.days(from: now, to: day(2026, 12, 1), calendar: utc) == -8, "a past day is negative")
+        expect(NotchCountdown.target(title: "", timestamp: 1, now: now, calendar: utc).title == "Countdown",
+               "an unnamed date still has a title")
+
+        // Water
+        let today = NotchWaterLog.dayKey(now, calendar: utc)
+        expect(today == "2026-12-09", "the day key is the calendar day")
+        expect(NotchWaterLog.count(stored: "2026-12-09|3", today: today) == 3, "today's glasses read back")
+        expect(NotchWaterLog.count(stored: "2026-12-08|5", today: today) == 0, "yesterday's glasses start over")
+        expect(NotchWaterLog.count(stored: "junk", today: today) == 0 && NotchWaterLog.count(stored: nil, today: today) == 0,
+               "a bad or missing log is zero")
+        expect(NotchWaterLog.encode(count: 4, day: today) == "2026-12-09|4", "the log encodes day and count")
+        expect(NotchWaterLog.reminderDue(count: 2, goal: 8, hour: 14), "short of the goal by day, it reminds")
+        expect(!NotchWaterLog.reminderDue(count: 8, goal: 8, hour: 14), "a met goal stays quiet")
+        expect(!NotchWaterLog.reminderDue(count: 0, goal: 8, hour: 23) && !NotchWaterLog.reminderDue(count: 0, goal: 8, hour: 7),
+               "nights stay quiet")
+
         // Currency
         let us = (decimal: ".", grouping: ",")
         func parse(_ s: String, local: String? = "EUR") -> CommandBarCurrency.Query? {

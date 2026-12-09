@@ -55,7 +55,8 @@
 | 🛠 **Tools** | screenshots · recorder · downloader · world clock · cleaner · uninstaller · Homebrew · passwords · Command Bar (math, units, money: `100 usd to eur`) |
 | 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
 
-Currency rates for the Command Bar come once a day from [Exchange Rate API](https://www.exchangerate-api.com).
+Home cards include Water (with an optional reminder), Moon phase and a Countdown (Settings › Notch). Currency rates
+come once a day from [Exchange Rate API](https://www.exchangerate-api.com).
 
 Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
 ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
