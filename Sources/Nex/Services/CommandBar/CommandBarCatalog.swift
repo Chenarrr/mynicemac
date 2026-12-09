@@ -1531,6 +1531,9 @@ enum CommandBarCatalog {
                 countsUsage: false,
                 run: { _ in copyAnswer(converted.formatted) })
         }
+        if let currency = currencyEntry(for: query, bar: bar) {
+            return currency
+        }
         // Dates last: a sum and a conversion are stricter, and "3" alone must
         // never become a date.
         if let dated = CommandBarDates.evaluate(query) {
@@ -1544,6 +1547,36 @@ enum CommandBarCatalog {
                 run: { _ in copyAnswer(dated.formatted) })
         }
         return nil
+    }
+
+    /// A money conversion from the day's rates. The first conversion ever
+    /// typed starts the download and says so; every later one answers from
+    /// the rates kept on this Mac, fetching fresh ones in the background.
+    private static func currencyEntry(for query: String, bar: CommandBarFeatureStrings) -> CommandBarEntry? {
+        guard let parsed = CommandBarCurrency.parse(query) else { return nil }
+        let rates = CurrencyRates.shared
+        rates.refreshIfStale()
+        let snapshot = rates.snapshot
+        guard let value = CommandBarCurrency.convert(parsed, rates: snapshot.rates) else {
+            return CommandBarEntry(
+                id: "currency.result",
+                title: "\(parsed.from) → \(parsed.to)",
+                subtitle: snapshot.rates.isEmpty ? "Getting today's exchange rates…" : "No rate for this pair",
+                icon: .symbol("dollarsign.arrow.circlepath"),
+                isAnswer: true,
+                countsUsage: false,
+                run: { _ in })
+        }
+        let formatted = CommandBarCurrency.format(value, code: parsed.to)
+        let age = snapshot.updated.map { " · " + $0.formatted(.relative(presentation: .named)) } ?? ""
+        return CommandBarEntry(
+            id: "currency.result",
+            title: formatted,
+            subtitle: "\(bar.copyHint) · \(CurrencyRates.attribution)\(age)",
+            icon: .symbol("dollarsign.arrow.circlepath"),
+            isAnswer: true,
+            countsUsage: false,
+            run: { _ in copyAnswer(formatted) })
     }
 
     /// A row that opens what was typed as a web address, offered only when the

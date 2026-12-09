@@ -420,6 +420,7 @@ if (( TEST )); then
         Sources/Nex/Services/CommandBar/CommandBarPreferences.swift
         Sources/Nex/Services/CommandBar/CommandBarMath.swift
         Sources/Nex/Services/CommandBar/CommandBarUnits.swift
+        Sources/Nex/Services/CommandBar/CommandBarCurrency.swift
         Sources/Nex/Services/CommandBar/CommandBarEmoji.swift
         Sources/Nex/Services/CommandBar/CommandBarLinks.swift
         Sources/Nex/Services/CommandBar/CommandBarDates.swift
@@ -525,6 +526,7 @@ if (( TEST )); then
         Tests/DisplayAdjustmentsTests.swift
         Tests/KeySoundTests.swift
         Tests/WindowLayoutCustomTests.swift
+        Tests/NotchGlanceTests.swift
     )
     TEST_OBJECT_DIR="build/objects/tests"
     (( CLEAN )) && rm -rf "$TEST_OBJECT_DIR"

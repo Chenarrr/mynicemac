@@ -199,6 +199,12 @@ final class CommandBarService: ObservableObject {
         hotkey.onPress = { [weak self] in self?.toggle() }
         scriptRunner.onResult = { [weak self] in self?.refreshResults() }
         fileSearch.onResult = { [weak self] in self?.refreshResults() }
+        // The first conversion ever typed waits on the download; its answer
+        // replaces the "getting rates" row the moment the rates land.
+        CurrencyRates.shared.onUpdate = { [weak self] in
+            guard let self, self.isVisible else { return }
+            self.refreshResults()
+        }
     }
 
     // MARK: - Lifecycle
@@ -279,6 +285,8 @@ final class CommandBarService: ObservableObject {
         let id = beginPresentation()
         if let stableKey { deferredRowShortcut.schedule(stableKey, for: id) }
         reloadPreferenceCaches()
+        // Someone who converts money gets today's rates ready before typing.
+        if !CurrencyRates.shared.snapshot.rates.isEmpty { CurrencyRates.shared.refreshIfStale() }
         query = ""
         refreshResults()
         CommandBarQueryHabits.warmInstallationKey { [weak self] in

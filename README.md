@@ -52,8 +52,10 @@
 | 🖥 **Displays** | sharp text (HiDPI) on any monitor, no restart · resolution and refresh rate · sizes kept through reconnects · brightness, contrast, volume and input over DDC · darker than the monitor goes · hide the notch · keep the main display |
 | 🖼 **Wallpaper** | living video and stills per display · lock screen video · rotation |
 | ⌨️ **Input** | key remap · super key · click anything with the keyboard · smooth scroll · typing sounds from 13 real recorded switches |
-| 🛠 **Tools** | screenshots · recorder · downloader · world clock · cleaner · uninstaller · Homebrew · passwords · Command Bar |
+| 🛠 **Tools** | screenshots · recorder · downloader · world clock · cleaner · uninstaller · Homebrew · passwords · Command Bar (math, units, money: `100 usd to eur`) |
 | 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
+
+Currency rates for the Command Bar come once a day from [Exchange Rate API](https://www.exchangerate-api.com).
 
 Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
 ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
