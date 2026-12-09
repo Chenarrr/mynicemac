@@ -2,6 +2,42 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09
+
+The first release of Nex: dozens of Mac utilities in one menu bar app. macOS 14 or later, Apple silicon and Intel.
+70 features, each one on or off. No account, no telemetry.
+
+### Highlights
+
+- **Notch**: hover to open. Pages for Home, media with lyrics, calendar, Shelf, clipboard, focus timer, to-dos,
+  weather, notes, apps, Bluetooth, displays, windows and more. Live activities, volume and brightness on any screen,
+  an island on Macs with a camera cutout, and a notch on every display if you want one.
+- **Ask Claude**: ⌃⌥⌘/ opens the notch on Ask and answers stream in. Uses your own Claude API key, kept in the
+  keychain (Settings › Notch › Ask Claude). Questions go only to Anthropic.
+- **Home cards**: Water with an optional reminder, Moon phase and a Countdown, beside media, week, weather and more.
+- **Smooth notch**: pages slide in from their tab, the notch swells under the pointer, and content fades with the
+  shape. Reduce Motion is respected.
+- **Command Bar**: ⌥Space finds apps, files and actions, does math and units, and converts money
+  (`100 usd to eur`, daily rates from Exchange Rate API).
+- **Claude Code**: every session live in the notch; allow or deny requests from there.
+- **Your pet**: Sprocket, Bleep or Dot Matrix in ten colors, living in the notch.
+- **Clipboard**: history, OCR, pins, paste plain, a bar over selected text, links to the right browser.
+- **Windows**: layouts by dragging to the notch, snapping, title bar swipes, Dock previews, a switcher.
+- **Displays**: sharp HiDPI text on any monitor without a restart, resolution and refresh rate, brightness,
+  contrast, volume and input over DDC.
+- **Wallpaper**: living video and stills per display, lock screen video, rotation.
+- **Input**: key remap, super key, click anything with the keyboard, smooth scroll, typing sounds from 13 real
+  recorded switches.
+- **Tools**: screenshots, recorder, downloader, world clock, cleaner, uninstaller, Homebrew, passwords.
+- **Monitor**: CPU, GPU, memory, network, disk, power and fans in the menu bar.
+
+### Install
+
+Download `Nex-1.0.0.dmg`, open it and drag **Nex** to Applications. If macOS says it cannot check the app,
+right-click Nex in Applications and choose Open once.
+
+## Development history
+
 ### New in this round
 
 - **Settings, regrouped**: seven groups instead of nine, about 40 pages instead of 50, Tools first. Files (Shelf,
