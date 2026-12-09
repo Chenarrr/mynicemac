@@ -29,6 +29,13 @@ final class NotchService: ObservableObject {
     /// Pinned because Claude Code asked for permission; answering lets go.
     private var pinnedForApproval = false
     @Published var activeModule: NotchModule = .home
+    /// Which way the last page change went along the tabs: 1 forward, -1
+    /// back. The new page slides in from that side.
+    @Published private(set) var pageDirection: CGFloat = 1
+    /// The pointer is on the closed notch and it is about to open (or, set
+    /// to open on a click, waiting for one): the notch swells a little to
+    /// say so, the way a button answers a finger before it is pressed.
+    @Published private(set) var isAnticipating = false
     @Published private(set) var geometry: NotchGeometry?
     @Published private(set) var nowPlaying: RadialNowPlayingSnapshot?
     @Published private(set) var isPlaying = false
@@ -49,6 +56,8 @@ final class NotchService: ObservableObject {
     /// The panel's black body and the mask over its content, both moved by
     /// the window server; synced once per run loop turn after any change.
     private var surface: NotchSurfaceView?
+    /// The page's view, faded in Core Animation as the notch opens and closes.
+    private var contentHost: NSView?
     private var surfaceWatch: AnyCancellable?
     private var surfaceSyncQueued = false
     private var tracking: NotchTrackingView?
@@ -408,6 +417,7 @@ final class NotchService: ObservableObject {
             ])
         }
         self.surface = surface
+        contentHost = host
         surfaceWatch = objectWillChange.sink { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, !self.surfaceSyncQueued else { return }
@@ -423,10 +433,15 @@ final class NotchService: ObservableObject {
 
         let hit = NotchHitWindow()
         hit.hitView.onEnter = { [weak self] in
-            guard let self, self.openTrigger != .click else { return }
+            guard let self else { return }
+            // Set to open on a click, the notch still answers the pointer.
+            guard self.openTrigger != .click else { return self.setAnticipating(true) }
             self.hoverBegan()
         }
-        hit.hitView.onExit = { [weak self] in self?.expandWork?.cancel() }
+        hit.hitView.onExit = { [weak self] in
+            self?.expandWork?.cancel()
+            self?.setAnticipating(false)
+        }
         hit.hitView.onClick = { [weak self] in self?.closedClick() }
         hit.hitView.onMenu = { [weak self] in self?.closedMenu() ?? NSMenu() }
         hit.hitView.onSwipe = { [weak self] direction in self?.swiped(direction) }
@@ -498,7 +513,8 @@ final class NotchService: ObservableObject {
         let defaults = UserDefaults.standard
         let notchSize = geometry?.notchRect.size ?? CGSize(width: 190, height: 32)
         let open = openSize
-        let closed = CGSize(width: notchSize.width + drawnWing * 2, height: notchSize.height + levelDrop)
+        let closed = CGSize(width: notchSize.width + drawnWing * 2 + anticipationGrowth.width,
+                            height: notchSize.height + levelDrop + anticipationGrowth.height)
         let size = isExpanded ? open : closed
         let top = geometry?.islandInset ?? 0
         let island = top > 0
@@ -534,6 +550,44 @@ final class NotchService: ObservableObject {
     var levelDrop: CGFloat {
         guard !isExpanded, closedActivity == .hud, let hud, hud.isLevel else { return 0 }
         return NotchMetrics.levelDrop
+    }
+
+    /// How much the closed notch swells while the pointer rests on it.
+    var anticipationGrowth: CGSize {
+        isAnticipating && !isExpanded ? CGSize(width: 12, height: 3) : .zero
+    }
+
+    private func setAnticipating(_ on: Bool) {
+        guard isAnticipating != on else { return }
+        let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            || AppAppearanceController.shared.motion == .off
+        isAnticipating = on && !still
+    }
+
+    /// The page fades in a beat after the shape starts to open, and out as
+    /// it starts to close, in the window server like the shape itself.
+    private func fadeContent(to opacity: Float, duration: CFTimeInterval, delay: CFTimeInterval = 0) {
+        guard let host = contentHost, let layer = host.layer else { return }
+        let motion = AppAppearanceController.shared.motion
+        let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || motion == .off
+        let from = layer.presentation()?.opacity ?? layer.opacity
+        // The view's own alpha is the model value, so AppKit never puts the
+        // layer back to an older one; only the move between runs in CA.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        host.alphaValue = CGFloat(opacity)
+        CATransaction.commit()
+        layer.removeAnimation(forKey: "nex.fade")
+        guard !still, from != opacity else { return }
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = from
+        fade.toValue = opacity
+        let speed = motion == .fast ? 1.3 : 1
+        fade.duration = duration / speed
+        fade.beginTime = CACurrentMediaTime() + delay / speed
+        fade.fillMode = .backwards
+        fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        layer.add(fade, forKey: "nex.fade")
     }
 
     /// A moment from outside the notch (power, a device, the calendar).
@@ -821,6 +875,7 @@ final class NotchService: ObservableObject {
         // A pointer arriving with the button held is carrying a window to
         // the layouts, or a selection; files come in through the drop path.
         guard NSEvent.pressedMouseButtons & 1 == 0 else { return }
+        setAnticipating(true)
         let delay = UserDefaults.standard.double(forKey: DefaultsKey.notchHoverDelay)
         guard delay > 0 else {
             expand()
@@ -858,15 +913,22 @@ final class NotchService: ObservableObject {
         if UserDefaults.standard.bool(forKey: DefaultsKey.notchHaptics) {
             NexHaptic.align()
         }
+        isAnticipating = false
         withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = true }
         // The shape's spring goes to the window server before the page is
         // built, so building it can never hold the opening back.
         syncSurface()
+        // Reopened before the last close finished: the page never left.
+        if showsContent { fadeContent(to: 1, duration: 0.16) }
         CATransaction.flush()
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, self.isExpanded, !self.showsContent else { return }
+                // The page arrives once the shape has room for it: a fade,
+                // never a scale, so its text is drawn once and not per frame.
+                self.fadeContent(to: 0, duration: 0)
                 withAnimation(AppAppearanceController.shared.motion.spring) { self.showsContent = true }
+                self.fadeContent(to: 1, duration: 0.2, delay: 0.04)
             }
         }
         refreshNowPlaying()
@@ -908,20 +970,26 @@ final class NotchService: ObservableObject {
         panel?.ignoresMouseEvents = true
         hitWindow?.ignoresMouseEvents = false
         extraHits.forEach { $0.ignoresMouseEvents = false }
+        isAnticipating = false
         if animated {
             withAnimation(AppAppearanceController.shared.motion.spring) { isExpanded = false }
             syncSurface()
+            // The page dims as the shape starts to close over it, so nothing
+            // is seen cut off by the shrinking outline.
+            fadeContent(to: 0, duration: 0.12)
             CATransaction.flush()
-            // The page stays while the shape closes over it, then goes.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { [weak self] in
                 MainActor.assumeIsolated {
                     guard let self, !self.isExpanded else { return }
                     self.showsContent = false
+                    // What the closed notch shows comes back in softly.
+                    self.fadeContent(to: 1, duration: 0.16)
                 }
             }
         } else {
             isExpanded = false
             showsContent = false
+            fadeContent(to: 1, duration: 0)
         }
         if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
         outsideClickMonitor = nil
@@ -995,6 +1063,10 @@ final class NotchService: ObservableObject {
 
     func select(_ module: NotchModule) {
         selectedAt = Date()
+        let order = modules
+        if let from = order.firstIndex(of: activeModule), let to = order.firstIndex(of: module), from != to {
+            pageDirection = to > from ? 1 : -1
+        }
         withAnimation(AppAppearanceController.shared.motion.spring) { activeModule = module }
         updateMonitorNeeds()
         if module == .calendar || module == .home { refreshEvents() }

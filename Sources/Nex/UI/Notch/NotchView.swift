@@ -40,7 +40,10 @@ struct NotchRootView: View {
         let open = notch.openSize
         let wing = notch.drawnWing
         let drop = notch.levelDrop
-        let closed = CGSize(width: notchSize.width + wing * 2, height: notchSize.height + drop)
+        // The pointer resting on it swells only the notch it is on.
+        let swell = screen == nil ? notch.anticipationGrowth : .zero
+        let closed = CGSize(width: notchSize.width + wing * 2 + swell.width,
+                            height: notchSize.height + drop + swell.height)
         let expanded = screen == nil && notch.isExpanded
         let size = expanded ? open : closed
         // An island floats under the edge with every corner round; a notch
@@ -753,10 +756,16 @@ private struct NotchExpandedView: View {
             header
                 .frame(height: barHeight)
             ZStack {
+                // The new page slides in a little from the side its tab is
+                // on and the old one fades quickly, so the eye follows the
+                // move without two pages ever crossing. An offset moves the
+                // drawn page as it is; a scale would draw its text again on
+                // every frame.
                 content
                     .id(notch.activeModule)
-                    .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.98)),
-                                            removal: .opacity))
+                    .transition(.asymmetric(
+                        insertion: .offset(x: 18 * notch.pageDirection).combined(with: .opacity),
+                        removal: .opacity.animation(.easeOut(duration: 0.1))))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
