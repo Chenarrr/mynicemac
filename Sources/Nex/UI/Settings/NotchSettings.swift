@@ -47,6 +47,9 @@ struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchWaterGoal) private var waterGoal = 8
     @AppStorage(DefaultsKey.notchCountdownTitle) private var countdownTitle = ""
     @AppStorage(DefaultsKey.notchCountdownDate) private var countdownDate = 0.0
+    @AppStorage(DefaultsKey.notchAskShortcutEnabled) private var askShortcut = true
+    @ObservedObject private var ask = NotchAsk.shared
+    @State private var askKey = ""
     @AppStorage(DefaultsKey.notchDevXcode) private var devXcode = true
     @AppStorage(DefaultsKey.notchXcodeActivity) private var xcodeActivity = true
     @AppStorage(DefaultsKey.notchDevCodex) private var devCodex = true
@@ -66,6 +69,7 @@ struct NotchSettings: View {
             liveActivitiesGroup
             momentsGroup
             weatherGroup
+            askGroup
             healthGroup
             countdownGroup
             developerGroup
@@ -87,7 +91,7 @@ struct NotchSettings: View {
     private var syncSignature: String {
         let flags = [enabled, hideInCaptures, systemHUD, allScreens,
                      eyeBreak, xcodeActivity, devXcode, floatingTabs, fitPages,
-                     waterReminder].map { $0 ? "1" : "0" }.joined()
+                     waterReminder, askShortcut].map { $0 ? "1" : "0" }.joined()
         let values: [String] = [screenRaw, styleRaw, "\(width)", "\(height)", "\(eyeBreakMinutes)", backgroundRaw,
                                 "\(waterMinutes)"]
         return flags + "|" + values.joined(separator: "|")
@@ -294,6 +298,37 @@ struct NotchSettings: View {
             NexSettingsRow("Daily goal", icon: "drop.fill", subtitle: "Glasses, for the Water card on Home") {
                 Stepper("\(waterGoal)", value: $waterGoal, in: 1...20)
             }
+        }
+    }
+
+    private var askGroup: some View {
+        NexSettingsGroup("Ask Claude") {
+            NexSettingsRow("API key", icon: "key",
+                           subtitle: ask.hasKey ? "Saved in this Mac's keychain" : "From console.anthropic.com › API keys") {
+                if ask.hasKey {
+                    Button("Remove") { ask.saveKey(nil) }
+                } else {
+                    HStack {
+                        SecureField("sk-ant-…", text: $askKey)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 200)
+                            .onSubmit { ask.saveKey(askKey); askKey = "" }
+                        Button("Save") { ask.saveKey(askKey); askKey = "" }
+                            .disabled(askKey.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+            }
+            NexToggleRow(title: "Shortcut opens Ask Claude", icon: "keyboard", isOn: $askShortcut)
+            if askShortcut {
+                ShortcutPreferenceRow(role: .askClaude, isEnabled: askShortcut) {
+                    MainActor.assumeIsolated { NotchService.shared.syncWithPreferences() }
+                }
+                if ask.shortcutRegistrationFailed {
+                    NexSettingsNote("That shortcut is taken by another app. Pick another one.", color: .orange)
+                }
+            }
+            NexSettingsNote("Questions go to Anthropic's Claude API (Claude Opus 5.5) with your key and are billed to it. "
+                + "If Claude declines one, the API may hand it to a fallback model.")
         }
     }
 

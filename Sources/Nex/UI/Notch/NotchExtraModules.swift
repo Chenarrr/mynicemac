@@ -792,6 +792,156 @@ struct NotchWindowsModule: View {
     }
 }
 
+// MARK: - Ask Claude
+
+/// A question field under a running conversation. The answer streams in
+/// as it is written; the page follows its last line.
+struct NotchAskModule: View {
+    @ObservedObject private var ask = NotchAsk.shared
+    @State private var draft = ""
+    @State private var key = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NotchCard(alignment: .top) {
+            if ask.hasKey { conversation } else { keyPrompt }
+        }
+        .onAppear { focused = true }
+        .onChange(of: ask.focusRequest) { _, _ in focused = true }
+    }
+
+    private var conversation: some View {
+        VStack(spacing: 8) {
+            if ask.turns.isEmpty {
+                VStack(spacing: 6) {
+                    Image(systemName: "sparkles").font(.nex(size: 22)).foregroundStyle(Theme.accent)
+                    Text("Ask Claude anything").font(.nex(size: 13, weight: .semibold))
+                    Text("Answers stream in here. Esc closes the notch.")
+                        .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.5))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ForEach(ask.turns) { turn in row(turn) }
+                            Color.clear.frame(height: 1).id("end")
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // Following the stream without animating each step keeps
+                    // the text still under the eye while it grows.
+                    .onChange(of: ask.turns.last?.text) { _, _ in proxy.scrollTo("end", anchor: .bottom) }
+                    .onAppear { proxy.scrollTo("end", anchor: .bottom) }
+                }
+            }
+            field
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ turn: NotchAsk.Turn) -> some View {
+        switch turn.role {
+        case .user:
+            Text(turn.text)
+                .font(.nex(size: 12, weight: .medium))
+                .foregroundStyle(.white.opacity(0.55))
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        case .assistant:
+            VStack(alignment: .leading, spacing: 4) {
+                if turn.text.isEmpty, turn.note == nil {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text(Self.markdown(turn.text))
+                        .font(.nex(size: 13))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let note = turn.note {
+                    Text(note).font(.nex(size: 11)).foregroundStyle(.orange.opacity(0.85))
+                }
+                if !turn.text.isEmpty, !(ask.isStreaming && turn.id == ask.turns.last?.id) {
+                    Button("Copy") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(turn.text, forType: .string)
+                    }
+                    .buttonStyle(.nexPress).font(.nex(size: 11, weight: .medium)).foregroundStyle(Theme.accent)
+                }
+            }
+        }
+    }
+
+    private var field: some View {
+        HStack(spacing: 8) {
+            TextField("Ask Claude…", text: $draft)
+                .textFieldStyle(.plain)
+                .font(.nex(size: 13))
+                .focused($focused)
+                .onSubmit(send)
+            if ask.isStreaming {
+                Button { ask.stop() } label: { Image(systemName: "stop.circle.fill") }
+                    .buttonStyle(.nexPress).help("Stop")
+            } else {
+                if !ask.turns.isEmpty {
+                    Button { ask.clear() } label: { Image(systemName: "trash") }
+                        .buttonStyle(.nexPress).foregroundStyle(.white.opacity(0.5)).help("New conversation")
+                }
+                Button(action: send) { Image(systemName: "arrow.up.circle.fill") }
+                    .buttonStyle(.nexPress)
+                    .foregroundStyle(draft.trimmingCharacters(in: .whitespaces).isEmpty ? .white.opacity(0.3) : Theme.accent)
+            }
+        }
+        .font(.nex(size: 18))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.white.opacity(0.08), in: Capsule())
+    }
+
+    private var keyPrompt: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Ask Claude", systemImage: "sparkles").font(.nex(size: 13, weight: .semibold))
+            Text("Paste a Claude API key to ask from here. It stays in this Mac's keychain and is sent only to Anthropic.")
+                .font(.nex(size: 11)).foregroundStyle(.white.opacity(0.6))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                SecureField("sk-ant-…", text: $key)
+                    .textFieldStyle(.plain)
+                    .font(.nex(size: 12))
+                    .focused($focused)
+                    .onSubmit(saveKey)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(.white.opacity(0.08), in: Capsule())
+                Button("Save", action: saveKey)
+                    .buttonStyle(.nexPress).font(.nex(size: 12, weight: .semibold)).foregroundStyle(Theme.accent)
+                    .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            Link("Get a key at console.anthropic.com", destination: URL(string: "https://console.anthropic.com/settings/keys")!)
+                .font(.nex(size: 11)).foregroundStyle(Theme.accent)
+        }
+    }
+
+    private func send() {
+        let question = draft
+        guard !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !ask.isStreaming else { return }
+        draft = ""
+        ask.ask(question)
+    }
+
+    private func saveKey() {
+        ask.saveKey(key)
+        key = ""
+        focused = true
+    }
+
+    /// Inline Markdown (bold, code, links) with the line breaks kept; text
+    /// that does not parse yet, mid-stream, shows as written.
+    private static func markdown(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(text)
+    }
+}
+
 // MARK: - Glance cards
 
 /// Glasses of water today against the goal, one tap to add a glass.

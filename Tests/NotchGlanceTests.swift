@@ -46,6 +46,34 @@ enum NotchGlanceTests {
         expect(!NotchWaterLog.reminderDue(count: 0, goal: 8, hour: 23) && !NotchWaterLog.reminderDue(count: 0, goal: 8, hour: 7),
                "nights stay quiet")
 
+        // Claude stream
+        expect(ClaudeStream.event(fromDataLine: #"data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hi"}}"#)
+               == .text("Hi"), "a text delta carries its text")
+        expect(ClaudeStream.event(fromDataLine: #"data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"x"}}"#)
+               == .other, "thinking is not shown")
+        expect(ClaudeStream.event(fromDataLine: #"data: {"type":"message_delta","delta":{"stop_reason":"refusal"}}"#)
+               == .stop(reason: "refusal"), "a refusal stop is seen")
+        expect(ClaudeStream.event(fromDataLine: #"data: {"type":"content_block_start","index":1,"content_block":{"type":"fallback"}}"#)
+               == .fallback, "a fallback block is seen")
+        expect(ClaudeStream.event(fromDataLine: #"data: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#)
+               == .error("Overloaded"), "a stream error carries its message")
+        expect(ClaudeStream.event(fromDataLine: "event: ping") == nil, "event lines are skipped")
+        let history = ClaudeStream.history([
+            (role: "user", text: "a"), (role: "assistant", text: ""),     // failed: dropped
+            (role: "user", text: "b"), (role: "assistant", text: "B"),
+            (role: "user", text: "c"),
+        ])
+        expect(history.map(\.text) == ["b", "B", "c"], "unanswered turns drop and the question comes last")
+        let long = (0..<20).flatMap { [(role: "user", text: "q\($0)"), (role: "assistant", text: "a\($0)")] }
+            + [(role: "user", text: "now")]
+        let trimmed = ClaudeStream.history(long, limit: 6)
+        expect(trimmed.first?.role == "user" && trimmed.last?.text == "now" && trimmed.count <= 6,
+               "a long conversation keeps its last turns, starting with the person")
+        let body = (try? JSONSerialization.jsonObject(with: ClaudeStream.body(history: [(role: "user", text: "hi")]))) as? [String: Any]
+        expect(body?["model"] as? String == "claude-opus-5-5" && body?["stream"] as? Bool == true
+               && body?["thinking"] == nil && body?["temperature"] == nil,
+               "the request streams on Opus 5.5 without sampling or thinking settings")
+
         // Currency
         let us = (decimal: ".", grouping: ",")
         func parse(_ s: String, local: String? = "EUR") -> CommandBarCurrency.Query? {

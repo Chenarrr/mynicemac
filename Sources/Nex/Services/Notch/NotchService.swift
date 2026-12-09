@@ -335,6 +335,7 @@ final class NotchService: ObservableObject {
         syncHUDWatchers()
         syncEyeBreak()
         syncWaterReminder()
+        NotchAsk.shared.syncWithPreferences(notchRunning: true)
         syncActivityWatch()
         NotchMoments.shared.sync(running: true)
         RingStore.shared.setClient("notch.idle", gauges: Set([idleLeft, idleRight].compactMap { $0 }))
@@ -633,6 +634,30 @@ final class NotchService: ObservableObject {
         syncWaterReminder()
     }
 
+    /// Opens on Ask Claude with the caret in its field, from the shortcut.
+    /// Pressed again while it is open there, it closes.
+    func openAsk() {
+        guard panel != nil else { return }
+        if isExpanded, activeModule == .ask, panel?.isKeyWindow == true {
+            collapse()
+            return
+        }
+        // The shortcut is a clear ask for the page, even one taken out of the tabs.
+        let defaults = UserDefaults.standard
+        var hidden = NotchModuleOrder.hidden(defaults.string(forKey: DefaultsKey.notchHiddenModules))
+        if hidden.remove(.ask) != nil {
+            defaults.set(NotchModuleOrder.encode(NotchModuleOrder.standard.filter(hidden.contains)),
+                         forKey: DefaultsKey.notchHiddenModules)
+            objectWillChange.send()
+        }
+        if isExpanded { select(.ask) } else { activeModule = .ask }
+        expand(pinned: true)
+        // A non-activating panel takes the keys without taking the app in
+        // front out of focus.
+        panel?.makeKey()
+        NotchAsk.shared.requestFocus()
+    }
+
     private func showBuild(_ build: NotchDeveloper.XcodeBuild) {
         showHUD(NotchHUD(kind: .build(succeeded: build.succeeded),
                          text: build.succeeded ? "Built" : "\(build.errors) error\(build.errors == 1 ? "" : "s")"),
@@ -661,6 +686,7 @@ final class NotchService: ObservableObject {
         eyeBreakTimer = nil
         waterTimer?.invalidate()
         waterTimer = nil
+        NotchAsk.shared.syncWithPreferences(notchRunning: false)
         NotchMoments.shared.sync(running: false)
         RingStore.shared.setClient("notch.idle", gauges: [])
         NotchDeveloper.shared.syncXcodeWatch()
@@ -1247,6 +1273,9 @@ private final class NotchPanel: NSPanel {
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+    /// Esc while typing in the notch: the global monitor never hears keys
+    /// sent to Nex's own window, so the panel closes the notch itself.
+    override func cancelOperation(_ sender: Any?) { NotchService.shared.collapse() }
 }
 
 /// A tiny window under the closed notch that only notices the pointer and

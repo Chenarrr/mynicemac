@@ -8,6 +8,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
     case screenTime, bluetooth
     case agents
     case displays, windows
+    case ask
 
     var id: String { rawValue }
 
@@ -32,6 +33,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .agents: "Claude Code"
         case .displays: "Displays"
         case .windows: "Windows"
+        case .ask: "Ask Claude"
         }
     }
 
@@ -56,6 +58,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .agents: "terminal"
         case .displays: "sun.max.fill"
         case .windows: "rectangle.split.2x1.fill"
+        case .ask: "sparkles"
         }
     }
 
@@ -84,6 +87,7 @@ enum NotchModule: String, CaseIterable, Identifiable {
         case .agents: CGSize(width: 700, height: 236)
         case .displays: CGSize(width: 560, height: 186)
         case .windows: CGSize(width: 620, height: 196)
+        case .ask: CGSize(width: 640, height: 248)
         }
     }
 

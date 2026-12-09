@@ -857,6 +857,7 @@ private struct NotchExpandedView: View {
         case .agents: NotchAgentsModule()
         case .displays: NotchDisplaysModule()
         case .windows: NotchWindowsModule()
+        case .ask: NotchAskModule()
         }
     }
 }

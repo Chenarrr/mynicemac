@@ -47,6 +47,7 @@
 
 | And | |
 |---|---|
+| ✨ **Ask Claude** | ⌃⌥⌘/ opens the notch on Ask; answers stream in. Uses your own Claude API key, kept in the keychain (Settings › Notch) |
 | 📋 **Clipboard** | history · OCR · pins · paste plain · a bar over any selected text · every link to the right browser |
 | 🪟 **Windows** | drag any window for layouts from the notch · snapping · swipe a title bar · Dock previews · switcher |
 | 🖥 **Displays** | sharp text (HiDPI) on any monitor, no restart · resolution and refresh rate · sizes kept through reconnects · brightness, contrast, volume and input over DDC · darker than the monitor goes · hide the notch · keep the main display |
@@ -117,6 +118,7 @@ git clone https://github.com/Chenarrr/mynicemac.git && cd mynicemac
 | Clipboard history | ⌃⌥⌘V |
 | Option circle | ⌃⌥⌘Space (turn on in Settings) |
 | Command Bar | ⌥Space (turn on in Settings) |
+| Ask Claude | ⌃⌥⌘/ |
 
 Every shortcut can be changed in Settings.
 

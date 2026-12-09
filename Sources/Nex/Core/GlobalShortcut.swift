@@ -230,6 +230,9 @@ struct GlobalShortcut: Equatable, Hashable {
     // layer, matching how the system numbers its own capture keys.
     static let screenRecorderDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_5),
                                                       modifiers: [.control, .option, .command])
+    // A question mark's key, on the same free control-option-command layer.
+    static let askClaudeDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_Slash),
+                                                 modifiers: [.control, .option, .command])
 
     static func saved(for key: String, fallback: GlobalShortcut) -> GlobalShortcut {
         if let raw = UserDefaults.standard.string(forKey: key),
@@ -688,6 +691,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
     case nexwall
     case passwords
     case keyClick
+    case askClaude
 
     var id: String { storageKey }
 
@@ -719,6 +723,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .snippetLibrary: return DefaultsKey.snippetLibraryShortcut
         case .passwords: return DefaultsKey.passwordsShortcut
         case .commandBar: return DefaultsKey.commandBarShortcut
+        case .askClaude: return DefaultsKey.notchAskShortcut
         case .screenRecorder: return DefaultsKey.recorderShortcut
         case .keyboardBrightnessDecrease: return DefaultsKey.keyboardBrightnessDecreaseShortcut
         case .keyboardBrightnessIncrease: return DefaultsKey.keyboardBrightnessIncreaseShortcut
@@ -753,6 +758,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .snippetLibrary: return .snippetLibraryDefault
         case .passwords: return .passwordsDefault
         case .commandBar: return .commandBarDefault
+        case .askClaude: return .askClaudeDefault
         case .screenRecorder: return .screenRecorderDefault
         case .keyboardBrightnessDecrease: return .keyboardBrightnessDecreaseDefault
         case .keyboardBrightnessIncrease: return .keyboardBrightnessIncreaseDefault
@@ -812,6 +818,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .snippetLibrary: return FeatureStrings.snippets(L10n.shared.language).libraryTitle
         case .passwords: return FeatureStrings.passwords(L10n.shared.language).pageTitle
         case .commandBar: return FeatureStrings.commandBar(L10n.shared.language).pageTitle
+        case .askClaude: return "Ask Claude"
         case .screenRecorder: return FeatureStrings.recorder(L10n.shared.language).pageTitle
         case .keyboardBrightnessDecrease:
             return FeatureStrings.brightness(L10n.shared.language).keyboardBrightnessDecrease
@@ -865,6 +872,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .snippetLibrary: return [DefaultsKey.snippetLibraryEnabled]
         case .passwords: return [DefaultsKey.passwordsEnabled]
         case .commandBar: return [DefaultsKey.commandBarShortcutEnabled]
+        case .askClaude: return [DefaultsKey.notchEnabled, DefaultsKey.notchAskShortcutEnabled]
         case .screenRecorder: return [DefaultsKey.recorderShortcutEnabled]
         case .keyboardBrightnessDecrease, .keyboardBrightnessIncrease:
             return [DefaultsKey.keyboardBrightnessShortcutsEnabled]
@@ -899,6 +907,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .snippetLibrary: return .textSnippets
         case .passwords: return .passwords
         case .commandBar: return .commandBar
+        case .askClaude: return .notch
         case .screenRecorder: return .screenRecorder
         case .keyboardBrightnessDecrease, .keyboardBrightnessIncrease: return .brightness
         }

@@ -380,6 +380,8 @@ enum DefaultsKey {
     static let notchMomentMic = "notchMomentMic"
     static let notchEyeBreakMinutes = "notchEyeBreakMinutes"
     static let notchTranslateTarget = "notchTranslateTarget"
+    static let notchAskShortcutEnabled = "notchAskShortcutEnabled"
+    static let notchAskShortcut = "notchAskShortcut"
     static let notchWaterReminder = "notchWaterReminder"
     static let notchWaterMinutes = "notchWaterMinutes"
     static let notchWaterGoal = "notchWaterGoal"
@@ -1555,6 +1557,8 @@ enum Defaults {
         DefaultsKey.notchEyeBreak: false,
         DefaultsKey.notchEyeBreakMinutes: 20,
         DefaultsKey.notchTranslateTarget: "en",
+        DefaultsKey.notchAskShortcutEnabled: true,
+        DefaultsKey.notchAskShortcut: GlobalShortcut.askClaudeDefault.storageValue,
         DefaultsKey.notchWaterReminder: false,
         DefaultsKey.notchWaterMinutes: 60,
         DefaultsKey.notchWaterGoal: 8,
