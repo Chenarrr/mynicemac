@@ -781,7 +781,7 @@ final class KeepAwakeManager: ObservableObject {
                 guard ok else {
                     // The rule was reported as working but the real call failed.
                     // Never fall back to a password prompt here: prompting per
-                    // toggle is exactly the grind of this report. Repair the rule
+                    // toggle would be a grind. Repair the rule
                     // once through the regular setup; if that does not restore
                     // the passwordless path, stop and report the failure.
                     self.passwordlessClamshell = false

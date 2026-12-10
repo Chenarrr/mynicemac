@@ -1286,8 +1286,8 @@ private final class ScreenshotOverlayView: NSView {
         context.restoreGState()
 
         // A ring around the target pixel rather than lines through it: the
-        // ring sits just outside the pixel so the sample keeps its own color
-        //, and the pixel grid underneath makes each
+        // ring sits just outside the pixel so the sample keeps its own color,
+        // and the pixel grid underneath makes each
         // magnified cell read as the single screen pixel it is.
         let target = ScreenshotSupport.captureLoupeTargetPixelRect(
             around: pixelPoint,

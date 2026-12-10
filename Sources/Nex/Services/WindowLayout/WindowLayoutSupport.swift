@@ -179,8 +179,8 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Stored value meaning the user removed this action's shortcut
-    ///: most people use a handful of layouts, and every registered
+    /// Stored value meaning the user removed this action's shortcut:
+    /// most people use a handful of layouts, and every registered
     /// hotkey occupies a system-wide key combo other apps then cannot use.
     static let clearedShortcutStorageValue = "none"
 
@@ -244,7 +244,7 @@ enum WindowLayoutAction: String, CaseIterable, Identifiable {
         case .bottomRightSixth: return text.bottomRightSixth
         case .previousDisplay: return text.previousDisplay
         case .nextDisplay: return text.nextDisplay
-        // ponytail: English only, like the rest of what this fork adds.
+        // ponytail: English only, like the rest of the newest features.
         case .centerTwoThirds: return "Center Two Thirds"
         case .firstFourth: return "First Fourth"
         case .secondFourth: return "Second Fourth"

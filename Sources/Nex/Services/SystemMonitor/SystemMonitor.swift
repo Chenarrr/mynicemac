@@ -915,9 +915,9 @@ final class SystemMonitor: ObservableObject {
             TemperatureSensorSelector.isCPUCoreKey($0.name, platform: cpuTemperaturePlatform)
         }
         // Everything that is not a verified core of this chip, swept only when
-        // the core set goes silent. 0.23.3 emptied this list for every mapped
-        // chip, which is what left a Mac carrying none of its generation's
-        // core sensors with no reading at all.
+        // the core set goes silent. Emptying this list for every mapped chip
+        // would leave a Mac carrying none of its generation's core sensors
+        // with no reading at all.
         let preferredNames = Set(preferredCPUKeys.map(\.name))
         fallbackCPUKeys = cpuKeys.filter { !preferredNames.contains($0.name) }
         gpuKeys = all.filter { $0.name.hasPrefix("Tg") }

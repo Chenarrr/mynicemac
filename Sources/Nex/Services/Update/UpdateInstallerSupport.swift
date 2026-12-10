@@ -85,8 +85,7 @@ enum UpdateInstallerSupport {
         if [ -z "$SRC" ]; then
             note fail-no-app-in-dmg
         else
-            # Install under the name the DMG ships, in the same folder. A rebrand
-            # changes the bundle filename, so this renames it on disk too; a plain
+            # Install under the name the DMG ships, in the same folder. A plain
             # update keeps the same name and replaces it in place.
             DEST="$(/usr/bin/dirname "$APP")/$(/usr/bin/basename "$SRC")"
             # Stage the full copy FIRST; the old app is only removed after the

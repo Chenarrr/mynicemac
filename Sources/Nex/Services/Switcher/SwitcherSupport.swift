@@ -181,7 +181,7 @@ enum SwitcherGridCard {
     /// short of the card's rounded corners.
     static var titleWidth: CGFloat { thumbnailWidth - 8 }
     /// Stands in for a thumbnail that has not arrived, so it has to stay
-    /// inside the thumbnail at every preview size (#793 gave it the scale;
+    /// inside the thumbnail at every preview size (it scales with them;
     /// naming it is what lets a test hold it to the thumbnail it sits in).
     static var fallbackIconSize: CGFloat { 80 * PreviewSizing.scale }
 }
@@ -1319,8 +1319,8 @@ enum SwitcherSupport {
     /// Whether a click ends the session. The panel floats above everything and
     /// never takes the keyboard from the app in front, so clicking another
     /// window is what most people try when they want it gone, and a session
-    /// opened with no key held down has no release coming to close it either
-    ///. Anything on the panel still belongs to the panel.
+    /// opened with no key held down has no release coming to close it either.
+    /// Anything on the panel still belongs to the panel.
     static func shouldDismissForClick(panelIsVisible: Bool,
                                       panelFrame: CGRect,
                                       location: CGPoint) -> Bool {

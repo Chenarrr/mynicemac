@@ -37,9 +37,8 @@ struct ScreenshotShareResponse: Decodable {
 }
 
 enum ScreenshotSharingSupport {
-    /// There is no sharing server for this app yet. Uploads used to go to the
-    /// server of the project this was forked from, so until one of our own
-    /// exists the feature is off at the source, not just in Settings.
+    /// There is no sharing server for this app yet, so until one exists the
+    /// feature is off at the source, not just in Settings.
     static let hasServer = false
     static let productionEndpoint = URL(string: "https://screenshots.nex.com")!
     static let developerBundleIdentifier = "com.nex.app.dev"

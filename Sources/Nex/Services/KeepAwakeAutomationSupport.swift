@@ -11,7 +11,7 @@ enum KeepAwakeAutomationCondition: String, CaseIterable, Hashable {
 /// What closing the lid does. Picked once; the menu, the panel and
 /// Settings all show and set the same choice.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 enum LidCloseMode: String, CaseIterable, Identifiable {
     /// The Mac sleeps, as macOS does on its own.
     case sleep

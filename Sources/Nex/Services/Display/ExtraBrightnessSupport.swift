@@ -43,8 +43,8 @@ enum ExtraBrightnessSupport {
 
     /// AppKit names every built-in panel "Built-in Retina Display" or
     /// "Built-in Display" regardless of the hardware, so the XDR product
-    /// name never reaches NSScreen today (requiring it was the 0.21.9 bug
-    /// that hid the feature on real XDR MacBooks, issue 191). The token
+    /// name never reaches NSScreen today (requiring it would hide the
+    /// feature on real XDR MacBooks). The token
     /// survives localization where a product name does appear, so this
     /// stays as a free extra acceptance path, never a requirement.
     static func isXDRPanelName(_ localizedName: String) -> Bool {

@@ -2220,7 +2220,7 @@ private struct WindowDirectionalSession {
     var manualOverride: WindowDirectionalAction?
 }
 
-/// Native glass-ring container; no upstream artwork or media is bundled.
+/// Native glass-ring container drawn in code; no artwork or media is bundled.
 private final class WindowDirectionalIndicatorView: NSView {
     private let canvas: WindowDirectionalIndicatorCanvasView
 

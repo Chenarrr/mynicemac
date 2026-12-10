@@ -101,8 +101,7 @@ enum BrightnessSupport {
     /// above pace the steps inside a command; without this one, a slider
     /// drag or a held brightness key chains commands at the write pause,
     /// five times faster than monitors are promised, and some react to the
-    /// stream by dropping their signal until they are power cycled
-    ///.
+    /// stream by dropping their signal until they are power cycled.
     static let commandIntervalMicroseconds: UInt64 = 50_000
 
     /// How long the next command must still wait, given when the previous
@@ -238,7 +237,7 @@ enum BrightnessSupport {
     /// the display's gamma curve is scaled down, which darkens the picture
     /// exactly like lowering the backlight would, per display and fully
     /// reversible. The scale is linear all the way down and zero really is
-    /// black (owner's call): the slider and the brightness keys can always
+    /// black on purpose: the slider and the brightness keys can always
     /// bring it back.
     static func softwareDimFactor(for value: Double) -> Float {
         Float(min(max(value, 0), 1))
@@ -256,8 +255,7 @@ enum BrightnessSupport {
     /// restore: the session's remembered level is also filled in from a
     /// monitor's own DDC or system reading, and that is its backlight, not a
     /// gamma scale. Replaying such a level here darkened a screen that was
-    /// already at exactly that brightness, every time the routes were rebuilt
-    ///.
+    /// already at exactly that brightness, every time the routes were rebuilt.
     static func softwareDimToRestore(remembered: Double?, appliedByApp: Bool) -> Double {
         appliedByApp ? (remembered ?? 1.0) : 1.0
     }

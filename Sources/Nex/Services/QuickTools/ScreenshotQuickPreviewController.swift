@@ -109,8 +109,8 @@ final class ScreenshotQuickPreviewController {
         self.panel = panel
         installKeyMonitor(for: panel)
         panel.orderFrontRegardless()
-        // Opt-in only. Taking the keyboard on presentation is the bug #1089
-        // reported, so by default a click is still the hand-off; people who
+        // Opt-in only. Taking the keyboard on presentation was a bug,
+        // so by default a click is still the hand-off; people who
         // reach for Escape or Enter the moment a capture lands can trade
         // that for shortcuts that are armed as soon as the preview shows.
         if UserDefaults.standard.bool(forKey: DefaultsKey.screenshotPreviewTakesFocus) {

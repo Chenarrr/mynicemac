@@ -1954,8 +1954,7 @@ private final class TapGainEngine: GainEngine {
                                                  qos: .userInitiated)
     /// How many teardowns may sit in the HAL at once. Operations past the
     /// bound wait in the queue holding no thread, so however often a wedged
-    /// HAL parks a destroy, the shared pool loses at most this many workers
-    ///.
+    /// HAL parks a destroy, the shared pool loses at most this many workers.
     private static let maximumConcurrentTeardowns = 4
     /// A broken HAL path can park inside teardown — `AudioHardwareDestroyProcessTap`
     /// on a wedged tap is the one that does it. Serialized, that one call left

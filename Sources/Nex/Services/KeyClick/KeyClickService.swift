@@ -10,7 +10,7 @@ import SwiftUI
 /// with a depth cap and a time budget, so a huge window costs a fraction of
 /// a second and a hung one costs nothing.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 @MainActor
 final class KeyClickService {
     static let shared = KeyClickService()

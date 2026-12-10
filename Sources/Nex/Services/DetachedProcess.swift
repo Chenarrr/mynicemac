@@ -8,8 +8,8 @@ import Foundation
 ///
 /// `nohup` is not enough: it only makes the child ignore SIGHUP. The child
 /// stays in this app's session and launchd job, so whatever tears that job
-/// down takes the installer with it, and the swap never happens (this report,
-/// reported under Endpoint Privilege Management). Leaving the session is the
+/// down takes the installer with it, and the swap never happens (seen under
+/// Endpoint Privilege Management). Leaving the session is the
 /// property that makes the child survive, and setsid(2) is the only way to
 /// get it.
 enum DetachedProcess {

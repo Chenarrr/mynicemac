@@ -61,10 +61,8 @@ final class FeedbackService {
 
     private init() {}
 
-    /// Opens a prefilled issue on the repository. It used to POST to a feedback
-    /// server; that server belonged to the project this was forked from, so
-    /// every report — diagnostics included — would have gone to a stranger.
-    /// An issue is the one place a report reaches the person who can fix it.
+    /// Opens a prefilled issue on the repository. There is no feedback server:
+    /// an issue is the one place a report reaches the person who can fix it.
     func submit(kind: FeedbackKind,
                 message: String,
                 diagnostics: FeedbackDiagnostics?) async throws {

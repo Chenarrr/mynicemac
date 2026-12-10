@@ -484,8 +484,8 @@ final class UpdateService: ObservableObject {
 }
 
 /// Writes a response to a scratch file and abandons it once it passes
-/// `byteLimit`, so a body that never ends cannot fill the disk. Shared by the
-/// app update download and the What's New showcase video.
+/// `byteLimit`, so a body that never ends cannot fill the disk. Used by the
+/// app update download.
 final class BoundedUpdateDownloadDelegate: NSObject, URLSessionDataDelegate {
     private let byteLimit: Int64
     private let progress: (Int64, Int64?) -> Void

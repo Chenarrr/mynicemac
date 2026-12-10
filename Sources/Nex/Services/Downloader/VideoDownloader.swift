@@ -7,7 +7,7 @@ import CryptoKit
 /// installed through Homebrew when that is there, and otherwise fetched from
 /// its own releases into Nex's folder. Nothing runs until a link is given.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 @MainActor
 final class VideoDownloader: ObservableObject {
     static let shared = VideoDownloader()

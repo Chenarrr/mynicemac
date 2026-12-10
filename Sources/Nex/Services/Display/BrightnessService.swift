@@ -52,7 +52,7 @@ final class BrightnessService: ObservableObject {
     static var keyboardLightIsSupported: Bool { sharedKeyboardLightBridge != nil }
 
     /// Field diagnosis channel: external display trouble is invisible from
-    /// here (this report kind of reports), so the display pipeline narrates
+    /// here, so the display pipeline narrates
     /// its decisions to the unified log, where a user can collect them with
     /// one `log show` command after something goes wrong.
     private static let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "nex",
@@ -672,8 +672,8 @@ final class BrightnessService: ObservableObject {
         // `didChangeNotification`, and the observers registered with
         // `queue: .main` make that post wait for the main thread; held under
         // `stateLock` it waits on a main thread that is itself waiting for the
-        // same lock inside `canToggleDisplay`, called from a SwiftUI body
-        //. Running here on the main thread is what keeps that from
+        // same lock inside `canToggleDisplay`, called from a SwiftUI body.
+        // Running here on the main thread is what keeps that from
         // happening today, and the thread this runs on is not something the
         // lock should have to depend on.
         if enabled { Self.forgetDisplaySwitchedOff(display.id) }

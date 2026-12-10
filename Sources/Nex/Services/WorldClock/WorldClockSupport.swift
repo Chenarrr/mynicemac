@@ -21,7 +21,7 @@ struct WorldCity: Codable, Hashable, Identifiable {
 /// times. Empty until cities are added: nothing about where anyone lives or
 /// works is assumed.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 enum WorldClock {
     static func load(_ defaults: UserDefaults = .standard) -> [WorldCity] {
         guard let data = defaults.string(forKey: DefaultsKey.worldClockCities)?.data(using: .utf8),

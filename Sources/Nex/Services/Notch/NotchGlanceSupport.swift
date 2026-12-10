@@ -3,7 +3,7 @@ import Foundation
 // Pure helpers behind the notch's glance cards and its Ask page: no AppKit,
 // no network, so the test harness can pin each one down.
 //
-// ponytail: English only, like the rest of what this fork adds.
+// ponytail: English only, like the rest of the newest features.
 
 // MARK: - Moon
 

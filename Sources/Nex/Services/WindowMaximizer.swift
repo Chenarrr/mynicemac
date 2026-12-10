@@ -279,8 +279,8 @@ final class WindowMaximizer: ObservableObject {
 
 
     /// An application element answers a role query by switching a Chromium app's
-    /// renderers into full accessibility mode for the rest of the process's life
-    ///, so it must never be asked for one. Its own pid names it:
+    /// renderers into full accessibility mode for the rest of the process's life,
+    /// so it must never be asked for one. Its own pid names it:
     /// the element built from that pid is the same element, since Accessibility
     /// compares by value rather than by identity. Asking each element for its
     /// own pid also keeps this right where a parent chain crosses processes,

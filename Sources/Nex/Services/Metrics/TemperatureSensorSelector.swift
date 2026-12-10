@@ -91,10 +91,9 @@ enum TemperatureSensorSelector {
             return value
         }
         // Not every Mac carries the sensors its chip generation is mapped to.
-        // One that does not showed the hottest reading of its CPU families
-        // instead, for as long as the app has had this panel, until 0.23.3
-        // restricted the answer to the mapped sensors and left those Macs with
-        // nothing. This is that reading, restored exactly. Fan control is a
+        // One that does not shows the hottest reading of its CPU families
+        // instead; restricting the answer to the mapped sensors would leave
+        // those Macs with nothing. Fan control is a
         // separate decision and keeps requiring its own mapped readings.
         return valid.map { $0.value }.max()
     }

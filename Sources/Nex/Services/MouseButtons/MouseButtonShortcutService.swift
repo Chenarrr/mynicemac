@@ -11,8 +11,8 @@ import CoreGraphics
 /// while the feature is off or while no button is mapped. Requires
 /// Accessibility for the modifying event tap and the posted keys.
 ///
-/// One button may instead hold and drag for Spaces and Mission Control
-///. That press is only held back, not taken: it becomes the
+/// One button may instead hold and drag for Spaces and Mission Control.
+/// That press is only held back, not taken: it becomes the
 /// app's ordinary click again the moment the release arrives without the
 /// pointer having gone anywhere. Same tap, because the drags it measures are
 /// events this one already receives.

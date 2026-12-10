@@ -9,7 +9,7 @@ import Foundation
 /// ("$40", "€12") is enough when this Mac uses another currency, which is
 /// then the one shown. Anything else is left to the search.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 enum CommandBarCurrency {
     struct Query: Equatable {
         let amount: Double

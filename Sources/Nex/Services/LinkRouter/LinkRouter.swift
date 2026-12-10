@@ -9,7 +9,7 @@ import SwiftUI
 /// A link is never dropped: with the feature removed, or nothing to match,
 /// it still opens in the fallback.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 @MainActor
 final class LinkRouter {
     static let shared = LinkRouter()

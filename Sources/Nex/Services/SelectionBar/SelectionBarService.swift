@@ -12,7 +12,7 @@ import SwiftUI
 /// while a password field holds the keyboard, and goes at the next click,
 /// key or scroll.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 @MainActor
 final class SelectionBarService {
     static let shared = SelectionBarService()

@@ -288,8 +288,7 @@ final class MouseAppExceptions: ObservableObject {
     }
 
     /// A program with no bundle identifier answers to the file being run
-    /// instead, so a game started from a launcher can be named at all
-    ///.
+    /// instead, so a game started from a launcher can be named at all.
     private static func identity(for app: NSRunningApplication?) -> String? {
         guard let app else { return nil }
         return MouseAppExceptionSupport.identity(bundleID: app.bundleIdentifier,

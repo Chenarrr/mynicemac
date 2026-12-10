@@ -717,7 +717,7 @@ final class DockClickService {
     ///
     /// Options stay empty on purpose: `restoreBackToFront` earns the batch's
     /// stacking one window at a time, and `.activateAllWindows` would re-raise
-    /// the whole app over it — the flick this report was about.
+    /// the whole app over it, which flickers.
     private static func activate(pid: pid_t) {
         DispatchQueue.main.async {
             guard let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated else { return }

@@ -58,8 +58,8 @@ final class PastePlainService: ObservableObject {
         // An app that ships its own matching-style paste does this better
         // than any synthesized ⌘V: the destination decides the typing
         // attributes (a stripped string pasted normally can leave the
-        // insertion point stuck with the styling of what it landed in,
-        // this report), the pasteboard keeps the original formatting for
+        // insertion point stuck with the styling of what it landed in),
+        // the pasteboard keeps the original formatting for
         // later pastes, and held modifier keys don't matter to a menu
         // press. The strip-and-restore dance below stays as the fallback
         // for every app without that command.

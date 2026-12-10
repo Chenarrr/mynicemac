@@ -4,7 +4,7 @@ import AppKit
 /// placement with its shortcut beside it, the person's own layouts, and a way
 /// to save the front window as a new one. One click applies.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 ///
 /// Not main-actor annotated: the service that owns it is not, and every call
 /// arrives on the main thread already (preferences sync and menu delegate).

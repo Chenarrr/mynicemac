@@ -65,8 +65,7 @@ enum WindowEnumerator {
     /// Ceiling on the whole batch. The Switcher waits on its serial session
     /// queue, which must stay bounded for later shortcuts. The six synchronous
     /// `listWindows(for:)` Dock and preview callers still run on main, so this
-    /// bound also prevents their walks from stalling main and the event taps
-    ///.
+    /// bound also prevents their walks from stalling main and the event taps.
     private static let accessibilityBatchBudget: TimeInterval = 5.0
 
     /// Copies all AppKit-owned enumeration inputs into values that can safely
@@ -160,10 +159,10 @@ enum WindowEnumerator {
     static func listWindows(for pid: pid_t, maximumCount: Int = 12,
                             snapshot: Snapshot? = nil,
                             isCancelled: @escaping () -> Bool = { false }) -> [SwitcherItem] {
-        // The current-desktop choice belongs to the switcher alone
-        //: its caption promises it trims the switcher list, nothing
+        // The current-desktop choice belongs to the switcher alone:
+        // its caption promises it trims the switcher list, nothing
         // else. Dock previews keep showing windows from every desktop, the
-        // behavior this report made first-class; honoring the toggle here
+        // behavior made first-class; honoring the toggle here
         // would leave an empty preview with no setting anywhere near the
         // Dock to explain it.
         // An entry for the app itself belongs to the switcher alone for the
