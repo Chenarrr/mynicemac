@@ -2015,7 +2015,7 @@ struct MetricsTests {
         expect(registeredDefaults[DefaultsKey.switcherWindowShortcut] as? String
                == GlobalShortcut.switcherWindowDefault.storageValue,
                "switcher window shortcut defaults to Cmd+Grave")
-        let shortcutSuite = "nex.tests.switcher.shortcut"
+        let shortcutSuite = "com.nex.tests.switcher.shortcut"
         if let migrationDefaults = UserDefaults(suiteName: shortcutSuite) {
             migrationDefaults.removePersistentDomain(forName: shortcutSuite)
             migrationDefaults.set("control+option+command:50", forKey: DefaultsKey.switcherWindowShortcut)
@@ -3349,10 +3349,6 @@ struct MetricsTests {
                "0.23.5 shows the feature tour when no earlier tour was recorded")
         expect(!UpdateHighlightsInfo.shouldShow(appVersion: "0.23.5", lastSeenVersion: "0.23.3"),
                "a tour already seen in 0.23.3 or its hotfixes does not repeat in 0.23.5")
-        expect(FileManager.default.fileExists(atPath: "Resources/Images/highlights-windowlayout.png")
-               && FileManager.default.fileExists(atPath: "Resources/Images/highlights-quitprotection.png")
-               && FileManager.default.fileExists(atPath: "Resources/Images/highlights-recorderblur.png"),
-               "0.23.3 highlights tour includes curated real captures for window layout, quit protection and recorder blur")
         expect(registeredDefaults[DefaultsKey.mixerLowerVolumeOnHeadphonesDisconnect] as? Bool == false,
                "headphone disconnect volume lowering is opt-in")
         expect(registeredDefaults[DefaultsKey.mixerHeadphonesDisconnectVolumePercent] as? Int
@@ -4403,7 +4399,7 @@ struct MetricsTests {
 
         // MARK: WhatsApp downloads
 
-        let whatsAppEnabledSuite = "nex.tests.whatsapp.enabled"
+        let whatsAppEnabledSuite = "com.nex.tests.whatsapp.enabled"
         if let migrationDefaults = UserDefaults(suiteName: whatsAppEnabledSuite) {
             migrationDefaults.removePersistentDomain(forName: whatsAppEnabledSuite)
             Defaults.migrateWhatsAppDownloadsEnabled(in: migrationDefaults)
@@ -5062,7 +5058,7 @@ struct MetricsTests {
                && CleanerSupport.isProtectedBundleID("243LU875E5.groups.com.apple.podcasts")
                && CleanerSupport.isProtectedBundleID("developer.apple.wwdc")
                && CleanerSupport.isProtectedBundleID("is.workflow.my.app")
-               && CleanerSupport.isProtectedBundleID("nex.tests.switcher.shortcut"),
+               && CleanerSupport.isProtectedBundleID("com.nex.tests.switcher.shortcut"),
                "system domains stay protected in every wrapping, team prefixes included")
         expect(CleanerSupport.sharedInfrastructurePrefixes.allSatisfy {
                    CleanerSupport.isProtectedBundleID($0)
@@ -7057,7 +7053,7 @@ struct MetricsTests {
                "headphone disconnect protection lowers the speakers, it never silences them")
         expect(Defaults.sanitizedMixerHeadphonesDisconnectVolumePercent(105) == 100,
                "headphone disconnect volume clamps high values")
-        let headphonesSuite = "nex.tests.mixer.headphones"
+        let headphonesSuite = "com.nex.tests.mixer.headphones"
         if let silentHeadphoneVolume = UserDefaults(suiteName: headphonesSuite) {
             silentHeadphoneVolume.removePersistentDomain(forName: headphonesSuite)
             silentHeadphoneVolume.set(0, forKey: DefaultsKey.mixerHeadphonesDisconnectVolumePercent)

@@ -128,7 +128,6 @@ enum Sudoers {
     // extra password prompt.
     private static let legacyRulePaths = [
         "/etc/sudoers.d/nex-clamshell",
-        "/etc/sudoers.d/nex-clamshell",
     ]
 
     /// Serializes every touch of the SleepDisabled state. The probe below

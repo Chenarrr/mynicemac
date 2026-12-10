@@ -73,7 +73,7 @@ rm -rf "$HOME/Library/HTTPStorages/$BUNDLE" "$HOME/Library/HTTPStorages/$BUNDLE.
 # ordinary case, and prints an error over a successful uninstall.
 rm -f "$HOME/Library/Preferences/ByHost/$BUNDLE".*.plist(N)
 
-RULES="/etc/sudoers.d/nex-clamshell /etc/sudoers.d/nex-clamshell /etc/sudoers.d/nex-clamshell"
+RULES="/etc/sudoers.d/nex-clamshell /etc/sudoers.d/nex-clamshell"
 if ls $RULES >/dev/null 2>&1; then
     echo "▸ Removing closed-lid sudoers rule (asks for your admin password)…"
     osascript -e "do shell script \"rm -f $RULES\" with administrator privileges with prompt \"Nex uninstaller\"" || true
