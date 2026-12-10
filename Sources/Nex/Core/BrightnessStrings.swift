@@ -65,7 +65,7 @@ extension BrightnessFeatureStrings {
         keysToggle: "Brightness keys follow the pointer",
         keysCaption: "The keyboard brightness keys change the display under the pointer.",
         osdToggle: "Show brightness when adjusting",
-        osdCaption: "Shows the brightness percentage when you use the brightness keys or sliders.",
+        osdCaption: "Shows a brightness percentage while you press the brightness keys or drag a slider.",
         keyboardLight: "Keyboard light",
         keyboardLightCaption: "Turns the keyboard backlight on or off.",
         keyboardBrightnessShortcuts: "Use keyboard brightness shortcuts",

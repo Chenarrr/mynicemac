@@ -128,7 +128,7 @@ extension MediaImageConverterStrings {
         backgroundBlack: "Black",
         preserveDate: "Keep original modified date",
         moreOptions: "More options",
-        tooLarge: "These dimensions are too large to process safely. Choose a smaller size.",
+        tooLarge: "Those dimensions are too big to handle safely. Pick a smaller size.",
         copySummary: "Copy summary",
         savedBytesFormat: "%@ saved",
         grewBytesFormat: "%@ larger",

@@ -53,7 +53,7 @@ extension BackupFeatureStrings {
 extension BackupFeatureStrings {
     static let enUS = BackupFeatureStrings(
         title: "Backup",
-        description: "Take your setup to another Mac: export every preference to a file and import it there. Your Scratchpad notes, clipboard history, Shelf items and system permissions never leave this Mac.",
+        description: "Moving to a new Mac? Save all your settings to one file and load it there. Scratchpad notes, clipboard history, Tray items and system permissions stay on this Mac.",
         exportButton: "Export settings…",
         importButton: "Import settings…",
         exported: "Backup saved",

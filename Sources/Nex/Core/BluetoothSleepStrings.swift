@@ -37,9 +37,9 @@ extension FeatureStrings {
 extension BluetoothSleepStrings {
     static let enUS = BluetoothSleepStrings(
         pageTitle: "Bluetooth on sleep",
-        hubDescription: "Switches Bluetooth off while the Mac sleeps, so headphones in a bag stop connecting to it.",
+        hubDescription: "Turns Bluetooth off during sleep, so headphones in your bag don’t keep pairing with the Mac.",
         enable: "Turn Bluetooth off when the Mac sleeps",
-        enableCaption: "Bluetooth already off before sleep is left alone and stays off on wake.",
+        enableCaption: "If Bluetooth was already off before sleep, Nex leaves it off after wake.",
         restoreToggle: "Turn Bluetooth back on when the Mac wakes",
         restoreCaption: "Only when Nex was the one that switched it off.",
         unsupported: "This Mac has no Bluetooth controller."

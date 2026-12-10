@@ -56,7 +56,7 @@ extension WhatsAppOrganizerStrings {
     static let enUS = WhatsAppOrganizerStrings(
         title: "Automatic organization",
         experimental: "Experimental",
-        description: "Moves stable WhatsApp downloads to a dedicated folder and detects exact repeat downloads.",
+        description: "Moves finished WhatsApp downloads to their own folder and spots exact repeat downloads.",
         enabled: "Organize automatically",
         enabledCaption: "WhatsApp may download a moved file again. Nex cannot prevent the network download, but it can detect and discard an identical extra copy.",
         destination: "Destination folder",
@@ -73,7 +73,7 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "Move the new copy to Trash",
         keepBoth: "Keep both copies",
         replaceExisting: "Replace the organized copy",
-        duplicateCaption: "Duplicates are confirmed with a private SHA-256 digest. The organized copy is rechecked before another copy is discarded.",
+        duplicateCaption: "Duplicates are confirmed with a private SHA-256 digest. The kept copy is checked again before any other copy is removed.",
         organizeNow: "Organize eligible files now",
         undo: "Undo last organization",
         waiting: "Watching Downloads",
@@ -83,7 +83,7 @@ extension WhatsAppOrganizerStrings {
         neverRun: "No organization has run yet.",
         notificationTitle: "WhatsApp organization",
         notificationFormat: "%1$d files organized. %2$d duplicate downloads handled. %3$d failed.",
-        privacyNote: "To identify exact duplicates, file bytes are read locally only while calculating a cryptographic digest. Contents and chats are never stored or uploaded."
+        privacyNote: "To find exact duplicates, file bytes are read on this Mac only to compute a cryptographic digest. Contents and chats are never stored or uploaded."
     )
 
     static let es = WhatsAppOrganizerStrings(

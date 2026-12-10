@@ -228,10 +228,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Selected apps",
         runningAppsAddButton: "Add an app…",
         runningAppsRemoveButton: "Remove",
-        runningAppsListCaption: "Keep Awake starts while any of these apps is open, even in the background.",
+        runningAppsListCaption: "Starts staying awake whenever one of these apps is running, even in the background.",
         automationActive: "Active because an automatic condition is met",
         pauseWhenLockedToggle: "Pause while the Mac is locked",
-        pauseWhenLockedCaption: "Follows normal sleep rules while locked and resumes the remaining session after you unlock."
+        pauseWhenLockedCaption: "While locked, normal sleep rules apply; the rest of the session picks up after you unlock."
     )
 
     static let ptBR = KeepAwakeAutomationStrings(

@@ -37,7 +37,7 @@ extension DiskExclusionStrings {
         otherDrive: "Other drive name…",
         removeButton: "Remove",
         customPlaceholder: "Drive or volume name",
-        caption: "Drives in this list are never unmounted when using Eject all disks."
+        caption: "Eject all disks skips every drive in this list."
     )
 
     static let ptBR = DiskExclusionStrings(

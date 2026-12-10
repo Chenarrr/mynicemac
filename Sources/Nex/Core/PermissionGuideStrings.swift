@@ -65,7 +65,7 @@ extension PermissionGuideStrings {
         waiting: "Waiting for the permission…",
         granted: "Permission granted!",
         closeHelp: "Close",
-        staleHint: "Already on in that list? That entry belongs to an earlier copy of the app. Start over to replace it.",
+        staleHint: "Already on in that list? That entry is from an older copy of the app. Start over to replace it.",
         startOver: "Start over",
         relaunch: "Relaunch to apply"
     )

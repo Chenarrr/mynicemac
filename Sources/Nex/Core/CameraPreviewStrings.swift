@@ -44,7 +44,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Camera access for Nex is turned off in System Settings.",
         noCameraMessage: "No camera detected",
         permName: "Camera",
-        permExplain: "Shows your camera only in the preview window, so you can check how you look before a call. Nothing is recorded or leaves your Mac."
+        permExplain: "A camera mirror for a quick look before a call. Only the preview window sees it; nothing is recorded or sent."
     )
 
     static let ptBR = CameraPreviewFeatureStrings(

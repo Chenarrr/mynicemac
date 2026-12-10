@@ -39,7 +39,7 @@ extension MenuBarAppearanceStrings {
         label: "Usage display",
         values: "Values",
         bars: "Bars",
-        caption: "Bars apply to CPU, GPU, memory and disk usage. Other readings stay numeric.",
+        caption: "Bars cover CPU, GPU, memory and disk load. Other readings stay as numbers.",
         customize: "Bar colors and limits",
         normalColor: "Normal color",
         mediumColor: "Medium color",

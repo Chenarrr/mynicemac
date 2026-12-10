@@ -69,7 +69,7 @@ extension AppUpdateStrings {
     static let enUS = AppUpdateStrings(
         pageTitle: "App updates",
         hubDescription: "Find and install updates for the apps you have",
-        caption: "Looks for newer versions of the apps on this Mac and helps you finish each update from its original source.",
+        caption: "Finds newer versions of the apps you have and walks you through updating each one from where it came from.",
         panelCaption: "See which apps have a newer version",
         checkNow: "Check now",
         checking: "Checking",
@@ -77,7 +77,7 @@ extension AppUpdateStrings {
         neverChecked: "Not checked yet",
         upToDate: "No updates found",
         partialUpToDate: "No updates found in this partial check",
-        coverageNote: "Checks the original sources of installed apps and a public catalog. Updates install through their original source.",
+        coverageNote: "Looks at where each installed app came from, plus a public catalog. Each update installs from that same place.",
         selectAll: "Select all",
         clearSelection: "Clear",
         updateSelectedFormat: "Update %d",
