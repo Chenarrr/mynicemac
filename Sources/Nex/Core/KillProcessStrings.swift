@@ -61,7 +61,7 @@ extension KillProcessFeatureStrings {
     static let enUS = KillProcessFeatureStrings(
         pageTitle: "Kill Process",
         browseSubtitle: "Browse & Kill",
-        hubDescription: "Search running processes and force quit, restart, or kill process trees",
+        hubDescription: "Find running processes and force quit, restart or end whole process trees",
         searchPlaceholder: "Filter by name",
         columnProcess: "Process",
         columnCPU: "CPU",
@@ -70,7 +70,7 @@ extension KillProcessFeatureStrings {
         groupToggle: "Group related processes",
         groupCaption: "Groups helper processes under the app responsible for them.",
         commandBarToggle: "Show in Command Bar",
-        commandBarCaption: "Adds running processes to the Command Bar, so you can find and kill them without opening Settings.",
+        commandBarCaption: "Lists running processes in the Command Bar so you can find and end them without Settings.",
         refreshTooltip: "Refresh",
         pidLabelFormat: "PID %d",
         processCountFormat: "Processes: %d",
@@ -87,7 +87,7 @@ extension KillProcessFeatureStrings {
         confirmKillAllFormat: "Kill all “%@” processes?",
         confirmKillTreeFormat: "Kill %@ and all its child processes?",
         killFailedTitle: "Couldn’t Kill Process",
-        killFailedMessage: "The process may have already exited or require additional privileges.",
+        killFailedMessage: "The process may have quit already, or it needs more privileges.",
         adminPromptFormat: "Nex needs administrator access to end “%@”."
     )
 
