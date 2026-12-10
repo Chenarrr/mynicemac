@@ -118,7 +118,7 @@ extension BluetoothSleepStrings {
     static let ja = BluetoothSleepStrings(
         pageTitle: "スリープ時のBluetooth",
         hubDescription: "Macのスリープ中にBluetoothを切り、カバンの中のヘッドホンが勝手につながらないようにします。",
-        enable: "Macがスリープしたら Bluetooth を切る",
+        enable: "スリープ中は Bluetooth をオフにする",
         enableCaption: "スリープ前からオフだったBluetoothはそのままで、復帰後もオフのままです。",
         restoreToggle: "Macの復帰時に Bluetooth を戻す",
         restoreCaption: "Nexが切った場合のみ戻します。",
@@ -127,17 +127,17 @@ extension BluetoothSleepStrings {
 
     static let ko = BluetoothSleepStrings(
         pageTitle: "잠자기 시 Bluetooth",
-        hubDescription: "Mac이 잠자는 동안 Bluetooth를 꺼서 가방 속 헤드폰이 계속 연결되지 않도록 합니다.",
-        enable: "Mac이 잠자기에 들어가면 Bluetooth 끄기",
-        enableCaption: "잠자기 전에 이미 꺼져 있던 Bluetooth는 건드리지 않고 깨어난 뒤에도 꺼진 채로 둡니다.",
-        restoreToggle: "Mac이 깨어나면 Bluetooth 다시 켜기",
+        hubDescription: "잠자기 동안 Bluetooth를 꺼서 가방 속 헤드폰이 Mac에 붙지 않게 합니다.",
+        enable: "잠자기 동안 Bluetooth 끄기",
+        enableCaption: "잠들기 전에 Bluetooth가 이미 꺼져 있었다면 깨어난 뒤에도 꺼 둡니다.",
+        restoreToggle: "깨어나면 Bluetooth 다시 켜기",
         restoreCaption: "Nex가 껐을 때만 다시 켭니다.",
         unsupported: "이 Mac에는 Bluetooth 컨트롤러가 없습니다."
     )
 
     static let zhHans = BluetoothSleepStrings(
         pageTitle: "睡眠时的蓝牙",
-        hubDescription: "Mac 睡眠期间关闭蓝牙，包里的耳机不再自动连上来。",
+        hubDescription: "睡眠时关掉蓝牙，包里的耳机就不会一直连上 Mac。",
         enable: "Mac 进入睡眠时关闭蓝牙",
         enableCaption: "睡眠前就已关闭的蓝牙不会被改动，唤醒后仍保持关闭。",
         restoreToggle: "Mac 唤醒时重新打开蓝牙",
@@ -147,7 +147,7 @@ extension BluetoothSleepStrings {
 
     static let zhTW = BluetoothSleepStrings(
         pageTitle: "睡眠時的藍牙",
-        hubDescription: "Mac 睡眠期間關閉藍牙，包包裡的耳機不會再自動連上來。",
+        hubDescription: "睡眠時關掉藍芽，包裡的耳機就不會一直連上 Mac。",
         enable: "Mac 進入睡眠時關閉藍牙",
         enableCaption: "睡眠前就已關閉的藍牙不會被更動，喚醒後仍保持關閉。",
         restoreToggle: "Mac 喚醒時重新開啟藍牙",
@@ -157,7 +157,7 @@ extension BluetoothSleepStrings {
 
     static let zhHK = BluetoothSleepStrings(
         pageTitle: "睡眠時的藍牙",
-        hubDescription: "Mac 睡眠期間關閉藍牙，袋裡的耳機不會再自動連上來。",
+        hubDescription: "睡眠時關掉藍牙，包裏的耳機就不會一直連上 Mac。",
         enable: "Mac 進入睡眠時關閉藍牙",
         enableCaption: "睡眠前已經關閉的藍牙不會被更動，喚醒後仍然保持關閉。",
         restoreToggle: "Mac 喚醒時重新開啟藍牙",

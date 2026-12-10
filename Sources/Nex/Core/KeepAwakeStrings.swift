@@ -195,7 +195,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let ko = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "디스플레이 잠자기 허용",
-        allowDisplaySleepCaption: "Mac은 깨어 있는 상태를 유지하고 디스플레이는 평소 시간에 꺼집니다."
+        allowDisplaySleepCaption: "Mac은 깨어 있지만 화면은 평소 타이머대로 꺼집니다."
     )
 
     static let zhHans = KeepAwakeDisplaySleepStrings(
@@ -399,10 +399,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "선택한 앱",
         runningAppsAddButton: "앱 추가…",
         runningAppsRemoveButton: "제거",
-        runningAppsListCaption: "이 앱 중 하나라도 열려 있으면(백그라운드 포함) 절전 방지가 시작됩니다.",
+        runningAppsListCaption: "이 앱 중 하나가 실행 중이면 백그라운드여도 깨어 있기를 시작합니다.",
         automationActive: "자동 조건이 충족되어 활성화",
         pauseWhenLockedToggle: "Mac이 잠겨 있는 동안 일시 정지",
-        pauseWhenLockedCaption: "잠겨 있는 동안 일반 잠자기 설정을 따르고 잠금 해제 후 남은 세션을 다시 시작합니다."
+        pauseWhenLockedCaption: "잠긴 동안은 평소 잠자기 규칙을 따르고, 잠금을 풀면 남은 세션이 이어집니다."
     )
 
     static let zhHans = KeepAwakeAutomationStrings(
@@ -437,7 +437,7 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "所選 App",
         runningAppsAddButton: "新增 App…",
         runningAppsRemoveButton: "移除",
-        runningAppsListCaption: "只要這些 App 中有任一正在執行（包括背景），就會保持喚醒。",
+        runningAppsListCaption: "只要這些 App 有一個在跑，連背景也算，就開始保持喚醒。",
         automationActive: "因符合自動條件而保持喚醒",
         pauseWhenLockedToggle: "Mac 鎖定時暫停",
         pauseWhenLockedCaption: "鎖定期間會依照正常的睡眠設定，解鎖後繼續剩餘時段。"
@@ -456,7 +456,7 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "所選 App",
         runningAppsAddButton: "新增 App…",
         runningAppsRemoveButton: "移除",
-        runningAppsListCaption: "只要這些 App 中有任何一個正在執行（包括背景），就會保持喚醒。",
+        runningAppsListCaption: "只要這些 App 有一個在運行，連背景也算，就開始保持喚醒。",
         automationActive: "因符合自動條件而保持喚醒",
         pauseWhenLockedToggle: "Mac 鎖定時暫停",
         pauseWhenLockedCaption: "鎖定期間會按正常睡眠設定運作，解鎖後繼續餘下時段。"

@@ -170,7 +170,7 @@ extension MouseExceptionStrings {
         captionButtonShortcuts: "これらのAppでは拡張ボタンが働かず、押した操作がAppに届きます。",
         captionMiddleClick: "これらのAppでは3本指のクリックが普通のクリックのままです。",
         captionFocusFollowsMouse: "これらのAppではポインタを止めてもフォーカスやウインドウの前後関係は変わりません。",
-        captionSuperKey: "これらのAppのいずれかが開いている間は、バックグラウンドでもSuper Keyが一時停止し、選択したキーは通常どおり動作します。",
+        captionSuperKey: "これらのアプリが動いている間は、バックグラウンドでも Super Key が身を引き、キーは普通に動きます。",
         pausedSuperKey: "選択したAppが開いている間は一時停止中"
     )
 
@@ -178,13 +178,13 @@ extension MouseExceptionStrings {
         listTitle: "건드리지 않을 앱",
         addButton: "앱 추가…",
         removeButton: "제거",
-        captionSmoothScroll: "이 앱들에서는 휠이 원래 단계 그대로 움직입니다. 3D나 디자인 도구처럼 휠을 자기 방식으로 읽는 앱을 위한 것입니다.",
-        captionScrollDirection: "이 앱들에서는 휠 방향이 macOS가 주는 그대로 유지됩니다.",
-        captionNavigation: "이 앱들에서는 측면 버튼이 원래 하던 일을 계속합니다.",
-        captionButtonShortcuts: "이 앱들에서는 추가 버튼이 조용히 있고 누름이 앱에 전달됩니다.",
-        captionMiddleClick: "이 앱들에서는 세 손가락 클릭이 보통 클릭으로 남습니다.",
-        captionFocusFollowsMouse: "이 앱들에서는 포인터를 올려 두어도 포커스나 윈도우 순서가 바뀌지 않습니다.",
-        captionSuperKey: "이 앱 중 하나라도 열려 있으면 백그라운드에서도 Super Key가 일시 정지되고 선택한 키가 정상적으로 작동합니다.",
+        captionSmoothScroll: "이 앱들에서는 휠이 단순한 칸으로 움직입니다. 3D나 디자인처럼 휠을 스스로 다루는 앱을 위해.",
+        captionScrollDirection: "이 앱들에서는 휠이 macOS 설정대로 굴러갑니다.",
+        captionNavigation: "이 앱들에서는 측면 버튼이 평소 일을 합니다.",
+        captionButtonShortcuts: "이 앱들에서는 추가 버튼이 특별한 일을 하지 않고, 누름이 앱으로 바로 갑니다.",
+        captionMiddleClick: "이 앱들에서는 세 손가락 클릭이 그냥 클릭입니다.",
+        captionFocusFollowsMouse: "이 앱들에서는 포인터를 올려도 포커스가 옮겨지거나 윈도우가 올라오지 않습니다.",
+        captionSuperKey: "이 앱 중 하나가 실행 중이면 백그라운드여도 Super Key가 비켜서고 키는 평소처럼 작동합니다.",
         pausedSuperKey: "선택한 앱이 열려 있는 동안 일시 정지됨"
     )
 
@@ -192,12 +192,12 @@ extension MouseExceptionStrings {
         listTitle: "不干预的 App",
         addButton: "添加 App…",
         removeButton: "移除",
-        captionSmoothScroll: "在这些 App 里滚轮保持原本的档位，适合自己解读滚轮的 App，比如 3D 和设计工具。",
-        captionScrollDirection: "在这些 App 里滚轮保持 macOS 给它的方向。",
+        captionSmoothScroll: "在这些 App 里滚轮按普通档位走，适合自己处理滚轮的 App，比如 3D 和设计。",
+        captionScrollDirection: "在这些 App 里滚轮按 macOS 的设置滚动。",
         captionNavigation: "在这些 App 里侧键继续做它们本来做的事。",
-        captionButtonShortcuts: "在这些 App 里额外按键保持安静，按下会传给 App。",
+        captionButtonShortcuts: "在这些 App 里额外按键不做特别的事，按下直接交给 App。",
         captionMiddleClick: "在这些 App 里三指点按仍是普通点按。",
-        captionFocusFollowsMouse: "在这些 App 里悬停不会改变焦点，也不会将窗口置于前方。",
+        captionFocusFollowsMouse: "在这些 App 里悬停绝不移动焦点，也不把窗口提到前面。",
         captionSuperKey: "这些 App 中任意一个打开时，即使在后台，Super Key 也会暂停，所选按键恢复正常功能。",
         pausedSuperKey: "所选 App 打开期间已暂停"
     )
@@ -206,13 +206,13 @@ extension MouseExceptionStrings {
         listTitle: "不干預的 App",
         addButton: "加入 App…",
         removeButton: "移除",
-        captionSmoothScroll: "在這些 App 裡滾輪保持原本的段落，適合自己解讀滾輪的 App，例如 3D 和設計工具。",
-        captionScrollDirection: "在這些 App 裡滾輪保持 macOS 給它的方向。",
+        captionSmoothScroll: "在這些 App 裡滾輪按普通檔位走，適合自己處理滾輪的 App，比如 3D 和設計。",
+        captionScrollDirection: "在這些 App 裡滾輪按 macOS 的設定滾動。",
         captionNavigation: "在這些 App 裡側鍵繼續做它們原本做的事。",
-        captionButtonShortcuts: "在這些 App 裡額外按鍵保持安靜，按下會傳給 App。",
+        captionButtonShortcuts: "在這些 App 裡額外按鍵不做特別的事，按下直接交給 App。",
         captionMiddleClick: "在這些 App 裡三指點按仍是普通點按。",
-        captionFocusFollowsMouse: "在這些 App 裡停留指標不會改變焦點，也不會將視窗移到最前方。",
-        captionSuperKey: "這些 App 中任一個開啟時，即使在背景執行，Super Key 也會暫停，所選按鍵恢復正常功能。",
+        captionFocusFollowsMouse: "在這些 App 裡懸停絕不移動焦點，也不把視窗提到前面。",
+        captionSuperKey: "這些 App 有一個在跑時，連背景也算，Super Key 會讓開，按鍵照平常運作。",
         pausedSuperKey: "所選 App 開啟期間已暫停"
     )
 
@@ -220,13 +220,13 @@ extension MouseExceptionStrings {
         listTitle: "不干預的 App",
         addButton: "加入 App…",
         removeButton: "移除",
-        captionSmoothScroll: "在這些 App 裡滾輪保持原本的段落，適合自己解讀滾輪的 App，例如 3D 和設計工具。",
-        captionScrollDirection: "在這些 App 裡滾輪保持 macOS 給它的方向。",
+        captionSmoothScroll: "在這些 App 裡滾輪按普通檔位走，適合自己處理滾輪的 App，比如 3D 和設計。",
+        captionScrollDirection: "在這些 App 裡滾輪按 macOS 的設定滾動。",
         captionNavigation: "在這些 App 裡側鍵繼續做它們原本做的事。",
-        captionButtonShortcuts: "在這些 App 裡額外按鍵保持安靜，按下會傳給 App。",
+        captionButtonShortcuts: "在這些 App 裡額外按鍵不做特別的事，按下直接交給 App。",
         captionMiddleClick: "在這些 App 裡三指點按仍是普通點按。",
-        captionFocusFollowsMouse: "在這些 App 裡停留指標不會改變焦點，也不會將視窗移到最前方。",
-        captionSuperKey: "這些 App 中任何一個開啟時，即使在背景執行，Super Key 也會暫停，所選按鍵恢復正常功能。",
+        captionFocusFollowsMouse: "在這些 App 裡懸停絕不移動焦點，也不把視窗提到前面。",
+        captionSuperKey: "這些 App 有一個在運行時，連背景也算，Super Key 會讓開，按鍵照平常運作。",
         pausedSuperKey: "所選 App 開啟期間已暫停"
     )
 }

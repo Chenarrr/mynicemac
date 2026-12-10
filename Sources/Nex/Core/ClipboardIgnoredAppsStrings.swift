@@ -96,7 +96,7 @@ extension ClipboardIgnoredAppsStrings {
         listTitle: "기록하지 않을 앱",
         addButton: "앱 추가…",
         removeButton: "제거",
-        caption: "이 앱들에서 복사한 내용은 기록에 저장되지 않습니다."
+        caption: "이 앱들에서 복사한 것은 기록에 들어가지 않습니다."
     )
 
     static let zhHans = ClipboardIgnoredAppsStrings(

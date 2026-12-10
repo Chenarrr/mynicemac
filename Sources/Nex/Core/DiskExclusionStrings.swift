@@ -118,7 +118,7 @@ extension DiskExclusionStrings {
         otherDrive: "다른 드라이브 이름…",
         removeButton: "제거",
         customPlaceholder: "드라이브 또는 볼륨 이름",
-        caption: "이 목록에 있는 드라이브는 모든 디스크 추출 시 추출되지 않습니다."
+        caption: "모든 디스크 꺼내기는 이 목록의 드라이브를 건너뜁니다."
     )
 
     static let zhHans = DiskExclusionStrings(

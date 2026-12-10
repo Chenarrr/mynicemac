@@ -140,7 +140,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "창 없이도 표시",
         windowsOnly: "창이 있을 때만",
         hidden: "항상 숨기기",
-        caption: "각 앱의 표시 방식을 선택합니다. 규칙이 없는 앱은 위의 설정을 사용합니다."
+        caption: "앱마다 어떻게 보일지 정하세요. 규칙 없는 앱은 위 선택을 따릅니다."
     )
 
     static let zhHans = SwitcherAppRulesStrings(
@@ -151,7 +151,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "无窗口时也显示",
         windowsOnly: "仅有窗口时显示",
         hidden: "始终不显示",
-        caption: "选择每个 App 的显示方式。未设置规则的 App 使用上方选项。"
+        caption: "决定每个 App 怎么显示。没规则的 App 跟随上面的选项。"
     )
 
     static let zhTW = SwitcherAppRulesStrings(
@@ -162,7 +162,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "沒有視窗時也顯示",
         windowsOnly: "僅有視窗時顯示",
         hidden: "一律不顯示",
-        caption: "選擇每個 App 的顯示方式。沒有規則的 App 使用上方選項。"
+        caption: "決定每個 App 怎麼顯示。沒規則的 App 跟隨上面的選項。"
     )
 
     static let zhHK = SwitcherAppRulesStrings(
@@ -173,6 +173,6 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "沒有視窗時也顯示",
         windowsOnly: "僅有視窗時顯示",
         hidden: "一律不顯示",
-        caption: "選擇每個 App 的顯示方式。沒有規則的 App 使用上方選項。"
+        caption: "決定每個 App 怎麼顯示。沒規則的 App 跟隨上面的選項。"
     )
 }

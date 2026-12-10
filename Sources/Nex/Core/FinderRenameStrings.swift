@@ -115,9 +115,9 @@ extension FinderRenameFeatureStrings {
     static let ko = FinderRenameFeatureStrings(
         pageTitle: "Finder 단축키",
         hubTitle: "이름 변경 단축키",
-        hubDescription: "선택한 파일이나 폴더의 이름을 원하는 단축키로 변경합니다.",
+        hubDescription: "고른 파일이나 폴더 이름을 내 단축키로 바꿉니다.",
         enableLabel: "단축키로 이름 변경",
-        caption: "단축키는 Finder에서만 작동하며 텍스트 필드에는 영향을 주지 않습니다. F2는 일반 키로 작동합니다. 밝기를 조절한다면 Fn-F2를 누르거나 다른 단축키를 선택하세요.",
+        caption: "Finder에서만 작동하고 텍스트 필드에서는 절대 작동하지 않습니다. F2는 일반 키로 칩니다. 밝기 키라면 Fn-F2나 다른 단축키를 쓰세요.",
         shortcutLabel: "이름 변경"
     )
 
@@ -126,7 +126,7 @@ extension FinderRenameFeatureStrings {
         hubTitle: "重命名快捷键",
         hubDescription: "使用你选择的快捷键重命名所选文件或文件夹。",
         enableLabel: "使用快捷键重命名",
-        caption: "快捷键仅在访达中生效，不会干扰文本栏。F2 会作为普通按键使用；如果它用于调节亮度，请按 Fn-F2 或选择其他快捷键。",
+        caption: "只在访达里生效，绝不在文本框里生效。F2 当普通键用；如果你的 F2 调亮度，就按 Fn-F2 或换个快捷键。",
         shortcutLabel: "重命名"
     )
 
@@ -135,7 +135,7 @@ extension FinderRenameFeatureStrings {
         hubTitle: "重新命名快捷鍵",
         hubDescription: "使用你選擇的快捷鍵重新命名所選檔案或資料夾。",
         enableLabel: "使用快捷鍵重新命名",
-        caption: "快捷鍵只會在 Finder 中生效，不會影響文字欄位。F2 會當作一般按鍵使用；如果它用來調整亮度，請按 Fn-F2 或選擇其他快捷鍵。",
+        caption: "只在 Finder 裡生效，絕不在文字框裡生效。F2 當普通鍵用；如果你的 F2 調亮度，就按 Fn-F2 或換個快速鍵。",
         shortcutLabel: "重新命名"
     )
 
@@ -144,7 +144,7 @@ extension FinderRenameFeatureStrings {
         hubTitle: "重新命名快捷鍵",
         hubDescription: "使用你選擇的快捷鍵重新命名所選檔案或資料夾。",
         enableLabel: "使用快捷鍵重新命名",
-        caption: "快捷鍵只會在 Finder 生效，不會影響文字欄位。F2 會當作一般按鍵使用；如果它用來調校亮度，請按 Fn-F2 或選擇其他快捷鍵。",
+        caption: "只在 Finder 裏生效，絕不在文本框裏生效。F2 當普通鍵用；如果你的 F2 調亮度，就按 Fn-F2 或換個快捷鍵。",
         shortcutLabel: "重新命名"
     )
 }

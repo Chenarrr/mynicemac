@@ -320,9 +320,9 @@ extension WhatsAppOrganizerStrings {
     static let ja = WhatsAppOrganizerStrings(
         title: "自動整理",
         experimental: "実験的",
-        description: "安定した WhatsApp のダウンロードを専用フォルダへ移動し、完全に同一の再ダウンロードを検出します。",
+        description: "ダウンロードが終わった WhatsApp のファイルを専用フォルダへ移し、同じファイルの再ダウンロードを見つけます。",
         enabled: "自動的に整理",
-        enabledCaption: "WhatsApp は移動したファイルを再びダウンロードすることがあります。ネットワークのダウンロード自体は防げませんが、同一の余分なコピーを検出して除外できます。",
+        enabledCaption: "WhatsApp は移したファイルをまたダウンロードすることがあります。通信自体は止められませんが、同じ余分なコピーを見つけて片付けます。",
         destination: "移動先フォルダ",
         chooseFolder: "選択…",
         useDefault: "ダウンロード/WhatsApp を使用",
@@ -337,29 +337,29 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "新しいコピーをゴミ箱へ",
         keepBoth: "両方のコピーを残す",
         replaceExisting: "整理済みのコピーを置き換える",
-        duplicateCaption: "重複は非公開の SHA-256 ハッシュで確認します。コピーを除外する前に、整理済みのコピーを再確認します。",
+        duplicateCaption: "重複は非公開の SHA-256 ハッシュで確かめます。ほかのコピーを消す前に、残すコピーをもう一度確認します。",
         organizeNow: "対象ファイルを今すぐ整理",
         undo: "前回の整理を取り消す",
         waiting: "ダウンロードを監視中",
         working: "WhatsApp のファイルを整理中…",
         resultFormat: "移動 %1$d · 重複 %2$d · 失敗 %3$d",
-        lastRunFormat: "前回の整理 %@: 移動 %d · 重複 %d · 失敗 %d",
+        lastRunFormat: "前回の整理 %@：移動 %d · 重複 %d · 失敗 %d",
         neverRun: "まだ整理は実行されていません。",
         notificationTitle: "WhatsApp の整理",
-        notificationFormat: "%1$d 個のファイルを整理しました。重複ダウンロード %2$d 件を処理。%3$d 件失敗。",
+        notificationFormat: "%1$d 個のファイルを整理。再ダウンロード %2$d 件を処理。%3$d 件失敗。",
         privacyNote: "完全な重複を見つけるため、ファイルの内容は暗号学的ハッシュの計算中にローカルでのみ読み取られます。内容やチャットが保存・送信されることはありません。"
     )
 
     static let ko = WhatsAppOrganizerStrings(
         title: "자동 정리",
         experimental: "실험적",
-        description: "안정된 WhatsApp 다운로드를 전용 폴더로 옮기고 완전히 동일한 재다운로드를 감지합니다.",
+        description: "다 받은 WhatsApp 파일을 전용 폴더로 옮기고 같은 파일을 또 받은 것을 찾아냅니다.",
         enabled: "자동으로 정리",
-        enabledCaption: "WhatsApp이 옮긴 파일을 다시 다운로드할 수 있습니다. 네트워크 다운로드 자체는 막을 수 없지만, 동일한 여분의 사본을 감지해 걸러낼 수 있습니다.",
+        enabledCaption: "WhatsApp은 옮긴 파일을 다시 받을 수 있습니다. 다운로드 자체는 못 막지만, 같은 여분 사본을 찾아 치웁니다.",
         destination: "대상 폴더",
         chooseFolder: "선택…",
         useDefault: "다운로드/WhatsApp 사용",
-        invalidDestination: "다운로드 폴더 자체가 아닌 다른 폴더를 선택하세요.",
+        invalidDestination: "다운로드 폴더 말고 다른 폴더를 고르세요.",
         organization: "폴더 구조",
         flat: "하위 폴더 없음",
         byType: "파일 유형별",
@@ -370,23 +370,23 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "새 사본을 휴지통으로",
         keepBoth: "두 사본 모두 유지",
         replaceExisting: "정리된 사본 교체",
-        duplicateCaption: "중복은 비공개 SHA-256 해시로 확인합니다. 사본을 걸러내기 전에 정리된 사본을 다시 검사합니다.",
+        duplicateCaption: "중복은 비공개 SHA-256 해시로 확인합니다. 다른 사본을 지우기 전에 남길 사본을 다시 확인합니다.",
         organizeNow: "대상 파일 지금 정리",
         undo: "마지막 정리 실행 취소",
         waiting: "다운로드 폴더 감시 중",
         working: "WhatsApp 파일 정리 중…",
         resultFormat: "이동 %1$d · 중복 %2$d · 실패 %3$d",
-        lastRunFormat: "마지막 정리 %@: 이동 %d · 중복 %d · 실패 %d",
+        lastRunFormat: "지난 정리 %@: 이동 %d · 중복 %d · 실패 %d",
         neverRun: "아직 정리를 실행하지 않았습니다.",
         notificationTitle: "WhatsApp 정리",
-        notificationFormat: "파일 %1$d개를 정리했습니다. 중복 다운로드 %2$d개 처리. %3$d개 실패.",
-        privacyNote: "완전한 중복을 찾기 위해 파일 내용은 암호학적 해시를 계산하는 동안에만 로컬에서 읽힙니다. 내용과 대화는 절대 저장되거나 전송되지 않습니다."
+        notificationFormat: "파일 %1$d개 정리. 다시 받은 파일 %2$d개 처리. %3$d개 실패.",
+        privacyNote: "똑같은 중복을 찾으려고 파일 바이트를 이 Mac에서만, 암호 해시를 계산할 때 읽습니다. 내용과 대화는 저장되거나 올라가지 않습니다."
     )
 
     static let zhHans = WhatsAppOrganizerStrings(
         title: "自动整理",
         experimental: "实验性",
-        description: "将稳定的 WhatsApp 下载移动到专用文件夹，并识别完全相同的重复下载。",
+        description: "把下载完成的 WhatsApp 文件移到专属文件夹，并找出同一文件的重复下载。",
         enabled: "自动整理",
         enabledCaption: "WhatsApp 可能会再次下载已移动的文件。Nex 无法阻止网络下载，但能识别并剔除完全相同的多余副本。",
         destination: "目标文件夹",
@@ -403,7 +403,7 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "将新副本移到废纸篓",
         keepBoth: "保留两个副本",
         replaceExisting: "替换已整理的副本",
-        duplicateCaption: "重复文件通过私有 SHA-256 摘要确认。剔除副本前会重新核对已整理的副本。",
+        duplicateCaption: "重复用私有的 SHA-256 摘要确认。删除其他副本前，会再核对一次要保留的那份。",
         organizeNow: "立即整理符合条件的文件",
         undo: "撤销上次整理",
         waiting: "正在监视下载文件夹",
@@ -412,14 +412,14 @@ extension WhatsAppOrganizerStrings {
         lastRunFormat: "上次整理 %@：移动 %d · 重复 %d · 失败 %d",
         neverRun: "尚未执行过整理。",
         notificationTitle: "WhatsApp 整理",
-        notificationFormat: "已整理 %1$d 个文件。处理了 %2$d 个重复下载。%3$d 个失败。",
+        notificationFormat: "整理了 %1$d 个文件。处理了 %2$d 个重复下载。%3$d 个失败。",
         privacyNote: "为识别完全相同的重复文件，文件内容仅在本地计算加密摘要时被读取。内容和聊天绝不会被保存或上传。"
     )
 
     static let zhTW = WhatsAppOrganizerStrings(
         title: "自動整理",
         experimental: "實驗性",
-        description: "將穩定的 WhatsApp 下載移到專用資料夾，並辨識完全相同的重複下載。",
+        description: "把下載完成的 WhatsApp 檔案移到專屬資料夾，並找出同一檔案的重複下載。",
         enabled: "自動整理",
         enabledCaption: "WhatsApp 可能會再次下載已移動的檔案。Nex 無法阻止網路下載，但能辨識並剔除完全相同的多餘副本。",
         destination: "目標資料夾",
@@ -436,7 +436,7 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "將新副本移到垃圾桶",
         keepBoth: "保留兩個副本",
         replaceExisting: "取代已整理的副本",
-        duplicateCaption: "重複檔案以私有 SHA-256 摘要確認。剔除副本前會重新核對已整理的副本。",
+        duplicateCaption: "重複用私有的 SHA-256 摘要確認。刪除其他副本前，會再核對一次要保留的那份。",
         organizeNow: "立即整理符合條件的檔案",
         undo: "撤銷上次整理",
         waiting: "正在監看下載項目",
@@ -445,14 +445,14 @@ extension WhatsAppOrganizerStrings {
         lastRunFormat: "上次整理 %@：移動 %d · 重複 %d · 失敗 %d",
         neverRun: "尚未執行過整理。",
         notificationTitle: "WhatsApp 整理",
-        notificationFormat: "已整理 %1$d 個檔案。處理了 %2$d 個重複下載。%3$d 個失敗。",
+        notificationFormat: "整理了 %1$d 個檔案。處理了 %2$d 個重複下載。%3$d 個失敗。",
         privacyNote: "為辨識完全相同的重複檔案，檔案內容僅在本機計算加密摘要時被讀取。內容與聊天絕不會被儲存或上傳。"
     )
 
     static let zhHK = WhatsAppOrganizerStrings(
         title: "自動整理",
         experimental: "實驗性",
-        description: "將穩定的 WhatsApp 下載移到專用資料夾，並辨識完全相同的重複下載。",
+        description: "把下載完成的 WhatsApp 檔案移到專屬資料夾，並找出同一檔案的重複下載。",
         enabled: "自動整理",
         enabledCaption: "WhatsApp 可能會再次下載已移動的檔案。Nex 無法阻止網路下載，但能辨識並剔除完全相同的多餘副本。",
         destination: "目標資料夾",
@@ -469,7 +469,7 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "將新副本移到垃圾桶",
         keepBoth: "保留兩個副本",
         replaceExisting: "取代已整理的副本",
-        duplicateCaption: "重複檔案以私有 SHA-256 摘要確認。剔除副本前會重新核對已整理的副本。",
+        duplicateCaption: "重複用私有的 SHA-256 摘要確認。刪除其他副本前，會再核對一次要保留的那份。",
         organizeNow: "立即整理符合條件的檔案",
         undo: "撤銷上次整理",
         waiting: "正在監察下載項目",
@@ -478,7 +478,7 @@ extension WhatsAppOrganizerStrings {
         lastRunFormat: "上次整理 %@：移動 %d · 重複 %d · 失敗 %d",
         neverRun: "尚未執行過整理。",
         notificationTitle: "WhatsApp 整理",
-        notificationFormat: "已整理 %1$d 個檔案。處理了 %2$d 個重複下載。%3$d 個失敗。",
+        notificationFormat: "整理了 %1$d 個檔案。處理了 %2$d 個重複下載。%3$d 個失敗。",
         privacyNote: "為辨識完全相同的重複檔案，檔案內容僅在本機計算加密摘要時被讀取。內容與聊天絕不會被儲存或上傳。"
     )
 }

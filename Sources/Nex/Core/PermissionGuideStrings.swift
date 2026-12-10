@@ -44,13 +44,13 @@ extension FeatureStrings {
 extension PermissionGuideStrings {
     static let ko = PermissionGuideStrings(
         title: "한 단계만 남았습니다",
-        stepOpen: "macOS가 시스템 설정의 올바른 목록을 열었습니다.",
+        stepOpen: "시스템 설정이 맞는 목록에 열려 있습니다.",
         stepToggle: "그 목록에서 Nex를 켜세요.",
-        stepReturn: "여기로 돌아오세요. 이 카드가 자동으로 확인합니다.",
+        stepReturn: "여기로 돌아오세요. 이 카드가 알아서 확인합니다.",
         waiting: "권한을 기다리는 중…",
         granted: "권한이 허용되었습니다!",
         closeHelp: "닫기",
-        staleHint: "목록에서 이미 켜져 있나요? 그 항목은 이전 앱 사본의 것입니다. 다시 시작하여 교체하세요.",
+        staleHint: "그 목록에서 이미 켜져 있나요? 그 항목은 앱의 예전 사본 것입니다. 처음부터 다시 해서 바꾸세요.",
         startOver: "다시 시작",
         relaunch: "적용하려면 다시 실행"
     )
@@ -182,7 +182,7 @@ extension PermissionGuideStrings {
         waiting: "正在等待权限…",
         granted: "权限已授予！",
         closeHelp: "关闭",
-        staleHint: "列表里已经打开了？那条记录属于此 App 的早期副本。重新开始以替换它。",
+        staleHint: "列表里已经打开了？那条来自 App 的旧副本。从头再来以替换它。",
         startOver: "重新开始",
         relaunch: "重新启动以生效"
     )
@@ -195,7 +195,7 @@ extension PermissionGuideStrings {
         waiting: "正在等待權限…",
         granted: "已授予權限！",
         closeHelp: "關閉",
-        staleHint: "清單裡已經開啟了？那筆項目屬於此 App 的早期副本。重新開始以取代它。",
+        staleHint: "列表裡已經開啟了？那條來自 App 的舊副本。從頭再來以替換它。",
         startOver: "重新開始",
         relaunch: "重新啟動以套用"
     )
@@ -208,7 +208,7 @@ extension PermissionGuideStrings {
         waiting: "正在等待權限…",
         granted: "已授予權限！",
         closeHelp: "關閉",
-        staleHint: "清單裡已經開啟了？那筆項目屬於此 App 的早期副本。重新開始以取代它。",
+        staleHint: "列表裡已經開啟了？那條來自 App 的舊副本。從頭再來以替換它。",
         startOver: "重新開始",
         relaunch: "重新啟動以套用"
     )

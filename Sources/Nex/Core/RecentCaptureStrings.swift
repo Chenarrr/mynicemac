@@ -134,7 +134,7 @@ extension RecentCaptureStrings {
 
     static let ko = RecentCaptureStrings(
         title: "최근 캡처",
-        empty: "스크린샷을 찍거나 녹화를 저장하면 여기에 표시됩니다.",
+        empty: "스크린샷을 찍거나 녹화를 저장하면 여기 보입니다.",
         screenshot: "스크린샷",
         recording: "녹화",
         restore: "복원",

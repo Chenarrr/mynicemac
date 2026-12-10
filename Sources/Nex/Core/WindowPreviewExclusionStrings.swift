@@ -107,7 +107,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "이 앱에서 일시 정지",
         addButton: "앱 추가…",
         removeButton: "제거",
-        caption: "이 앱 중 하나가 앞에 있는 동안에는 창 미리보기가 멈춥니다."
+        caption: "이 앱 중 하나가 앞에 있으면 윈도우 썸네일이 멈춥니다."
     )
 
     static let zhHans = WindowPreviewExclusionStrings(
@@ -115,7 +115,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "在这些 App 中暂停",
         addButton: "添加 App…",
         removeButton: "移除",
-        caption: "当这些 App 之一位于前台时，窗口缩略图会暂停更新。"
+        caption: "这些 App 之一在前台时，窗口缩略图暂停。"
     )
 
     static let zhTW = WindowPreviewExclusionStrings(
@@ -123,7 +123,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "在這些 App 中暫停",
         addButton: "加入 App…",
         removeButton: "移除",
-        caption: "當這些 App 之一位於前景時，視窗縮圖會暫停更新。"
+        caption: "這些 App 之一在前臺時，視窗縮圖暫停。"
     )
 
     static let zhHK = WindowPreviewExclusionStrings(
@@ -131,6 +131,6 @@ extension WindowPreviewExclusionStrings {
         listTitle: "在這些 App 中暫停",
         addButton: "加入 App…",
         removeButton: "移除",
-        caption: "當其中一個 App 位於前景時，視窗縮圖會暫停更新。"
+        caption: "這些 App 之一在前台時，窗口縮略圖暫停。"
     )
 }

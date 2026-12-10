@@ -104,10 +104,10 @@ extension MouseClickDebounceStrings {
 
     static let ko = MouseClickDebounceStrings(
         title: "클릭 중복 방지",
-        caption: "마모된 마우스 버튼의 빠른 추가 클릭을 일반 클릭 지연 없이 무시합니다.",
+        caption: "닳은 버튼의 의도치 않은 두 번 클릭을, 보통 클릭을 늦추지 않고 무시합니다.",
         moreOptions: "추가 옵션",
         windowLabel: "필터 시간",
-        windowCaption: "이 시간 안에 반복된 클릭은 실수로 중복된 클릭으로 처리됩니다."
+        windowCaption: "이 간격 안의 두 번째 클릭은 의도치 않은 두 번 클릭으로 봅니다."
     )
 
     static let zhHans = MouseClickDebounceStrings(

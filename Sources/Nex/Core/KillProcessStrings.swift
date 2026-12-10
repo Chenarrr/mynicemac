@@ -358,16 +358,16 @@ extension KillProcessFeatureStrings {
     static let ko = KillProcessFeatureStrings(
         pageTitle: "프로세스 종료",
         browseSubtitle: "보기 및 종료",
-        hubDescription: "실행 중인 프로세스를 검색하고 강제 종료, 재시작 또는 프로세스 트리 종료를 수행합니다",
+        hubDescription: "실행 중인 프로세스를 찾아 강제 종료, 재시작, 트리 전체 종료",
         searchPlaceholder: "이름으로 필터링",
         columnProcess: "프로세스",
         columnCPU: "CPU",
         columnMemory: "메모리",
         columnPID: "PID",
         groupToggle: "관련 프로세스 그룹화",
-        groupCaption: "도우미 프로세스를 담당 앱 아래로 그룹화합니다.",
+        groupCaption: "도우미 프로세스를 그것을 띄운 앱 아래에 둡니다.",
         commandBarToggle: "명령 막대에 표시",
-        commandBarCaption: "실행 중인 프로세스를 명령 막대에 추가하여 설정을 열지 않고도 찾아서 종료할 수 있습니다.",
+        commandBarCaption: "실행 중인 프로세스를 명령 막대에 보여 주어 설정 없이 찾고 끝낼 수 있습니다.",
         refreshTooltip: "새로고침",
         pidLabelFormat: "PID %d",
         processCountFormat: "프로세스 %d개",
@@ -382,10 +382,10 @@ extension KillProcessFeatureStrings {
         confirmKillFormat: "%@을(를) 종료할까요?",
         confirmForceKillFormat: "%@을(를) 강제 종료할까요?",
         confirmKillAllFormat: "“%@” 프로세스를 모두 종료할까요?",
-        confirmKillTreeFormat: "%@와(과) 모든 하위 프로세스를 종료할까요?",
+        confirmKillTreeFormat: "%@와(과) 그 하위 프로세스를 모두 끝낼까요?",
         killFailedTitle: "프로세스를 종료할 수 없습니다",
-        killFailedMessage: "프로세스가 이미 종료되었거나 추가 권한이 필요할 수 있습니다.",
-        adminPromptFormat: "“%@”을(를) 종료하려면 관리자 권한이 필요합니다."
+        killFailedMessage: "프로세스가 이미 끝났거나 더 높은 권한이 필요할 수 있습니다.",
+        adminPromptFormat: "“%@”을(를) 끝내려면 관리자 권한이 필요합니다."
     )
 
     static let zhHans = KillProcessFeatureStrings(

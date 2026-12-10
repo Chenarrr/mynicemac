@@ -39,12 +39,12 @@ extension FeatureStrings {
 extension BackupFeatureStrings {
     static let ko = BackupFeatureStrings(
         title: "백업",
-        description: "설정을 다른 Mac으로 옮기세요. 모든 환경설정을 파일로 내보낸 뒤 그곳에서 가져올 수 있습니다. 빠른 메모의 텍스트, 클립보드 기록, 선반 항목 및 시스템 권한은 이 Mac 밖으로 나가지 않습니다.",
+        description: "새 Mac으로 옮기나요? 모든 설정을 파일로 저장해 그곳에서 불러오세요. 빠른 메모, 클립보드 기록, Tray 항목, 시스템 권한은 이 Mac에 남습니다.",
         exportButton: "설정 내보내기…",
         importButton: "설정 가져오기…",
         exported: "백업을 저장했습니다",
         importConfirmTitle: "이 설정을 가져올까요?",
-        importConfirmBody: "현재 설정이 파일의 설정으로 바뀌고 앱이 다시 시작됩니다. 이 Mac의 다른 항목은 변경되지 않습니다.",
+        importConfirmBody: "파일의 설정이 지금 설정을 대신하고 Nex가 다시 시작됩니다. 이 Mac의 다른 것은 바뀌지 않습니다.",
         importAction: "가져오고 다시 시작",
         invalidFile: "이 파일은 유효한 Nex 백업이 아닙니다."
     )
@@ -161,36 +161,36 @@ extension BackupFeatureStrings {
 
     static let zhHans = BackupFeatureStrings(
         title: "备份",
-        description: "把你的配置带到另一台 Mac：将所有偏好设置导出为文件并在那里导入。草稿板里的笔记文本、剪贴板历史、暂存架项目和系统权限永远不会离开这台 Mac。",
+        description: "换新 Mac？把全部设置存成一个文件，到那边载入。草稿板笔记、剪贴板历史、Tray 项目和系统权限留在这台 Mac。",
         exportButton: "导出设置…",
         importButton: "导入设置…",
         exported: "备份已存储",
         importConfirmTitle: "导入这些设置？",
-        importConfirmBody: "当前设置将被文件中的设置替换，App 会重启。这台 Mac 上的其他内容不受影响。",
+        importConfirmBody: "文件里的设置会替换你现在的设置，Nex 随后重启。这台 Mac 上别的都不变。",
         importAction: "导入并重启",
         invalidFile: "该文件不是有效的 Nex 备份。"
     )
 
     static let zhTW = BackupFeatureStrings(
         title: "備份",
-        description: "把你的設定帶到另一台 Mac:將所有偏好設定匯出為檔案並在那裡匯入。草稿板中的筆記文字、剪貼板歷史、暫存架項目和系統權限永遠不會離開這台 Mac。",
+        description: "換新 Mac？把全部設定存成一個檔案，到那邊載入。草稿板筆記、剪貼簿歷史、Tray 項目和系統權限留在這臺 Mac。",
         exportButton: "匯出設定…",
         importButton: "匯入設定…",
         exported: "備份已儲存",
         importConfirmTitle: "匯入這些設定?",
-        importConfirmBody: "目前設定將被檔案中的設定取代,App 會重新啟動。這台 Mac 上的其他內容不受影響。",
+        importConfirmBody: "檔案裡的設定會替換你現在的設定，Nex 隨後重啟。這臺 Mac 上別的都不變。",
         importAction: "匯入並重新啟動",
         invalidFile: "此檔案不是有效的 Nex 備份。"
     )
 
     static let zhHK = BackupFeatureStrings(
         title: "備份",
-        description: "把你的設定帶到另一台 Mac:將所有偏好設定匯出為檔案並在那裡匯入。草稿板入面嘅筆記文字、剪貼板歷史、暫存架項目和系統權限永遠不會離開這台 Mac。",
+        description: "換新 Mac？把全部設置存成一個文件，到那邊載入。草稿板筆記、剪貼板歷史、Tray 項目和系統權限留在這台 Mac。",
         exportButton: "匯出設定…",
         importButton: "匯入設定…",
         exported: "備份已儲存",
         importConfirmTitle: "匯入這些設定?",
-        importConfirmBody: "目前設定將被檔案中的設定取代,App 會重新啟動。這台 Mac 上的其他內容不受影響。",
+        importConfirmBody: "檔案裡的設定會替換你現在的設定，Nex 隨後重啟。這臺 Mac 上別的都不變。",
         importAction: "匯入並重新啟動",
         invalidFile: "此檔案不是有效嘅 Nex 備份。"
     )

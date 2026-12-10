@@ -156,7 +156,7 @@ extension MenuBarAppearanceStrings {
         label: "사용량 표시",
         values: "값",
         bars: "막대",
-        caption: "CPU, GPU, 메모리 및 디스크 사용량을 막대로 표시합니다. 다른 측정값은 숫자로 유지됩니다.",
+        caption: "막대는 CPU, GPU, 메모리, 디스크 부하용입니다. 다른 값은 숫자 그대로입니다.",
         customize: "막대 색상 및 기준",
         normalColor: "보통 색상",
         mediumColor: "중간 색상",

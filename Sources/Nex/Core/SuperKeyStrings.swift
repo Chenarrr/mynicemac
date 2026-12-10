@@ -267,7 +267,7 @@ extension SuperKeyStrings {
         hubDescription: "1つのキーを選んだ修飾キーの組み合わせに変えます。",
         enableToggle: "このキーをスーパーキーとして使う",
         enableCaption: "押したまま好きなキーを押してください。下から1つ以上の修飾キーを選びます。",
-        modifierKeysNote: "システム設定 › キーボード › 修飾キーで、このキーをデフォルトの動作にしてください。",
+        modifierKeysNote: "システム設定 › キーボード › 修飾キー で、このキーは既定の動作のままにしてください。",
         sourceKey: "長押しするキー",
         capsLockKey: "Caps Lock",
         bothCommandsKey: "両方の ⌘ キー",
@@ -281,35 +281,35 @@ extension SuperKeyStrings {
         activeNow: "動作中",
         panelCaptionFormat: "%1$@ が %2$@ を押した状態にします。",
         manageButton: "設定…",
-        soloInputSource: "入力ソースを切り替え（長押しで Caps Lock）",
+        soloInputSource: "入力ソースを切り替え、長押しで Caps Lock",
         soloMissionControl: "すべてのウインドウを表示（Mission Control）",
         mappingForeignMapping: "他のアプリのキー割り当てが選択したキーを使っています。そのアプリで割り当てを削除してください。終了するだけでは残ります。",
-        mappingSystemRefused: "macOS がキー割り当てを受け付けませんでした。キーボードを接続し直すか Mac を再起動してから、もう一度オンにしてください。"
+        mappingSystemRefused: "macOS がキーの割り当てを拒否しました。キーボードを挿し直すか Mac を再起動して、もう一度オンにしてください。"
     )
 
     static let ko = SuperKeyStrings(
         pageTitle: "슈퍼 키",
-        hubDescription: "키 하나를 선택한 조합 키 묶음으로 바꿉니다.",
+        hubDescription: "키 하나가 고른 보조 키 조합처럼 동작합니다.",
         enableToggle: "이 키를 슈퍼 키로 사용",
-        enableCaption: "누른 채로 아무 키나 누르세요. 아래에서 조합 키를 하나 이상 선택하세요.",
-        modifierKeysNote: "시스템 설정 › 키보드 › 보조 키에서 이 키를 기본 동작으로 유지하세요.",
+        enableCaption: "그 키를 누른 채 다른 키를 누르세요. 아래에서 보조 키를 하나 이상 고르세요.",
+        modifierKeysNote: "시스템 설정 › 키보드 › 보조 키에서 이 키는 기본 동작으로 두세요.",
         sourceKey: "길게 누를 키",
         capsLockKey: "Caps Lock",
         bothCommandsKey: "양쪽 ⌘ 키",
         rightKeyFormat: "오른쪽 %@",
         holdHint: "누른 채로",
         soloSection: "혼자 눌렀을 때",
-        soloCaption: "다른 키 없이 가볍게 눌렀을 때의 동작입니다.",
+        soloCaption: "그 키만 톡 눌렀을 때 하는 일.",
         soloNothing: "아무 동작 없음",
         soloCapsLock: "대문자 켜고 끄기",
         soloEscape: "Escape 누르기",
         activeNow: "지금 작동 중",
-        panelCaptionFormat: "%1$@이(가) %2$@를 누른 상태로 만듭니다.",
+        panelCaptionFormat: "%1$@이(가) %2$@처럼 동작합니다.",
         manageButton: "설정…",
-        soloInputSource: "입력 소스 전환(길게 눌러 Caps Lock)",
+        soloInputSource: "입력 소스 바꾸기, 길게 누르면 Caps Lock",
         soloMissionControl: "모든 윈도우 보기(Mission Control)",
-        mappingForeignMapping: "다른 앱의 키 매핑이 선택한 키를 사용하고 있습니다. 그 앱에서 매핑을 지우세요. 종료만으로는 사라지지 않습니다.",
-        mappingSystemRefused: "macOS가 키 매핑을 거부했습니다. 키보드를 다시 연결하거나 Mac을 재시동한 뒤 이 기능을 켜세요."
+        mappingForeignMapping: "다른 앱이 이 키에 매핑을 걸어 두었습니다. 그 앱 안에서 지우세요. 닫는 것만으로는 안 됩니다.",
+        mappingSystemRefused: "macOS가 매핑을 거절했습니다. 키보드를 다시 꽂거나 Mac을 재시동하고 다시 켜세요."
     )
 
     static let zhHans = SuperKeyStrings(
@@ -317,7 +317,7 @@ extension SuperKeyStrings {
         hubDescription: "把一个按键变成你选择的修饰键组合。",
         enableToggle: "将此键用作超级键",
         enableCaption: "按住它再按任意键。请在下方选择一个或多个修饰键。",
-        modifierKeysNote: "请在系统设置 › 键盘 › 修饰键中将此按键保留为默认操作。",
+        modifierKeysNote: "在系统设置 › 键盘 › 修饰键里，让这个键保持默认操作。",
         sourceKey: "要按住的按键",
         capsLockKey: "大写锁定",
         bothCommandsKey: "两个 ⌘ 键",
@@ -333,8 +333,8 @@ extension SuperKeyStrings {
         manageButton: "设置…",
         soloInputSource: "切换输入法；长按开关大写锁定",
         soloMissionControl: "显示所有窗口（Mission Control）",
-        mappingForeignMapping: "另一个 App 的按键映射使用了所选按键。请在那个 App 里删除映射：仅退出它并不够。",
-        mappingSystemRefused: "macOS 拒绝了按键映射。请重新连接键盘或重启 Mac，然后重新打开此功能。"
+        mappingForeignMapping: "另一个 App 给这个键做了映射。到那个 App 里删掉；只退出不够。",
+        mappingSystemRefused: "macOS 拒绝了映射。重新连接键盘或重启 Mac，再打开一次。"
     )
 
     static let zhTW = SuperKeyStrings(
@@ -342,7 +342,7 @@ extension SuperKeyStrings {
         hubDescription: "把一個按鍵變成你選擇的修飾鍵組合。",
         enableToggle: "將此鍵用作 Super 鍵",
         enableCaption: "按住它再按任何鍵。請在下方選擇一個或多個修飾鍵。",
-        modifierKeysNote: "請在系統設定 › 鍵盤 › 輔助按鍵中將此按鍵保留為預設動作。",
+        modifierKeysNote: "在系統設定 › 鍵盤 › 修飾鍵裡，讓這個鍵保持預設操作。",
         sourceKey: "要按住的按鍵",
         capsLockKey: "大寫鎖定",
         bothCommandsKey: "兩個 ⌘ 鍵",
@@ -358,8 +358,8 @@ extension SuperKeyStrings {
         manageButton: "設定…",
         soloInputSource: "切換輸入法；長按切換大寫鎖定",
         soloMissionControl: "顯示所有視窗（Mission Control）",
-        mappingForeignMapping: "另一個 App 的按鍵對應使用了所選按鍵。請在那個 App 裡移除對應：只結束它並不夠。",
-        mappingSystemRefused: "macOS 拒絕了按鍵對應。請重新連接鍵盤或重新啟動 Mac，然後重新開啟此功能。"
+        mappingForeignMapping: "另一個 App 給這個鍵做了對映。到那個 App 裡刪掉；只退出不夠。",
+        mappingSystemRefused: "macOS 拒絕了對映。重新連線鍵盤或重啟 Mac，再開啟一次。"
     )
 
     static let zhHK = SuperKeyStrings(
@@ -367,7 +367,7 @@ extension SuperKeyStrings {
         hubDescription: "將一個按鍵變成你揀嘅修飾鍵組合。",
         enableToggle: "將此鍵用作 Super 鍵",
         enableCaption: "按住佢再撳任何鍵。喺下面揀一個或多個修飾鍵。",
-        modifierKeysNote: "請喺系統設定 › 鍵盤 › 輔助按鍵入面將呢個按鍵保留為預設動作。",
+        modifierKeysNote: "在系統設置 › 鍵盤 › 修飾鍵裏，讓這個鍵保持默認操作。",
         sourceKey: "要按住嘅按鍵",
         capsLockKey: "大寫鎖定",
         bothCommandsKey: "兩個 ⌘ 鍵",
@@ -383,7 +383,7 @@ extension SuperKeyStrings {
         manageButton: "設定…",
         soloInputSource: "切換輸入法；長撳切換大寫鎖定",
         soloMissionControl: "顯示所有視窗（Mission Control）",
-        mappingForeignMapping: "另一個 App 嘅按鍵對應用咗所選按鍵。請喺嗰個 App 度移除對應：淨係結束佢唔夠。",
-        mappingSystemRefused: "macOS 拒絕咗按鍵對應。請重新接駁鍵盤或者重新啟動 Mac，然後重新開啟呢個功能。"
+        mappingForeignMapping: "另一個 App 給這個鍵做了映射。到那個 App 裏刪掉；只退出不夠。",
+        mappingSystemRefused: "macOS 拒絕了映射。重新連接鍵盤或重啓 Mac，再打開一次。"
     )
 }

@@ -659,7 +659,7 @@ extension MediaImageConverterStrings {
         backgroundBlack: "검은색",
         preserveDate: "원본 수정일 유지",
         moreOptions: "추가 옵션",
-        tooLarge: "이 크기는 안전하게 처리하기에 너무 큽니다. 더 작은 크기를 선택하세요.",
+        tooLarge: "이 크기는 안전하게 다루기엔 너무 큽니다. 더 작게 고르세요.",
         copySummary: "요약 복사",
         savedBytesFormat: "%@ 절약",
         grewBytesFormat: "%@ 더 큼",

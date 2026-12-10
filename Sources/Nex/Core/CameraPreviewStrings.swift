@@ -152,7 +152,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "시스템 설정에서 Nex의 카메라 접근이 꺼져 있습니다.",
         noCameraMessage: "카메라를 찾을 수 없습니다",
         permName: "카메라",
-        permExplain: "미리보기 윈도우에만 카메라를 표시하여 통화 전에 모습을 확인할 수 있습니다. 아무것도 녹화되지 않으며 Mac 밖으로 나가지 않습니다."
+        permExplain: "통화 전에 모습을 비춰 보는 카메라 거울. 미리보기 윈도우만 영상을 보며, 아무것도 녹화되거나 전송되지 않습니다."
     )
 
     static let zhHans = CameraPreviewFeatureStrings(
@@ -164,7 +164,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Nex 的相机访问权限已在系统设置中关闭。",
         noCameraMessage: "未检测到相机",
         permName: "相机",
-        permExplain: "仅在预览窗口中显示相机画面，方便你在通话前查看自己的状态。不会录制任何内容，也不会离开你的 Mac。"
+        permExplain: "通话前照一照的相机镜子。只有预览窗口看得到画面；不录制，也不发送。"
     )
 
     static let zhTW = CameraPreviewFeatureStrings(
@@ -176,7 +176,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Nex 的相機取用權限已在系統設定中關閉。",
         noCameraMessage: "未偵測到相機",
         permName: "相機",
-        permExplain: "只在預覽視窗中顯示相機畫面，讓你在通話前確認自己的狀態。不會錄製任何內容，也不會離開你的 Mac。"
+        permExplain: "通話前照一照的相機鏡子。只有預覽視窗看得到畫面；不錄製，也不傳送。"
     )
 
     static let zhHK = CameraPreviewFeatureStrings(
@@ -188,6 +188,6 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Nex 的相機取用權限已在系統設定中關閉。",
         noCameraMessage: "未偵測到相機",
         permName: "相機",
-        permExplain: "只在預覽視窗中顯示相機畫面，讓你在通話前確認自己的狀態。不會錄製任何內容，也不會離開你的 Mac。"
+        permExplain: "通話前照一照的相機鏡子。只有預覽視窗看得到畫面；不錄製，也不傳送。"
     )
 }
