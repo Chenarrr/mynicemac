@@ -93,7 +93,7 @@ extension AppUpdateStrings {
         notifyToggle: "Tell me when an app has an update",
         includeStoreToggle: "Include apps from the App Store",
         includeStoreCaption: "Compares with the store in this Mac’s region. Apple installs these updates.",
-        packageMissing: "Homebrew is not installed, so apps cannot be updated from here yet.",
+        packageMissing: "Without Homebrew installed, apps can’t be updated from here yet.",
         notificationBodyFormat: "%@ apps have a newer version.",
         notificationBodyOne: "One app has a newer version.",
         showInPanel: "Show in panel",
@@ -106,7 +106,7 @@ extension AppUpdateStrings {
         includeOnlineToggle: "Include other installed apps",
         includeOnlineCaption: "Asks app makers directly where possible, then a public catalog. Each app’s own updater does the install.",
         incompleteCheck: "Check incomplete",
-        onlineUnavailable: "The online check could not be completed. Other results are still shown."
+        onlineUnavailable: "The online check didn’t finish. The other results stay visible."
     )
 
     static let ptBR = AppUpdateStrings(

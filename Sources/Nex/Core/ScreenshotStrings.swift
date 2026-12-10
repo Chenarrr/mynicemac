@@ -200,7 +200,7 @@ extension ScreenshotFeatureStrings {
         delaySecondsFormat: "%d s",
         pointerToggle: "Include the pointer",
         downscaleToggle: "Save at 1x size",
-        downscaleCaption: "Retina captures are saved at half their pixel size, which makes smaller files.",
+        downscaleCaption: "Retina captures save at half the pixels, so files come out lighter.",
         editorTitle: "Screenshot",
         toolShortcutsTitle: "Editor tools",
         toolShortcutsToggle: "Use number shortcuts",

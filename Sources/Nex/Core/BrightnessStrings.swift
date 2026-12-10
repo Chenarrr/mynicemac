@@ -63,7 +63,7 @@ extension BrightnessFeatureStrings {
         switchUnavailable: "Display switching is unavailable on this Mac.",
         switchFailed: "Could not change this display.",
         keysToggle: "Brightness keys follow the pointer",
-        keysCaption: "The keyboard brightness keys change the display under the pointer.",
+        keysCaption: "Brightness keys adjust whichever display the pointer is on.",
         osdToggle: "Show brightness when adjusting",
         osdCaption: "Shows a brightness percentage while you press the brightness keys or drag a slider.",
         keyboardLight: "Keyboard light",

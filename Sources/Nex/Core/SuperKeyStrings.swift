@@ -91,7 +91,7 @@ extension SuperKeyStrings {
         pageTitle: "Tecla super",
         hubDescription: "Faz uma tecla agir como a combinação de modificadores que você escolher.",
         enableToggle: "Usar esta tecla como tecla super",
-        enableCaption: "Segure e aperte qualquer tecla. Escolha um ou mais modificadores abaixo.",
+        enableCaption: "Segure ela e aperte outra tecla. Escolha um ou mais modificadores abaixo.",
         modifierKeysNote: "Deixe esta tecla na ação padrão em Ajustes do Sistema › Teclado › Teclas Modificadoras.",
         sourceKey: "Tecla para segurar",
         capsLockKey: "Caps Lock",

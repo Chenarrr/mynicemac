@@ -51,7 +51,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Bu uygulamalarda duraklat",
         addButton: "Uygulama ekle…",
         removeButton: "Kaldır",
-        caption: "Bu uygulamalardan biri öndeyken pencere küçük resimleri duraklar."
+        caption: "Bu uygulamalardan biri öndeyken pencere önizlemeleri bekler."
     )
 
     static let ru = WindowPreviewExclusionStrings(

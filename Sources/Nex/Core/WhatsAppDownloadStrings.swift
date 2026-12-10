@@ -102,7 +102,7 @@ extension WhatsAppDownloadStrings {
         localNote: "Only local file metadata is inspected. Nex never reads chats or file contents.",
         notificationTitle: "WhatsApp cleanup",
         notificationFormat: "%1$d files (%2$@) moved to the Trash. %3$d failed.",
-        scanFailed: "Downloads could not be scanned. Check Files & Folders in System Settings.",
+        scanFailed: "Couldn’t scan Downloads. Check Files & Folders in System Settings.",
         manageButton: "Manage…"
     )
 
@@ -206,7 +206,7 @@ extension WhatsAppDownloadStrings {
         notificationTitle: "WhatsApp-Bereinigung")
 
     static let fr = translated(language: .fr,
-        title: "Téléchargements WhatsApp", hub: "Garde les fichiers WhatsApp de Téléchargements sous contrôle",
+        title: "Téléchargements WhatsApp", hub: "Tenez les fichiers WhatsApp de Téléchargements en ordre",
         intro: "Trouve les fichiers que macOS marque comme venant de WhatsApp. Contenu et discussions ne sont jamais lus.",
         automatic: "Nettoyer automatiquement", folder: "Dossier surveillé", accessReady: "Téléchargements est accessible",
         accessDenied: "Nex ne peut pas accéder à Téléchargements. Autorisez-le dans Fichiers et dossiers.",
@@ -337,69 +337,69 @@ extension WhatsAppDownloadStrings {
         switch language {
         case .de:
             return OperationalStrings(
-                automaticCaption: "Prüft einmal täglich und verschiebt passende Dateien nach Ablauf der Frist in den Papierkorb.",
+                automaticCaption: "Läuft einmal am Tag und legt passende Dateien nach Ablauf deiner Frist in den Papierkorb.",
                 retentionCaption: "Kürzlich bearbeitete Dateien warten erneut die volle Frist.",
-                manualIntro: "Jederzeit prüfen. Die Vorauswahl folgt Typen und Frist; alle bestätigten Dateien bleiben überprüfbar.",
+                manualIntro: "Prüfe, wann du willst. Die erste Auswahl folgt deinen Typen und der Frist; jede bestätigte Datei kannst du ansehen.",
                 resultsFormat: "%1$d bestätigte Dateien · %2$@", selectRules: "Nach meinen Regeln auswählen",
                 cleanSelectedFormat: "%1$d in den Papierkorb · %2$@",
                 lastRunFormat: "Letzte Bereinigung %@: %d Dateien · %@ · %d fehlgeschlagen",
                 nextRunFormat: "Nächste automatische Prüfung %@.",
-                firstMessageFormat: "%d vorhandene Dateien erfüllen bereits deine Regeln. Wähle, ob sie oder nur künftige Downloads verwaltet werden.",
+                firstMessageFormat: "%d Dateien passen schon zu deinen Regeln. Entscheide, ob die Automatik sie übernimmt oder nur neue Downloads.",
                 localNote: "Nur lokale Metadaten werden geprüft. Nex liest weder Chats noch Dateiinhalte.",
-                notificationFormat: "%1$d Dateien (%2$@) in den Papierkorb verschoben. %3$d fehlgeschlagen.",
-                scanFailed: "Downloads konnte nicht geprüft werden. Kontrolliere Dateien & Ordner in den Systemeinstellungen.", manageButton: "Verwalten…")
+                notificationFormat: "%1$d Dateien (%2$@) in den Papierkorb gelegt. %3$d nicht geschafft.",
+                scanFailed: "Downloads ließ sich nicht prüfen. Sieh unter Dateien & Ordner in den Systemeinstellungen nach.", manageButton: "Verwalten…")
         case .fr:
             return OperationalStrings(
-                automaticCaption: "Vérifie une fois par jour et place dans la Corbeille les fichiers correspondants arrivés à échéance.",
-                retentionCaption: "Un fichier récemment modifié attend à nouveau toute la durée.",
-                manualIntro: "Analysez à tout moment. La sélection initiale suit vos types et votre durée, mais tous les fichiers confirmés restent vérifiables.",
+                automaticCaption: "Passe une fois par jour et met à la Corbeille les fichiers concernés qui dépassent votre délai.",
+                retentionCaption: "Un fichier modifié récemment repart pour tout le délai.",
+                manualIntro: "Analysez quand vous voulez. La première sélection suit vos types et votre délai\u{00A0}; chaque fichier confirmé reste consultable.",
                 resultsFormat: "%1$d fichiers confirmés · %2$@", selectRules: "Sélectionner selon mes règles",
                 cleanSelectedFormat: "Placer %1$d dans la Corbeille · %2$@",
                 lastRunFormat: "Dernier nettoyage %@ : %d fichiers · %@ · %d échecs",
                 nextRunFormat: "Prochaine vérification automatique %@.",
-                firstMessageFormat: "%d fichiers existants correspondent déjà à vos règles. Choisissez de les inclure ou de ne gérer que les futurs téléchargements.",
+                firstMessageFormat: "%d fichiers suivent déjà vos règles. Décidez si l’automatisation s’en charge ou seulement des nouveaux téléchargements.",
                 localNote: "Seules les métadonnées locales sont consultées. Nex ne lit ni les discussions ni le contenu des fichiers.",
                 notificationFormat: "%1$d fichiers (%2$@) placés dans la Corbeille. %3$d échecs.",
-                scanFailed: "Impossible d’analyser Téléchargements. Vérifiez Fichiers et dossiers dans Réglages Système.", manageButton: "Gérer…")
+                scanFailed: "Téléchargements n’a pas pu être analysé. Regardez Fichiers et dossiers dans Réglages Système.", manageButton: "Gérer…")
         case .it:
             return OperationalStrings(
-                automaticCaption: "Controlla una volta al giorno e sposta nel Cestino i file corrispondenti oltre il limite.",
-                retentionCaption: "I file modificati di recente attendono nuovamente l’intero periodo.",
-                manualIntro: "Controlla in qualsiasi momento. La selezione iniziale segue tipi e durata; puoi rivedere tutti i file confermati.",
+                automaticCaption: "Gira una volta al giorno e sposta nel Cestino i file che superano il tuo limite.",
+                retentionCaption: "I file modificati da poco ricominciano l’attesa da capo.",
+                manualIntro: "Controlla quando vuoi. La prima selezione segue tipi e limite; puoi vedere ogni file confermato.",
                 resultsFormat: "%1$d file confermati · %2$@", selectRules: "Seleziona con le mie regole",
                 cleanSelectedFormat: "Sposta %1$d nel Cestino · %2$@",
                 lastRunFormat: "Ultima pulizia %@: %d file · %@ · %d non riusciti",
                 nextRunFormat: "Prossimo controllo automatico %@.",
-                firstMessageFormat: "%d file esistenti rispettano già le regole. Scegli se includerli o gestire solo i download futuri.",
+                firstMessageFormat: "%d file rientrano già nelle tue regole. Decidi se se ne occupa l’automatismo o solo dei nuovi download.",
                 localNote: "Vengono controllati solo metadati locali. Nex non legge chat o contenuti dei file.",
                 notificationFormat: "%1$d file (%2$@) spostati nel Cestino. %3$d non riusciti.",
-                scanFailed: "Impossibile controllare Download. Verifica File e cartelle nelle Impostazioni di Sistema.", manageButton: "Gestisci…")
+                scanFailed: "Non è stato possibile controllare Download. Guarda File e cartelle nelle Impostazioni di Sistema.", manageButton: "Gestisci…")
         case .tr:
             return OperationalStrings(
-                automaticCaption: "Günde bir kez denetler ve süresi dolan eşleşen dosyaları Çöp Sepeti’ne taşır.",
-                retentionCaption: "Yakın zamanda düzenlenen dosyalar tam süreyi yeniden bekler.",
-                manualIntro: "İstediğiniz zaman tarayın. İlk seçim tür ve süre kurallarınıza uyar; doğrulanan tüm dosyaları inceleyebilirsiniz.",
+                automaticCaption: "Günde bir kez çalışır ve sürenizi aşan uygun dosyaları Çöp Sepeti’ne koyar.",
+                retentionCaption: "Yakın zamanda düzenlenen dosyalar beklemeye baştan başlar.",
+                manualIntro: "İstediğin zaman tara. İlk seçim türlerine ve süreye uyar; onaylanan her dosyaya bakabilirsin.",
                 resultsFormat: "%1$d doğrulanmış dosya · %2$@", selectRules: "Kurallarıma göre seç",
                 cleanSelectedFormat: "%1$d dosyayı Çöp Sepeti’ne taşı · %2$@",
                 lastRunFormat: "Son temizlik %@: %d dosya · %@ · %d başarısız",
                 nextRunFormat: "Sonraki otomatik denetim %@.",
-                firstMessageFormat: "%d mevcut dosya kurallarınıza uyuyor. Bunları dahil etmeyi veya yalnızca gelecekteki indirmeleri yönetmeyi seçin.",
+                firstMessageFormat: "%d dosya zaten kurallarına uyuyor. Otomasyon bunları mı yoksa yalnızca yeni indirmeleri mi ele alsın, karar ver.",
                 localNote: "Yalnızca yerel meta veriler incelenir. Nex sohbetleri veya dosya içeriklerini okumaz.",
                 notificationFormat: "%1$d dosya (%2$@) Çöp Sepeti’ne taşındı. %3$d başarısız.",
-                scanFailed: "İndirilenler taranamadı. Sistem Ayarları’nda Dosyalar ve Klasörler’i denetleyin.", manageButton: "Yönet…")
+                scanFailed: "İndirilenler taranamadı. Sistem Ayarları’nda Dosyalar ve Klasörler’e bak.", manageButton: "Yönet…")
         case .ru:
             return OperationalStrings(
-                automaticCaption: "Раз в день проверяет и перемещает в Корзину подходящие файлы старше выбранного срока.",
+                automaticCaption: "Раз в день запускается и кладёт в Корзину подходящие файлы старше вашего срока.",
                 retentionCaption: "Для недавно изменённых файлов срок начинается заново.",
-                manualIntro: "Запускайте проверку в любое время. Начальный выбор следует типам и сроку; все подтверждённые файлы доступны для просмотра.",
+                manualIntro: "Проверяйте когда угодно. Первый выбор следует типам и сроку; любой подтверждённый файл можно посмотреть.",
                 resultsFormat: "%1$d подтверждённых файлов · %2$@", selectRules: "Выбрать по моим правилам",
                 cleanSelectedFormat: "Переместить %1$d в Корзину · %2$@",
                 lastRunFormat: "Последняя очистка %@: %d файлов · %@ · ошибок: %d",
                 nextRunFormat: "Следующая автоматическая проверка %@.",
-                firstMessageFormat: "%d существующих файлов уже подходят под правила. Включите их или управляйте только будущими загрузками.",
+                firstMessageFormat: "%d файлов уже подходят под ваши правила. Решите, займётся ли ими автоматика или только новыми загрузками.",
                 localNote: "Проверяются только локальные метаданные. Nex не читает чаты и содержимое файлов.",
                 notificationFormat: "%1$d файлов (%2$@) перемещено в Корзину. Ошибок: %3$d.",
-                scanFailed: "Не удалось проверить Загрузки. Проверьте «Файлы и папки» в Системных настройках.", manageButton: "Управление…")
+                scanFailed: "Не получилось проверить Загрузки. Загляните в «Файлы и папки» в Системных настройках.", manageButton: "Управление…")
         case .ja:
             return OperationalStrings(
                 automaticCaption: "1日1回確認し、期限を過ぎた対象ファイルをゴミ箱へ移動します。",
@@ -414,16 +414,16 @@ extension WhatsAppDownloadStrings {
                 scanFailed: "ダウンロードを確認できません。「ファイルとフォルダ」の許可を確認してください。", manageButton: "管理…")
         case .ko:
             return OperationalStrings(
-                automaticCaption: "하루 한 번 확인하고 보관 기간이 지난 대상 파일을 휴지통으로 이동합니다.",
+                automaticCaption: "하루 한 번 돌면서 기한이 지난 해당 파일을 휴지통에 넣습니다.",
                 retentionCaption: "최근 편집한 파일은 전체 보관 기간을 다시 기다립니다.",
-                manualIntro: "언제든 검사할 수 있습니다. 최초 선택은 유형과 기간을 따르며 확인된 모든 파일을 검토할 수 있습니다.",
+                manualIntro: "원할 때 검사하세요. 첫 선택은 유형과 기한을 따르고, 확인된 파일은 모두 살펴볼 수 있습니다.",
                 resultsFormat: "확인된 파일 %1$d개 · %2$@", selectRules: "내 규칙으로 선택",
                 cleanSelectedFormat: "%1$d개를 휴지통으로 이동 · %2$@",
                 lastRunFormat: "마지막 정리 %@: %d개 · %@ · 실패 %d개", nextRunFormat: "다음 자동 확인 %@.",
-                firstMessageFormat: "기존 파일 %d개가 이미 규칙에 맞습니다. 포함하거나 향후 다운로드만 관리하도록 선택하세요.",
-                localNote: "로컬 메타데이터만 확인합니다. 채팅이나 파일 내용은 읽지 않습니다.",
+                firstMessageFormat: "파일 %d개가 이미 규칙에 맞습니다. 자동화가 이것들을 맡을지, 새 다운로드만 맡을지 정하세요.",
+                localNote: "로컬 파일 정보만 봅니다. Nex는 채팅이나 파일 내용을 절대 읽지 않습니다.",
                 notificationFormat: "%1$d개(%2$@)를 휴지통으로 이동했습니다. %3$d개 실패.",
-                scanFailed: "다운로드 폴더를 검사할 수 없습니다. 시스템 설정의 파일 및 폴더를 확인하세요.", manageButton: "관리…")
+                scanFailed: "다운로드 폴더를 검사하지 못했습니다. 시스템 설정의 파일 및 폴더를 확인하세요.", manageButton: "관리…")
         case .zhHans:
             return OperationalStrings(
                 automaticCaption: "每天检查一次，并将超过期限的匹配文件移到废纸篓。",

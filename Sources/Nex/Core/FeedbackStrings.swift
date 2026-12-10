@@ -77,7 +77,7 @@ extension FeedbackStrings {
         sentTitle: "Feedback sent",
         sentCaption: "Thanks! No contact details were sent, so there won’t be a direct reply.",
         unavailableError: "No connection. Check your internet and try again.",
-        rateLimitError: "Too many submissions from this network. Please try again later.",
+        rateLimitError: "This network sent too many messages. Try again in a while.",
         genericError: "Could not send the feedback right now.",
         done: "Done",
         commandBug: "Report a bug",

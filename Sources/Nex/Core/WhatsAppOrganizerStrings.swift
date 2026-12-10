@@ -82,7 +82,7 @@ extension WhatsAppOrganizerStrings {
         lastRunFormat: "Last organization %@: %d moved · %d duplicates · %d failed",
         neverRun: "No organization has run yet.",
         notificationTitle: "WhatsApp organization",
-        notificationFormat: "%1$d files organized. %2$d duplicate downloads handled. %3$d failed.",
+        notificationFormat: "%1$d files tidied. %2$d repeat downloads handled. %3$d failed.",
         privacyNote: "To find exact duplicates, file bytes are read on this Mac only to compute a cryptographic digest. Contents and chats are never stored or uploaded."
     )
 

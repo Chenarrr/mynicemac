@@ -43,7 +43,7 @@ extension RecorderShareStrings {
         uploading: "Uploading securely…",
         tooLarge: "This recording won’t fit under 100 MB without too much quality loss.",
         failed: "The temporary link could not be created",
-        tourCaption: "Compress a finished recording on this Mac and share it for 1 or 6 hours."
+        tourCaption: "Shrink a finished recording right on this Mac and share it for 1 or 6 hours."
     )
 
     static let ptBR = RecorderShareStrings(
@@ -53,7 +53,7 @@ extension RecorderShareStrings {
         privacyAccess: "Quem tiver o link pode assistir, baixar, salvar ou repassar o vídeo. O operador do serviço vê links ativos para moderar abuso. Compartilhe só com quem você confia.",
         compressing: "Comprimindo para compartilhar…",
         uploading: "Enviando com segurança…",
-        tooLarge: "Esta gravação não cabe em 100 MB sem perder qualidade demais.",
+        tooLarge: "Esta gravação não fica abaixo de 100 MB sem perder qualidade demais.",
         failed: "Não foi possível criar o link temporário",
         tourCaption: "Comprima uma gravação pronta neste Mac e compartilhe por 1 ou 6 horas."
     )
@@ -127,7 +127,7 @@ extension RecorderShareStrings {
         uploading: "Caricamento sicuro…",
         tooLarge: "Questa registrazione non sta sotto i 100 MB senza perdere troppa qualità.",
         failed: "Impossibile creare il link temporaneo",
-        tourCaption: "Comprimi una registrazione finita su questo Mac e condividila per 1 o 6 ore."
+        tourCaption: "Comprimi una registrazione conclusa su questo Mac e condividila per 1 o 6 ore."
     )
 
     static let ja = RecorderShareStrings(

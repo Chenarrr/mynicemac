@@ -32,7 +32,7 @@ extension FeatureStrings {
 extension MouseClickDebounceStrings {
     static let enUS = MouseClickDebounceStrings(
         title: "Extra click filter",
-        caption: "Ignores rapid extra clicks from worn mouse buttons without slowing normal clicks.",
+        caption: "Skips accidental double clicks from worn buttons, with no delay on normal clicks.",
         moreOptions: "More options",
         windowLabel: "Filter window",
         windowCaption: "A second click inside this window counts as an accidental double."

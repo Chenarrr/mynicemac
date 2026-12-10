@@ -269,7 +269,7 @@ extension Strings {
         autoQuitEnableCaption: "Chiudere l’ultima finestra di un’app la fa anche uscire.",
         autoQuitActiveNow: "Attivo ora",
         autoQuitHowTitle: "Come funziona",
-        autoQuitStep1: "Chiudi l’ultima finestra di un’app (⌘W o il pulsante rosso).",
+        autoQuitStep1: "Chiudi l’ultima finestra di un’app (⌘W o il tondo rosso).",
         autoQuitStep2: "L’app si chiude da sola. Le richieste di salvataggio compaiono comunque.",
         autoQuitPredictableNote: "Le app che di norma funzionano senza finestre non vengono mai chiuse.",
         autoQuitExceptionsTitle: "Eccezioni",

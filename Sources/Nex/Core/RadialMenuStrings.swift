@@ -1062,7 +1062,7 @@ extension RadialMenuFeatureStrings {
         submenuCaption: "자체 동작을 가진 두 번째 휠을 엽니다.",
         saveButton: "저장",
         deleteButton: "제거",
-        permissionCaption: "키 동작과 측면 버튼 호출에는 손쉬운 사용 권한이 필요합니다.",
+        permissionCaption: "키 동작과 측면 버튼으로 휠을 부르려면 손쉬운 사용 접근이 필요합니다.",
         manageButton: "메뉴 관리",
         panelCaption: "즐겨 쓰는 동작을 휠 하나에",
         mouseTriggerLabel: "마우스 버튼",
