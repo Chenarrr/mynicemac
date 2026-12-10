@@ -41,7 +41,7 @@ extension RecorderShareStrings {
         privacyAccess: "Anyone with the link can watch, download, save or pass on the video. The service operator can see active links to moderate abuse. Share only with people you trust.",
         compressing: "Compressing for sharing…",
         uploading: "Uploading securely…",
-        tooLarge: "This recording cannot fit under 100 MB without losing too much quality.",
+        tooLarge: "This recording won’t fit under 100 MB without too much quality loss.",
         failed: "The temporary link could not be created",
         tourCaption: "Compress a finished recording on this Mac and share it for 1 or 6 hours."
     )

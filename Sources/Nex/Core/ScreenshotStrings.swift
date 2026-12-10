@@ -175,7 +175,7 @@ extension FeatureStrings {
 extension ScreenshotFeatureStrings {
     static let enUS = ScreenshotFeatureStrings(
         pageTitle: "Screenshot",
-        hubDescription: "Captures an area, window or screen and annotates it",
+        hubDescription: "Captures an area, window or screen for markup",
         captureButton: "Capture now",
         panelCaption: "Capture an area, window or the whole screen",
         fileNamePrefix: "Screenshot",
@@ -297,7 +297,7 @@ extension ScreenshotFeatureStrings {
         sharePrivacyStorage: "Network providers and the service briefly handle your public IP to stop abuse. The image and link data are erased for good when you delete the link or it expires. The service keeps no screenshot backups.",
         sharePrivacyAccess: "Anyone with the link can view, download, save or pass on the image. The service operator can see active links to moderate abuse. Share only with people you trust.",
         scrollingCaptureCaption: "Pick an area, scroll with mouse or trackpad, then press Enter or Done to stitch it.",
-        scrollingCaptureSelectionHint: "Drag only the part of the page that moves.",
+        scrollingCaptureSelectionHint: "Drag over just the part of the page that scrolls.",
         scrollingCapturePartialHUD: "The page changed. The completed part was kept.",
         previewPositionLabel: "Preview position",
         previewPositionAutomatic: "Automatic",
@@ -320,7 +320,7 @@ extension ScreenshotFeatureStrings {
         loupeWheelZoomLabel: "Wheel zoom",
         loupeZoomFast: "Fast",
         loupeZoomStepped: "Step by step",
-        loupeZoomOptionCaption: "Hold ⌥ to temporarily use the other mode."
+        loupeZoomOptionCaption: "Hold ⌥ to switch modes for a moment."
     )
 
     static let ptBR = ScreenshotFeatureStrings(
