@@ -1,9 +1,9 @@
 name: CI
 
-# Pushes to main and pull requests build the app and run both test suites:
-# the app harness and the Nexwall engine package (swift-testing).
-# build.sh drives swiftc directly against the macOS 26 SDK, so the runner
-# needs Xcode 26; when a build fails here with an SDK error, check that first.
+# Pushes to main and pull requests run the tests and build the app, as two
+# jobs side by side, so the run takes as long as the slower one instead of
+# both. build.sh drives swiftc directly against the macOS 26 SDK, so the
+# runner needs Xcode 26; an SDK error here means check that first.
 on:
   push:
     branches: [main]
@@ -20,11 +20,9 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  test:
     runs-on: macos-26
-    # A hosted macOS runner compiles this tree two to three times slower than
-    # a laptop: tests then the app can pass an hour.
-    timeout-minutes: 150
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
 
@@ -33,10 +31,21 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer 2>/dev/null \
             || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           xcodebuild -version
-          xcrun --sdk macosx --show-sdk-version
 
       - name: Tests
         run: ./build.sh --test
+
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer 2>/dev/null \
+            || sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
 
       - name: Build
         run: ./build.sh
