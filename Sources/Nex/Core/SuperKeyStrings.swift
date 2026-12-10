@@ -66,7 +66,7 @@ extension SuperKeyStrings {
         pageTitle: "Super key",
         hubDescription: "Turns one key into the modifier combination you choose.",
         enableToggle: "Use this key as the super key",
-        enableCaption: "Hold it and press any key. Choose one or more modifiers below.",
+        enableCaption: "Hold it, then press any key. Pick one or more modifiers below.",
         modifierKeysNote: "Keep this key set to its default action in System Settings › Keyboard › Modifier Keys.",
         sourceKey: "Key to hold",
         capsLockKey: "Caps Lock",
@@ -84,7 +84,7 @@ extension SuperKeyStrings {
         soloInputSource: "Switch input source; hold for Caps Lock",
         soloMissionControl: "Show every window (Mission Control)",
         mappingForeignMapping: "Another app’s key mapping uses the selected key. Remove it in that app: quitting it is not enough.",
-        mappingSystemRefused: "macOS refused the key mapping. Reconnect the keyboard or restart the Mac, then switch this on again."
+        mappingSystemRefused: "macOS rejected the key mapping. Reconnect the keyboard or restart the Mac, then turn this on again."
     )
 
     static let ptBR = SuperKeyStrings(

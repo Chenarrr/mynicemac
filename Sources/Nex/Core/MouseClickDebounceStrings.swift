@@ -35,7 +35,7 @@ extension MouseClickDebounceStrings {
         caption: "Ignores rapid extra clicks from worn mouse buttons without slowing normal clicks.",
         moreOptions: "More options",
         windowLabel: "Filter window",
-        windowCaption: "A repeated click inside this interval is treated as an accidental duplicate."
+        windowCaption: "A second click inside this window counts as an accidental double."
     )
 
     static let ptBR = MouseClickDebounceStrings(

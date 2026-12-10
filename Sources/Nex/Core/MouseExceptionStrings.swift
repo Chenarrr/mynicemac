@@ -52,13 +52,13 @@ extension MouseExceptionStrings {
         listTitle: "Apps to leave alone",
         addButton: "Add an app…",
         removeButton: "Remove",
-        captionSmoothScroll: "The wheel keeps its plain steps in these apps, for apps that read it their own way, like 3D and design tools.",
+        captionSmoothScroll: "The wheel keeps plain steps in these apps, for ones that handle it themselves, like 3D and design tools.",
         captionScrollDirection: "The wheel keeps the direction macOS gives it in these apps.",
         captionNavigation: "The side buttons keep doing whatever these apps already do with them.",
-        captionButtonShortcuts: "Your extra mouse buttons stay quiet in these apps, and the press reaches them instead.",
+        captionButtonShortcuts: "Extra mouse buttons do nothing special in these apps; the press goes straight to the app.",
         captionMiddleClick: "A three finger click stays a normal click in these apps.",
-        captionFocusFollowsMouse: "Hovering does not change focus or raise a window in these apps.",
-        captionSuperKey: "While any of these apps is open, even in the background, Super Key pauses and the chosen key works normally.",
+        captionFocusFollowsMouse: "In these apps, hovering never moves focus or brings a window forward.",
+        captionSuperKey: "While one of these apps is running, even in the background, Super Key steps aside and the key acts normally.",
         pausedSuperKey: "Paused while a selected app is open"
     )
 

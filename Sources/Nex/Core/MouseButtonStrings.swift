@@ -63,15 +63,15 @@ extension FeatureStrings {
 extension MouseButtonFeatureStrings {
     static let enUS = MouseButtonFeatureStrings(
         pageTitle: "Mouse button shortcuts",
-        hubDescription: "Extra buttons and side-wheel directions press a key combination you choose.",
+        hubDescription: "Extra buttons and side-wheel directions send a key combination of your choice.",
         enableLabel: "Use extra buttons as shortcuts",
-        enableCaption: "Each extra button or side-wheel direction can press a key combination for you. While it has a shortcut, it stops doing what it did before.",
+        enableCaption: "Any extra button or side-wheel direction can send a key combination. Once it has one, it stops doing its old job.",
         addButton: "Add a button or side wheel",
         captureWaiting: "Now press an extra button or move the side wheel.",
         captureCancel: "Cancel",
         captureBlind: "Nex cannot watch the mouse right now.",
-        captureUnsupported: "That input cannot take a shortcut. Use an extra button or a side-wheel direction.",
-        captureWheel: "That button already opens the radial menu. Pick another one, or free it there first.",
+        captureUnsupported: "That input can’t take a shortcut. Pick an extra button or a side-wheel direction.",
+        captureWheel: "That button opens the radial menu already. Pick a different one, or free it there first.",
         captureExists: "That button or direction is already on the list below.",
         captureHint: "If nothing happens, your mouse’s own software may already be using that control.",
         backButtonName: "Back side button",
@@ -80,20 +80,20 @@ extension MouseButtonFeatureStrings {
         setShortcutButton: "Set shortcut",
         removeButton: "Remove",
         emptyCaption: "No shortcuts yet. Add a button or side-wheel direction.",
-        rowWheelNote: "This button opens the radial menu now, so the shortcut waits.",
+        rowWheelNote: "This button now opens the radial menu, so the shortcut is on hold.",
         manageButton: "Set up…",
-        panelCaption: "Extra buttons and side-wheel directions press key combinations you choose.",
+        panelCaption: "Extra buttons and side-wheel directions send key combinations of your choice.",
         sideWheelLeftName: "Side wheel left",
         sideWheelRightName: "Side wheel right",
         spacesEnableLabel: "Switch Spaces by dragging a button",
         spacesEnableCaption: "Hold the chosen button and drag: left or right moves one Space over, up opens Mission Control, down opens App Exposé. A short click still does what it always did.",
         spacesPickButton: "Choose a button",
-        spacesShortcutsOffNote: "The Mission Control keyboard shortcuts are switched off in System Settings, so this gesture has nothing to ask for.",
+        spacesShortcutsOffNote: "Mission Control shortcuts are off in System Settings, so this gesture has nothing to trigger.",
         spacesCaptureWaiting: "Now press an extra button.",
         spacesCaptureUnsupported: "That input cannot be held for a drag. Use an extra button.",
         spacesCaptureExists: "That button already has a shortcut. Pick another one.",
         spacesFollowsDragLabel: "Spaces follow the drag",
-        spacesFollowsDragCaption: "Dragging right brings the Space on the left, the way a trackpad swipe carries it along with your fingers."
+        spacesFollowsDragCaption: "Dragging right pulls in the Space on the left, like a trackpad swipe moving with your fingers."
     )
 
     static let ptBR = MouseButtonFeatureStrings(

@@ -41,7 +41,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Show without windows",
         windowsOnly: "Windows only",
         hidden: "Never show",
-        caption: "Choose how each app appears. Apps without a rule use the choice above."
+        caption: "Set how each app shows up. Apps with no rule follow the choice above."
     )
 
     static let ptBR = SwitcherAppRulesStrings(
