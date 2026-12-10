@@ -58,7 +58,15 @@ enum SpeedTestTests {
                 RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.01))
             }
             expect(test.phase == phase, "speed test \(testCase.name) stays terminal after its time box")
-            expect(SpeedTestProtocol.requests(for: testCase.name) == testCase.requests,
+            // A download that succeeds loops chunks until its time box, so a fast reply can
+            // fit more than one chunk in 0.1 s: count a run of downloads as one there.
+            var recorded = SpeedTestProtocol.requests(for: testCase.name)
+            if testCase.name == "success-204" || testCase.name == "upload-503" {
+                recorded = recorded.enumerated()
+                    .filter { $0.offset == 0 || $0.element != "download" || recorded[$0.offset - 1] != "download" }
+                    .map(\.element)
+            }
+            expect(recorded == testCase.requests,
                    "speed test \(testCase.name) stops requesting data at the failed phase")
             test.cancel()
         }
