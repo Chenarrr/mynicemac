@@ -74,7 +74,7 @@ NOW_PLAYING_ADAPTER_ID="$APP_BUNDLE_ID.now-playing"
 NOW_PLAYING_ADAPTER="libNexNowPlaying.dylib"
 TARGET="arm64-apple-macosx14.0"
 ENTITLEMENTS="Resources/Nex.entitlements"
-LEGACY_IDENTITY="Nex Signing"
+SIGN_IDENTITY="Nex Signing"
 
 developer_id_identity() {
     security find-identity -v -p codesigning 2>/dev/null \
@@ -86,7 +86,7 @@ developer_id_identity() {
 # A find-identity listing also names certificates codesign then rejects (an
 # expired one fails the build with errSecInternalComponent), and -v excludes
 # every self-signed one; ask codesign itself with a throwaway copy of /bin/echo.
-legacy_identity_installed() {
+stable_identity_installed() {
     local probe signed=1
     # A locked keychain still lists its identities but cannot sign with them,
     # and this one is locked after every reboot; unlock it before asking.
@@ -94,7 +94,7 @@ legacy_identity_installed() {
         "$HOME/Library/Keychains/nex-signing.keychain-db" 2>/dev/null || true
     probe="$(mktemp)"
     cp /bin/echo "$probe"
-    /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$probe" \
+    /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$SIGN_IDENTITY" "$probe" \
         >/dev/null 2>&1 && signed=0
     rm -f "$probe"
     return $signed
@@ -110,7 +110,7 @@ legacy_identity_installed() {
 # offline and idempotent. Gating on the install rather than the variant keeps
 # this off CI, where neither ci.yml nor release.yml passes --install.
 if (( DEV || INSTALL )) && [[ -z "$(developer_id_identity)" ]] \
-    && ! legacy_identity_installed; then
+    && ! stable_identity_installed; then
     echo "▸ No signing identity installed; creating the stable local one…"
     if ! ./Tools/setup-signing.sh; then
         echo "  ⚠ Tools/setup-signing.sh failed; signing ad-hoc instead." >&2
@@ -205,16 +205,16 @@ finalize_installed_bundle_after_child() {
             --options runtime --timestamp --identifier "$BATTERY_TOOL_ID" --sign "$devid" "$battery"
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --entitlements "$ENTITLEMENTS" --sign "$devid" "$bundle"
-    elif legacy_identity_installed; then
+    elif stable_identity_installed; then
         [[ -d "$nexpad" ]] && /usr/bin/codesign --force --deep --strip-disallowed-xattrs \
-            --sign "$LEGACY_IDENTITY" "$nexpad"
+            --sign "$SIGN_IDENTITY" "$nexpad"
         [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
-            --identifier "$FAN_HELPER_ID" --sign "$LEGACY_IDENTITY" "$helper"
+            --identifier "$FAN_HELPER_ID" --sign "$SIGN_IDENTITY" "$helper"
         [[ -f "$adapter" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
-            --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$LEGACY_IDENTITY" "$adapter"
+            --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$SIGN_IDENTITY" "$adapter"
         [[ -f "$battery" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
-            --identifier "$BATTERY_TOOL_ID" --sign "$LEGACY_IDENTITY" "$battery"
-        /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$bundle"
+            --identifier "$BATTERY_TOOL_ID" --sign "$SIGN_IDENTITY" "$battery"
+        /usr/bin/codesign --force --strip-disallowed-xattrs --sign "$SIGN_IDENTITY" "$bundle"
     else
         [[ -d "$nexpad" ]] && /usr/bin/codesign --force --deep --strip-disallowed-xattrs --sign - "$nexpad"
         [[ -f "$helper" ]] && /usr/bin/codesign --force --strip-disallowed-xattrs \
@@ -573,6 +573,11 @@ if (( TEST )); then
             echo "$engine_hash" > build/engine-tests.hash
         else
             tail -40 "$engine_log" >&2
+            # Name any test that started and never finished: that is the one
+            # the watchdog had to end.
+            awk '/◇ Test .*\(\) started/ { t = $0; sub(/.*◇ Test /, "", t); sub(/ started.*/, "", t); s[t] = 1 }
+                 /[✔✘↷] Test .*\(\)/ { t = $0; sub(/.*[✔✘↷] Test /, "", t); sub(/\).*/, ")", t); delete s[t] }
+                 END { for (t in s) print "  never finished: " t }' "$engine_log" >&2
             test_status=1
         fi
         rm -f "$engine_log"
@@ -922,7 +927,7 @@ xattr -c -r "$STAGE" 2>/dev/null || true
 #      notarization), the app's entitlements and a secure timestamp. Gives a
 #      stable, team-based designated requirement, so permissions persist across
 #      updates AND Gatekeeper shows no "unverified developer" warning.
-#   2. "Nex Signing" — the legacy stable self-signed identity, kept
+#   2. "Nex Signing" — the stable self-signed identity, kept
 #      as a fallback so contributors without a Developer ID still get a constant
 #      designated requirement across their local builds.
 #   3. Ad-hoc — fresh clone with no identity at all.
@@ -932,8 +937,8 @@ codesign_app() {
     if [[ -n "$DEVID" ]]; then
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --entitlements "$ENTITLEMENTS" --sign "$DEVID" "$target"
-    elif legacy_identity_installed; then
-        codesign --force --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$target"
+    elif stable_identity_installed; then
+        codesign --force --strip-disallowed-xattrs --sign "$SIGN_IDENTITY" "$target"
     else
         codesign --force --strip-disallowed-xattrs --sign - "$target"
     fi
@@ -946,8 +951,8 @@ codesign_nexpad() {
     if [[ -n "$DEVID" ]]; then
         codesign_with_timestamp_retry --force --deep --strip-disallowed-xattrs --timestamp \
             --sign "$DEVID" "$target"
-    elif legacy_identity_installed; then
-        codesign --force --deep --strip-disallowed-xattrs --sign "$LEGACY_IDENTITY" "$target"
+    elif stable_identity_installed; then
+        codesign --force --deep --strip-disallowed-xattrs --sign "$SIGN_IDENTITY" "$target"
     else
         codesign --force --deep --strip-disallowed-xattrs --sign - "$target"
     fi
@@ -958,9 +963,9 @@ codesign_fan_helper() {
     if [[ -n "$DEVID" ]]; then
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --identifier "$FAN_HELPER_ID" --sign "$DEVID" "$target"
-    elif legacy_identity_installed; then
+    elif stable_identity_installed; then
         codesign --force --strip-disallowed-xattrs --identifier "$FAN_HELPER_ID" \
-            --sign "$LEGACY_IDENTITY" "$target"
+            --sign "$SIGN_IDENTITY" "$target"
     else
         codesign --force --strip-disallowed-xattrs --identifier "$FAN_HELPER_ID" --sign - "$target"
     fi
@@ -971,9 +976,9 @@ codesign_battery_tool() {
     if [[ -n "$DEVID" ]]; then
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --identifier "$BATTERY_TOOL_ID" --sign "$DEVID" "$target"
-    elif legacy_identity_installed; then
+    elif stable_identity_installed; then
         codesign --force --strip-disallowed-xattrs --identifier "$BATTERY_TOOL_ID" \
-            --sign "$LEGACY_IDENTITY" "$target"
+            --sign "$SIGN_IDENTITY" "$target"
     else
         codesign --force --strip-disallowed-xattrs --identifier "$BATTERY_TOOL_ID" --sign - "$target"
     fi
@@ -984,9 +989,9 @@ codesign_now_playing_adapter() {
     if [[ -n "$DEVID" ]]; then
         codesign_with_timestamp_retry --force --strip-disallowed-xattrs --options runtime --timestamp \
             --identifier "$NOW_PLAYING_ADAPTER_ID" --sign "$DEVID" "$target"
-    elif legacy_identity_installed; then
+    elif stable_identity_installed; then
         codesign --force --strip-disallowed-xattrs --identifier "$NOW_PLAYING_ADAPTER_ID" \
-            --sign "$LEGACY_IDENTITY" "$target"
+            --sign "$SIGN_IDENTITY" "$target"
     else
         codesign --force --strip-disallowed-xattrs --identifier "$NOW_PLAYING_ADAPTER_ID" --sign - "$target"
     fi
@@ -997,7 +1002,7 @@ codesign_widgets() {
     local appex="$1/Contents/PlugIns/NexWidgets.appex"
     [[ -d "$appex" ]] || return 0
     local id="${DEVID:--}"
-    [[ -z "$DEVID" ]] && legacy_identity_installed && id="$LEGACY_IDENTITY"
+    [[ -z "$DEVID" ]] && stable_identity_installed && id="$SIGN_IDENTITY"
     local opts=(); [[ -n "$DEVID" ]] && opts=(--options runtime --timestamp)
     codesign --force --strip-disallowed-xattrs "${opts[@]}" --entitlements Tools/widgets.entitlements --sign "$id" "$appex"
 }
@@ -1012,8 +1017,8 @@ sign_bundle() {
 
     if [[ -n "$DEVID" ]]; then
         echo "  signing with Developer ID (hardened runtime): $DEVID"
-    elif legacy_identity_installed; then
-        echo "  signing with legacy self-signed identity: $LEGACY_IDENTITY"
+    elif stable_identity_installed; then
+        echo "  signing with stable self-signed identity: $SIGN_IDENTITY"
     else
         echo "  signing ad-hoc (no identity installed — run Tools/setup-signing.sh)"
     fi
@@ -1119,16 +1124,6 @@ if (( INSTALL )); then
     was_running=0
     process_is_running "$EXECUTABLE" && was_running=1
     stop_process "$EXECUTABLE"
-    # Remove the pre-rename apps so two menu bar items never coexist. Same bundle
-    # id, so macOS keeps the granted permissions for the new bundle.
-    for legacy in "Nex:Nex"; do
-        name="${legacy%%:*}"; proc="${legacy##*:}"
-        if [[ -d "/Applications/$name.app" ]]; then
-            stop_process "$proc"
-            rm -rf "/Applications/$name.app"
-            echo "  (legacy $name.app removed)"
-        fi
-    done
     INSTALL_DEST="/Applications/$APP_NAME.app"
     rm -rf "$INSTALL_DEST"
     ditto --noextattr --noqtn "$STAGE" "$INSTALL_DEST"

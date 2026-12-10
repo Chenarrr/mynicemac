@@ -4,15 +4,12 @@
 # the fan helper daemon, the login item, TCC permissions, preferences, saved
 # state, the app's own data folder and (if present) the password-free
 # closed-lid sudoers rule. Leaves no dead entries behind.
-# Also clears the pre-rename "Nex.app" if it is still around.
 set -uo pipefail
 
 BUNDLE="com.nex.app"
 APP="/Applications/Nex.app"
-LEGACY_APP="/Applications/Nex.app"
 
 echo "▸ Quitting…"
-pkill -x Nex 2>/dev/null || true
 pkill -x Nex 2>/dev/null || true
 sleep 0.5
 
@@ -22,7 +19,7 @@ sleep 0.5
 # deleting the app below cannot reach it. Only the binary can drop it, and the
 # check after the loop settles what its absence or failure left behind.
 detached=1
-for candidate in "$APP/Contents/MacOS/Nex" "$LEGACY_APP/Contents/MacOS/Nex"; do
+for candidate in "$APP/Contents/MacOS/Nex"; do
     if [[ -x "$candidate" ]]; then
         echo "▸ Detaching the fan helper and login item, restoring sleep…"
         if "$candidate" --uninstall; then detached=0; fi
@@ -53,7 +50,7 @@ echo "▸ Resetting permissions (Accessibility, Screen Recording)…"
 tccutil reset All "$BUNDLE" >/dev/null 2>&1 || true
 
 echo "▸ Removing app, preferences, saved state and stored data (clipboard history, shelf files, share links)…"
-rm -rf "$APP" "$LEGACY_APP"
+rm -rf "$APP"
 defaults delete "$BUNDLE" >/dev/null 2>&1 || true
 # The query-learning key is stored separately from preferences. Scope the
 # deletion to this feature's service and account, leaving other items alone.
@@ -73,7 +70,7 @@ rm -rf "$HOME/Library/HTTPStorages/$BUNDLE" "$HOME/Library/HTTPStorages/$BUNDLE.
 # ordinary case, and prints an error over a successful uninstall.
 rm -f "$HOME/Library/Preferences/ByHost/$BUNDLE".*.plist(N)
 
-RULES="/etc/sudoers.d/nex-clamshell /etc/sudoers.d/nex-clamshell"
+RULES="/etc/sudoers.d/nex-clamshell"
 if ls $RULES >/dev/null 2>&1; then
     echo "▸ Removing closed-lid sudoers rule (asks for your admin password)…"
     osascript -e "do shell script \"rm -f $RULES\" with administrator privileges with prompt \"Nex uninstaller\"" || true

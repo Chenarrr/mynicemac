@@ -30,7 +30,7 @@ linux/
 # Xcode / SwiftPM user state
 *.xcodeproj
 # The vendored grid is an Xcode project, and ships with the tree.
-!Vendor/Nexpad/Nexpad.xcodeproj
+!Sources/Nexpad/Nexpad.xcodeproj
 xcuserdata/
 .swiftpm/
 .cursor/

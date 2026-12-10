@@ -1,15 +1,9 @@
 #!/bin/zsh
 
-# Creates a stable, self-signed code-signing identity named "Nex
-# Signing" in a dedicated keychain. build.sh uses it automatically, giving every
+# Creates a stable, self-signed code-signing identity named "Nex Signing"
+# in a dedicated keychain. build.sh uses it automatically, giving every
 # build the same code signature — so macOS keeps granted permissions
 # (Accessibility, Screen Recording) across updates instead of re-prompting.
-#
-# This identity name keeps its original "Nex Signing" on purpose: it
-# is the lookup key build.sh matches, and the released app's designated
-# requirement is pinned to this exact certificate. Renaming it would change that
-# requirement and drop every user's granted permissions. The name lives only in
-# the keychain and codesign output, never in anything the app shows.
 #
 # Free, offline, and idempotent (re-running is a no-op once a working identity exists).
 # It does NOT replace Apple notarization: downloaded builds still show Gatekeeper's
