@@ -83,4 +83,4 @@ snapshot gallery to your pull request.
 - Security problems: see [SECURITY.md](SECURITY.md), not a public issue.
 
 By contributing you agree that your work is released under the
-[MIT License](LICENSE), and you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+[GPL-3.0 License](LICENSE), and you follow the [Code of Conduct](CODE_OF_CONDUCT.md).

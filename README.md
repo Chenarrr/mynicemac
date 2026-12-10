@@ -10,7 +10,7 @@
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-black)
 ![No telemetry](https://img.shields.io/badge/telemetry-none-black)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 [Install](#install) · [Features](#features) · [Shortcuts](#shortcuts) · [Build](#build-from-source) · [FAQ](#faq) · [Contribute](#contributing)
 
@@ -170,4 +170,4 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 
-[MIT](LICENSE) © 2026 Chenar.
+[GPL-3.0](LICENSE) © 2026 Chenar.
