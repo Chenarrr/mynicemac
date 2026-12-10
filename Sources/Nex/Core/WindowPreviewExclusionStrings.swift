@@ -59,7 +59,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Приостанавливать в этих приложениях",
         addButton: "Добавить приложение…",
         removeButton: "Удалить",
-        caption: "Миниатюры окон не обновляются, пока одно из этих приложений на переднем плане."
+        caption: "Миниатюры окон замирают, пока одно из этих приложений впереди."
     )
 
     static let es = WindowPreviewExclusionStrings(

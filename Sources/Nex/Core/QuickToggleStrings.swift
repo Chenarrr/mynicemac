@@ -112,7 +112,7 @@ extension QuickToggleFeatureStrings {
     static let tr = QuickToggleFeatureStrings(
         pageTitle: "Hızlı eylemler",
         hubDescription: "Karanlık mod ve Çöp Sepeti gibi tek tıklık eylemler",
-        panelCaption: "Menü çubuğu panelinde ve hızlı panelde tek tıkla sistem eylemleri.",
+        panelCaption: "Menü çubuğu panelinde ve Launch Grid’de tek tıkla sistem eylemleri.",
         darkModeToDark: "Karanlık moda geç",
         darkModeToLight: "Açık moda geç",
         darkModeCaption: "Tüm sistemin görünümünü değiştirir.",
@@ -140,7 +140,7 @@ extension QuickToggleFeatureStrings {
     static let ru = QuickToggleFeatureStrings(
         pageTitle: "Быстрые действия",
         hubDescription: "Действия в один клик: тёмный режим, Корзина и другие",
-        panelCaption: "Системные действия в один клик в панели строки меню и в быстрой панели.",
+        panelCaption: "Системные действия в один щелчок, в панели строки меню и в Launch Grid.",
         darkModeToDark: "Включить тёмный режим",
         darkModeToLight: "Включить светлый режим",
         darkModeCaption: "Меняет оформление всей системы.",

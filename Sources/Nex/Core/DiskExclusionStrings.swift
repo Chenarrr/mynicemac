@@ -55,7 +55,7 @@ extension DiskExclusionStrings {
         otherDrive: "Diğer sürücü adı…",
         removeButton: "Kaldır",
         customPlaceholder: "Sürücü veya birim adı",
-        caption: "Bu listedeki sürücüler Tüm diskleri çıkar kullanılırken hiçbir zaman çıkarılmaz."
+        caption: "Tüm diskleri çıkar, bu listedeki her sürücüyü atlar."
     )
 
     static let ru = DiskExclusionStrings(
@@ -64,7 +64,7 @@ extension DiskExclusionStrings {
         otherDrive: "Другое имя диска…",
         removeButton: "Удалить",
         customPlaceholder: "Имя диска или тома",
-        caption: "Диски из этого списка никогда не извлекаются при действии «Извлечь все диски»."
+        caption: "«Извлечь все диски» пропускает каждый диск из этого списка."
     )
 
     static let es = DiskExclusionStrings(

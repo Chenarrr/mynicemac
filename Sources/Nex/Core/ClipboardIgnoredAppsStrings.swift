@@ -47,14 +47,14 @@ extension ClipboardIgnoredAppsStrings {
         listTitle: "Atlanacak uygulamalar",
         addButton: "Uygulama ekle…",
         removeButton: "Kaldır",
-        caption: "Bu uygulamalarda kopyaladığınız hiçbir şey geçmişe kaydedilmez."
+        caption: "Bu uygulamalarda kopyaladıkların geçmişe girmez."
     )
 
     static let ru = ClipboardIgnoredAppsStrings(
         listTitle: "Приложения без записи",
         addButton: "Добавить приложение…",
         removeButton: "Удалить",
-        caption: "Ничего скопированного в этих приложениях не попадает в историю."
+        caption: "Скопированное в этих приложениях в историю не попадает."
     )
 
     static let es = ClipboardIgnoredAppsStrings(

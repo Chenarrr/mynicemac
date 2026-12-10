@@ -52,18 +52,18 @@ extension FinderRenameFeatureStrings {
     static let tr = FinderRenameFeatureStrings(
         pageTitle: "Finder kısayolları",
         hubTitle: "Yeniden adlandırma kısayolu",
-        hubDescription: "Seçili dosya veya klasörü seçtiğiniz bir kısayolla yeniden adlandırın.",
+        hubDescription: "Seçili dosya ya da klasörü kendi kısayolunla yeniden adlandır.",
         enableLabel: "Yeniden adlandırmak için kısayol kullan",
-        caption: "Kısayol yalnızca Finder’da çalışır ve metin alanlarına dokunmaz. F2 normal tuş olarak çalışır; parlaklığı denetliyorsa Fn-F2 kullanın veya başka bir kısayol seçin.",
+        caption: "Yalnızca Finder’da çalışır, metin alanlarında asla. F2 normal tuş sayılır; seninki parlaklığı ayarlıyorsa Fn-F2 ya da başka bir kısayol kullan.",
         shortcutLabel: "Yeniden adlandır"
     )
 
     static let ru = FinderRenameFeatureStrings(
         pageTitle: "Сочетания Finder",
         hubTitle: "Сочетание для переименования",
-        hubDescription: "Переименовывайте выбранный файл или папку заданным сочетанием клавиш.",
+        hubDescription: "Переименуйте выбранный файл или папку своим сочетанием.",
         enableLabel: "Использовать сочетание для переименования",
-        caption: "Сочетание работает только в Finder и не мешает полям ввода. F2 работает как обычная клавиша; если она меняет яркость, нажмите Fn-F2 или выберите другое сочетание.",
+        caption: "Работает только в Finder, никогда в текстовых полях. F2 считается обычной клавишей; если ваша меняет яркость, жмите Fn-F2 или выберите другое сочетание.",
         shortcutLabel: "Переименовать"
     )
 

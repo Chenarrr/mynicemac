@@ -48,18 +48,18 @@ extension MouseClickDebounceStrings {
 
     static let tr = MouseClickDebounceStrings(
         title: "Tıklama filtresi",
-        caption: "Aşınmış fare düğmelerinin hızlı ek tıklamalarını normal tıklamaları geciktirmeden yok sayar.",
+        caption: "Aşınmış düğmelerin istemsiz çift tıklamalarını, normal tıklamaları yavaşlatmadan yok sayar.",
         moreOptions: "Daha fazla seçenek",
         windowLabel: "Filtre aralığı",
-        windowCaption: "Bu aralıkta tekrarlanan tıklama yanlışlıkla yinelenmiş sayılır."
+        windowCaption: "Bu aralıkta gelen ikinci tıklama istemsiz çift tıklama sayılır."
     )
 
     static let ru = MouseClickDebounceStrings(
         title: "Фильтр кликов",
-        caption: "Игнорирует быстрые лишние клики изношенных кнопок мыши без задержки обычных кликов.",
+        caption: "Пропускает случайные двойные клики стёртых кнопок, не тормозя обычные.",
         moreOptions: "Дополнительные параметры",
         windowLabel: "Интервал фильтра",
-        windowCaption: "Повторный клик в этом интервале считается случайным повтором."
+        windowCaption: "Второй клик в этом интервале считается случайным двойным."
     )
 
     static let es = MouseClickDebounceStrings(

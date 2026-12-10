@@ -254,7 +254,7 @@ extension WhatsAppOrganizerStrings {
     static let tr = WhatsAppOrganizerStrings(
         title: "Otomatik düzenleme",
         experimental: "Deneysel",
-        description: "Kararlı WhatsApp indirmelerini özel bir klasöre taşır ve birebir tekrar indirmeleri saptar.",
+        description: "Biten WhatsApp indirmelerini kendi klasörüne taşır ve aynı dosyanın tekrar inişlerini yakalar.",
         enabled: "Otomatik düzenle",
         enabledCaption: "WhatsApp taşınan bir dosyayı yeniden indirebilir. Nex ağ indirmesini engelleyemez, ancak birebir aynı fazladan kopyayı saptayıp ayıklayabilir.",
         destination: "Hedef klasör",
@@ -271,7 +271,7 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "Yeni kopyayı Çöp Sepeti’ne taşı",
         keepBoth: "İki kopyayı da tut",
         replaceExisting: "Düzenlenen kopyayı değiştir",
-        duplicateCaption: "Kopyalar özel bir SHA-256 özetiyle doğrulanır. Bir kopya ayıklanmadan önce düzenlenen kopya yeniden denetlenir.",
+        duplicateCaption: "Kopyalar özel bir SHA-256 özetiyle doğrulanır. Tutulan kopya, başka biri silinmeden önce yeniden kontrol edilir.",
         organizeNow: "Uygun dosyaları şimdi düzenle",
         undo: "Son düzenlemeyi geri al",
         waiting: "İndirilenler izleniyor",
@@ -280,14 +280,14 @@ extension WhatsAppOrganizerStrings {
         lastRunFormat: "Son düzenleme %@: %d taşındı · %d kopya · %d başarısız",
         neverRun: "Henüz düzenleme yapılmadı.",
         notificationTitle: "WhatsApp düzenlemesi",
-        notificationFormat: "%1$d dosya düzenlendi. %2$d yinelenen indirme işlendi. %3$d başarısız.",
-        privacyNote: "Birebir kopyaları saptamak için dosya baytları yalnızca yerel olarak, kriptografik özet hesaplanırken okunur. İçerikler ve sohbetler asla saklanmaz veya gönderilmez."
+        notificationFormat: "%1$d dosya toparlandı. %2$d tekrar indirme halledildi. %3$d başarısız.",
+        privacyNote: "Birebir kopyaları bulmak için dosya baytları yalnızca bu Mac’te, kriptografik özet hesaplamak için okunur. İçerik ve sohbetler hiç saklanmaz ya da yüklenmez."
     )
 
     static let ru = WhatsAppOrganizerStrings(
         title: "Автоматическая организация",
         experimental: "Экспериментально",
-        description: "Перемещает устоявшиеся загрузки WhatsApp в отдельную папку и распознаёт точные повторные загрузки.",
+        description: "Переносит готовые загрузки WhatsApp в свою папку и ловит повторные загрузки того же файла.",
         enabled: "Организовывать автоматически",
         enabledCaption: "WhatsApp может снова загрузить перемещённый файл. Nex не может помешать сетевой загрузке, но распознаёт идентичную лишнюю копию и отсеивает её.",
         destination: "Папка назначения",
@@ -304,17 +304,17 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "Переместить новую копию в Корзину",
         keepBoth: "Оставить обе копии",
         replaceExisting: "Заменить организованную копию",
-        duplicateCaption: "Дубликаты подтверждаются приватным хешем SHA-256. Организованная копия перепроверяется, прежде чем лишняя копия будет отсеяна.",
+        duplicateCaption: "Дубликаты подтверждаются приватным хешем SHA-256. Оставленная копия перепроверяется перед удалением любой другой.",
         organizeNow: "Организовать подходящие файлы сейчас",
         undo: "Отменить последнюю организацию",
         waiting: "Наблюдение за Загрузками",
         working: "Организация файлов WhatsApp…",
         resultFormat: "%1$d перемещено · %2$d дубликатов · %3$d с ошибкой",
-        lastRunFormat: "Последняя организация %@: %d перемещено · %d дубликатов · %d с ошибкой",
+        lastRunFormat: "Последняя уборка %@: %d перенесено · %d дубликатов · %d не удалось",
         neverRun: "Организация ещё не выполнялась.",
         notificationTitle: "Организация WhatsApp",
-        notificationFormat: "%1$d файлов организовано. %2$d повторных загрузок обработано. %3$d с ошибкой.",
-        privacyNote: "Для поиска точных дубликатов байты файлов читаются только локально, во время расчёта криптографического хеша. Содержимое и переписка никогда не сохраняются и не отправляются."
+        notificationFormat: "%1$d файлов разобрано. %2$d повторных загрузок обработано. %3$d не удалось.",
+        privacyNote: "Чтобы найти точные дубликаты, байты читаются только на этом Mac для расчёта криптографического хеша. Содержимое и чаты никогда не сохраняются и не выгружаются."
     )
 
     static let ja = WhatsAppOrganizerStrings(

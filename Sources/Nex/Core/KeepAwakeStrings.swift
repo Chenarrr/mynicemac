@@ -165,7 +165,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let ru = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Разрешить дисплею выключаться",
-        allowDisplaySleepCaption: "Mac остаётся активным, а дисплей выключается по обычному таймеру."
+        allowDisplaySleepCaption: "Mac не спит, но экран всё равно гаснет по своему обычному таймеру."
     )
 
     static let es = KeepAwakeDisplaySleepStrings(
@@ -266,10 +266,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Seçili uygulamalar",
         runningAppsAddButton: "Uygulama ekle…",
         runningAppsRemoveButton: "Kaldır",
-        runningAppsListCaption: "Bu uygulamalardan herhangi biri açıkken (arka planda bile) Uyanık Tut başlar.",
+        runningAppsListCaption: "Bu uygulamalardan biri çalıştığı sürece, arka planda bile, uyanık tutmaya başlar.",
         automationActive: "Otomatik bir koşul sağlandığı için etkin",
         pauseWhenLockedToggle: "Mac kilitliyken duraklat",
-        pauseWhenLockedCaption: "Kilitliyken normal uyku kurallarını izler ve kilidi açtığınızda kalan oturumu sürdürür."
+        pauseWhenLockedCaption: "Kilitliyken her zamanki uyku kuralları geçerlidir; kilidi açınca oturumun kalanı sürer."
     )
 
     static let ru = KeepAwakeAutomationStrings(
@@ -285,10 +285,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Выбранные приложения",
         runningAppsAddButton: "Добавить приложение…",
         runningAppsRemoveButton: "Удалить",
-        runningAppsListCaption: "Не давать Mac уснуть, пока открыто любое из этих приложений, даже в фоне.",
+        runningAppsListCaption: "Не даёт уснуть, пока работает любое из этих приложений, даже в фоне.",
         automationActive: "Активно по автоматическому условию",
         pauseWhenLockedToggle: "Приостанавливать, пока Mac заблокирован",
-        pauseWhenLockedCaption: "Пока Mac заблокирован, действуют обычные правила сна, а после разблокировки продолжается оставшееся время сеанса."
+        pauseWhenLockedCaption: "Под блокировкой действуют обычные правила сна; остаток сеанса продолжится после разблокировки."
     )
 
     static let es = KeepAwakeAutomationStrings(

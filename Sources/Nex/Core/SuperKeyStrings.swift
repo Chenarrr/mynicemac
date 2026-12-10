@@ -116,8 +116,8 @@ extension SuperKeyStrings {
         pageTitle: "Süper tuş",
         hubDescription: "Bir tuşu seçtiğiniz değiştirici tuş birleşimine dönüştürür.",
         enableToggle: "Bu tuşu süper tuş olarak kullan",
-        enableCaption: "Basılı tutup herhangi bir tuşa basın. Aşağıdan bir veya daha fazla değiştirici seçin.",
-        modifierKeysNote: "Bu tuşu Sistem Ayarları › Klavye › Niteleme Tuşları bölümünde varsayılan eyleminde bırakın.",
+        enableCaption: "Onu tut ve başka bir tuşa bas. Aşağıdan bir ya da daha çok değiştirici seç.",
+        modifierKeysNote: "Bu tuşu Sistem Ayarları › Klavye › Niteleme Tuşları’nda varsayılan eyleminde bırak.",
         sourceKey: "Basılı tutulacak tuş",
         capsLockKey: "Caps Lock",
         bothCommandsKey: "Her iki ⌘ tuşu",
@@ -133,16 +133,16 @@ extension SuperKeyStrings {
         manageButton: "Ayarla…",
         soloInputSource: "Giriş kaynağını değiştir; Caps Lock için basılı tut",
         soloMissionControl: "Tüm pencereleri göster (Mission Control)",
-        mappingForeignMapping: "Başka bir uygulamanın tuş eşlemesi seçili tuşu kullanıyor. Eşlemeyi o uygulamada kaldırın: çıkmak yetmez.",
-        mappingSystemRefused: "macOS tuş eşlemesini kabul etmedi. Klavyeyi yeniden bağlayın veya Mac’i yeniden başlatın, sonra bunu tekrar açın."
+        mappingForeignMapping: "Başka bir uygulamanın bu tuşta bir eşlemesi var. O uygulamanın içinde kaldır; kapatmak yetmez.",
+        mappingSystemRefused: "macOS eşlemeyi reddetti. Klavyeyi yeniden bağla ya da Mac’i yeniden başlat, sonra tekrar aç."
     )
 
     static let ru = SuperKeyStrings(
         pageTitle: "Суперклавиша",
-        hubDescription: "Превращает одну клавишу в выбранное сочетание клавиш-модификаторов.",
+        hubDescription: "Клавиша работает как выбранное сочетание модификаторов.",
         enableToggle: "Использовать эту клавишу как суперклавишу",
-        enableCaption: "Удерживайте её и нажмите любую клавишу. Выберите ниже один или несколько модификаторов.",
-        modifierKeysNote: "Оставьте для этой клавиши действие по умолчанию в Системных настройках › Клавиатура › Клавиши-модификаторы.",
+        enableCaption: "Держите её и нажмите другую клавишу. Выберите один или несколько модификаторов ниже.",
+        modifierKeysNote: "Оставьте этой клавише действие по умолчанию в Системных настройках › Клавиатура › Клавиши-модификаторы.",
         sourceKey: "Клавиша для удержания",
         capsLockKey: "Caps Lock",
         bothCommandsKey: "Обе клавиши ⌘",
@@ -158,8 +158,8 @@ extension SuperKeyStrings {
         manageButton: "Настроить…",
         soloInputSource: "Сменить источник ввода; удерживать для Caps Lock",
         soloMissionControl: "Показать все окна (Mission Control)",
-        mappingForeignMapping: "Другая программа переназначила выбранную клавишу. Удалите назначение в той программе: завершить её недостаточно.",
-        mappingSystemRefused: "macOS отклонил переназначение клавиш. Переподключите клавиатуру или перезапустите Mac и включите это снова."
+        mappingForeignMapping: "У другого приложения есть переназначение этой клавиши. Уберите его внутри того приложения; закрыть мало.",
+        mappingSystemRefused: "macOS отклонила переназначение. Переподключите клавиатуру или перезапустите Mac, затем включите снова."
     )
 
     static let es = SuperKeyStrings(

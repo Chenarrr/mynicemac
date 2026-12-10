@@ -91,7 +91,7 @@ extension PermissionGuideStrings {
         waiting: "İzin bekleniyor…",
         granted: "İzin verildi!",
         closeHelp: "Kapat",
-        staleHint: "Bu listede zaten açık mı? O kayıt uygulamanın önceki bir kopyasına ait. Değiştirmek için baştan başlayın.",
+        staleHint: "O listede zaten açık mı? O kayıt uygulamanın eski bir kopyasından. Değiştirmek için baştan başla.",
         startOver: "Baştan başla",
         relaunch: "Uygulamak için yeniden başlat"
     )
@@ -104,7 +104,7 @@ extension PermissionGuideStrings {
         waiting: "Ожидание разрешения…",
         granted: "Разрешение получено!",
         closeHelp: "Закрыть",
-        staleHint: "Уже включено в этом списке? Эта запись относится к прежней копии приложения. Начните заново, чтобы заменить её.",
+        staleHint: "Уже включено в списке? Эта запись от старой копии приложения. Начните заново, чтобы заменить её.",
         startOver: "Начать заново",
         relaunch: "Перезапустить для применения"
     )

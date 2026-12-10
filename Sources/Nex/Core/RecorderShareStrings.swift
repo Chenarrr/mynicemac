@@ -59,27 +59,27 @@ extension RecorderShareStrings {
     )
 
     static let tr = RecorderShareStrings(
-        caption: "1 veya 6 saat seçin. Son video bu Mac’te 100 MB altında kalacak şekilde sıkıştırılır ve otomatik olarak silinir.",
+        caption: "1 ya da 6 saat seç. Video bu Mac’te 100 MB altına sıkıştırılır ve kendiliğinden silinir.",
         privacyData: "Nex yalnızca bu kayıttan oluşturulan son videoyu, koruduğunuz sesle ve seçtiğiniz süreyle birlikte gönderir. Adınızı, hesabınızı veya aygıt kimliğinizi göndermez.",
-        privacyStorage: "Ağ sağlayıcıları ve hizmet, kötüye kullanımı önlemek için genel IP adresinizi geçici olarak işler. Video ve bağlantı verileri, bağlantıyı sildiğinizde veya süresi dolduğunda kalıcı olarak silinir. Hizmet yedek oluşturmaz.",
-        privacyAccess: "Bağlantıya sahip herkes videoyu izleyebilir, indirebilir, kaydedebilir veya yeniden dağıtabilir. Etkin bağlantılar kötüye kullanım denetimi için hizmet operatörüne açıktır. Yalnızca güvendiğiniz kişilerle paylaşın.",
+        privacyStorage: "Ağ sağlayıcıları ve hizmet genel IP’ni kötüye kullanıma karşı kısa süre kullanır. Video ve bağlantı verisi, bağlantıyı silince ya da süresi dolunca tamamen gider. Hizmet yedek tutmaz.",
+        privacyAccess: "Bağlantısı olan herkes videoyu izleyebilir, indirebilir, saklayabilir ya da iletebilir. Hizmet işletmecisi kötüye kullanımı denetlemek için etkin bağlantıları görür. Yalnızca güvendiğin kişilerle paylaş.",
         compressing: "Paylaşım için sıkıştırılıyor…",
         uploading: "Güvenli şekilde yükleniyor…",
-        tooLarge: "Bu kayıt, kaliteden çok fazla ödün vermeden 100 MB altına sığmıyor.",
+        tooLarge: "Bu kayıt çok kalite kaybetmeden 100 MB altına sığmıyor.",
         failed: "Geçici bağlantı oluşturulamadı",
-        tourCaption: "Tamamlanan kaydı bu Mac’te sıkıştırıp 1 veya 6 saatliğine paylaşın."
+        tourCaption: "Biten bir kaydı bu Mac’te sıkıştır ve 1 ya da 6 saatliğine paylaş."
     )
 
     static let ru = RecorderShareStrings(
-        caption: "Выберите 1 или 6 часов. Готовое видео сжимается на этом Mac до размера менее 100 МБ и удаляется автоматически.",
+        caption: "Выберите 1 или 6 часов. Видео сжимается на этом Mac меньше чем до 100 МБ и удаляется само.",
         privacyData: "Nex отправляет только готовое видео из этой записи, включая оставленный вами звук, и выбранный срок. Имя, учётная запись и идентификатор устройства не отправляются.",
-        privacyStorage: "Сетевые провайдеры и сервис временно обрабатывают ваш публичный IP-адрес для защиты от злоупотреблений. Видео и данные ссылки безвозвратно удаляются при удалении ссылки или истечении срока. Сервис не создаёт резервных копий.",
-        privacyAccess: "Любой, у кого есть ссылка, может посмотреть, скачать, сохранить или распространить видео. Активные ссылки доступны оператору сервиса для модерации злоупотреблений. Делитесь только с теми, кому доверяете.",
+        privacyStorage: "Сетевые провайдеры и сервис недолго используют ваш публичный IP против злоупотреблений. Видео и данные ссылки исчезают навсегда, когда вы удаляете ссылку или срок выходит. Сервис не делает копий.",
+        privacyAccess: "Любой со ссылкой может смотреть, скачать, оставить себе или переслать видео. Оператор видит активные ссылки, чтобы бороться со злоупотреблениями. Делитесь только с теми, кому доверяете.",
         compressing: "Сжатие для публикации…",
         uploading: "Безопасная отправка…",
-        tooLarge: "Эту запись нельзя уменьшить до 100 МБ без слишком большой потери качества.",
+        tooLarge: "Эта запись не влезет в 100 МБ без большой потери качества.",
         failed: "Не удалось создать временную ссылку",
-        tourCaption: "Сожмите готовую запись на этом Mac и поделитесь ею на 1 или 6 часов."
+        tourCaption: "Сожмите готовую запись на этом Mac и поделитесь ей на 1 или 6 часов."
     )
 
     static let es = RecorderShareStrings(

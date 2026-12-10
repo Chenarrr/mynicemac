@@ -84,7 +84,7 @@ extension DiskImageInstallerStrings {
 
     static let tr = DiskImageInstallerStrings(
         title: "Disk görüntüsü yükleyicisi",
-        hubDescription: "Disk görüntüsündeki tek uygulamayı yükle ve indirilen dosyayı temizle",
+        hubDescription: "Disk görüntüsündeki uygulamayı yükle, sonra indirileni toparla",
         promptTitle: "Bu uygulama yüklensin mi?",
         promptBodyFormat: "%@ Uygulamalar’a kopyalanacak ve disk görüntüsü çıkarılacak.",
         installButton: "Yükle",
@@ -93,8 +93,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ yüklendi, ancak disk görüntüsü çıkarılamadı. İndirilen dosya tutuldu.",
         installedKeepingDownloadBodyFormat: "%@ yüklendi ve disk görüntüsü çıkarıldı, ancak indirilen dosya Çöp Sepeti’ne taşınamadı.",
         failedTitle: "Yüklenemedi",
-        failedBody: "Hiçbir şey değiştirilmedi. Uygulamayı yine de Uygulamalar’a sürükleyebilirsiniz.",
-        verificationFailedBody: "Bu Mac uygulamayı doğrulayamadığı için hiçbir şey yüklenmedi.",
+        failedBody: "Hiçbir şey değişmedi. Uygulamayı yine Uygulamalar’a sürükleyebilirsin.",
+        verificationFailedBody: "Uygulama bu Mac’te doğrulanamadı, bu yüzden yüklenmedi.",
         alreadyInstalledBodyFormat: "%@ zaten Uygulamalar’da.",
         trashDownloadOption: "İndirilen dosyayı Çöp Sepeti’ne taşı",
         revealAppOption: "Uygulamayı Uygulamalar’da göster",
@@ -104,7 +104,7 @@ extension DiskImageInstallerStrings {
 
     static let ru = DiskImageInstallerStrings(
         title: "Установка из образа диска",
-        hubDescription: "Установите единственное приложение из образа диска и удалите загрузку",
+        hubDescription: "Установить приложение из образа диска и прибрать загрузку",
         promptTitle: "Установить это приложение?",
         promptBodyFormat: "%@ будет скопировано в папку «Программы», а образ диска извлечён.",
         installButton: "Установить",
@@ -113,8 +113,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ установлено, но образ диска не удалось извлечь. Загрузка сохранена.",
         installedKeepingDownloadBodyFormat: "%@ установлено и образ диска извлечён, но загрузку не удалось переместить в Корзину.",
         failedTitle: "Не удалось установить",
-        failedBody: "Ничего не изменено. Приложение по-прежнему можно перетащить в папку «Программы».",
-        verificationFailedBody: "Этот Mac не смог проверить приложение, поэтому оно не было установлено.",
+        failedBody: "Ничего не изменилось. Приложение всё ещё можно перетащить в «Программы».",
+        verificationFailedBody: "Приложение не прошло проверку на этом Mac, поэтому оно не установлено.",
         alreadyInstalledBodyFormat: "%@ уже находится в папке «Программы».",
         trashDownloadOption: "Переместить загрузку в Корзину",
         revealAppOption: "Показать приложение в папке «Программы»",

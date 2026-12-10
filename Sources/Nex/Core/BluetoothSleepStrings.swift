@@ -57,9 +57,9 @@ extension BluetoothSleepStrings {
 
     static let tr = BluetoothSleepStrings(
         pageTitle: "Uykuda Bluetooth",
-        hubDescription: "Mac uyurken Bluetooth’u kapatır, böylece çantadaki kulaklıklar bağlanmayı bırakır.",
+        hubDescription: "Uyku sırasında Bluetooth’u kapatır, böylece çantandaki kulaklıklar Mac’e bağlanıp durmaz.",
         enable: "Mac uyuduğunda Bluetooth’u kapat",
-        enableCaption: "Uykudan önce zaten kapalı olan Bluetooth’a dokunulmaz ve uyanışta kapalı kalır.",
+        enableCaption: "Bluetooth uykudan önce zaten kapalıysa Nex onu uyanınca da kapalı bırakır.",
         restoreToggle: "Mac uyandığında Bluetooth’u yeniden aç",
         restoreCaption: "Yalnızca kapatan Nex olduğunda.",
         unsupported: "Bu Mac’te Bluetooth denetleyicisi yok."
@@ -67,9 +67,9 @@ extension BluetoothSleepStrings {
 
     static let ru = BluetoothSleepStrings(
         pageTitle: "Bluetooth при сне",
-        hubDescription: "Выключает Bluetooth на время сна Mac, чтобы наушники в сумке перестали к нему подключаться.",
+        hubDescription: "Выключает Bluetooth на время сна, чтобы наушники в сумке не цеплялись к Mac.",
         enable: "Выключать Bluetooth, когда Mac засыпает",
-        enableCaption: "Bluetooth, уже выключенный до сна, не трогается и остаётся выключенным после пробуждения.",
+        enableCaption: "Если Bluetooth был выключен ещё до сна, Nex оставит его выключенным и после пробуждения.",
         restoreToggle: "Включать Bluetooth обратно при пробуждении Mac",
         restoreCaption: "Только если его выключил сам Nex.",
         unsupported: "На этом Mac нет контроллера Bluetooth."

@@ -68,7 +68,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Nex için kamera erişimi Sistem Ayarları’nda kapalı.",
         noCameraMessage: "Kamera bulunamadı",
         permName: "Kamera",
-        permExplain: "Kameranızı yalnızca önizleme penceresinde gösterir; böylece aramadan önce nasıl göründüğünüzü kontrol edebilirsiniz. Hiçbir şey kaydedilmez ve Mac’inizden çıkmaz."
+        permExplain: "Aramadan önce kendine bakman için bir kamera aynası. Görüntüyü yalnızca önizleme penceresi görür; hiçbir şey kaydedilmez ya da gönderilmez."
     )
 
     static let ru = CameraPreviewFeatureStrings(
@@ -80,7 +80,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Доступ к камере для Nex отключен в Системных настройках.",
         noCameraMessage: "Камера не обнаружена",
         permName: "Камера",
-        permExplain: "Показывает изображение с камеры только в окне предпросмотра, чтобы вы могли проверить, как выглядите перед звонком. Ничего не записывается и не покидает ваш Mac."
+        permExplain: "Зеркало камеры, чтобы взглянуть на себя перед звонком. Картинку видит только окно предпросмотра; ничего не пишется и не отправляется."
     )
 
     static let es = CameraPreviewFeatureStrings(

@@ -63,7 +63,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Pencere olmadan göster",
         windowsOnly: "Yalnızca pencereler",
         hidden: "Asla gösterme",
-        caption: "Her uygulamanın nasıl görüneceğini seçin. Kuralı olmayanlar yukarıdaki seçimi kullanır."
+        caption: "Her uygulamanın nasıl görüneceğini belirle. Kuralı olmayanlar yukarıdaki seçimi izler."
     )
 
     static let ru = SwitcherAppRulesStrings(
@@ -74,7 +74,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Показывать без окон",
         windowsOnly: "Только с окнами",
         hidden: "Никогда не показывать",
-        caption: "Выберите, как показывать каждое приложение. Без правила действует настройка выше."
+        caption: "Решите, как показывается каждое приложение. Без правила работает выбор выше."
     )
 
     static let es = SwitcherAppRulesStrings(

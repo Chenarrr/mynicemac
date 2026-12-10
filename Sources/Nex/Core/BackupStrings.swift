@@ -77,24 +77,24 @@ extension BackupFeatureStrings {
 
     static let tr = BackupFeatureStrings(
         title: "Yedek",
-        description: "Kurulumunuzu başka bir Mac’e taşıyın: tüm tercihleri bir dosyaya aktarın ve orada içe aktarın. Karalama defteri notlarınızın metni, pano geçmişi, raf öğeleri ve sistem izinleri bu Mac’ten asla çıkmaz.",
+        description: "Yeni bir Mac’e mi geçiyorsun? Tüm ayarlarını bir dosyaya kaydet ve orada yükle. Karalama defteri notları, pano geçmişi, Tray öğeleri ve sistem izinleri bu Mac’te kalır.",
         exportButton: "Ayarları dışa aktar…",
         importButton: "Ayarları içe aktar…",
         exported: "Yedek kaydedildi",
         importConfirmTitle: "Bu ayarlar içe aktarılsın mı?",
-        importConfirmBody: "Mevcut ayarlar dosyadakilerle değiştirilir ve uygulama yeniden başlar. Bu Mac’te başka hiçbir şeye dokunulmaz.",
+        importConfirmBody: "Dosyadaki ayarlar seninkilerin yerine geçer ve Nex yeniden açılır. Bu Mac’te başka hiçbir şey değişmez.",
         importAction: "İçe aktar ve yeniden başlat",
         invalidFile: "Bu dosya geçerli bir Nex yedeği değil."
     )
 
     static let ru = BackupFeatureStrings(
         title: "Резервная копия",
-        description: "Перенесите настройки на другой Mac: экспортируйте все параметры в файл и импортируйте его там. Текст заметок в Черновике, история буфера обмена, объекты полки и системные разрешения никогда не покидают этот Mac.",
+        description: "Переезжаете на новый Mac? Сохраните все настройки в файл и загрузите его там. Заметки Черновика, история буфера, элементы Tray и системные разрешения остаются на этом Mac.",
         exportButton: "Экспортировать настройки…",
         importButton: "Импортировать настройки…",
         exported: "Копия сохранена",
         importConfirmTitle: "Импортировать эти настройки?",
-        importConfirmBody: "Текущие настройки заменяются настройками из файла, и приложение перезапускается. Больше ничего на этом Mac не меняется.",
+        importConfirmBody: "Настройки из файла заменят ваши, и Nex перезапустится. Больше на этом Mac ничего не меняется.",
         importAction: "Импортировать и перезапустить",
         invalidFile: "Этот файл не является корректной резервной копией Nex."
     )

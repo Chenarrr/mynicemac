@@ -57,7 +57,7 @@ extension RecentCaptureStrings {
 
     static let tr = RecentCaptureStrings(
         title: "Son yakalamalar",
-        empty: "Burada görmek için ekran görüntüsü alın veya bir kayıt kaydedin.",
+        empty: "Burada görmek için bir ekran görüntüsü al ya da bir kayıt kaydet.",
         screenshot: "Ekran görüntüsü",
         recording: "Kayıt",
         restore: "Geri getir",
@@ -68,7 +68,7 @@ extension RecentCaptureStrings {
 
     static let ru = RecentCaptureStrings(
         title: "Недавние снимки",
-        empty: "Сделайте снимок экрана или сохраните запись, чтобы увидеть её здесь.",
+        empty: "Сделайте снимок или сохраните запись, чтобы она появилась здесь.",
         screenshot: "Снимок экрана",
         recording: "Запись",
         restore: "Вернуть",

@@ -155,7 +155,7 @@ extension AppUpdateStrings {
     static let tr = AppUpdateStrings(
         pageTitle: "Uygulama güncellemeleri",
         hubDescription: "Uygulamalarının güncellemelerini bul ve kur",
-        caption: "Bu Mac’teki uygulamaların yeni sürümlerini arar ve her güncellemeyi kendi kaynağında tamamlamana yardımcı olur.",
+        caption: "Uygulamalarının yeni sürümlerini bulur ve her birini geldiği yerden güncellemende yol gösterir.",
         panelCaption: "Hangi uygulamaların yeni sürümü olduğunu gör",
         checkNow: "Şimdi denetle",
         checking: "Denetleniyor",
@@ -163,7 +163,7 @@ extension AppUpdateStrings {
         neverChecked: "Henüz denetlenmedi",
         upToDate: "Güncelleme bulunamadı",
         partialUpToDate: "Bu kısmi denetimde güncelleme bulunamadı",
-        coverageNote: "Yüklü uygulamaların özgün kaynaklarını ve herkese açık bir kataloğu denetler. Güncellemeler özgün kaynaklarından yüklenir.",
+        coverageNote: "Her yüklü uygulamanın nereden geldiğine ve herkese açık bir kataloğa bakar. Her güncelleme aynı yerden gelir.",
         selectAll: "Tümünü seç",
         clearSelection: "Temizle",
         updateSelectedFormat: "%d güncelle",
@@ -178,8 +178,8 @@ extension AppUpdateStrings {
         nextCheckFormat: "Sonraki denetleme %@",
         notifyToggle: "Bir uygulamanın güncellemesi olduğunda haber ver",
         includeStoreToggle: "App Store uygulamalarını da kat",
-        includeStoreCaption: "Bu Mac’in bölgesini kullanarak mağazadaki sürümleri denetler. Bu güncellemeleri Apple yükler.",
-        packageMissing: "Homebrew kurulu değil, bu yüzden uygulamalar buradan henüz güncellenemiyor.",
+        includeStoreCaption: "Bu Mac’in bölgesindeki mağazayla karşılaştırır. Bu güncellemeleri Apple yükler.",
+        packageMissing: "Homebrew yüklü değilken buradan uygulama güncellemek henüz mümkün değil.",
         notificationBodyFormat: "%@ uygulamanın yeni sürümü var.",
         notificationBodyOne: "Bir uygulamanın yeni sürümü var.",
         showInPanel: "Panelde göster",
@@ -190,15 +190,15 @@ extension AppUpdateStrings {
         openApp: "Aç",
         openAppHint: "Kendi güncelleyicisinin tamamlaması için uygulamayı açar",
         includeOnlineToggle: "Yüklü diğer uygulamaları dahil et",
-        includeOnlineCaption: "Desteklendiğinde doğrudan uygulama geliştiricilerine danışır, ardından herkese açık bir katalog kullanır. Güncellemeyi uygulamanın kendisi yükler.",
+        includeOnlineCaption: "Mümkünse uygulamayı yapanlara doğrudan sorar, sonra herkese açık bir kataloğa bakar. Kurulumu uygulamanın kendi güncelleyicisi yapar.",
         incompleteCheck: "Denetim tamamlanamadı",
-        onlineUnavailable: "Çevrimiçi denetleme tamamlanamadı. Diğer sonuçlar gösterilmeye devam ediyor."
+        onlineUnavailable: "Çevrimiçi kontrol bitmedi. Diğer sonuçlar görünmeye devam ediyor."
     )
 
     static let ru = AppUpdateStrings(
         pageTitle: "Обновления приложений",
         hubDescription: "Находите и устанавливайте обновления ваших приложений",
-        caption: "Ищет новые версии приложений на этом Mac и помогает завершить каждое обновление из его исходного источника.",
+        caption: "Находит свежие версии ваших приложений и помогает обновить каждое оттуда, откуда оно пришло.",
         panelCaption: "Посмотрите, у каких приложений есть новая версия",
         checkNow: "Проверить сейчас",
         checking: "Проверка",
@@ -206,7 +206,7 @@ extension AppUpdateStrings {
         neverChecked: "Ещё не проверялось",
         upToDate: "Обновления не найдены",
         partialUpToDate: "При частичной проверке обновления не найдены",
-        coverageNote: "Проверяет исходные источники установленных приложений и общедоступный каталог. Обновления устанавливаются из исходного источника.",
+        coverageNote: "Смотрит, откуда пришло каждое установленное приложение, и сверяется с открытым каталогом. Каждое обновление приходит оттуда же.",
         selectAll: "Выбрать все",
         clearSelection: "Снять выбор",
         updateSelectedFormat: "Обновить: %d",
@@ -221,8 +221,8 @@ extension AppUpdateStrings {
         nextCheckFormat: "Следующая проверка %@",
         notifyToggle: "Сообщать, когда у приложения есть обновление",
         includeStoreToggle: "Включать приложения из App Store",
-        includeStoreCaption: "Проверяет версии в магазине с учётом региона этого Mac. Эти обновления устанавливает Apple.",
-        packageMissing: "Homebrew не установлен, поэтому обновлять приложения отсюда пока нельзя.",
+        includeStoreCaption: "Сравнивает с магазином в регионе этого Mac. Такие обновления ставит Apple.",
+        packageMissing: "Без установленного Homebrew обновлять приложения отсюда пока не выйдет.",
         notificationBodyFormat: "Приложений с новой версией: %@.",
         notificationBodyOne: "У одного приложения есть новая версия.",
         showInPanel: "Показывать в панели",
@@ -231,11 +231,11 @@ extension AppUpdateStrings {
         includeHomebrewToggle: "Включать приложения Homebrew",
         onlineBadge: "Онлайн",
         openApp: "Открыть",
-        openAppHint: "Открывает приложение, чтобы его средство обновления завершило работу",
+        openAppHint: "Открывает приложение, чтобы его собственный апдейтер закончил дело",
         includeOnlineToggle: "Включать другие установленные приложения",
-        includeOnlineCaption: "По возможности проверяет обновления напрямую у разработчиков, затем использует общедоступный каталог. Обновление устанавливает само приложение.",
+        includeOnlineCaption: "Когда можно, спрашивает самих разработчиков, затем открытый каталог. Устанавливает собственный апдейтер приложения.",
         incompleteCheck: "Проверка не завершена",
-        onlineUnavailable: "Онлайн-проверку не удалось завершить. Остальные результаты по-прежнему показаны."
+        onlineUnavailable: "Онлайн-проверка не дошла до конца. Остальные результаты на месте."
     )
 
     static let es = AppUpdateStrings(

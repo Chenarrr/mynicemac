@@ -80,13 +80,13 @@ extension MouseExceptionStrings {
         listTitle: "Dokunulmayacak uygulamalar",
         addButton: "Uygulama ekle…",
         removeButton: "Kaldır",
-        captionSmoothScroll: "Bu uygulamalarda tekerlek normal adımlarında kalır; tekerleği kendine göre okuyan 3B ve tasarım araçları için.",
+        captionSmoothScroll: "Bu uygulamalarda tekerlek düz adımlarla kalır; 3B ve tasarım gibi tekerleği kendi işleyenler için.",
         captionScrollDirection: "Bu uygulamalarda tekerlek macOS’un verdiği yönde kalır.",
-        captionNavigation: "Bu uygulamalarda yan düğmeler zaten yaptıkları işi yapmayı sürdürür.",
-        captionButtonShortcuts: "Bu uygulamalarda ekstra düğmeleriniz sessiz kalır ve basma uygulamaya ulaşır.",
-        captionMiddleClick: "Bu uygulamalarda üç parmak tıklaması normal tıklama olarak kalır.",
-        captionFocusFollowsMouse: "Bu uygulamalarda imleci bekletmek odağı değiştirmez veya pencereyi öne getirmez.",
-        captionSuperKey: "Bu uygulamalardan biri arka planda bile açıkken Super Key duraklatılır ve seçilen tuş normal çalışır.",
+        captionNavigation: "Bu uygulamalarda yan düğmeler her zamanki işlerini korur.",
+        captionButtonShortcuts: "Bu uygulamalarda ek düğmeler özel bir şey yapmaz; basış doğrudan uygulamaya gider.",
+        captionMiddleClick: "Bu uygulamalarda üç parmak tıklaması sadece bir tıklamadır.",
+        captionFocusFollowsMouse: "Bu uygulamalarda üzerine gelmek odağı hiç kaydırmaz ve pencereyi öne almaz.",
+        captionSuperKey: "Bu uygulamalardan biri çalıştığı sürece, arka planda bile, Super Key kenara çekilir ve tuş normal davranır.",
         pausedSuperKey: "Seçili bir uygulama açıkken duraklatıldı"
     )
 
@@ -94,13 +94,13 @@ extension MouseExceptionStrings {
         listTitle: "Приложения без вмешательства",
         addButton: "Добавить приложение…",
         removeButton: "Удалить",
-        captionSmoothScroll: "В этих приложениях колесо крутится обычными шагами: для тех, кто читает его по-своему, например 3D-редакторов и графических программ.",
-        captionScrollDirection: "В этих приложениях колесо сохраняет направление, которое даёт macOS.",
-        captionNavigation: "В этих приложениях боковые кнопки продолжают делать то, что уже делают.",
-        captionButtonShortcuts: "В этих приложениях ваши дополнительные кнопки молчат, а нажатие доходит до приложения.",
-        captionMiddleClick: "В этих приложениях щелчок тремя пальцами остаётся обычным щелчком.",
-        captionFocusFollowsMouse: "В этих приложениях наведение не меняет фокус и не выводит окно на передний план.",
-        captionSuperKey: "Пока любое из этих приложений открыто, даже в фоне, Super Key приостановлена, а выбранная клавиша работает как обычно.",
+        captionSmoothScroll: "В этих приложениях колесо шагает простыми щелчками, для тех, кто обрабатывает его сам, вроде 3D и дизайна.",
+        captionScrollDirection: "В этих приложениях колесо крутит так, как задаёт macOS.",
+        captionNavigation: "В этих приложениях боковые кнопки делают своё обычное дело.",
+        captionButtonShortcuts: "В этих приложениях дополнительные кнопки ничего особого не делают; нажатие уходит прямо в приложение.",
+        captionMiddleClick: "В этих приложениях щелчок тремя пальцами просто щелчок.",
+        captionFocusFollowsMouse: "В этих приложениях наведение никогда не двигает фокус и не поднимает окна.",
+        captionSuperKey: "Пока работает любое из этих приложений, даже в фоне, Super Key отходит в сторону, и клавиша ведёт себя обычно.",
         pausedSuperKey: "Приостановлено, пока открыто выбранное приложение"
     )
 
