@@ -47,7 +47,7 @@ import Testing
     #expect(RenderPlan.plan(asset: hdr, for: target).colorProfile == .hlg2020)
 }
 
-@Test func hdrSourceStaysHDRThroughTheRender() async throws {
+@Test(.needsVideoEncoder) func hdrSourceStaysHDRThroughTheRender() async throws {
     let source = SyntheticVideo.scratchURL("hlg-source")
     try await SyntheticVideo.make(width: 640, height: 360, seconds: 0.5, at: source, hdr: true)
     defer { try? FileManager.default.removeItem(at: source) }
@@ -66,7 +66,7 @@ import Testing
     #expect(try await MediaProbe.probe(output).colorProfile == .hlg2020)
 }
 
-@Test func hdrSourceIsToneMappedForAnSDRDisplay() async throws {
+@Test(.needsVideoEncoder) func hdrSourceIsToneMappedForAnSDRDisplay() async throws {
     let source = SyntheticVideo.scratchURL("hlg-sdr-source")
     try await SyntheticVideo.make(width: 640, height: 360, seconds: 0.5, at: source, hdr: true)
     defer { try? FileManager.default.removeItem(at: source) }

@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import NexwallCore
 
-@Test func probeReadsGeometryAndDuration() async throws {
+@Test(.needsVideoEncoder) func probeReadsGeometryAndDuration() async throws {
     let url = SyntheticVideo.scratchURL("probe")
     try await SyntheticVideo.make(width: 640, height: 360, seconds: 1.0, at: url)
     defer { try? FileManager.default.removeItem(at: url) }
@@ -27,7 +27,7 @@ import Testing
     }
 }
 
-@Test func rendersExactOutputGeometryAsHEVC() async throws {
+@Test(.needsVideoEncoder) func rendersExactOutputGeometryAsHEVC() async throws {
     let source = SyntheticVideo.scratchURL("src")
     let output = SyntheticVideo.scratchURL("dst")
     try await SyntheticVideo.make(width: 1280, height: 720, seconds: 1.0, at: source)
@@ -48,7 +48,7 @@ import Testing
     #expect(rendered.codec == "hvc1")
 }
 
-@Test func renderedOutputIsTenBitBT709() async throws {
+@Test(.needsVideoEncoder) func renderedOutputIsTenBitBT709() async throws {
     let source = SyntheticVideo.scratchURL("src10")
     let output = SyntheticVideo.scratchURL("dst10")
     try await SyntheticVideo.make(width: 640, height: 360, seconds: 0.5, at: source)
@@ -74,7 +74,7 @@ import Testing
     #expect(primaries == (kCMFormatDescriptionColorPrimaries_ITU_R_709_2 as String))
 }
 
-@Test func loopsSourceToReachMinimumDuration() async throws {
+@Test(.needsVideoEncoder) func loopsSourceToReachMinimumDuration() async throws {
     let source = SyntheticVideo.scratchURL("loopsrc")
     let output = SyntheticVideo.scratchURL("loopdst")
     try await SyntheticVideo.make(width: 320, height: 180, seconds: 1.0, at: source)
@@ -93,7 +93,7 @@ import Testing
     #expect(rendered.duration >= 2.9)
 }
 
-@Test func reportsProgressToCompletion() async throws {
+@Test(.needsVideoEncoder) func reportsProgressToCompletion() async throws {
     let source = SyntheticVideo.scratchURL("progsrc")
     let output = SyntheticVideo.scratchURL("progdst")
     try await SyntheticVideo.make(width: 320, height: 180, seconds: 0.5, at: source)
@@ -114,7 +114,7 @@ import Testing
     #expect(box.count >= 2)
 }
 
-@Test func generatesThumbnail() async throws {
+@Test(.needsVideoEncoder) func generatesThumbnail() async throws {
     let source = SyntheticVideo.scratchURL("thumb")
     try await SyntheticVideo.make(width: 1280, height: 720, seconds: 1.0, at: source)
     defer { try? FileManager.default.removeItem(at: source) }
@@ -148,7 +148,7 @@ private final class Box: @unchecked Sendable {
     }
 }
 
-@Test func identityRenderKeepsTheSourceCodecAndDuration() async throws {
+@Test(.needsVideoEncoder) func identityRenderKeepsTheSourceCodecAndDuration() async throws {
     let source = SyntheticVideo.scratchURL("identity-source")
     try await SyntheticVideo.make(width: 640, height: 360, seconds: 1.0, at: source)
     defer { try? FileManager.default.removeItem(at: source) }

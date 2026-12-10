@@ -272,13 +272,13 @@ discard_test_preferences() {
     # cfprefsd can recreate an emptied domain after the first removal. Require
     # two quiet checks, but keep a hard limit so persistent failures still fail CI.
     for attempt in {1..10}; do
-        for name in "nex.tests." "com.nex.tests."; do
+        for name in "com.nex.tests."; do
             rm -f "$preferences"/$name*.plist(N)
         done
         rm -f "$preferences/metrics-tests.plist"
         sleep 0.2
         survivors=$(find "$preferences" -maxdepth 1 \
-            \( -name "nex.tests.*.plist" -o -name "com.nex.tests.*.plist" \
+            \( -name "com.nex.tests.*.plist" \
                -o -name "metrics-tests.plist" \) 2>/dev/null | wc -l | tr -d ' ')
         if [[ "$survivors" == "0" ]]; then
             quiet_passes=$((quiet_passes + 1))
@@ -559,11 +559,23 @@ if (( TEST )); then
     engine_hash="$(suite_fingerprint Sources/Nex/Services/Nexwall/Core Tests/NexwallCore)"
     if (( CLEAN )) || [[ "$(cat build/engine-tests.hash 2>/dev/null)" != "$engine_hash" ]]; then
         echo "▸ Wallpaper engine tests…"
-        if swift test --package-path Tests/NexwallCore 2>&1 | tail -1 | tee /dev/stderr | grep -q "passed"; then
+        # A stalled video encode must fail the run in minutes, not hold a CI
+        # runner for hours: a watchdog ends the test process after ten.
+        engine_log="$(mktemp)"
+        swift test --package-path Tests/NexwallCore > "$engine_log" 2>&1 &
+        engine_pid=$!
+        ( sleep 600; pkill -f "NexwallCorePackageTests|swiftpm-testing-helper" || true; kill $engine_pid || true ) 2>/dev/null &
+        engine_watchdog=$!
+        wait $engine_pid || true
+        kill $engine_watchdog 2>/dev/null || true
+        tail -1 "$engine_log" >&2
+        if grep -q "Test run with .* passed" "$engine_log"; then
             echo "$engine_hash" > build/engine-tests.hash
         else
+            tail -40 "$engine_log" >&2
             test_status=1
         fi
+        rm -f "$engine_log"
     else
         echo "▸ Wallpaper engine unchanged, its tests skipped"
     fi
@@ -1109,7 +1121,7 @@ if (( INSTALL )); then
     stop_process "$EXECUTABLE"
     # Remove the pre-rename apps so two menu bar items never coexist. Same bundle
     # id, so macOS keeps the granted permissions for the new bundle.
-    for legacy in "Nex:Nex" "Nex:Nex"; do
+    for legacy in "Nex:Nex"; do
         name="${legacy%%:*}"; proc="${legacy##*:}"
         if [[ -d "/Applications/$name.app" ]]; then
             stop_process "$proc"

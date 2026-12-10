@@ -136,7 +136,7 @@ private func scratch(_ label: String, _ ext: String) -> URL {
     #expect(try await MediaProbe.isPlayable(url) == false)
 }
 
-@Test func renderedVariantIsPlayable() async throws {
+@Test(.needsVideoEncoder) func renderedVariantIsPlayable() async throws {
     let source = SyntheticVideo.scratchURL("playable-src")
     let output = SyntheticVideo.scratchURL("playable-out")
     try await SyntheticVideo.make(width: 640, height: 360, seconds: 0.6, at: source)
