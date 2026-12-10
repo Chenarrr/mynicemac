@@ -15251,8 +15251,8 @@ struct MetricsTests {
                    "no em-dash in visible mouse button strings (\(language.rawValue))")
         }
         }
-        expect(FeatureStrings.hub(.ptBR).pageTitle == "Recursos"
-                && FeatureStrings.hub(.enUS).pageTitle == "Features",
+        expect(FeatureStrings.hub(.ptBR).pageTitle == "Seu Nex"
+                && FeatureStrings.hub(.enUS).pageTitle == "Your Nex",
                "hub page title reads naturally in the owner languages")
         group {
         for language in AppLanguage.allCases {
