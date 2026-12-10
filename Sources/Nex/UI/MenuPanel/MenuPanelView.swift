@@ -2160,8 +2160,8 @@ struct UtilityActionButton: View {
                         )
                 }
                 if showChevron {
-                    Image(systemName: "chevron.right")
-                        .font(.nex(size: 9, weight: .semibold))
+                    Image(systemName: "arrow.up.forward")
+                        .font(.nex(size: 9, weight: .bold))
                         .foregroundStyle(.secondary)
                 }
             }
