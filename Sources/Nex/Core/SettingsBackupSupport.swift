@@ -61,7 +61,6 @@ enum SettingsBackupSupport {
         DefaultsKey.onboardingStep,
         DefaultsKey.featuresOnboardingVersion,
         DefaultsKey.lastUpdateIntroVersion,
-        DefaultsKey.supportUpdateIntroVersion,
         DefaultsKey.updateHighlightsSeenVersion,
         DefaultsKey.panelCollapsedResetVersion,
     ]
@@ -110,8 +109,6 @@ enum SettingsBackupSupport {
         // A local watermark file is authority on this Mac, not portable data.
         DefaultsKey.mediaImageWatermarkLogoPath,
         DefaultsKey.simulateUpdate,
-        DefaultsKey.updateShowcaseIntroVersion,
-        DefaultsKey.updateShowcaseMediaOverride,
         DefaultsKey.unifiedScreenCaptureShortcutMigrated,
         DefaultsKey.restoredScreenCaptureShortcutsMigrated,
         DefaultsKey.orphanedCaptureShortcutMigrated,

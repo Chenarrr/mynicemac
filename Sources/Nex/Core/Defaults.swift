@@ -23,10 +23,7 @@ enum DefaultsKey {
     static let featureInstallsVersion = "featureInstallsVersion" // 1: every install written down, none registered
     static let featuresSeen = "featuresSeen"              // comma list of AppFeature raw values; the rest show New
     static let lastUpdateIntroVersion = "lastUpdateIntroVersion"
-    static let supportUpdateIntroVersion = "supportUpdateIntroVersion"
     static let updateHighlightsSeenVersion = "updateHighlightsSeenVersion"
-    static let updateShowcaseIntroVersion = "updateShowcaseIntroVersion"
-    static let updateShowcaseMediaOverride = "updateShowcaseMediaOverride"
     static let defaultDuration = "defaultDurationMinutes" // 0 = indefinite
     static let batteryLimit = "batteryLimitPercent"       // 0 = never
     static let keepAwakeAutoStart = "keepAwakeAutoStart"  // start Keep Awake when the app launches
@@ -641,7 +638,7 @@ enum DefaultsKey {
     static let panelNetworkOrder = "panelNetworkOrder"
     static let panelDiskOrder = "panelDiskOrder"
     static let panelPowerOrder = "panelPowerOrder"
-    static let panelNavigationEnabled = "panelNavigationEnabled" // legacy: the panel always navigates by sections since 0.21.8
+    static let panelNavigationEnabled = "panelNavigationEnabled" // legacy: the panel always navigates by sections
     static let updateLastInstallFailure = "updateLastInstallFailure" // last installer step that failed (fail-copy etc.)
     static let windowLayoutHiddenActions = "windowLayoutHiddenActions" // comma-separated action ids hidden from the grid
     static let windowLayoutWindowGap = "windowLayoutWindowGap" // px between adjacent snapped windows
@@ -760,7 +757,7 @@ enum DefaultsKey {
     static let scratchpadBackgroundOpacity = "scratchpadBackgroundOpacity" // opaque fill over the pad material (ScratchpadSupport.backgroundOpacityRange)
     static let scratchpadDocument = "scratchpadDocument"     // Data: ScratchpadDocument JSON, including named tabs
     static let micMuteActive = "micMuteActive"               // mic muted by the app (survives relaunch)
-    static let micMuteSavedVolume = "micMuteSavedVolume"     // input volume to restore on unmute (pre 0.22.0 state)
+    static let micMuteSavedVolume = "micMuteSavedVolume"     // input volume to restore on unmute
     static let micMuteSavedVolumes = "micMuteSavedVolumes"   // [device uid: input volume] to restore on unmute
     static let micMuteMutedDevices = "micMuteMutedDevices"   // uids of the devices this app muted
     static let micMuteMenuBarIndicator = "micMuteMenuBarIndicator" // badge the status icon while muted
@@ -952,7 +949,7 @@ enum UpdateHighlightsInfo {
     /// shows the same tour to whoever skipped it and to nobody who already saw
     /// it; any other version never shows it. Bump deliberately for releases
     /// with headline features worth a tour.
-    static let releaseVersion = "0.23.3"
+    static let releaseVersion = "1.0.0"
 
     static func shouldShow(appVersion: String, lastSeenVersion: String?) -> Bool {
         let matches = appVersion == releaseVersion
@@ -962,23 +959,12 @@ enum UpdateHighlightsInfo {
         return matches && lastSeenVersion != releaseVersion
     }
 
-    /// Same major and minor with a later patch: 0.23.4 patches 0.23.3, 0.24.0 does not.
+    /// Same major and minor with a later patch: 1.0.1 patches 1.0.0, 1.1.0 does not.
     private static func isPatch(_ version: String, of release: String) -> Bool {
         guard let version = UpdateServiceSupport.SemanticVersion(raw: version),
               let release = UpdateServiceSupport.SemanticVersion(raw: release) else { return false }
         return (version.major, version.minor) == (release.major, release.minor)
             && version.patch > release.patch
-    }
-}
-
-enum SupportUpdateIntroInfo {
-    /// The single release whose first launch shows the update intro. It used
-    /// to track AppInfo.version, which re-showed the ask on every update; now a
-    /// release only shows it when this constant is deliberately bumped.
-    static let releaseVersion = "0.23.2"
-
-    static func shouldShow(appVersion: String, lastSeenVersion: String?) -> Bool {
-        appVersion == releaseVersion && lastSeenVersion != releaseVersion
     }
 }
 
@@ -1116,8 +1102,6 @@ enum Defaults {
         DefaultsKey.autoCheckUpdates: true,
         DefaultsKey.includeBetaUpdates: false,
         DefaultsKey.releaseNotesOnUpdate: true,
-        DefaultsKey.updateShowcaseIntroVersion: "",
-        DefaultsKey.updateShowcaseMediaOverride: "",
         DefaultsKey.mixerShowFinder: true,
         DefaultsKey.mixerHideInactiveApps: false,
         DefaultsKey.mixerLowerVolumeOnHeadphonesDisconnect: false,
@@ -1148,7 +1132,7 @@ enum Defaults {
         DefaultsKey.shelfShortcutEnabled: true,
         DefaultsKey.shelfShortcut: "control+option+command:2",
         DefaultsKey.shelfShakeToOpen: true,
-        // On by default (owner's call): it costs nothing until the shelf itself
+        // On by default: it costs nothing until the shelf itself
         // is on, and then the shelf lives handily under the menu bar icon.
         // New Shelf behavior stays opt-in for existing users.
         DefaultsKey.shelfEdgeDragEnabled: false,
@@ -1314,7 +1298,7 @@ enum Defaults {
         DefaultsKey.menuBarPeripheralBattery: false,
         DefaultsKey.menuBarFanSpeed: false,
         DefaultsKey.menuBarPreset: "dense",
-        DefaultsKey.menuBarMetricSpacing: "compact",  // owner's call: compact by default in 0.21.8
+        DefaultsKey.menuBarMetricSpacing: "compact",  // compact by default
         DefaultsKey.menuBarMetricAppearance: "values",
         DefaultsKey.menuBarUsageBarNormalColor: "#64D2FF",
         DefaultsKey.menuBarUsageBarElevatedColor: "#FFD60A",
@@ -1479,7 +1463,7 @@ enum Defaults {
         DefaultsKey.scratchpadBackgroundOpacity: 0.0,
         DefaultsKey.micMuteActive: false,
         DefaultsKey.micMuteSavedVolume: 0.75,
-        DefaultsKey.micMuteMenuBarIndicator: true,  // owner's call: on by default in 0.21.8 (badge only shows while muted)
+        DefaultsKey.micMuteMenuBarIndicator: true,  // on by default (badge only shows while muted)
         DefaultsKey.quickLauncherShortcutEnabled: true,
         DefaultsKey.quickLauncherShortcut: GlobalShortcut.quickLauncherDefault.storageValue,
         DefaultsKey.nexpadShortcut: GlobalShortcut.nexpadDefault.storageValue,

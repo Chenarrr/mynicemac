@@ -81,9 +81,9 @@ final class StatusItemController {
     /// recovers access (see applicationShouldHandleReopen) and the "Show menu bar
     /// icon" button in Settings rebuilds it.
     private func installStatusItem() {
-        // Nothing here may touch the saved placement. 0.23.3 retired a legacy
-        // 64pt offset on every launch and took working coordinates with it;
-        // giving up a spot is now something only an explicit recovery does.
+        // Nothing here may touch the saved placement: resetting it on launch
+        // would take working coordinates with it, so giving up a spot is
+        // something only an explicit recovery does.
         //
         // A fresh NSStatusItem starts blank; the memoized icon state belongs
         // to the previous instance and must not suppress the first apply.

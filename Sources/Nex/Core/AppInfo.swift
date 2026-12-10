@@ -35,7 +35,7 @@ enum AppInfo {
         (Bundle.main.bundleIdentifier ?? "").hasSuffix(".dev")
     }
 
-    /// True when the current version is a pre-release (e.g. 0.23.4-beta.1 or 0.23.4-rc.1).
+    /// True when the current version is a pre-release (e.g. 1.1.0-beta.1 or 1.1.0-rc.1).
     static var isBeta: Bool {
         if isDeveloperBuild && UserDefaults.standard.bool(forKey: DefaultsKey.simulateBetaUI) {
             return true

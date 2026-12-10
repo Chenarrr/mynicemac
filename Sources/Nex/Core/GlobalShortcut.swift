@@ -355,8 +355,8 @@ struct GlobalShortcut: Equatable, Hashable {
     /// character this shortcut displays. Key codes are positions on a US
     /// keyboard, so a default like ⌘` lands on a different position for ABNT2
     /// or German layouts, sometimes behind Shift or Option; the user goes by
-    /// the character shown in Settings, not by the invisible ANSI position
-    ///. The character comes from the event itself, the same
+    /// the character shown in Settings, not by the invisible ANSI position.
+    /// The character comes from the event itself, the same
     /// signal the switcher's search uses, so dead keys resolve identically.
     func matchesByCharacter(event: CGEvent,
                             tolerating extra: GlobalShortcutModifiers = []) -> Bool {
@@ -810,7 +810,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
             return FeatureStrings.screenshot(L10n.shared.language).editClipboardImage
         case .cameraPreview: return FeatureStrings.cameraPreview(L10n.shared.language).pageTitle
         case .radialMenu: return FeatureStrings.radialMenu(L10n.shared.language).pageTitle
-        // ponytail: English only, like the rest of what this fork adds.
+        // ponytail: English only, like the rest of the newest features.
         case .nexpad: return "Nexpad"
         case .keyClick: return "Click with the keyboard"
         case .nexwall: return "Wallpaper: play or pause"
