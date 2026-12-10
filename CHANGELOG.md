@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-09
+## [1.0.0] - 2026-12-10
 
 The first release of Nex: dozens of Mac utilities in one menu bar app. macOS 14 or later, Apple silicon and Intel.
 70 features, each one on or off. No account, no telemetry.
