@@ -323,9 +323,9 @@ struct MetricsTests {
                "clipboard shortcut hint exposes command click multi-select in Portuguese")
         expect(FeatureStrings.clipboard(.ptBR).clickRowShortcut == "Clique na linha",
                "clipboard visual shortcut exposes row click in Portuguese")
-        expect(FeatureStrings.clipboard(.enUS).shortcutHint.contains("paste it into the previous app"),
+        expect(FeatureStrings.clipboard(.enUS).shortcutHint.contains("paste into the app you were in"),
                "clipboard shortcut hint exposes row click paste in English")
-        expect(FeatureStrings.clipboard(.enUS).shortcutHint.contains("⌘-click selects"),
+        expect(FeatureStrings.clipboard(.enUS).shortcutHint.contains("⌘-click picks"),
                "clipboard shortcut hint exposes command click multi-select in English")
         expect(FeatureStrings.clipboard(.enUS).commandClickShortcut == "⌘ Click",
                "clipboard visual shortcut exposes command click in English")
