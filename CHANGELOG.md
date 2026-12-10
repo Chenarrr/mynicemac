@@ -4,34 +4,24 @@
 
 ## [1.0.0] - 2026-12-10
 
-Nex brings dozens of small fixes for everyday Mac annoyances together in one lightweight menu bar app. It puts the
-notch to work, remembers what you copy, snaps windows into place and keeps external monitors sharp. Every one of its
-70 features can be switched on or off. No account, no telemetry, and nothing leaves your Mac unless you ask it to.
+Nex brings dozens of small fixes for everyday Mac annoyances together in one lightweight menu bar app. It puts the notch to work, remembers what you copy, snaps windows into place and keeps external monitors sharp. Every one of its 70 features can be switched on or off. No account, no telemetry, and nothing leaves your Mac unless you ask it to.
 
 ### Highlights
 
-- **A notch that does something.** Hover to open media with lyrics, calendar, weather, to-dos, notes and live
-  Claude Code sessions. Macs with a camera cutout get a floating island; any display can have one.
+- **A notch that does something.** Hover to open media with lyrics, calendar, weather, to-dos, notes and live Claude Code sessions. Macs with a camera cutout get a floating island; any display can have one.
 - **Clipboard that remembers.** History, pins, text from images and plain paste, one shortcut away (⌃⌥⌘V).
-- **Windows where you want them.** Drag to an edge or into the notch with Tiles, preview windows with Dock Peek,
-  and jump between them with Quick Switch.
-- **Sharp external monitors.** HiDPI text on any display without a restart, plus brightness, contrast, volume and
-  input straight from your Mac.
-- **A battery that lasts.** Battery Care sets a charge limit and watches heat; Keep Awake holds off sleep, lid
-  open or closed.
-- **More free space.** Sweep clears caches, logs and old iPhone backups. App Remover takes an app's leftovers
-  with it. Everything goes to the Trash first.
+- **Windows where you want them.** Drag to an edge or into the notch with Tiles, preview windows with Dock Peek, and jump between them with Quick Switch.
+- **Sharp external monitors.** HiDPI text on any display without a restart, plus brightness, contrast, volume and input straight from your Mac.
+- **A battery that lasts.** Battery Care sets a charge limit and watches heat; Keep Awake holds off sleep, lid open or closed.
+- **More free space.** Sweep clears caches, logs and old iPhone backups. App Remover takes an app's leftovers with it. Everything goes to the Trash first.
 - **Vitals in the menu bar.** CPU, GPU, memory, network, disk, power and fans at a glance.
-- **Command Bar.** ⌥Space finds apps, files and actions, does math and units, and converts money
-  (`100 usd to eur`).
+- **Command Bar.** ⌥Space finds apps, files and actions, does math and units, and converts money (`100 usd to eur`).
 - **Ask Claude.** ⌃⌥⌘/ opens the notch on Ask. Uses your own API key, kept in the keychain.
-- **And more.** Dictation, Tray, snippets, screenshots and screen recording, living wallpapers, key remapping,
-  Glide Scroll, typing sounds from 13 recorded switches, and a small robot pet that lives in your notch.
+- **And more.** Dictation, Tray, snippets, screenshots and screen recording, living wallpapers, key remapping, Glide Scroll, typing sounds from 13 recorded switches, and a small robot pet that lives in your notch.
 
 ### Install
 
-Download `Nex-1.0.0.dmg`, open it and drag **Nex** to Applications. If macOS says it cannot check the app,
-right-click Nex in Applications and choose Open once.
+Download `Nex-1.0.0.dmg`, open it and drag **Nex** to Applications. If macOS says it cannot check the app, right-click Nex in Applications and choose Open once.
 
 Requires macOS 14 or later, on Apple silicon or Intel. Licensed under GPL-3.0.
 
