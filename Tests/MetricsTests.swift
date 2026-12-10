@@ -1392,7 +1392,7 @@ struct MetricsTests {
                "an Apple chip with no verified core map is recognised as its own case")
         let a18Platform = TemperatureSensorSelector.platform(brandString: "Apple A18 Pro")
         expect(a18Platform == .generic,
-               "A18 Pro preserves the CPU temperature path available before 0.23.3")
+               "A18 Pro keeps its generic CPU temperature path")
         expect(TemperatureSensorSelector.platform(brandString: "  Apple A18 Pro\n") == a18Platform,
                "A18 Pro identification ignores surrounding whitespace")
         expect(TemperatureSensorSelector.platform(brandString: "Apple A18 Pro Max") == .unmappedAppleSilicon,
@@ -1451,8 +1451,8 @@ struct MetricsTests {
             platform: .appleM2Family
         ) == nil, "M2 family rejects a sample made only of broken low readings")
         // Some Macs of a mapped generation do not carry that generation's core
-        // sensors at all. Before 0.23.3 they showed the hottest CPU-family
-        // reading; the restriction that replaced it left them with nothing.
+        // sensors at all. They show the hottest CPU-family reading; requiring
+        // the mapped sensors would leave them with nothing.
         expectClose(TemperatureSensorSelector.displayedCPUTemperature(
             readings: [("Tp02", 44.0), ("Te04", 51.0)],
             platform: .appleM1Family
@@ -1521,8 +1521,7 @@ struct MetricsTests {
         expectClose(m4InvalidCPU ?? -1, 49.25, "mapped CPU core selection ignores invalid temperatures")
         // A mapped core that answers always wins, so an auxiliary hotspot can
         // never stand in for one while the core set is talking. A tick with no
-        // plausible core reading falls back to the CPU families, exactly as it
-        // did before 0.23.3.
+        // plausible core reading falls back to the CPU families.
         expectClose(TemperatureSensorSelector.displayedCPUTemperature(
             readings: [("Tp01", 44.5), ("Tp0W", 67.0)],
             platform: .appleM4Family
@@ -1539,9 +1538,8 @@ struct MetricsTests {
         // Real sensor dumps, so the restored reading is checked against the
         // machines that lost it rather than against invented keys.
         //
-        // Mac mini (2020), Macmini9,1, Apple M1, reported on 0.23.2
-        //: not one of its sensors is in this chip generation's mapped
-        // core set, which is what 0.23.3 then required before showing anything.
+        // Mac mini (2020), Macmini9,1, Apple M1: not one of its sensors is
+        // in this chip generation's mapped core set.
         let macMini9_1M1Sensors: [(key: String, value: Double)] = [
             ("Te0a", 36.31), ("Te0b", 36.31), ("Te0x", 38.08), ("Te0z", 38.08),
             ("Te3a", 37.95), ("Te3b", 46.65), ("Te3x", 40.02), ("Te3z", 60.02),
@@ -1560,7 +1558,7 @@ struct MetricsTests {
         }, "this M1 exposes CPU sensors, none of them in the mapped core set")
         expectClose(TemperatureSensorSelector.displayedCPUTemperature(
             readings: macMini9_1M1Sensors, platform: .appleM1Family
-        ) ?? -1, 64.61, "this M1 shows the CPU temperature it showed on 0.23.2 again")
+        ) ?? -1, 64.61, "this M1 shows a CPU temperature from its CPU-family sensors")
 
         // This project's own Mac, Apple M4, read with --sensors: its mapped
         // cores answer and sit well below the hottest auxiliary sensor, so it
@@ -3291,64 +3289,45 @@ struct MetricsTests {
                "a switch, reading its window list inline, still lands before the shortest fresh open")
         expect(registeredDefaults[DefaultsKey.autoCheckUpdates] as? Bool == true,
                "update checks are on for clean installs")
-        expect(registeredDefaults[DefaultsKey.updateShowcaseIntroVersion] as? String == "",
-               "update showcase intro starts unseen")
-        expect(registeredDefaults[DefaultsKey.updateShowcaseMediaOverride] as? String == "",
-               "update showcase media override is empty by default")
-        expect(SupportUpdateIntroInfo.releaseVersion == "0.23.2",
-               "support prompt is deliberately pinned to 0.23.2")
-        expect(SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.2", lastSeenVersion: "0.23.1"),
-               "support prompt shows once after updating to its pinned release")
-        expect(!SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.2", lastSeenVersion: "0.23.2"),
-               "support prompt stays hidden after it is seen")
-        expect(!SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.0", lastSeenVersion: nil)
-               && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.1", lastSeenVersion: nil)
-               && !SupportUpdateIntroInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: nil),
-               "support prompt never leaks into another release")
         expect(AppInfo.repositoryURL.scheme == "https" && AppInfo.repositoryPath.split(separator: "/").count == 2,
                "the repository link is one https address, owner and name")
         expect(AppInfo.newIssueURL.absoluteString.hasPrefix(AppInfo.repositoryURL.absoluteString + "/issues/new"),
-               "feedback opens an issue on our repository, not a stranger's server")
+               "feedback opens an issue on this repository")
         expect(AppInfo.websiteURL.absoluteString == "https://nex.dev", "the website link is ours")
         // AppInfo.version falls back to "dev" in this bare harness, so read
-        // the plist the shipped app will actually carry. The pin is a
-        // per-release decision: this check fails on every version bump so the
-        // decision above is made consciously, never by omission.
+        // the plist the shipped app will actually carry. This check fails on
+        // every version bump, so a release is never cut by omission.
         let releasePlist = NSDictionary(contentsOfFile: "Resources/Info.plist")
         let plistVersion = (releasePlist?["CFBundleShortVersionString"] as? String) ?? ""
         expect(plistVersion == "1.0.0",
-               "bumping the app version requires re-deciding the support prompt pin above")
+               "bumping the app version is a deliberate, tested decision")
         let plistBuild = (releasePlist?["CFBundleVersion"] as? String) ?? ""
         expect(plistBuild == "1",
                "every app version needs its own incremented bundle build")
-        expect(SupportUpdateIntroInfo.releaseVersion == "0.23.2",
-               "the support prompt remains deliberately pinned to 0.23.2")
-        // 0.23.3 adds several headline features, so the tour is re-curated
-        // around only what this update introduces. The hotfix releases patch
-        // that release: whoever skipped 0.23.3 still gets its tour once, and
-        // whoever already saw it does not see it again.
-        expect(UpdateHighlightsInfo.releaseVersion == "0.23.3",
+        // The tour belongs to one feature release. Its patch releases show it
+        // to whoever skipped it, once, and never again to whoever saw it.
+        expect(UpdateHighlightsInfo.releaseVersion == "1.0.0",
                "re-decide the highlights tour on a feature release: re-curate its rows and move the pin to the shipping version")
-        expect(UpdateHighlightsInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: "0.23.2")
-               && UpdateHighlightsInfo.shouldShow(appVersion: "0.23.3-beta.5", lastSeenVersion: "0.23.2")
-               && UpdateHighlightsInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: nil)
-               && UpdateHighlightsInfo.shouldShow(appVersion: "0.23.4", lastSeenVersion: "0.23.2")
-               && UpdateHighlightsInfo.shouldShow(appVersion: "0.23.4", lastSeenVersion: nil),
+        expect(UpdateHighlightsInfo.shouldShow(appVersion: "1.0.0", lastSeenVersion: "0.9.0")
+               && UpdateHighlightsInfo.shouldShow(appVersion: "1.0.0-beta.5", lastSeenVersion: "0.9.0")
+               && UpdateHighlightsInfo.shouldShow(appVersion: "1.0.0", lastSeenVersion: nil)
+               && UpdateHighlightsInfo.shouldShow(appVersion: "1.0.1", lastSeenVersion: "0.9.0")
+               && UpdateHighlightsInfo.shouldShow(appVersion: "1.0.1", lastSeenVersion: nil),
                "highlights tour shows once after updating to its pinned release, its betas or a patch of it")
-        expect(!UpdateHighlightsInfo.shouldShow(appVersion: "0.23.3", lastSeenVersion: "0.23.3")
-               && !UpdateHighlightsInfo.shouldShow(appVersion: "0.23.3-beta.5", lastSeenVersion: "0.23.3")
-               && !UpdateHighlightsInfo.shouldShow(appVersion: "0.23.4", lastSeenVersion: "0.23.3"),
+        expect(!UpdateHighlightsInfo.shouldShow(appVersion: "1.0.0", lastSeenVersion: "1.0.0")
+               && !UpdateHighlightsInfo.shouldShow(appVersion: "1.0.0-beta.5", lastSeenVersion: "1.0.0")
+               && !UpdateHighlightsInfo.shouldShow(appVersion: "1.0.1", lastSeenVersion: "1.0.0"),
                "highlights tour stays hidden after it is seen, patches included")
-        expect(!UpdateHighlightsInfo.shouldShow(appVersion: "0.23.2", lastSeenVersion: nil)
-               && !UpdateHighlightsInfo.shouldShow(appVersion: "0.24.0", lastSeenVersion: nil)
-               && !UpdateHighlightsInfo.shouldShow(appVersion: "4.0.0", lastSeenVersion: nil),
+        expect(!UpdateHighlightsInfo.shouldShow(appVersion: "0.9.0", lastSeenVersion: nil)
+               && !UpdateHighlightsInfo.shouldShow(appVersion: "1.1.0", lastSeenVersion: nil)
+               && !UpdateHighlightsInfo.shouldShow(appVersion: "2.0.0", lastSeenVersion: nil),
                "highlights tour never leaks into another feature release")
-        expect(UpdateHighlightsInfo.shouldShow(appVersion: "0.23.5", lastSeenVersion: "0.23.2"),
-               "updating directly from 0.23.2 to 0.23.5 shows the feature tour that was skipped")
-        expect(UpdateHighlightsInfo.shouldShow(appVersion: "0.23.5", lastSeenVersion: nil),
-               "0.23.5 shows the feature tour when no earlier tour was recorded")
-        expect(!UpdateHighlightsInfo.shouldShow(appVersion: "0.23.5", lastSeenVersion: "0.23.3"),
-               "a tour already seen in 0.23.3 or its hotfixes does not repeat in 0.23.5")
+        expect(UpdateHighlightsInfo.shouldShow(appVersion: "1.0.2", lastSeenVersion: "0.9.0"),
+               "updating directly from 0.9.0 to 1.0.2 shows the feature tour that was skipped")
+        expect(UpdateHighlightsInfo.shouldShow(appVersion: "1.0.2", lastSeenVersion: nil),
+               "1.0.2 shows the feature tour when no earlier tour was recorded")
+        expect(!UpdateHighlightsInfo.shouldShow(appVersion: "1.0.2", lastSeenVersion: "1.0.0"),
+               "a tour already seen in 1.0.0 or its hotfixes does not repeat in 1.0.2")
         expect(registeredDefaults[DefaultsKey.mixerLowerVolumeOnHeadphonesDisconnect] as? Bool == false,
                "headphone disconnect volume lowering is opt-in")
         expect(registeredDefaults[DefaultsKey.mixerHeadphonesDisconnectVolumePercent] as? Int
@@ -3788,9 +3767,9 @@ struct MetricsTests {
                    "generation 0 uses base autosave name")
 
             // The coordinate macOS saves for the icon is what puts it back in
-            // the same spot on the next launch. 0.23.3 deleted the one written
-            // by the older recovery on every launch, which moved the icon to
-            // where a first-time item goes and, on a full bar, out of sight.
+            // the same spot on the next launch. Deleting it on every launch would
+            // move the icon to where a first-time item goes and, on a full bar,
+            // out of sight.
             let legacyKey = "NSStatusItem Preferred Position NexMenuBarItem"
             statusDefaults.set(64.0, forKey: legacyKey)
             StatusItemPlacementSupport.clearRememberedVisibility(in: statusDefaults)
@@ -7154,7 +7133,7 @@ struct MetricsTests {
                                                               uid: "",
                                                               dataSourceName: nil),
                "Bluetooth speakers are not treated as headphones")
-        // this report: some browsers' audio helpers answer for themselves, so
+        // Some browsers' audio helpers answer for themselves, so
         // the mixer walks the parent chain to the nearest regular app.
         let helperParents: [pid_t: pid_t] = [500: 100, 100: 1, 700: 1,
                                              900: 901, 901: 902, 902: 903, 903: 904,
@@ -7240,7 +7219,7 @@ struct MetricsTests {
                                                      hideInactiveApps: true),
                "custom volume and output choices keep inactive mixer apps visible")
 
-        // this report. A tap mutes the app on the real output, so which build
+        // A tap mutes the app on the real output, so which build
         // may be installed, when an engine is allowed to go away and who may
         // be tapped at all decide whether an app suddenly plays at full
         // volume, plays twice as loud, or goes silent.
@@ -7429,7 +7408,7 @@ struct MetricsTests {
         // `AudioHardwareDestroyProcessTap` parks inside the HAL. Serialized,
         // that one parked call held every later engine's aggregate and tap
         // alive behind it; unbounded, each one strands a worker of the shared
-        // pool, which is this report's exhaustion. Read as source text because
+        // pool until it is exhausted. Read as source text because
         // the engine lives in a file the test target does not compile.
         let mixerCode = (try? String(
             contentsOfFile: "Sources/Nex/Services/Audio/AppVolumeMixer.swift",
@@ -9070,20 +9049,6 @@ struct MetricsTests {
                                                        expectedBytes: nil),
                "a plausible body with no advertised size is accepted")
 
-        // The showcase loader is a @StateObject, so it can be released without
-        // `.onDisappear` running. Its session holds the download delegate, and
-        // that delegate's deinit is what deletes the scratch file, so the
-        // release path has to invalidate the session too.
-        let showcaseSource = (try? String(
-            contentsOfFile: "Sources/Nex/Services/Update/UpdateShowcaseMedia.swift",
-            encoding: .utf8)) ?? ""
-        let showcaseDeinitBody = (showcaseSource.components(separatedBy: "\n    deinit {")
-            .dropFirst().first ?? "").components(separatedBy: "\n    }").first ?? ""
-        expect(showcaseDeinitBody.contains("session?.invalidateAndCancel()"),
-               "a released showcase loader invalidates its session, freeing the delegate and its scratch file")
-        expect(!showcaseDeinitBody.contains("finishTasksAndInvalidate"),
-               "a released showcase loader cancels its download instead of letting it finish")
-
         expect(SettingsSearchSupport.matches(query: "", title: "Monitor"),
                "a blank settings search matches everything")
         expect(SettingsSearchSupport.matches(query: "moni", title: "Monitor"),
@@ -9647,14 +9612,14 @@ struct MetricsTests {
             pid: 123,
             resultPath: "/tmp/result",
             uid: 501,
-            expectedVersion: "0.23.3")
+            expectedVersion: "1.0.3")
         expect(elevated.contains("POSIX::setsid()") && elevated.hasSuffix("&"),
                "elevated installer leaves this app's session so it outlives the app it replaces")
         expect(elevated.contains("nohup"),
                "elevated installer keeps the nohup fallback if setsid is unavailable")
         expect(elevated.contains("'/Applications/Nex.app'"),
                "elevated installer passes the app path quoted for the shell")
-        expect(elevated.contains("'0.23.3'"),
+        expect(elevated.contains("'1.0.3'"),
                "elevated installer passes the expected version quoted for the shell")
         // The script travels inline and is long; it must be spelled once, with
         // both the setsid attempt and the fallback reusing the same "$@".
@@ -9746,55 +9711,55 @@ struct MetricsTests {
 
         // MARK: - UpdateServiceSupport & SemVer channel reconciliation
 
-        let vStable = UpdateServiceSupport.SemanticVersion(raw: "0.23.3")
-        expect(vStable?.major == 3 && vStable?.minor == 3 && vStable?.patch == 3 && !vStable!.isPrerelease,
+        let vStable = UpdateServiceSupport.SemanticVersion(raw: "1.0.3")
+        expect(vStable?.major == 1 && vStable?.minor == 0 && vStable?.patch == 3 && !vStable!.isPrerelease,
                "parses standard stable version")
 
-        let vBeta = UpdateServiceSupport.SemanticVersion(raw: "v0.23.4-beta.1")
-        expect(vBeta?.major == 3 && vBeta?.minor == 3 && vBeta?.patch == 4 && vBeta!.isPrerelease,
+        let vBeta = UpdateServiceSupport.SemanticVersion(raw: "v1.0.4-beta.1")
+        expect(vBeta?.major == 1 && vBeta?.minor == 0 && vBeta?.patch == 4 && vBeta!.isPrerelease,
                "parses beta version with leading v")
 
-        let vBuild = UpdateServiceSupport.SemanticVersion(raw: "0.23.4-rc.2+20260822")
-        expect(vBuild?.major == 3 && vBuild?.minor == 3 && vBuild?.patch == 4 && vBuild!.isPrerelease,
+        let vBuild = UpdateServiceSupport.SemanticVersion(raw: "1.0.4-rc.2+20260822")
+        expect(vBuild?.major == 1 && vBuild?.minor == 0 && vBuild?.patch == 4 && vBuild!.isPrerelease,
                "parses version with build metadata")
 
         // SemVer 2.0.0 ordering rules
-        expect(UpdateServiceSupport.isNewer("0.23.4", than: "0.23.3"),
+        expect(UpdateServiceSupport.isNewer("1.0.4", than: "1.0.3"),
                "newer major/minor/patch stable is newer")
-        expect(!UpdateServiceSupport.isNewer("0.23.3", than: "0.23.4"),
+        expect(!UpdateServiceSupport.isNewer("1.0.3", than: "1.0.4"),
                "older stable is not newer")
-        expect(UpdateServiceSupport.isNewer("0.23.4-beta.1", than: "0.23.3"),
+        expect(UpdateServiceSupport.isNewer("1.0.4-beta.1", than: "1.0.3"),
                "beta of higher version is newer than older stable")
-        expect(UpdateServiceSupport.isNewer("0.23.4-beta.2", than: "0.23.4-beta.1"),
+        expect(UpdateServiceSupport.isNewer("1.0.4-beta.2", than: "1.0.4-beta.1"),
                "beta.2 is newer than beta.1 of the same cycle")
-        expect(UpdateServiceSupport.isNewer("0.23.4-rc.1", than: "0.23.4-beta.2"),
+        expect(UpdateServiceSupport.isNewer("1.0.4-rc.1", than: "1.0.4-beta.2"),
                "rc.1 is newer than beta.2")
-        expect(UpdateServiceSupport.isNewer("0.23.4", than: "0.23.4-beta.2"),
+        expect(UpdateServiceSupport.isNewer("1.0.4", than: "1.0.4-beta.2"),
                "final stable release is newer than beta of same version")
-        expect(UpdateServiceSupport.isNewer("0.23.4", than: "0.23.4-rc.1"),
+        expect(UpdateServiceSupport.isNewer("1.0.4", than: "1.0.4-rc.1"),
                "final stable release is newer than rc of same version")
-        expect(!UpdateServiceSupport.isNewer("0.23.3", than: "0.23.4-beta.1"),
+        expect(!UpdateServiceSupport.isNewer("1.0.3", than: "1.0.4-beta.1"),
                "older stable is never newer than a beta of higher version (no downgrade)")
-        expect(!UpdateServiceSupport.isNewer("0.23.4-beta.1", than: "0.23.4"),
+        expect(!UpdateServiceSupport.isNewer("1.0.4-beta.1", than: "1.0.4"),
                "beta is not newer than the released final version")
 
         // Release candidate selection
-        let dummyDMG = URL(string: "https://github.com/Chenarrr/mynicemac/releases/download/v0.23.4/Nex.dmg")!
-        let dummyBetaDMG = URL(string: "https://github.com/Chenarrr/mynicemac/releases/download/v0.23.4-beta.1/Nex.dmg")!
+        let dummyDMG = URL(string: "https://github.com/Chenarrr/mynicemac/releases/download/v1.0.4/Nex.dmg")!
+        let dummyBetaDMG = URL(string: "https://github.com/Chenarrr/mynicemac/releases/download/v1.0.4-beta.1/Nex.dmg")!
 
         let candidateList = [
-            UpdateServiceSupport.ReleaseCandidate(tagName: "v0.23.4-beta.1", isPrerelease: true, isDraft: false, dmgURL: dummyBetaDMG, dmgExpectedBytes: 1000, body: "Beta notes"),
-            UpdateServiceSupport.ReleaseCandidate(tagName: "v0.23.3", isPrerelease: false, isDraft: false, dmgURL: dummyDMG, dmgExpectedBytes: 1000, body: "Stable notes"),
-            UpdateServiceSupport.ReleaseCandidate(tagName: "v0.23.5-beta.1", isPrerelease: true, isDraft: true, dmgURL: dummyBetaDMG, dmgExpectedBytes: 1000, body: "Draft notes")
+            UpdateServiceSupport.ReleaseCandidate(tagName: "v1.0.4-beta.1", isPrerelease: true, isDraft: false, dmgURL: dummyBetaDMG, dmgExpectedBytes: 1000, body: "Beta notes"),
+            UpdateServiceSupport.ReleaseCandidate(tagName: "v1.0.3", isPrerelease: false, isDraft: false, dmgURL: dummyDMG, dmgExpectedBytes: 1000, body: "Stable notes"),
+            UpdateServiceSupport.ReleaseCandidate(tagName: "v1.0.5-beta.1", isPrerelease: true, isDraft: true, dmgURL: dummyBetaDMG, dmgExpectedBytes: 1000, body: "Draft notes")
         ]
 
-        let selectedStable = UpdateServiceSupport.selectUpdate(from: candidateList, currentVersion: "0.23.2", includeBetas: false)
-        expect(selectedStable?.tagName == "v0.23.3", "stable channel only picks stable releases")
+        let selectedStable = UpdateServiceSupport.selectUpdate(from: candidateList, currentVersion: "1.0.2", includeBetas: false)
+        expect(selectedStable?.tagName == "v1.0.3", "stable channel only picks stable releases")
 
-        let selectedBeta = UpdateServiceSupport.selectUpdate(from: candidateList, currentVersion: "0.23.2", includeBetas: true)
-        expect(selectedBeta?.tagName == "v0.23.4-beta.1", "beta channel picks highest non-draft release")
+        let selectedBeta = UpdateServiceSupport.selectUpdate(from: candidateList, currentVersion: "1.0.2", includeBetas: true)
+        expect(selectedBeta?.tagName == "v1.0.4-beta.1", "beta channel picks highest non-draft release")
 
-        let selectedFromHigherBeta = UpdateServiceSupport.selectUpdate(from: candidateList, currentVersion: "0.23.4-beta.1", includeBetas: false)
+        let selectedFromHigherBeta = UpdateServiceSupport.selectUpdate(from: candidateList, currentVersion: "1.0.4-beta.1", includeBetas: false)
         expect(selectedFromHigherBeta == nil, "user on beta turning off betas does not downgrade to older stable")
 
         let knownDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
@@ -9811,18 +9776,18 @@ struct MetricsTests {
 
         let testDefaults = UserDefaults(suiteName: "com.nex.tests.betaActivation")!
         testDefaults.removePersistentDomain(forName: "com.nex.tests.betaActivation")
-        Defaults.activateBetaChannelIfRunningBeta(in: testDefaults, version: "0.23.3-beta.1")
+        Defaults.activateBetaChannelIfRunningBeta(in: testDefaults, version: "1.0.3-beta.1")
         expect(testDefaults.bool(forKey: DefaultsKey.includeBetaUpdates) == true,
                "beta channel is activated automatically on a beta build")
         testDefaults.set(false, forKey: DefaultsKey.includeBetaUpdates)
-        Defaults.activateBetaChannelIfRunningBeta(in: testDefaults, version: "0.23.3-beta.1")
+        Defaults.activateBetaChannelIfRunningBeta(in: testDefaults, version: "1.0.3-beta.1")
         expect(testDefaults.bool(forKey: DefaultsKey.includeBetaUpdates) == false,
                "manual opt-out on a beta build is preserved across launches")
 
         // Stable version does not activate beta channel
         let stableDefaults = UserDefaults(suiteName: "com.nex.tests.stableActivation")!
         stableDefaults.removePersistentDomain(forName: "com.nex.tests.stableActivation")
-        Defaults.activateBetaChannelIfRunningBeta(in: stableDefaults, version: "0.23.3")
+        Defaults.activateBetaChannelIfRunningBeta(in: stableDefaults, version: "1.0.3")
         expect(stableDefaults.object(forKey: DefaultsKey.includeBetaUpdates) == nil,
                "stable release does not touch beta channel default")
         stableDefaults.removePersistentDomain(forName: "com.nex.tests.stableActivation")
@@ -10333,7 +10298,7 @@ struct MetricsTests {
         let defaultSwitcherHints = SwitcherSupport.shortcutHints(for: .switcherDefault,
                                                                  windowShortcut: .switcherWindowDefault)
         // Grave and J print the cap the active keyboard layout carries, not the
-        // US one: that is what #1047 changed. Pinning "⌘ `" and "⌘J" here made
+        // US one. Pinning "⌘ `" and "⌘J" here made
         // the check fail on Turkish QWERTY and every other layout that moves
         // them. Ask the layout, and keep the rule the hint depends on: a lone
         // symbol takes a space after the modifiers, a letter does not.
@@ -10767,7 +10732,7 @@ struct MetricsTests {
                                        cycleWindowsEnabled: true,
                                        cycleCandidateCount: 3) == .passThrough,
                "cycling stays out of an app with a fullscreen window however many candidates there are")
-        // this report's report: one app, four unminimized windows spread over
+        // One app, four unminimized windows spread over
         // three desktops, two of them on the desktop being looked at. The AX
         // window list holds all four; the window server's on-screen list holds
         // only the two.
@@ -11506,7 +11471,7 @@ struct MetricsTests {
         expect(afterSecondSwitch == [1, 2],
                "App Switcher use history toggles back after two consecutive switcher uses")
 
-        // this report: the switcher put the app the user had just used far down
+        // The switcher once put the app the user had just used far down
         // the list. The order used to come from a history that only the
         // switcher's own commits ever wrote to, so windows picked with the
         // mouse were invisible to it and windows picked once through the
@@ -11610,19 +11575,19 @@ struct MetricsTests {
                     Double(groupedWindowShortcutLayout.simpleTitleSurfaceWidth
                            + SwitcherIconRowLayout.padding * 2),
                     "App Switcher grouped simple panel follows its window title width")
-        let issue128Layout = SwitcherIconRowLayout.compute(appCount: 7,
+        let crowdedRowLayout = SwitcherIconRowLayout.compute(appCount: 7,
                                                            selectedWindowCount: 2,
                                                            screenVisibleFrame: screen)
-        let issue128LeftPlacement = SwitcherSupport.selectedPreviewPlacement(
+        let crowdedRowLeftPlacement = SwitcherSupport.selectedPreviewPlacement(
             appCount: 7,
             selectedAppIndex: 1,
             selectedWindowIndex: 0,
             selectedWindowCount: 2,
-            visibleIconCount: issue128Layout.visibleIconCount,
-            appRowContentWidth: issue128Layout.appRowContentWidth,
-            appRowSurfaceWidth: issue128Layout.appRowSurfaceWidth,
-            previewContentWidth: issue128Layout.previewContentWidth,
-            previewSurfaceWidth: issue128Layout.previewSurfaceWidth
+            visibleIconCount: crowdedRowLayout.visibleIconCount,
+            appRowContentWidth: crowdedRowLayout.appRowContentWidth,
+            appRowSurfaceWidth: crowdedRowLayout.appRowSurfaceWidth,
+            previewContentWidth: crowdedRowLayout.previewContentWidth,
+            previewSurfaceWidth: crowdedRowLayout.previewSurfaceWidth
         )
         let leftAppCenter = SwitcherIconRowLayout.appTileWidth / 2
             + SwitcherIconRowLayout.appTileWidth
@@ -11633,44 +11598,44 @@ struct MetricsTests {
             let rawLeading = selectedCenterInRow - layout.previewSurfaceWidth / 2
             return min(max(0, rawLeading), contentWidth - layout.previewSurfaceWidth)
         }
-        let issue128ContentWidth = max(issue128Layout.appRowSurfaceWidth, issue128Layout.previewSurfaceWidth)
-        let issue128RowLeading = max(0, (issue128ContentWidth - issue128Layout.appRowSurfaceWidth) / 2)
+        let crowdedRowContentWidth = max(crowdedRowLayout.appRowSurfaceWidth, crowdedRowLayout.previewSurfaceWidth)
+        let crowdedRowRowLeading = max(0, (crowdedRowContentWidth - crowdedRowLayout.appRowSurfaceWidth) / 2)
             + SwitcherIconRowLayout.rowHorizontalPadding
-        let leftPreviewLeading = expectedPreviewLeading(selectedCenterInRow: issue128RowLeading + leftAppCenter,
-                                                        layout: issue128Layout)
-        expectClose(Double(issue128LeftPlacement.leading),
+        let leftPreviewLeading = expectedPreviewLeading(selectedCenterInRow: crowdedRowRowLeading + leftAppCenter,
+                                                        layout: crowdedRowLayout)
+        expectClose(Double(crowdedRowLeftPlacement.leading),
                     Double(leftPreviewLeading),
                     "App Switcher icon-row preview anchors to a left-side selected app")
-        let issue128SecondWindowPlacement = SwitcherSupport.selectedPreviewPlacement(
+        let crowdedRowSecondWindowPlacement = SwitcherSupport.selectedPreviewPlacement(
             appCount: 7,
             selectedAppIndex: 1,
             selectedWindowIndex: 1,
             selectedWindowCount: 2,
-            visibleIconCount: issue128Layout.visibleIconCount,
-            appRowContentWidth: issue128Layout.appRowContentWidth,
-            appRowSurfaceWidth: issue128Layout.appRowSurfaceWidth,
-            previewContentWidth: issue128Layout.previewContentWidth,
-            previewSurfaceWidth: issue128Layout.previewSurfaceWidth
+            visibleIconCount: crowdedRowLayout.visibleIconCount,
+            appRowContentWidth: crowdedRowLayout.appRowContentWidth,
+            appRowSurfaceWidth: crowdedRowLayout.appRowSurfaceWidth,
+            previewContentWidth: crowdedRowLayout.previewContentWidth,
+            previewSurfaceWidth: crowdedRowLayout.previewSurfaceWidth
         )
-        expectClose(Double(issue128SecondWindowPlacement.leading),
-                    Double(issue128LeftPlacement.leading),
+        expectClose(Double(crowdedRowSecondWindowPlacement.leading),
+                    Double(crowdedRowLeftPlacement.leading),
                     "App Switcher icon-row preview does not move when switching windows inside one app")
-        let issue128CenterPlacement = SwitcherSupport.selectedPreviewPlacement(
+        let crowdedRowCenterPlacement = SwitcherSupport.selectedPreviewPlacement(
             appCount: 7,
             selectedAppIndex: 3,
             selectedWindowIndex: 0,
             selectedWindowCount: 2,
-            visibleIconCount: issue128Layout.visibleIconCount,
-            appRowContentWidth: issue128Layout.appRowContentWidth,
-            appRowSurfaceWidth: issue128Layout.appRowSurfaceWidth,
-            previewContentWidth: issue128Layout.previewContentWidth,
-            previewSurfaceWidth: issue128Layout.previewSurfaceWidth
+            visibleIconCount: crowdedRowLayout.visibleIconCount,
+            appRowContentWidth: crowdedRowLayout.appRowContentWidth,
+            appRowSurfaceWidth: crowdedRowLayout.appRowSurfaceWidth,
+            previewContentWidth: crowdedRowLayout.previewContentWidth,
+            previewSurfaceWidth: crowdedRowLayout.previewSurfaceWidth
         )
         let centerAppCenter = SwitcherIconRowLayout.appTileWidth / 2
             + 3 * (SwitcherIconRowLayout.appTileWidth + SwitcherIconRowLayout.spacing)
-        let centerPreviewLeading = expectedPreviewLeading(selectedCenterInRow: issue128RowLeading + centerAppCenter,
-                                                          layout: issue128Layout)
-        expectClose(Double(issue128CenterPlacement.leading),
+        let centerPreviewLeading = expectedPreviewLeading(selectedCenterInRow: crowdedRowRowLeading + centerAppCenter,
+                                                          layout: crowdedRowLayout)
+        expectClose(Double(crowdedRowCenterPlacement.leading),
                     Double(centerPreviewLeading),
                     "App Switcher icon-row preview anchors to a centered selected app")
         let scrollingPreviewPlacement = SwitcherSupport.selectedPreviewPlacement(
@@ -11679,14 +11644,14 @@ struct MetricsTests {
             selectedWindowIndex: 0,
             selectedWindowCount: 2,
             visibleIconCount: 6,
-            appRowContentWidth: issue128Layout.appRowContentWidth,
-            appRowSurfaceWidth: issue128Layout.appRowSurfaceWidth,
-            previewContentWidth: issue128Layout.previewContentWidth,
-            previewSurfaceWidth: issue128Layout.previewSurfaceWidth
+            appRowContentWidth: crowdedRowLayout.appRowContentWidth,
+            appRowSurfaceWidth: crowdedRowLayout.appRowSurfaceWidth,
+            previewContentWidth: crowdedRowLayout.previewContentWidth,
+            previewSurfaceWidth: crowdedRowLayout.previewSurfaceWidth
         )
         let scrollingPreviewLeading = expectedPreviewLeading(
-            selectedCenterInRow: issue128RowLeading + issue128Layout.appRowContentWidth / 2,
-            layout: issue128Layout
+            selectedCenterInRow: crowdedRowRowLeading + crowdedRowLayout.appRowContentWidth / 2,
+            layout: crowdedRowLayout
         )
         expectClose(Double(scrollingPreviewPlacement.leading),
                     Double(scrollingPreviewLeading),
@@ -12160,7 +12125,7 @@ struct MetricsTests {
                && SystemShortcutTakeoverSupport.migratedMarker(old: nil, new: nil).isEmpty
                && SystemShortcutTakeoverSupport.migratedMarker(old: [99_999_999_999], new: nil).isEmpty,
                "the old switcher marker folds into the shared one once, dropping anything that is not an id")
-        // #1357's contracts, now carried by the shared rule. Launch gives back
+        // The marker's contracts, now carried by the shared rule. Launch gives back
         // every id the marker still holds, including when the App Switcher is
         // off: a feature that is off claims none of them, so all of them are
         // restored without the switcher's tap or the feature being installed.
@@ -12453,7 +12418,7 @@ struct MetricsTests {
         let changelog = """
         # Changelog
 
-        ## [0.17.2] - 2026-06-17
+        ## [1.2.2] - 2026-06-17
 
         ### Summary
         This update keeps **Shelf** clear
@@ -12465,19 +12430,19 @@ struct MetricsTests {
           on the visible screen.
 
         ### Added
-        - Coffee shortcut in the menu panel.
-        ![Menu bar temperature metrics](Resources/Images/menu-bar-temperature-metrics.png)
+        - Scratchpad shortcut in the menu panel.
+        ![Menu panel](assets/panel.png)
 
         ### Website
         - Official site: [nex.com](https://nex.com).
 
-        ## [0.17.1] - 2026-06-17
+        ## [1.2.1] - 2026-06-17
 
         ### Fixed
         - Older release note.
         """
-        let notes = ReleaseNotes.notes(for: "0.17.2", changelog: changelog)
-        expect(notes.version == "0.17.2", "release notes version is parsed")
+        let notes = ReleaseNotes.notes(for: "1.2.2", changelog: changelog)
+        expect(notes.version == "1.2.2", "release notes version is parsed")
         expect(notes.date == "2026-06-17", "release notes date is parsed")
         expect(notes.sections.count == 3, "release notes keep sections for the requested version")
         expect(notes.sections.first?.title == "Summary", "release notes first section title is parsed")
@@ -12488,22 +12453,22 @@ struct MetricsTests {
                "release notes strip simple markdown emphasis")
         expect(notes.sections.dropFirst().first?.bulletItems.dropFirst().first == "The update window opens centered on the visible screen.",
                "release notes join continuation lines")
-        expect(notes.sections.last?.bulletItems == ["Coffee shortcut in the menu panel."],
+        expect(notes.sections.last?.bulletItems == ["Scratchpad shortcut in the menu panel."],
                "release notes stop before the next version")
-        expect(notes.sections.last?.items.last == .image(ReleaseNoteImage(alt: "Menu bar temperature metrics",
-                                                                          path: "Resources/Images/menu-bar-temperature-metrics.png")),
+        expect(notes.sections.last?.items.last == .image(ReleaseNoteImage(alt: "Menu panel",
+                                                                          path: "assets/panel.png")),
                "release notes parse changelog images")
         expect(!notes.sections.contains(where: { $0.title == "Website" }),
                "release notes hide website sections from the feature list")
         let previewBodyWithoutSummaryHeading = """
-        ## [0.17.3]
+        ## [1.2.3]
 
         A short release summary from the GitHub release body.
 
         ### Fixed
         - Preview bullet.
         """
-        let previewNotes = ReleaseNotes.notes(for: "0.17.3", changelog: previewBodyWithoutSummaryHeading)
+        let previewNotes = ReleaseNotes.notes(for: "1.2.3", changelog: previewBodyWithoutSummaryHeading)
         expect(previewNotes.sections.first?.title == "Summary",
                "release notes preserve an unheaded release-body summary paragraph")
         expect(previewNotes.sections.first?.paragraphItems.first == "A short release summary from the GitHub release body.",
@@ -12517,8 +12482,8 @@ struct MetricsTests {
         let inAppUpdateBody = ReleaseNotes.inAppUpdateNotes(from: githubReleaseBodyWithFooter) ?? ""
         expect(!inAppUpdateBody.contains("Signed with an Apple Developer ID"),
                "in-app update notes remove the GitHub installation footer")
-        let githubPreviewNotes = ReleaseNotes.notes(for: "0.17.4",
-                                                    changelog: "## [0.17.4]\n\n" + inAppUpdateBody)
+        let githubPreviewNotes = ReleaseNotes.notes(for: "1.2.4",
+                                                    changelog: "## [1.2.4]\n\n" + inAppUpdateBody)
         expect(githubPreviewNotes.sections.first?.bulletItems == ["Update preview stays focused on changes."],
                "in-app update notes keep release changes after removing the footer")
         let unreleasedChangelog = """
@@ -12527,7 +12492,7 @@ struct MetricsTests {
         ### Added
         - Feature pending release.
 
-        ## [0.17.4] - 2026-06-18
+        ## [1.2.4] - 2026-06-18
 
         ### Fixed
         - Shipped fix.
@@ -12536,7 +12501,7 @@ struct MetricsTests {
         expect(unreleasedNotes.version == "Unreleased" && unreleasedNotes.date == nil
                && unreleasedNotes.sections.first?.bulletItems == ["Feature pending release."],
                "release notes parse unreleased blocks without dates")
-        expect(ReleaseNotes.allVersions(changelog: unreleasedChangelog) == ["0.17.4"],
+        expect(ReleaseNotes.allVersions(changelog: unreleasedChangelog) == ["1.2.4"],
                "allVersions excludes the unreleased header")
         expect(ReleaseNotes.rawNotes(for: "dev", changelog: unreleasedChangelog).contains("Feature pending release."),
                "rawNotes for dev falls back to the unreleased block")
@@ -13400,72 +13365,16 @@ struct MetricsTests {
                                      strings.reviewIntro, strings.reviewHighlights]
             expect(highlightsStrings.allSatisfy { !$0.isEmpty && !$0.contains("—") },
                    "\(prefix) update highlights strings are present without em dash")
-            let officialHomebrewIntroStrings = [
-                strings.homebrewOfficialIntroTitle,
-                strings.homebrewOfficialIntroMessage,
-                strings.homebrewOfficialIntroInstallLabel,
-                strings.homebrewOfficialIntroMigrationTitle,
-                strings.homebrewOfficialIntroMigrationMessage,
-                strings.homebrewOfficialIntroCopyButton,
-                strings.supportIntroDoneButton,
-            ]
-            expect(officialHomebrewIntroStrings.allSatisfy { !$0.isEmpty },
-                   "\(prefix) official Homebrew intro is complete")
-            expect(officialHomebrewIntroStrings.allSatisfy { !$0.contains("—") },
-                   "\(prefix) official Homebrew intro has no em dash")
-            let supportCommunityStrings = [
-                strings.donateHeading,
-                strings.donateMessage,
-                strings.donateButton,
+            let supportStrings = [
                 strings.supportIntroTitle,
-                strings.supportIntroMessage,
                 strings.supportIntroStarButton,
                 strings.supportIntroStarMessage,
-                strings.supportIntroCoffeeButton,
-                strings.discordIntroTitle,
-                strings.discordIntroMessage,
-                strings.discordIntroJoinButton,
-                strings.communityIntroTitle,
-                strings.communityIntroMessage,
-                strings.communityIntroFollowButton,
+                strings.supportIntroDoneButton,
             ]
-            expect(supportCommunityStrings.allSatisfy { !$0.isEmpty && !$0.contains("—") },
-                   "\(prefix) support and community strings are complete without em dash")
-            expect(strings.donateButton.contains("Buy Me a Coffee")
-                   && strings.supportIntroCoffeeButton.contains("Buy Me a Coffee"),
-                   "\(prefix) financial support points only to Buy Me a Coffee")
-            expect(strings.supportIntroStarMessage.localizedCaseInsensitiveContains("GitHub")
-                   && strings.discordIntroJoinButton.localizedCaseInsensitiveContains("Discord"),
-                   "\(prefix) non-financial support and community actions name their destinations")
-            expect(strings.discordIntroMessage.count <= 320,
-                   "\(prefix) Discord introduction stays concise")
-            expect(!strings.communityIntroMessage.isEmpty
-                   && strings.communityIntroMessage.contains("X"),
-                   "\(prefix) community intro invites users to follow previews on X")
-            let retiredWeeklyPhrases = [
-                "uma vez por semana", "once a week", "haftada bir", "раз в неделю",
-                "una vez por semana", "einmal pro Woche", "une fois par semaine",
-                "una volta a settimana", "週1回", "매주 한 번", "每周更新一次", "每週更新一次",
-            ]
-            expect(retiredWeeklyPhrases.allSatisfy {
-                !strings.communityIntroMessage.localizedCaseInsensitiveContains($0)
-            }, "\(prefix) community intro no longer promises weekly updates")
-            expect(!strings.communityIntroMessage.contains("—")
-                   && strings.communityIntroMessage.count <= 320,
-                   "\(prefix) community intro stays concise and has no em dash")
-            if language == .enUS {
-                expect(strings.discordIntroMessage.contains("new")
-                       && strings.discordIntroMessage.contains("still being built"),
-                       "English Discord introduction says the community is new and in development")
-            } else if language == .ptBR {
-                expect(strings.discordIntroMessage.contains("nova")
-                       && strings.discordIntroMessage.contains("em desenvolvimento"),
-                       "Portuguese Discord introduction says the community is new and in development")
-            }
-            expect(!strings.updateShowcaseTitle.isEmpty, "\(prefix) update showcase title is present")
-            expect(!strings.updateShowcaseMessage.isEmpty, "\(prefix) update showcase message is present")
-            expect(!strings.updateShowcaseUnavailable.isEmpty, "\(prefix) update showcase fallback is present")
-            expect(!strings.updateShowcaseRestart.isEmpty, "\(prefix) update showcase restart control is present")
+            expect(supportStrings.allSatisfy { !$0.isEmpty && !$0.contains("—") },
+                   "\(prefix) support strings are complete without em dash")
+            expect(strings.supportIntroStarMessage.localizedCaseInsensitiveContains("GitHub"),
+                   "\(prefix) the support page names GitHub as its destination")
             expect(!strings.homebrewConfirmUpgradeAllTitle.isEmpty, "\(prefix) Homebrew update all confirmation title is present")
             expect(!strings.homebrewConfirmUpgradeAllBody.isEmpty, "\(prefix) Homebrew update all confirmation body is present")
             expect(!strings.homebrewConfirmUpdateHomebrewTitle.isEmpty, "\(prefix) Homebrew update Homebrew confirmation title is present")
@@ -13973,7 +13882,7 @@ struct MetricsTests {
                 && Date().timeIntervalSince(timeoutStarted) < 1.5,
                "a stalled subprocess is terminated inside its deadline")
 
-        // Reproduces the freeze in this report from the other side: the app's
+        // Reproduces the pool-exhaustion freeze from the other side: the app's
         // own abandoned waits had filled the shared dispatch pool, so nothing
         // submitted to it ran any more. A runner that waits on a pool thread
         // reports a timeout here for a command that exits instantly, and parks
@@ -16325,8 +16234,8 @@ struct MetricsTests {
                "key steps clamp at both ends of the range")
 
         // Keyboards other than the built-in one send brightness as a plain
-        // key press, which is why the pointer never got a say on them
-        //. Codes measured against the display server.
+        // key press, which is why the pointer never got a say on them.
+        // Codes measured against the display server.
         func functionKey(_ code: Int,
                          down: Bool = true,
                          modifiers: Bool = false,
@@ -20699,7 +20608,7 @@ struct MetricsTests {
         // what is stored has to be what the system will report once the file
         // runs. Measured on this Mac: a bundle's own executable run straight
         // from disk is reported as com.example.withid, while a runtime shipped
-        // deeper in that same bundle — the shape this report is about — is
+        // deeper in that same bundle is
         // reported with no identifier and stays a path. Filing that runtime
         // under the app above it would break the case this all exists for.
         func makeTestBundle(_ name: String, identifier: String?) -> URL {
@@ -21476,7 +21385,7 @@ struct MetricsTests {
                && portableProfiles?.first?.options.watermark.logoPath.isEmpty == true
                && portableProfiles?.first?.options.watermark.kind == .text,
                "media backups remove local logo paths while preserving portable watermark text")
-        // A mouse exception list holds bundle ids and, since this report, the
+        // A mouse exception list holds bundle ids and the
         // resolved path of a program that has none. The path carries the short
         // username and names nothing on another Mac, and `valueLooksRight`
         // cannot see it: ["com.apple.Safari", "/Users/.../java"] is a perfectly
@@ -21837,7 +21746,7 @@ struct MetricsTests {
         expect(packageRows.allSatisfy { $0.canInstallInPlace },
                "package rows can be installed on the spot")
         let ownPackageRows = AppUpdatesSupport.packageUpdates(
-            outdated: [caskUpdate("nex", installed: "0.21.12", current: "0.22.0")],
+            outdated: [caskUpdate("nex", installed: "1.1.12", current: "1.2.0")],
             installed: [],
             ignoredTokens: ["nex"],
             apps: [])
@@ -22426,7 +22335,7 @@ struct MetricsTests {
         expect(math("9999999999999999*99")?.contains("e") == true,
                "a number past plain reading switches notation")
 
-        // The same numbers as the owner's Mac writes them.
+        // The same numbers as a Mac set to German writes them.
         expect(CommandBarMath.evaluate("1.234,5 + 1",
                                        decimalSeparator: ",",
                                        groupingSeparator: ".",
@@ -22905,8 +22814,8 @@ struct MetricsTests {
 
         // MeasurementFormatter words the unit from the localization data of the
         // macOS it runs on, not from the locale it is handed, so pinning
-        // "5 ft 10.87 in" here failed on macOS 15.x with nothing changed
-        //. What this file decides is the split into whole feet
+        // "5 ft 10.87 in" here failed on macOS 15.x with nothing changed.
+        // What this file decides is the split into whole feet
         // and leftover inches, and the number format; the words are the
         // system's to choose.
         let unitNumbers: (String?) -> [String] = { text in
@@ -25695,7 +25604,7 @@ struct MetricsTests {
         // MARK: The stable identity is judged by whether codesign can sign with it
         // A find-identity listing names certificates codesign then rejects, and
         // -v excludes every self-signed one, so neither spelling may decide.
-        for (script, code, identity) in [("build.sh", buildScriptCode, "$LEGACY_IDENTITY"),
+        for (script, code, identity) in [("build.sh", buildScriptCode, "$SIGN_IDENTITY"),
                                          ("Tools/setup-signing.sh", signingSetupCode.components(separatedBy: "\n"),
                                           "$IDENTITY")] {
             expect(!code.contains { $0.contains("find-identity") && $0.contains(identity) },

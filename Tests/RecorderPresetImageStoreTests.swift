@@ -91,7 +91,7 @@ enum RecorderPresetImageStoreTests {
                 .applying(to: applied).images.isEmpty,
                    "a newly saved image-free preset deliberately restores an image-free look")
 
-            let backup = SettingsBackupSupport.payload(appVersion: "0.23.4") {
+            let backup = SettingsBackupSupport.payload(appVersion: "1.0.4") {
                 $0 == DefaultsKey.recorderEditorPresets ? encoded : nil
             }
             let portableSettings = backup[SettingsBackupSupport.settingsKey] as? [String: Any]
