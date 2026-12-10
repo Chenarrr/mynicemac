@@ -59,10 +59,10 @@
 Home cards include Water (with an optional reminder), Moon phase and a Countdown (Settings › Notch). Currency rates
 come once a day from [Exchange Rate API](https://www.exchangerate-api.com).
 
-Each notch page opens at its own size, and Shelf and Clipboard grow with what they hold. Right-click a tab, card or
+Each notch page opens at its own size, and Tray and Clipboard grow with what they hold. Right-click a tab, card or
 ring in the notch, panel or rail to remove it; arrange the rest in Settings › Layout.
 
-Shelf's shortcut opens and closes it in the notch when that module is available. Dock previews load window lists
+Tray's shortcut opens and closes it in the notch when that module is available. Dock previews load window lists
 in the background, so an app that is slow to respond does not block pointer handling. Enabling the notch leaves
 other apps running.
 

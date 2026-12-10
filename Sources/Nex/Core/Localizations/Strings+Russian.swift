@@ -505,7 +505,7 @@ extension Strings {
         shelfOpenNow: "Открыть сейчас",
         shelfNoPermission: "Разрешения не нужны.",
         shelfMenuItem: "Открыть Tray",
-        shelfTitle: "Полка",
+        shelfTitle: "Tray",
         shelfEmpty: "Перетащите элементы сюда",
         shelfClearAll: "Очистить всё",
         shelfRemoveSelected: "Удалить выбранное",
@@ -642,7 +642,7 @@ extension Strings {
         obPurposeBody: "Выберите готовую настройку или именно те функции, которыми хотите пользоваться.",
         obPurposeSkip: "Функции можно добавить или убрать позже в настройках.",
 
-        tabMonitor: "Монитор",
+        tabMonitor: "Vitals",
         monitorMenuBarSection: "Показатели в строке меню",
         monitorMenuBarCaption: "Выберите, что показывать рядом со значком в строке меню.",
         monitorCombineTemperatures: "Объединять нагрузку и температуру",

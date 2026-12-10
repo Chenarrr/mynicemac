@@ -504,7 +504,7 @@ extension Strings {
         shelfOpenNow: "今すぐ開く",
         shelfNoPermission: "アクセス権は不要です。",
         shelfMenuItem: "Tray を開く",
-        shelfTitle: "シェルフ",
+        shelfTitle: "Tray",
         shelfEmpty: "ここに項目をドラッグ",
         shelfClearAll: "すべてを消去",
         shelfRemoveSelected: "選択した項目を削除",
@@ -641,7 +641,7 @@ extension Strings {
         obPurposeBody: "用意された設定か、使いたい機能を一つずつ選んでください。",
         obPurposeSkip: "機能は後から設定で追加または削除できます。",
 
-        tabMonitor: "モニタ",
+        tabMonitor: "Vitals",
         monitorMenuBarSection: "メニューバーの表示",
         monitorMenuBarCaption: "メニューバーのアイコンの横に表示する項目を選びます。",
         monitorCombineTemperatures: "使用率と温度をまとめる",

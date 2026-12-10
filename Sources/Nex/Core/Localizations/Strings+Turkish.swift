@@ -504,7 +504,7 @@ extension Strings {
         shelfOpenNow: "Şimdi aç",
         shelfNoPermission: "İzin gerektirmez.",
         shelfMenuItem: "Tray’i aç",
-        shelfTitle: "Raf",
+        shelfTitle: "Tray",
         shelfEmpty: "Öğeleri buraya sürükle",
         shelfClearAll: "Tümünü temizle",
         shelfRemoveSelected: "Seçilenleri kaldır",
@@ -641,7 +641,7 @@ extension Strings {
         obPurposeBody: "Hazır bir kurulum veya kullanmak istediğiniz özellikleri tek tek seçin.",
         obPurposeSkip: "Özellikleri daha sonra Ayarlar’dan değiştirebilirsiniz.",
 
-        tabMonitor: "Monitör",
+        tabMonitor: "Vitals",
         monitorMenuBarSection: "Menü çubuğundaki ölçümler",
         monitorMenuBarCaption: "Menü çubuğunda simgenin yanında ne görüneceğini seç.",
         monitorCombineTemperatures: "Kullanımı ve sıcaklığı birleştir",

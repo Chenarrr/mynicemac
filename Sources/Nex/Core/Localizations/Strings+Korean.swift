@@ -505,7 +505,7 @@ extension Strings {
         shelfOpenNow: "지금 열기",
         shelfNoPermission: "권한이 필요하지 않습니다.",
         shelfMenuItem: "Tray 열기",
-        shelfTitle: "선반",
+        shelfTitle: "Tray",
         shelfEmpty: "여기에 항목을 드래그하세요",
         shelfClearAll: "모두 지우기",
         shelfRemoveSelected: "선택 항목 제거",
@@ -642,7 +642,7 @@ extension Strings {
         obPurposeBody: "준비된 설정을 고르거나 사용할 기능을 정확히 선택하세요.",
         obPurposeSkip: "기능은 나중에 설정에서 추가하거나 제거할 수 있습니다.",
 
-        tabMonitor: "모니터",
+        tabMonitor: "Vitals",
         monitorMenuBarSection: "메뉴 막대 표시",
         monitorMenuBarCaption: "메뉴 막대의 아이콘 옆에 표시할 항목을 선택합니다.",
         monitorCombineTemperatures: "사용량과 온도 결합",

@@ -504,7 +504,7 @@ extension Strings {
         shelfOpenNow: "立即打开",
         shelfNoPermission: "无需任何权限。",
         shelfMenuItem: "打开 Tray",
-        shelfTitle: "暂存架",
+        shelfTitle: "Tray",
         shelfEmpty: "将项目拖到这里",
         shelfClearAll: "全部清除",
         shelfRemoveSelected: "移除所选",
@@ -641,7 +641,7 @@ extension Strings {
         obPurposeBody: "选择一套预设，或准确勾选你想使用的功能。",
         obPurposeSkip: "之后可随时在设置中添加或移除功能。",
 
-        tabMonitor: "监视",
+        tabMonitor: "Vitals",
         monitorMenuBarSection: "菜单栏中的读数",
         monitorMenuBarCaption: "选择菜单栏中图标旁显示的内容。",
         monitorCombineTemperatures: "合并使用率和温度",

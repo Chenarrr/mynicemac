@@ -504,7 +504,7 @@ extension Strings {
         shelfOpenNow: "Jetzt öffnen",
         shelfNoPermission: "Benötigt keine Berechtigungen.",
         shelfMenuItem: "Tray öffnen",
-        shelfTitle: "Ablage",
+        shelfTitle: "Tray",
         shelfEmpty: "Ziehe Objekte hierher",
         shelfClearAll: "Alle entfernen",
         shelfRemoveSelected: "Ausgewählte entfernen",
@@ -641,7 +641,7 @@ extension Strings {
         obPurposeBody: "Wähle eine fertige Einrichtung oder genau die Funktionen, die du nutzen möchtest.",
         obPurposeSkip: "Du kannst Funktionen später in den Einstellungen ändern.",
 
-        tabMonitor: "Überwachung",
+        tabMonitor: "Vitals",
         monitorMenuBarSection: "Werte in der Menüleiste",
         monitorMenuBarCaption: "Wähle, was neben dem Symbol in der Menüleiste erscheint.",
         monitorCombineTemperatures: "Auslastung und Temperatur kombinieren",
