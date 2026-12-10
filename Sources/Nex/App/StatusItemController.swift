@@ -2,7 +2,7 @@
 import AppKit
 import Combine
 
-/// Owns the menu bar presence: the black hole glyph, the optional countdown
+/// Owns the menu bar presence: the Nex glyph, the optional countdown
 /// title and the tooltip. Click handling is delegated back to the AppDelegate.
 final class StatusItemController {
     var onLeftClick: (() -> Void)?
