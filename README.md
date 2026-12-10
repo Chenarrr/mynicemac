@@ -49,12 +49,12 @@
 |---|---|
 | ✨ **Ask Claude** | ⌃⌥⌘/ opens the notch on Ask; answers stream in. Uses your own Claude API key, kept in the keychain (Settings › Notch) |
 | 📋 **Clipboard** | history · OCR · pins · paste plain · a bar over any selected text · every link to the right browser |
-| 🪟 **Windows** | drag any window for layouts from the notch · snapping · swipe a title bar · Dock previews · switcher |
+| 🪟 **Windows** | Tiles: drag any window into place from the notch · snapping · swipe a title bar · Dock Peek · Quick Switch |
 | 🖥 **Displays** | sharp text (HiDPI) on any monitor, no restart · resolution and refresh rate · sizes kept through reconnects · brightness, contrast, volume and input over DDC · darker than the monitor goes · hide the notch · keep the main display |
 | 🖼 **Wallpaper** | living video and stills per display · lock screen video · rotation |
 | ⌨️ **Input** | key remap · super key · click anything with the keyboard · smooth scroll · typing sounds from 13 real recorded switches |
-| 🛠 **Tools** | screenshots · recorder · downloader · world clock · cleaner · uninstaller · Homebrew · passwords · Command Bar (math, units, money: `100 usd to eur`) |
-| 📈 **Monitor** | CPU · GPU · memory · network · disk · power · fans |
+| 🛠 **Tools** | screenshots · recorder · downloader · world clock · Sweep · App Remover · Homebrew · passwords · Command Bar (math, units, money: `100 usd to eur`) |
+| 📈 **Vitals** | CPU · GPU · memory · network · disk · power · fans |
 
 Home cards include Water (with an optional reminder), Moon phase and a Countdown (Settings › Notch). Currency rates
 come once a day from [Exchange Rate API](https://www.exchangerate-api.com).
