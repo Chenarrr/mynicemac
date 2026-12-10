@@ -8,8 +8,8 @@ protocol PanelOrderItem: RawRepresentable, CaseIterable, Hashable where RawValue
 /// stable identifiers persisted in the saved order and the collapsed set, so
 /// renaming a case would orphan a user's stored layout — keep them stable.
 enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
-    case keepAwake, brightness, mixer, system, network, disk, power, fanControl, utilities, controls,
-         toggles, claude, nexwall, worldClock
+    case claude, system, network, disk, power, fanControl, mixer, brightness, keepAwake, controls,
+         toggles, utilities, nexwall, worldClock
 
     var id: String { rawValue }
 
@@ -36,20 +36,20 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
 
     var symbolName: String {
         switch self {
-        case .keepAwake: return "moon.zzz.fill"
-        case .brightness: return "display.2"
-        case .mixer: return "slider.horizontal.3"
-        case .system: return "cpu"
-        case .network: return "network"
-        case .disk: return "internaldrive"
-        case .power: return "bolt.fill"
-        case .fanControl: return "fanblades.fill"
-        case .utilities: return "wrench.and.screwdriver.fill"
-        case .controls: return "switch.2"
-        case .toggles: return "togglepower"
+        case .keepAwake: return "cup.and.saucer.fill"
+        case .brightness: return "sun.max.fill"
+        case .mixer: return "dial.medium.fill"
+        case .system: return "gauge.with.dots.needle.67percent"
+        case .network: return "antenna.radiowaves.left.and.right"
+        case .disk: return "externaldrive.fill"
+        case .power: return "powerplug.fill"
+        case .fanControl: return "wind"
+        case .utilities: return "square.grid.2x2.fill"
+        case .controls: return "slider.vertical.3"
+        case .toggles: return "power.circle.fill"
         case .claude: return "gauge.with.needle"
-        case .nexwall: return "play.rectangle.on.rectangle.fill"
-        case .worldClock: return "globe"
+        case .nexwall: return "photo.on.rectangle.angled"
+        case .worldClock: return "globe.europe.africa.fill"
         }
     }
 
