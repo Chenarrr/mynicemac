@@ -3,7 +3,7 @@ import SwiftUI
 /// The panel's world clock: every city's time, how far it is from here and
 /// whether its day has turned, with a slider to plan a time across them all.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct WorldClockSection: View {
     var collapsible = true
     @AppStorage(DefaultsKey.worldClockCities) private var citiesRaw = ""

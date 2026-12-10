@@ -721,7 +721,7 @@ private struct PermissionPortalRow: View {
 extension FeaturePreset {
     func title(_ hub: FeatureHubStrings) -> String {
         switch self {
-        // ponytail: English only, like the rest of what this fork adds.
+        // ponytail: English only, like the rest of the newest features.
         case .compact: return "Compact"
         case .essential: return hub.presetEssentialName
         case .everything: return "Everything"

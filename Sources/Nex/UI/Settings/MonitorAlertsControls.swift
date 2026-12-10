@@ -76,7 +76,7 @@ struct MonitorAlertsControls: View {
                 }
             }
             if anyAlertEnabled {
-                // ponytail: English only, like the rest of what this fork adds.
+                // ponytail: English only, like the rest of the newest features.
                 Picker("Alert when the reading holds", selection: $alertSustained) {
                     ForEach(SustainedAlertGate.sustainedChoices, id: \.self) { seconds in
                         Text(SustainedAlertGate.sustainedTitle(seconds)).tag(seconds)

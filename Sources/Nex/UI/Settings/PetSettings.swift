@@ -4,7 +4,7 @@ import SwiftUI
 /// Matrix (or no pet at all), its colour, where it lives, what it reacts to
 /// and how it sounds.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct PetSettings: View {
     @AppStorage(DefaultsKey.petEnabled) private var enabled = true
     @AppStorage(DefaultsKey.petOnDesktop) private var onDesktop = false

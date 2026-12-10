@@ -13,8 +13,7 @@ struct AppPickerView: View {
     var canBrowseApplications = false
     /// Whether a program that is not packaged as an app may be chosen too.
     /// Only the lists that can recognize one at runtime ask for this: offering
-    /// it anywhere else would take an entry that never matches anything
-    ///.
+    /// it anywhere else would take an entry that never matches anything.
     var acceptsExecutables = false
     var loadApps: () -> [InstalledApps.InstalledApp] = { InstalledApps.installedApplications() }
     var onCancel: () -> Void

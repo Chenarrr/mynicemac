@@ -210,7 +210,7 @@ struct MenuPanelView: View {
             Image(systemName: "square.grid.2x2")
                 .font(.nex(size: 24, weight: .medium))
                 .foregroundStyle(.secondary)
-            // ponytail: English only, like the rest of what this fork adds.
+            // ponytail: English only, like the rest of the newest features.
             Text("Nothing here yet")
                 .font(.nex(size: 13, weight: .semibold))
             Text("Install what you want and it shows up here.")
@@ -616,7 +616,7 @@ private struct MenuPanelHeader: View {
 
 private enum UtilityPanelItem: String, PanelOrderItem, Identifiable {
     // Case order IS the default panel order (PanelLayout.itemOrder falls back
-    // to allCases). Screenshot leads in 0.21.13; existing orders that predate it
+    // to allCases). Screenshot leads; existing orders that predate it
     // are migrated once without disturbing the rest of the user's layout.
     case screenshot, quickLauncher, appUpdates, cleaner, homebrew, media, downloader, clipboard, windowLayout,
          uninstaller, cleanURL, cleaning, screenOCR, colorPicker, cameraPreview, scratchpad,
@@ -1070,7 +1070,7 @@ struct UtilitiesSection: View {
                                     }
                                 })
         case .nexpad:
-            // ponytail: English only, like the rest of what this fork adds.
+            // ponytail: English only, like the rest of the newest features.
             UtilityActionButton(title: "Nexpad",
                                 caption: "Every app, in a grid",
                                 systemImage: "square.grid.3x3.fill",
@@ -1785,8 +1785,8 @@ struct QuickControlsSection: View {
                 }
         case .mouseButtonShortcuts:
             let buttonStrings = FeatureStrings.mouseButtons(l10n.language)
-            // Either switch drives the same tap and needs the same grant
-            //, so every surface on this row reads them
+            // Either switch drives the same tap and needs the same grant,
+            // so every surface on this row reads them
             // together. Widening one and not the rest is what leaves the
             // row asking for a permission its own button cannot grant.
             let buttonsEngaged = mouseButtonShortcutsEnabled || spacesEnabled
@@ -2864,7 +2864,7 @@ struct KeepAwakeCard: View {
         FeatureStrings.keepAwakeAutomation(l10n.language)
     }
 
-    // ponytail: English only, like the rest of what this fork adds.
+    // ponytail: English only, like the rest of the newest features.
     private var automaticTriggers: [String] {
         [(keepAwakeExternalDisplay, "with a display"), (keepAwakeConnectedToPower, "on power"),
          (keepAwakeRunningApps, "with chosen apps"), (keepAwakeDownloads, "while downloading")]

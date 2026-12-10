@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings for the desktop features: the app grid and the lid fold. Everything here used to be reachable only by editing defaults.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DesktopSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var nexfold = NexfoldService.shared

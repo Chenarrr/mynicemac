@@ -60,7 +60,7 @@ struct AdvancedSettings: View {
                 }
             }
 
-            // ponytail: English only, like the rest of what this fork adds.
+            // ponytail: English only, like the rest of the newest features.
             NexSettingsGroup("iCloud Drive") {
                 NexSettingsNote("Restoring replaces every setting and relaunches Nex.")
                     .fixedSize(horizontal: false, vertical: true)
@@ -92,7 +92,7 @@ struct AdvancedSettings: View {
                 }
             }
 
-            // ponytail: English only, like the rest of what this fork adds.
+            // ponytail: English only, like the rest of the newest features.
             NexSettingsGroup("Profiles") {
                 NexSettingsNote("Switching replaces every setting and relaunches Nex.")
                     .fixedSize(horizontal: false, vertical: true)

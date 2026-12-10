@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Mirroring, the main display, and rotation for the displays that offer it.
 ///
-/// ponytail: English only, like the rest of what this fork adds. The whole
+/// ponytail: English only, like the rest of the newest features. The whole
 /// block hides itself on a Mac with one display and no rotation to offer,
 /// which is most Macs most of the time.
 struct DisplayArrangementView: View {

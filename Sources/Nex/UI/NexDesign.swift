@@ -6,7 +6,7 @@ import SwiftUI
 /// the whole app at once. Raw values are stored, so cases can be added but
 /// never renamed.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 enum NexCornerStyle: String, CaseIterable, Identifiable {
     case sharp, standard, round
 

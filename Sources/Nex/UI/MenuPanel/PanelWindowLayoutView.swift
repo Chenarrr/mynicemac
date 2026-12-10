@@ -36,7 +36,7 @@ struct PanelWindowLayoutView: View {
                 .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth,
             ])
             actionGroup(title: text.corners, actions: [.topLeft, .topRight, .bottomLeft, .bottomRight])
-            // ponytail: English only, like the rest of what this fork adds.
+            // ponytail: English only, like the rest of the newest features.
             actionGroup(title: "Fourths", actions: [.firstFourth, .secondFourth, .thirdFourth, .lastFourth, .firstThreeFourths, .lastThreeFourths])
             actionGroup(title: "Size and move", actions: [.maximizeHeight, .larger, .smaller, .moveUp, .moveDown, .moveLeft, .moveRight])
             customGroup

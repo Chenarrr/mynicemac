@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Opens (or closes) the floating window that shows this display live.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DisplayStreamButton: View {
     let displayID: CGDirectDisplayID
     let name: String

@@ -4,7 +4,7 @@ import SwiftUI
 /// where it sits on the desk and let go, and it joins the nearest edge. The
 /// bar along a top edge marks the main display, which carries the menu bar.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DisplayArrangementCanvas: View {
     @ObservedObject private var service = DisplayArrangementService.shared
     @ObservedObject private var appearance = AppAppearanceController.shared

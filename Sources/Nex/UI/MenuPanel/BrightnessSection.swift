@@ -120,7 +120,7 @@ struct BrightnessSection: View {
     /// The scaled sizes are the ones macOS calls "looks like"; the pixel
     /// count behind them is shown so a soft 1x mode is obvious.
     ///
-    /// ponytail: English only, like the rest of what this fork adds.
+    /// ponytail: English only, like the rest of the newest features.
     @ViewBuilder
     private func resolutionRow(_ display: BrightnessDisplay) -> some View {
         // A sharpened monitor offers its stand-in's sizes, all HiDPI.
@@ -168,7 +168,7 @@ struct BrightnessSection: View {
     /// and — on a monitor that hides its HiDPI sizes — the override that makes
     /// macOS offer them.
     ///
-    /// ponytail: English only, like the rest of what this fork adds.
+    /// ponytail: English only, like the rest of the newest features.
     @ViewBuilder
     private func hiDPIControls(_ display: BrightnessDisplay) -> some View {
         Toggle("Show every mode this display reports", isOn: Binding(
@@ -208,7 +208,7 @@ struct BrightnessSection: View {
     /// gamma ramp. Works on every display, the built-in panel included, and
     /// needs no permission.
     ///
-    /// ponytail: English only, like the rest of what this fork adds.
+    /// ponytail: English only, like the rest of the newest features.
     @ViewBuilder
     private func adjustmentsRow(_ display: BrightnessDisplay) -> some View {
         let current = adjustments.adjustments(for: display.id)

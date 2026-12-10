@@ -86,7 +86,7 @@ struct ClipboardQuickPanelView: View {
     }
 
     /// One line, typed and kept. Return saves it as a pinned entry.
-    /// ponytail: English only, like the rest of what this fork adds.
+    /// ponytail: English only, like the rest of the newest features.
     private var noteComposer: some View {
         HStack(spacing: 8) {
             TextField("Type a note and press Return", text: $noteDraft)
@@ -672,7 +672,7 @@ private struct QuickEntryRow: View, Equatable {
         Button(entry.isPinned ? text.unpin : text.pin) {
             history.togglePin(entry)
         }
-        // ponytail: English only, like the rest of what this fork adds.
+        // ponytail: English only, like the rest of the newest features.
         if entry.kind == .text, ClipboardRewrite.isAvailable {
             Menu("Rewrite with Apple Intelligence") {
                 ForEach(ClipboardRewrite.allCases) { rewrite in

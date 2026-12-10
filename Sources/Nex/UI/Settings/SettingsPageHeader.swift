@@ -3,7 +3,7 @@ import SwiftUI
 /// The large title and one-line subtitle every Settings page opens with.
 /// Pages built on `NexSettingsPage` draw their own and are left alone.
 ///
-/// ponytail: English subtitles, like the rest of what this fork adds; the
+/// ponytail: English subtitles, like the rest of the newest features; the
 /// titles come from the localized directory.
 /// A page's title block: its name and one line under it.
 struct SettingsHero: View {

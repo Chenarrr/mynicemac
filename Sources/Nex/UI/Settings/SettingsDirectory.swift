@@ -129,9 +129,7 @@ enum SettingsDirectory {
                                       keywords: [s.reviewIntro, s.reviewHighlights])
         let releaseNotesPart = SettingsDirectoryItem(page: .about, title: s.tabReleaseNotes, icon: "sparkles")
         let supportPart = SettingsDirectoryItem(page: .about, title: s.tabSupport, icon: "heart.fill",
-                                      keywords: [s.donateButton, s.supportIntroStarButton,
-                                                 s.discordIntroJoinButton,
-                                                 s.communityIntroFollowButton])
+                                      keywords: [s.supportIntroStarButton])
         return [
             (categories.essentials, [
                 SettingsDirectoryItem(page: .general, title: s.tabGeneral, icon: "gearshape",

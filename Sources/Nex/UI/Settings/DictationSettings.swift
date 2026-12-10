@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Settings › Dictation.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DictationSettings: View {
     @ObservedObject private var permissions = Permissions.shared
     @ObservedObject private var dictation = DictationService.shared

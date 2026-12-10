@@ -746,8 +746,8 @@ private struct MixerRow: View {
                 }
 
                 if app.isBypassed {
-                    // Zoom and pro audio apps are listed but never tapped
-                    //: the row explains itself instead of the
+                    // Zoom and pro audio apps are listed but never tapped:
+                    // the row explains itself instead of the
                     // app silently missing from the mixer.
                     Text(l10n.s.mixerBypassedCaption)
                         .font(.nex(size: 11))
@@ -1259,7 +1259,7 @@ private struct LiquidGlassMixerSlider: View {
 
 
 /// "Several outputs at once": tick the outputs, press Play on all.
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 private struct MultiOutputRow: View {
     let devices: [MixerOutputDevice]
     @ObservedObject private var multi = MultiOutputAudio.shared

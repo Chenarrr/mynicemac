@@ -134,7 +134,7 @@ enum PanelLayout {
             } else if id == .controls, let utilitiesIndex = result.firstIndex(of: .utilities) {
                 result.insert(id, at: utilitiesIndex + 1)
             } else if id == .brightness, let keepAwakeIndex = result.firstIndex(of: .keepAwake) {
-                // New in 0.21.13: saved orders predate it, so it slots in at
+                // Newer than some saved orders, so it slots in at
                 // its canonical place instead of the end.
                 result.insert(id, at: keepAwakeIndex + 1)
             } else {

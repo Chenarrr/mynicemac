@@ -4,7 +4,7 @@ import SwiftUI
 /// closing the lid would do right now.
 /// The panel and Settings both use this one.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct LidCloseModeControl: View {
     @ObservedObject private var awake = KeepAwakeManager.shared
     @ObservedObject private var l10n = L10n.shared

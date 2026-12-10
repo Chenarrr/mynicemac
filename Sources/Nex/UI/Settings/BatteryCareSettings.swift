@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Battery Care.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct BatteryCareSettings: View {
     @ObservedObject private var care = BatteryCareService.shared
 

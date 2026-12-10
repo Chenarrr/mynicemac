@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Edge Rail.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct EdgeRailSettings: View {
     @AppStorage(DefaultsKey.edgeRailEnabled) private var enabled = false
     @AppStorage(DefaultsKey.edgeRailSide) private var sideRaw = EdgeRailSide.right.rawValue

@@ -3,7 +3,7 @@ import SwiftUI
 /// The display's colour profile, as the list of profiles installed on this
 /// Mac. The same choice System Settings offers in Displays › Color.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DisplayColorProfilePicker: View {
     let displayID: CGDirectDisplayID
     @ObservedObject private var service = DisplayColorProfileService.shared

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Quick Switch.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct QuickSwitchSettings: View {
     @ObservedObject private var permissions = Permissions.shared
     @AppStorage(DefaultsKey.quickSwitchEnabled) private var enabled = true

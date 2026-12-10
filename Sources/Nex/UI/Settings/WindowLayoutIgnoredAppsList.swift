@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Apps Window Layout leaves alone — Rectangle's "Ignore <app>", as a list.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct WindowLayoutIgnoredAppsList: View {
     @State private var apps: [String] = WindowLayoutIgnoredApps.list()
 

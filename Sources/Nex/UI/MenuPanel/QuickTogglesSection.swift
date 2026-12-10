@@ -293,7 +293,7 @@ struct QuickTogglesList: View {
                                         QuickTogglesService.shared.startScreenSaver()
                                     }
                                 })
-        // ponytail: English only, like the rest of what this fork adds.
+        // ponytail: English only, like the rest of the newest features.
         case .nightShift:
             PanelToggleRow(title: "Night Shift",
                            caption: "Warmer colors for the evening.",

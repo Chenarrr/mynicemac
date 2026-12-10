@@ -3,7 +3,7 @@ import SwiftUI
 /// Settings › Typing Sounds: on or off, how loud, and which switch. Tap a
 /// switch to hear it typed.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct KeySoundSettings: View {
     @ObservedObject private var permissions = Permissions.shared
     @AppStorage(DefaultsKey.keySoundsEnabled) private var enabled = false

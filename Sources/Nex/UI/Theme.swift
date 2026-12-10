@@ -343,7 +343,7 @@ struct AccentTinted<Content: View>: View {
 /// The accent picker: eight swatches and a free colour well. Lives on the
 /// General page beside the light/dark choice.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct AccentPickerRow: View {
     @ObservedObject private var appearance = AppAppearanceController.shared
 

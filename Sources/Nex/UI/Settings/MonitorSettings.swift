@@ -319,7 +319,7 @@ private struct MenuBarMetricOrderEditor: View {
     }
 }
 
-// Contributed in this change: the memory pressure-dot option lives under the
+// The memory pressure-dot option lives under the
 // Memory row, matching the Network row's inline option.
 /// Inline per-metric option row: caption on the left, a switch on the right,
 /// indented under its metric. The switch is a hand-rolled capsule Button on

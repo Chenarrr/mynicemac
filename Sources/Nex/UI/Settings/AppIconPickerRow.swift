@@ -48,7 +48,7 @@ struct AppIconPickerRow: View {
         case .light: strings.appIconLight
         case .mono: strings.appIconMono
         case .tinted: strings.appIconTinted
-        // ponytail: English only, like the rest of what this fork adds.
+        // ponytail: English only, like the rest of the newest features.
         case .pet: "Pet"
         case .petLight: "Pet Light"
         case .petColor: "Pet Color"

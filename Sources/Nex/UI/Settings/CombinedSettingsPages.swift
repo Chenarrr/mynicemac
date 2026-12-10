@@ -2,7 +2,7 @@ import SwiftUI
 
 // Pages made of several smaller ones, each drawn as a part with its own
 // heading. A part whose feature is not installed is left out.
-// ponytail: English only, like the rest of what this fork adds.
+// ponytail: English only, like the rest of the newest features.
 
 /// Settings › Files: the Shelf, cut and paste in the Finder, and renaming.
 struct FilesSettings: View {

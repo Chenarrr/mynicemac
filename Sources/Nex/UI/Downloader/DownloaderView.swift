@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// its sound lands in the save folder. The same view sits in the panel and in
 /// Settings.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DownloaderView: View {
     @ObservedObject private var downloader = VideoDownloader.shared
     @AppStorage(DefaultsKey.videoDownloadFormat) private var formatRaw = VideoDownloadFormat.best.rawValue

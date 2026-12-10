@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Link Router.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct LinkRouterSettings: View {
     @AppStorage(DefaultsKey.linkRouterRules) private var rulesRaw = ""
     @AppStorage(DefaultsKey.linkRouterFallback) private var fallback = ""

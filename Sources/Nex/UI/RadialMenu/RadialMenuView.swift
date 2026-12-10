@@ -239,8 +239,8 @@ struct RadialMenuView: View {
             }
             .accessibilityLabel(text.backButton)
         } else {
-            // Black on the light theme, white on the dark one: the owner
-            // wants the mark clearly readable at the center.
+            // Black on the light theme, white on the dark one, so the
+            // mark stays clearly readable at the center.
             BrandMark(width: 34, tint: Color.primary)
         }
     }

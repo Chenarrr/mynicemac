@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 /// Settings › Layout: every surface Nex draws, and what sits on it, on one
 /// page. Each surface's own page carries the same editors.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct LayoutSettings: View {
     enum Surface: String, CaseIterable, Identifiable {
         case menuBar, panel, notch, rail, wheel

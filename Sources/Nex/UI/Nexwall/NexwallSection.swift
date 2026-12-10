@@ -4,7 +4,7 @@ import SwiftUI
 /// each display is doing, and open the library. Everything else — importing,
 /// assigning, rules — lives in Settings › Wallpaper, where there is room for it.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct NexwallSection: View {
     @ObservedObject private var service = NexwallService.shared
     var collapsible = true

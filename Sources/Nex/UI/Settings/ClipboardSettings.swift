@@ -55,7 +55,7 @@ struct ClipboardSettings: View {
                         .disabled(!enabled)
                     NexToggleRow(title: text.skipSensitive, icon: "lock", subtitle: text.skipSensitiveCaption, isOn: $skipSensitive)
                         .disabled(!enabled)
-                    // ponytail: English only, like the rest of what this fork adds.
+                    // ponytail: English only, like the rest of the newest features.
                     NexToggleRow(title: "Read text in copied images", icon: "photo", isOn: $recognizeText)
                         .disabled(!enabled)
                     NexToggleRow(title: "Paste with ⌃⌘1 to ⌃⌘9", icon: "doc.on.clipboard", isOn: $quickPasteKeys)

@@ -242,7 +242,7 @@ struct WindowLayoutSettings: View {
                 actionRow(.rightTwoThirds)
             }
 
-            // ponytail: English only, like the rest of what this fork adds.
+            // ponytail: English only, like the rest of the newest features.
             NexSettingsGroup("Fourths") {
                 actionRow(.firstFourth)
                 actionRow(.secondFourth)
@@ -543,7 +543,7 @@ private struct WindowLayoutActionRow: View {
 /// The person's own layouts: saved from the front window, each with a
 /// shortcut of its own, gone with one click.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct WindowLayoutCustomSection: View {
     @ObservedObject private var service = WindowLayoutService.shared
     @ObservedObject private var l10n = L10n.shared

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings › Selection Bar.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct SelectionBarSettings: View {
     @AppStorage(DefaultsKey.selectionBarEnabled) private var enabled = true
     @AppStorage(DefaultsKey.selectionBarOnDoubleClick) private var onDoubleClick = true

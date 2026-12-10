@@ -125,7 +125,7 @@ struct FanControlCardContent: View {
         }
     }
 
-    // ponytail: English only details, like the rest of what this fork adds.
+    // ponytail: English only details, like the rest of the newest features.
     private var modePicker: some View {
         NexChoicePicker(choices: [
             .init(value: FanControlMode.system, title: strings.systemControl, detail: "macOS decides",

@@ -7,7 +7,7 @@ import SwiftUI
 /// The menu bar panel keeps the same controls for quick reach; this page is
 /// where every setting lives.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct DisplaySettings: View {
     @ObservedObject private var brightness = BrightnessService.shared
     @ObservedObject private var resolutions = DisplayResolutionService.shared

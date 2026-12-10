@@ -1414,7 +1414,7 @@ struct AboutSettings: View {
             if UpdateService.hasReleaseChannel {
                 UpdatesView()
             } else {
-                // ponytail: English only, like the rest of what this fork adds.
+                // ponytail: English only, like the rest of the newest features.
                 Section(l10n.s.updatesSection) {
                     SettingsCaptionText("Updates arrive with the first release. Until then, build from the repository.")
                 }

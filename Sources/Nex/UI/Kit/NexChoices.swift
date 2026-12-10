@@ -3,7 +3,7 @@ import SwiftUI
 /// The colored choices Nex offers, one list per setting, kept together so
 /// the same mode always wears the same icon and color.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 enum NexChoices {
     static let lid: [NexChoice<LidCloseMode>] = [
         .init(value: .sleep, title: "Sleep", detail: "The Mac sleeps, as usual", symbol: "moon.zzz.fill", color: .indigo),

@@ -3,7 +3,7 @@ import SwiftUI
 /// Settings › Notch: where it shows, how it opens, how it looks, and which
 /// modules it carries in which order.
 ///
-/// ponytail: English only, like the rest of what this fork adds.
+/// ponytail: English only, like the rest of the newest features.
 struct NotchSettings: View {
     @AppStorage(DefaultsKey.notchFocusLeft) private var focusLeft = NotchFocusLeft.ring.rawValue
     @AppStorage(DefaultsKey.notchFocusRight) private var focusRight = NotchFocusRight.time.rawValue
