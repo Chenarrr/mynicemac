@@ -68,15 +68,15 @@ extension FeatureStrings {
 extension AppUpdateStrings {
     static let enUS = AppUpdateStrings(
         pageTitle: "App updates",
-        hubDescription: "Find and install updates for the apps you have",
+        hubDescription: "Update the apps you have, from one place",
         caption: "Finds newer versions of the apps you have and walks you through updating each one from where it came from.",
-        panelCaption: "See which apps have a newer version",
+        panelCaption: "Spot apps with a newer version",
         checkNow: "Check now",
         checking: "Checking",
         lastCheckFormat: "Last checked %@",
         neverChecked: "Not checked yet",
         upToDate: "No updates found",
-        partialUpToDate: "No updates found in this partial check",
+        partialUpToDate: "Nothing new found in this partial check",
         coverageNote: "Looks at where each installed app came from, plus a public catalog. Each update installs from that same place.",
         selectAll: "Select all",
         clearSelection: "Clear",
@@ -92,7 +92,7 @@ extension AppUpdateStrings {
         nextCheckFormat: "Next check %@",
         notifyToggle: "Tell me when an app has an update",
         includeStoreToggle: "Include apps from the App Store",
-        includeStoreCaption: "Checks store versions using this Mac’s region. Apple installs these updates.",
+        includeStoreCaption: "Compares with the store in this Mac’s region. Apple installs these updates.",
         packageMissing: "Homebrew is not installed, so apps cannot be updated from here yet.",
         notificationBodyFormat: "%@ apps have a newer version.",
         notificationBodyOne: "One app has a newer version.",
@@ -104,7 +104,7 @@ extension AppUpdateStrings {
         openApp: "Open",
         openAppHint: "Opens the app so its own updater can finish",
         includeOnlineToggle: "Include other installed apps",
-        includeOnlineCaption: "Checks directly with app developers when supported, then uses a public catalog. The app’s own updater installs the update.",
+        includeOnlineCaption: "Asks app makers directly where possible, then a public catalog. Each app’s own updater does the install.",
         incompleteCheck: "Check incomplete",
         onlineUnavailable: "The online check could not be completed. Other results are still shown."
     )

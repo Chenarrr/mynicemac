@@ -124,7 +124,7 @@ extension FeatureStrings {
 extension RadialMenuFeatureStrings {
     static let enUS = RadialMenuFeatureStrings(
         pageTitle: "Radial menu",
-        hubDescription: "Opens a wheel of your favorite actions around the pointer",
+        hubDescription: "A wheel of favorite actions around your pointer",
         enableLabel: "Use the radial menu",
         enableCaption: "Hold the shortcut, aim at an action and let go. A quick tap leaves the wheel open.",
         positionLabel: "Opens",
@@ -159,7 +159,7 @@ extension RadialMenuFeatureStrings {
         mediaNowPlaying: "Now Playing",
         mediaNothingPlaying: "Nothing playing",
         mediaOpenAppFormat: "Open %@",
-        submenuCaption: "Opens a second wheel with its own actions.",
+        submenuCaption: "Opens another wheel with its own actions.",
         saveButton: "Save",
         deleteButton: "Remove",
         permissionCaption: "Key actions and the side mouse button trigger need Accessibility access.",

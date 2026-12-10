@@ -82,7 +82,7 @@ extension FanControlFeatureStrings {
         alreadyControlled: "Something else is driving the fans. Hand them back to the system first.",
         failed: "Fan control couldn’t be confirmed, so the fans went back to the system.",
         safetyCaption: "Nex keeps control until you pick System. It also hands back on its own if the app disconnects, the Mac sleeps, sensors stop reporting or thermal pressure climbs.",
-        safetyStopped: "Returned to system control because fan control was interrupted.",
+        safetyStopped: "Fan control got interrupted, so the system took over again.",
         menuBarTitle: "Fan speed",
         systemControl: "System",
         manualControl: "Manual",

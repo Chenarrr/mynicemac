@@ -150,7 +150,7 @@ extension KeepAwakeClamshellStrings {
 extension KeepAwakeDisplaySleepStrings {
     static let enUS = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Allow the display to sleep",
-        allowDisplaySleepCaption: "Keeps the Mac awake while the display follows its normal sleep timer."
+        allowDisplaySleepCaption: "The Mac stays awake but the screen still sleeps on its usual timer."
     )
 
     static let ptBR = KeepAwakeDisplaySleepStrings(

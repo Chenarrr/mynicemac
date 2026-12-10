@@ -59,9 +59,9 @@ extension PermissionGuideStrings {
 extension PermissionGuideStrings {
     static let enUS = PermissionGuideStrings(
         title: "One step left",
-        stepOpen: "macOS opened System Settings on the right list.",
+        stepOpen: "System Settings is open on the right list.",
         stepToggle: "Turn Nex on in that list.",
-        stepReturn: "Come back. This card notices by itself.",
+        stepReturn: "Come back here. This card updates on its own.",
         waiting: "Waiting for the permission…",
         granted: "Permission granted!",
         closeHelp: "Close",

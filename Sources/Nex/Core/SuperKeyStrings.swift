@@ -64,17 +64,17 @@ extension SuperKeyStrings {
 
     static let enUS = SuperKeyStrings(
         pageTitle: "Super key",
-        hubDescription: "Turns one key into the modifier combination you choose.",
+        hubDescription: "Makes one key act as the modifier combination you pick.",
         enableToggle: "Use this key as the super key",
         enableCaption: "Hold it, then press any key. Pick one or more modifiers below.",
-        modifierKeysNote: "Keep this key set to its default action in System Settings › Keyboard › Modifier Keys.",
+        modifierKeysNote: "Leave this key on its default action in System Settings › Keyboard › Modifier Keys.",
         sourceKey: "Key to hold",
         capsLockKey: "Caps Lock",
         bothCommandsKey: "Both ⌘ keys",
         rightKeyFormat: "Right %@",
         holdHint: "Hold",
         soloSection: "A tap on its own",
-        soloCaption: "What a quick tap does when no other key is pressed.",
+        soloCaption: "What a quick tap does on its own.",
         soloNothing: "Nothing",
         soloCapsLock: "Turn capitals on and off",
         soloEscape: "Press Escape",
@@ -83,7 +83,7 @@ extension SuperKeyStrings {
         manageButton: "Set up…",
         soloInputSource: "Switch input source; hold for Caps Lock",
         soloMissionControl: "Show every window (Mission Control)",
-        mappingForeignMapping: "Another app’s key mapping uses the selected key. Remove it in that app: quitting it is not enough.",
+        mappingForeignMapping: "Another app has a key mapping on this key. Remove it inside that app; quitting it isn’t enough.",
         mappingSystemRefused: "macOS rejected the key mapping. Reconnect the keyboard or restart the Mac, then turn this on again."
     )
 

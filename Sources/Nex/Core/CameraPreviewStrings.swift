@@ -37,7 +37,7 @@ extension FeatureStrings {
 extension CameraPreviewFeatureStrings {
     static let enUS = CameraPreviewFeatureStrings(
         pageTitle: "Camera preview",
-        hubDescription: "Opens a floating mirror with your camera",
+        hubDescription: "A floating camera mirror",
         panelCaption: "Check how you look before a call",
         openButton: "Open preview",
         cameraMenuLabel: "Camera",

@@ -35,7 +35,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Pause in these apps",
         addButton: "Add an app…",
         removeButton: "Remove",
-        caption: "Window thumbnails stop while one of these apps is in front."
+        caption: "Window thumbnails pause while one of these apps is in front."
     )
 
     static let ptBR = WindowPreviewExclusionStrings(

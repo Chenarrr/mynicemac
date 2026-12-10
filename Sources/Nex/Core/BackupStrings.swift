@@ -58,7 +58,7 @@ extension BackupFeatureStrings {
         importButton: "Import settings…",
         exported: "Backup saved",
         importConfirmTitle: "Import these settings?",
-        importConfirmBody: "Your current settings are replaced by the file’s and the app restarts. Nothing else on this Mac is touched.",
+        importConfirmBody: "The file’s settings replace yours and Nex restarts. Nothing else on this Mac changes.",
         importAction: "Import and restart",
         invalidFile: "This file is not a valid Nex backup."
     )

@@ -55,7 +55,7 @@ extension FeatureStrings {
 extension QuickToggleFeatureStrings {
     static let enUS = QuickToggleFeatureStrings(
         pageTitle: "Quick toggles",
-        hubDescription: "One-click actions like dark mode and Trash",
+        hubDescription: "Quick actions like dark mode and empty Trash",
         panelCaption: "One-click system actions in the menu bar panel and the Launch Grid.",
         darkModeToDark: "Switch to dark mode",
         darkModeToLight: "Switch to light mode",

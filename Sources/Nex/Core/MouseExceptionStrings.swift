@@ -53,10 +53,10 @@ extension MouseExceptionStrings {
         addButton: "Add an app…",
         removeButton: "Remove",
         captionSmoothScroll: "The wheel keeps plain steps in these apps, for ones that handle it themselves, like 3D and design tools.",
-        captionScrollDirection: "The wheel keeps the direction macOS gives it in these apps.",
-        captionNavigation: "The side buttons keep doing whatever these apps already do with them.",
+        captionScrollDirection: "In these apps the wheel scrolls the way macOS sets it.",
+        captionNavigation: "In these apps the side buttons keep their usual job.",
         captionButtonShortcuts: "Extra mouse buttons do nothing special in these apps; the press goes straight to the app.",
-        captionMiddleClick: "A three finger click stays a normal click in these apps.",
+        captionMiddleClick: "In these apps a three-finger click is just a click.",
         captionFocusFollowsMouse: "In these apps, hovering never moves focus or brings a window forward.",
         captionSuperKey: "While one of these apps is running, even in the background, Super Key steps aside and the key acts normally.",
         pausedSuperKey: "Paused while a selected app is open"

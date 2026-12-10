@@ -65,8 +65,8 @@ struct WhatsAppDownloadStrings {
 extension WhatsAppDownloadStrings {
     static let enUS = WhatsAppDownloadStrings(
         title: "WhatsApp downloads",
-        hubDescription: "Keeps WhatsApp files in Downloads under control",
-        intro: "Finds files that macOS confirms came from WhatsApp. File contents and chats are never read.",
+        hubDescription: "Keeps WhatsApp files in Downloads tidy",
+        intro: "Finds files macOS marks as from WhatsApp. File contents and chats are never read.",
         automatic: "Clean up automatically",
         automaticCaption: "Runs once a day and moves matching files older than your limit to the Trash.",
         folder: "Watched folder",
@@ -81,7 +81,7 @@ extension WhatsAppDownloadStrings {
         archive: "Archives",
         other: "Other",
         retention: "Keep for",
-        retentionCaption: "Recently edited files wait for the full period again.",
+        retentionCaption: "Files edited recently start the full wait again.",
         daysFormat: "%d days",
         manualIntro: "Scan whenever you like. The first selection follows your types and age limit; you can check every confirmed file.",
         noFiles: "No confirmed WhatsApp files found in Downloads.",

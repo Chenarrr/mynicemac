@@ -68,7 +68,7 @@ extension KillProcessFeatureStrings {
         columnMemory: "Memory",
         columnPID: "PID",
         groupToggle: "Group related processes",
-        groupCaption: "Groups helper processes under the app responsible for them.",
+        groupCaption: "Puts helper processes under the app that owns them.",
         commandBarToggle: "Show in Command Bar",
         commandBarCaption: "Lists running processes in the Command Bar so you can find and end them without Settings.",
         refreshTooltip: "Refresh",

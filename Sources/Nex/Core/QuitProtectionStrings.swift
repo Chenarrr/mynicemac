@@ -60,8 +60,8 @@ extension FeatureStrings {
 extension QuitProtectionStrings {
     static let enUS = QuitProtectionStrings(
         name: "Quit & close protection",
-        description: "Protects ⌘Q and ⌘W from accidental presses",
-        intro: "Configure each shortcut independently. The original action passes only after the selected confirmation.",
+        description: "Guards ⌘Q and ⌘W against slips",
+        intro: "Set each shortcut on its own. The real action runs only after the confirmation you pick.",
         enabled: "Protect this shortcut",
         enabledCaption: "Other Command shortcuts continue to work normally.",
         mode: "Confirmation mode",
@@ -79,7 +79,7 @@ extension QuitProtectionStrings {
         noExceptions: "No applications selected",
         addApp: "Add application…",
         feedback: "Show visual feedback",
-        accessibilityCaption: "Protection uses Accessibility to observe only ⌘Q and ⌘W globally.",
+        accessibilityCaption: "Uses Accessibility to watch only ⌘Q and ⌘W system-wide.",
         holdHUDFormat: "Hold %@ to quit/close",
         doubleHUDFormat: "Press %@ again to quit/close",
         extraHUDFormat: "Use %@ to quit/close",
