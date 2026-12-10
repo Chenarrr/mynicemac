@@ -113,12 +113,12 @@ extension BackupFeatureStrings {
 
     static let de = BackupFeatureStrings(
         title: "Backup",
-        description: "Nimm deine Einrichtung mit auf einen anderen Mac: exportiere alle Einstellungen in eine Datei und importiere sie dort. Der Text deiner Notizen im Schmierzettel, Zwischenablage-Verlauf, Ablage-Objekte und Systemberechtigungen verlassen diesen Mac nie.",
+        description: "Neuer Mac? Sichere alle Einstellungen in einer Datei und lade sie dort. Schmierzettel-Notizen, Zwischenablage-Verlauf, Tray-Objekte und Systemrechte bleiben auf diesem Mac.",
         exportButton: "Einstellungen exportieren…",
         importButton: "Einstellungen importieren…",
         exported: "Backup gesichert",
         importConfirmTitle: "Diese Einstellungen importieren?",
-        importConfirmBody: "Die aktuellen Einstellungen werden durch die der Datei ersetzt und die App startet neu. Sonst ändert sich auf diesem Mac nichts.",
+        importConfirmBody: "Die Einstellungen aus der Datei ersetzen deine, und Nex startet neu. Sonst ändert sich nichts auf diesem Mac.",
         importAction: "Importieren und neu starten",
         invalidFile: "Diese Datei ist kein gültiges Nex-Backup."
     )
@@ -137,12 +137,12 @@ extension BackupFeatureStrings {
 
     static let it = BackupFeatureStrings(
         title: "Backup",
-        description: "Porta la tua configurazione su un altro Mac: esporta tutte le preferenze in un file e importalo lì. Il testo delle note in Bozza, la cronologia degli appunti, gli elementi della mensola e i permessi di sistema non lasciano mai questo Mac.",
+        description: "Passi a un altro Mac? Salva tutte le impostazioni in un file e caricalo lì. Note della Bozza, cronologia degli appunti, elementi del Tray e permessi di sistema restano su questo Mac.",
         exportButton: "Esporta impostazioni…",
         importButton: "Importa impostazioni…",
         exported: "Backup salvato",
         importConfirmTitle: "Importare queste impostazioni?",
-        importConfirmBody: "Le impostazioni attuali vengono sostituite da quelle del file e l’app si riavvia. Nient’altro cambia su questo Mac.",
+        importConfirmBody: "Le impostazioni del file prendono il posto delle tue e Nex si riavvia. Nient’altro cambia su questo Mac.",
         importAction: "Importa e riavvia",
         invalidFile: "Questo file non è un backup Nex valido."
     )

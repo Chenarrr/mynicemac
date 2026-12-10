@@ -82,7 +82,7 @@ extension DiskExclusionStrings {
         otherDrive: "Anderer Laufwerksname…",
         removeButton: "Entfernen",
         customPlaceholder: "Laufwerks- oder Volumename",
-        caption: "Laufwerke in dieser Liste werden beim Auswerfen aller Festplatten niemals ausgeworfen."
+        caption: "Alle Laufwerke auswerfen überspringt jedes Laufwerk dieser Liste."
     )
 
     static let fr = DiskExclusionStrings(
@@ -100,7 +100,7 @@ extension DiskExclusionStrings {
         otherDrive: "Altro nome del disco…",
         removeButton: "Rimuovi",
         customPlaceholder: "Nome del disco o volume",
-        caption: "I dischi in questo elenco non vengono mai espulsi quando si espellono tutti i dischi."
+        caption: "Espelli tutti i dischi salta ogni disco di questo elenco."
     )
 
     static let ja = DiskExclusionStrings(

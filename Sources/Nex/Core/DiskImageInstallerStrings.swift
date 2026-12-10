@@ -144,7 +144,7 @@ extension DiskImageInstallerStrings {
 
     static let de = DiskImageInstallerStrings(
         title: "Disk-Image-Installer",
-        hubDescription: "Installiere die einzige App in einem Disk-Image und räume den Download auf",
+        hubDescription: "Installiere die App aus einem Disk-Image und räum den Download danach weg",
         promptTitle: "Diese App installieren?",
         promptBodyFormat: "%@ wird in Programme kopiert und das Disk-Image ausgeworfen.",
         installButton: "Installieren",
@@ -153,8 +153,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ wurde installiert, aber das Disk-Image konnte nicht ausgeworfen werden. Der Download wurde behalten.",
         installedKeepingDownloadBodyFormat: "%@ wurde installiert und das Disk-Image ausgeworfen, aber der Download konnte nicht in den Papierkorb gelegt werden.",
         failedTitle: "Installation fehlgeschlagen",
-        failedBody: "Es wurde nichts geändert. Du kannst die App weiterhin nach Programme ziehen.",
-        verificationFailedBody: "Dieser Mac konnte die App nicht überprüfen, daher wurde nichts installiert.",
+        failedBody: "Nichts geändert. Die App lässt sich weiterhin nach Programme ziehen.",
+        verificationFailedBody: "Die App ließ sich auf diesem Mac nicht prüfen und wurde nicht installiert.",
         alreadyInstalledBodyFormat: "%@ befindet sich bereits in Programme.",
         trashDownloadOption: "Download in den Papierkorb legen",
         revealAppOption: "App in Programme anzeigen",
@@ -184,7 +184,7 @@ extension DiskImageInstallerStrings {
 
     static let it = DiskImageInstallerStrings(
         title: "Installazione da immagine disco",
-        hubDescription: "Installa l’unica app di un’immagine disco e ripulisci il download",
+        hubDescription: "Installa l’app contenuta in un’immagine disco e poi metti in ordine il download",
         promptTitle: "Installare questa app?",
         promptBodyFormat: "%@ verrà copiata in Applicazioni e l’immagine disco espulsa.",
         installButton: "Installa",
@@ -193,8 +193,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ è stata installata, ma non è stato possibile espellere l’immagine disco. Il download è stato conservato.",
         installedKeepingDownloadBodyFormat: "%@ è stata installata e l’immagine disco espulsa, ma non è stato possibile spostare il download nel Cestino.",
         failedTitle: "Installazione non riuscita",
-        failedBody: "Non è stato modificato nulla. Puoi ancora trascinare l’app in Applicazioni.",
-        verificationFailedBody: "Questo Mac non ha potuto verificare l’app, quindi non è stato installato nulla.",
+        failedBody: "Non è cambiato nulla. Puoi ancora trascinare l’app in Applicazioni.",
+        verificationFailedBody: "Non è stato possibile verificare l’app su questo Mac, quindi non è stata installata.",
         alreadyInstalledBodyFormat: "%@ è già in Applicazioni.",
         trashDownloadOption: "Sposta il download nel Cestino",
         revealAppOption: "Mostra l’app in Applicazioni",

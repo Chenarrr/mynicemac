@@ -72,10 +72,10 @@ extension MouseClickDebounceStrings {
 
     static let de = MouseClickDebounceStrings(
         title: "Klickfilter",
-        caption: "Ignoriert schnelle zusätzliche Klicks abgenutzter Maustasten, ohne normale Klicks zu verzögern.",
+        caption: "Ignoriert versehentliche Doppelklicks abgenutzter Tasten, ohne normale Klicks zu bremsen.",
         moreOptions: "Weitere Optionen",
         windowLabel: "Filterzeitraum",
-        windowCaption: "Ein wiederholter Klick in diesem Zeitraum gilt als versehentliche Wiederholung."
+        windowCaption: "Ein zweiter Klick in diesem Zeitfenster zählt als versehentlicher Doppelklick."
     )
 
     static let fr = MouseClickDebounceStrings(
@@ -88,10 +88,10 @@ extension MouseClickDebounceStrings {
 
     static let it = MouseClickDebounceStrings(
         title: "Filtro clic",
-        caption: "Ignora i clic extra rapidi dei pulsanti usurati senza ritardare i clic normali.",
+        caption: "Ignora i doppi clic involontari dei pulsanti consumati senza rallentare i clic normali.",
         moreOptions: "Altre opzioni",
         windowLabel: "Intervallo del filtro",
-        windowCaption: "Un clic ripetuto in questo intervallo viene considerato una ripetizione accidentale."
+        windowCaption: "Un secondo clic dentro questo intervallo conta come doppio involontario."
     )
 
     static let ja = MouseClickDebounceStrings(

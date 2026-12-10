@@ -104,7 +104,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "Der Kamerazugriff für Nex ist in den Systemeinstellungen deaktiviert.",
         noCameraMessage: "Keine Kamera gefunden",
         permName: "Kamera",
-        permExplain: "Zeigt deine Kamera nur im Vorschaufenster, damit du vor einem Anruf prüfen kannst, wie du aussiehst. Nichts wird aufgezeichnet und nichts verlässt deinen Mac."
+        permExplain: "Ein Kameraspiegel für einen kurzen Blick vor dem Anruf. Nur das Vorschaufenster sieht das Bild; nichts wird aufgenommen oder gesendet."
     )
 
     static let fr = CameraPreviewFeatureStrings(
@@ -128,7 +128,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "L’accesso alla fotocamera per Nex è disattivato in Impostazioni di Sistema.",
         noCameraMessage: "Nessuna fotocamera rilevata",
         permName: "Fotocamera",
-        permExplain: "Mostra la tua fotocamera solo nella finestra di anteprima, così controlli il tuo aspetto prima di una chiamata. Nulla viene registrato e nulla lascia il tuo Mac."
+        permExplain: "Uno specchio della fotocamera per guardarti prima di una chiamata. Lo vede solo la finestra di anteprima; niente viene registrato o inviato."
     )
 
     static let ja = CameraPreviewFeatureStrings(

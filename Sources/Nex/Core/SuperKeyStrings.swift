@@ -189,17 +189,17 @@ extension SuperKeyStrings {
 
     static let de = SuperKeyStrings(
         pageTitle: "Supertaste",
-        hubDescription: "Macht eine Taste zu deiner gewählten Sondertastenkombination.",
+        hubDescription: "Lässt eine Taste als die Sondertasten-Kombination deiner Wahl arbeiten.",
         enableToggle: "Diese Taste als Supertaste verwenden",
-        enableCaption: "Halte sie und drücke eine beliebige Taste. Wähle unten eine oder mehrere Sondertasten.",
-        modifierKeysNote: "Lass für diese Taste unter Systemeinstellungen › Tastatur › Sondertasten die Standardaktion eingestellt.",
+        enableCaption: "Halte sie und drück eine andere Taste. Wähl unten eine oder mehrere Sondertasten.",
+        modifierKeysNote: "Lass diese Taste unter Systemeinstellungen › Tastatur › Sondertasten auf ihrer Standardaktion.",
         sourceKey: "Zu haltende Taste",
         capsLockKey: "Feststelltaste",
         bothCommandsKey: "Beide ⌘ Tasten",
         rightKeyFormat: "Rechte %@",
         holdHint: "Halten",
         soloSection: "Ein einzelner Tastendruck",
-        soloCaption: "Was ein kurzer Druck bewirkt, wenn keine andere Taste dabei ist.",
+        soloCaption: "Was ein kurzes Tippen allein bewirkt.",
         soloNothing: "Nichts",
         soloCapsLock: "Großbuchstaben ein und aus",
         soloEscape: "Drückt Escape",
@@ -208,8 +208,8 @@ extension SuperKeyStrings {
         manageButton: "Einrichten…",
         soloInputSource: "Eingabequelle wechseln; für Feststelltaste halten",
         soloMissionControl: "Alle Fenster zeigen (Mission Control)",
-        mappingForeignMapping: "Die Tastenbelegung einer anderen App verwendet die ausgewählte Taste. Entferne sie in dieser App: Beenden reicht nicht.",
-        mappingSystemRefused: "macOS hat die Tastenbelegung abgelehnt. Schließe die Tastatur neu an oder starte den Mac neu und schalte dies wieder ein."
+        mappingForeignMapping: "Eine andere App hat eine Belegung auf dieser Taste. Entferne sie in der App selbst; Beenden reicht nicht.",
+        mappingSystemRefused: "macOS hat die Belegung abgelehnt. Tastatur neu verbinden oder Mac neu starten und dann wieder einschalten."
     )
 
     static let fr = SuperKeyStrings(
@@ -239,27 +239,27 @@ extension SuperKeyStrings {
 
     static let it = SuperKeyStrings(
         pageTitle: "Tasto super",
-        hubDescription: "Trasforma un tasto nella combinazione di modificatori che scegli.",
+        hubDescription: "Fa agire un tasto come la combinazione di modificatori che scegli.",
         enableToggle: "Usa questo tasto come tasto Super",
-        enableCaption: "Tienilo premuto e premi un tasto qualsiasi. Scegli uno o più modificatori qui sotto.",
-        modifierKeysNote: "Mantieni l’azione predefinita per questo tasto in Impostazioni di Sistema › Tastiera › Tasti modificatori.",
+        enableCaption: "Tienilo e premi un altro tasto. Scegli uno o più modificatori qui sotto.",
+        modifierKeysNote: "Lascia questo tasto sull’azione predefinita in Impostazioni di Sistema › Tastiera › Tasti modificatori.",
         sourceKey: "Tasto da tenere premuto",
         capsLockKey: "Blocco Maiuscole",
         bothCommandsKey: "Entrambi i tasti ⌘",
         rightKeyFormat: "%@ destro",
         holdHint: "Tieni premuto",
         soloSection: "Un tocco da solo",
-        soloCaption: "Cosa fa un tocco veloce quando non premi nessun altro tasto.",
+        soloCaption: "Cosa fa un tocco veloce da solo.",
         soloNothing: "Niente",
         soloCapsLock: "Attiva e disattiva le maiuscole",
         soloEscape: "Preme Escape",
         activeNow: "Attivo ora",
         panelCaptionFormat: "%1$@ tiene premuti %2$@.",
         manageButton: "Configura…",
-        soloInputSource: "Cambia sorgente di input; tieni premuto per Blocco Maiuscole",
+        soloInputSource: "Cambia sorgente di input, tieni per Blocco Maiuscole",
         soloMissionControl: "Mostra tutte le finestre (Mission Control)",
-        mappingForeignMapping: "La rimappatura di un’altra app usa il tasto selezionato. Rimuovila in quell’app: chiuderla non basta.",
-        mappingSystemRefused: "macOS ha rifiutato la rimappatura. Ricollega la tastiera o riavvia il Mac, poi riattiva questa funzione."
+        mappingForeignMapping: "Un’altra app ha una rimappatura su questo tasto. Toglila dentro quell’app; chiuderla non basta.",
+        mappingSystemRefused: "macOS ha respinto la rimappatura. Ricollega la tastiera o riavvia il Mac, poi riaccendi."
     )
 
     static let ja = SuperKeyStrings(

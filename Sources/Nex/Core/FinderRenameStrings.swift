@@ -79,9 +79,9 @@ extension FinderRenameFeatureStrings {
     static let de = FinderRenameFeatureStrings(
         pageTitle: "Finder-Kurzbefehle",
         hubTitle: "Kurzbefehl zum Umbenennen",
-        hubDescription: "Benenne die ausgewählte Datei oder den Ordner mit einem Kurzbefehl deiner Wahl um.",
+        hubDescription: "Benenne die gewählte Datei oder den Ordner mit einem eigenen Kurzbefehl um.",
         enableLabel: "Mit einem Kurzbefehl umbenennen",
-        caption: "Der Kurzbefehl wirkt nur im Finder und lässt Textfelder in Ruhe. F2 funktioniert als normale Taste; steuert sie die Helligkeit, verwende Fn-F2 oder wähle einen anderen Kurzbefehl.",
+        caption: "Wirkt nur im Finder und nie in Textfeldern. F2 zählt als normale Taste; regelt deine die Helligkeit, nimm Fn-F2 oder einen anderen Kurzbefehl.",
         shortcutLabel: "Umbenennen"
     )
 
@@ -97,9 +97,9 @@ extension FinderRenameFeatureStrings {
     static let it = FinderRenameFeatureStrings(
         pageTitle: "Abbreviazioni del Finder",
         hubTitle: "Abbreviazione per rinominare",
-        hubDescription: "Rinomina il file o la cartella selezionata con un’abbreviazione a tua scelta.",
+        hubDescription: "Rinomina il file o la cartella scelta con un’abbreviazione tua.",
         enableLabel: "Usa un’abbreviazione per rinominare",
-        caption: "L’abbreviazione funziona solo nel Finder e non interferisce con i campi di testo. F2 funziona come tasto normale; se regola la luminosità, usa Fn-F2 o scegli un’altra abbreviazione.",
+        caption: "Agisce solo nel Finder e mai nei campi di testo. F2 conta come tasto normale; se il tuo regola la luminosità, usa Fn-F2 o un’altra abbreviazione.",
         shortcutLabel: "Rinomina"
     )
 

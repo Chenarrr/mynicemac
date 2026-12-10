@@ -124,13 +124,13 @@ extension PermissionGuideStrings {
 
     static let de = PermissionGuideStrings(
         title: "Ein Schritt fehlt",
-        stepOpen: "macOS hat die Systemeinstellungen mit der richtigen Liste geöffnet.",
+        stepOpen: "Die Systemeinstellungen sind mit der richtigen Liste offen.",
         stepToggle: "Schalte Nex in dieser Liste ein.",
         stepReturn: "Komm zurück. Diese Karte merkt es von selbst.",
         waiting: "Warten auf die Berechtigung…",
         granted: "Berechtigung erteilt!",
         closeHelp: "Schließen",
-        staleHint: "In der Liste schon eingeschaltet? Dieser Eintrag gehört zu einer früheren Kopie der App. Neu beginnen, um ihn zu ersetzen.",
+        staleHint: "Dort schon eingeschaltet? Der Eintrag stammt von einer älteren Kopie der App. Neu anfangen, um ihn zu ersetzen.",
         startOver: "Neu beginnen",
         relaunch: "Zum Übernehmen neu starten"
     )
@@ -150,13 +150,13 @@ extension PermissionGuideStrings {
 
     static let it = PermissionGuideStrings(
         title: "Manca un passo",
-        stepOpen: "macOS ha aperto le Impostazioni di Sistema sull’elenco giusto.",
+        stepOpen: "Impostazioni di Sistema è aperta sull’elenco giusto.",
         stepToggle: "Attiva Nex in quell’elenco.",
         stepReturn: "Torna qui. Questa scheda se ne accorge da sola.",
         waiting: "In attesa del permesso…",
         granted: "Permesso concesso!",
         closeHelp: "Chiudi",
-        staleHint: "Già attivo in quell’elenco? Quella voce appartiene a una copia precedente dell’app. Ricomincia per sostituirla.",
+        staleHint: "Già acceso in quell’elenco? Quella voce viene da una copia vecchia dell’app. Ricomincia per sostituirla.",
         startOver: "Ricomincia",
         relaunch: "Riavvia per applicare"
     )

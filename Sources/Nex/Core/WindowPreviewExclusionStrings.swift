@@ -75,7 +75,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "In diesen Apps pausieren",
         addButton: "App hinzufügen…",
         removeButton: "Entfernen",
-        caption: "Fenstervorschauen pausieren, solange eine dieser Apps im Vordergrund ist."
+        caption: "Fenster-Miniaturen pausieren, solange eine dieser Apps vorn ist."
     )
 
     static let fr = WindowPreviewExclusionStrings(
@@ -91,7 +91,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Metti in pausa in queste app",
         addButton: "Aggiungi app…",
         removeButton: "Rimuovi",
-        caption: "Le anteprime delle finestre si fermano quando una di queste app è in primo piano."
+        caption: "Le miniature delle finestre si fermano quando una di queste app è davanti."
     )
 
     static let ja = WindowPreviewExclusionStrings(

@@ -226,16 +226,16 @@ extension KillProcessFeatureStrings {
     static let de = KillProcessFeatureStrings(
         pageTitle: "Prozess beenden",
         browseSubtitle: "Anzeigen & Beenden",
-        hubDescription: "Laufende Prozesse durchsuchen, erzwungen beenden, neu starten oder Prozessbäume beenden",
+        hubDescription: "Laufende Prozesse finden und hart beenden, neu starten oder ganze Bäume beenden",
         searchPlaceholder: "Nach Namen filtern",
         columnProcess: "Prozess",
         columnCPU: "CPU",
         columnMemory: "Speicher",
         columnPID: "PID",
         groupToggle: "Zusammengehörige Prozesse gruppieren",
-        groupCaption: "Gruppiert Hilfsprozesse unter der dafür verantwortlichen App.",
+        groupCaption: "Ordnet Hilfsprozesse der App zu, die sie gestartet hat.",
         commandBarToggle: "In der Befehlsleiste anzeigen",
-        commandBarCaption: "Fügt laufende Prozesse der Befehlsleiste hinzu, sodass du sie finden und beenden kannst, ohne die Einstellungen zu öffnen.",
+        commandBarCaption: "Listet laufende Prozesse in der Befehlsleiste, damit du sie ohne Einstellungen findest und beendest.",
         refreshTooltip: "Aktualisieren",
         pidLabelFormat: "PID %d",
         processCountFormat: "Prozesse: %d",
@@ -252,7 +252,7 @@ extension KillProcessFeatureStrings {
         confirmKillAllFormat: "Alle „%@“-Prozesse beenden?",
         confirmKillTreeFormat: "%@ und alle untergeordneten Prozesse beenden?",
         killFailedTitle: "Prozess konnte nicht beendet werden",
-        killFailedMessage: "Der Prozess wurde möglicherweise bereits beendet oder benötigt zusätzliche Rechte.",
+        killFailedMessage: "Der Prozess ist vielleicht schon weg, oder er braucht mehr Rechte.",
         adminPromptFormat: "Nex benötigt Administratorrechte, um „%@“ zu beenden."
     )
 
@@ -292,7 +292,7 @@ extension KillProcessFeatureStrings {
     static let it = KillProcessFeatureStrings(
         pageTitle: "Termina Processo",
         browseSubtitle: "Sfoglia e Termina",
-        hubDescription: "Cerca i processi in esecuzione e forzane l’uscita, riavviali o termina intere alberature di processi",
+        hubDescription: "Trova i processi attivi e chiudili forzatamente, riavviali o termina interi alberi",
         searchPlaceholder: "Filtra per nome",
         columnProcess: "Processo",
         columnCPU: "CPU",
@@ -301,7 +301,7 @@ extension KillProcessFeatureStrings {
         groupToggle: "Raggruppa processi correlati",
         groupCaption: "Raggruppa i processi ausiliari sotto l’app responsabile.",
         commandBarToggle: "Mostra nella Barra dei Comandi",
-        commandBarCaption: "Aggiunge i processi in esecuzione alla Barra dei Comandi, per trovarli e terminarli senza aprire le Impostazioni.",
+        commandBarCaption: "Elenca i processi attivi nella Barra dei Comandi per trovarli e terminarli senza Impostazioni.",
         refreshTooltip: "Aggiorna",
         pidLabelFormat: "PID %d",
         processCountFormat: "Processi: %d",
@@ -318,7 +318,7 @@ extension KillProcessFeatureStrings {
         confirmKillAllFormat: "Terminare tutti i processi “%@”?",
         confirmKillTreeFormat: "Terminare %@ e tutti i suoi processi figli?",
         killFailedTitle: "Impossibile terminare il processo",
-        killFailedMessage: "Il processo potrebbe essere già uscito o richiedere privilegi aggiuntivi.",
+        killFailedMessage: "Forse il processo è già uscito, o servono più privilegi.",
         adminPromptFormat: "Nex richiede l’accesso da amministratore per terminare “%@”."
     )
 

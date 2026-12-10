@@ -95,15 +95,15 @@ extension RecorderShareStrings {
     )
 
     static let de = RecorderShareStrings(
-        caption: "Wähle 1 oder 6 Stunden. Das fertige Video wird auf diesem Mac auf unter 100 MB komprimiert und automatisch gelöscht.",
+        caption: "Nimm 1 oder 6 Stunden. Das Video wird auf diesem Mac unter 100 MB gedrückt und von selbst gelöscht.",
         privacyData: "Nex sendet nur das fertige Video aus dieser Aufnahme, einschließlich des beibehaltenen Tons, und die gewählte Dauer. Name, Konto und Gerätekennung werden nicht gesendet.",
-        privacyStorage: "Netzwerkanbieter und der Dienst verarbeiten deine öffentliche IP vorübergehend zum Schutz vor Missbrauch. Video und Linkdaten werden beim Löschen oder nach Ablauf dauerhaft entfernt. Der Dienst erstellt keine Sicherungskopien.",
-        privacyAccess: "Jeder mit dem Link kann das Video ansehen, laden, speichern oder weitergeben. Aktive Links sind für den Dienstbetreiber zur Missbrauchsprüfung verfügbar. Teile sie nur mit vertrauenswürdigen Personen.",
+        privacyStorage: "Netzanbieter und der Dienst nutzen deine öffentliche IP kurz zur Missbrauchsabwehr. Video und Linkdaten verschwinden endgültig, wenn du den Link löschst oder er abläuft. Der Dienst hält keine Backups.",
+        privacyAccess: "Wer den Link hat, kann das Video ansehen, laden, behalten oder weitergeben. Der Betreiber sieht aktive Links, um Missbrauch zu prüfen. Teile nur mit Leuten, denen du traust.",
         compressing: "Wird zum Teilen komprimiert…",
         uploading: "Wird sicher hochgeladen…",
-        tooLarge: "Diese Aufnahme passt nicht ohne zu großen Qualitätsverlust unter 100 MB.",
+        tooLarge: "Diese Aufnahme passt nicht unter 100 MB, ohne zu viel Qualität zu verlieren.",
         failed: "Der temporäre Link konnte nicht erstellt werden",
-        tourCaption: "Komprimiere eine fertige Aufnahme auf diesem Mac und teile sie für 1 oder 6 Stunden."
+        tourCaption: "Drück eine fertige Aufnahme auf diesem Mac klein und teile sie 1 oder 6 Stunden."
     )
 
     static let fr = RecorderShareStrings(
@@ -119,13 +119,13 @@ extension RecorderShareStrings {
     )
 
     static let it = RecorderShareStrings(
-        caption: "Scegli 1 o 6 ore. Il video finale viene compresso su questo Mac sotto i 100 MB ed eliminato automaticamente.",
+        caption: "Scegli 1 o 6 ore. Il video viene compresso su questo Mac per stare sotto i 100 MB e si cancella da solo.",
         privacyData: "Nex invia solo il video finale creato da questa registrazione, incluso l’audio mantenuto, e la durata scelta. Non invia nome, account o identificativo del dispositivo.",
-        privacyStorage: "I fornitori di rete e il servizio elaborano temporaneamente il tuo IP pubblico per prevenire abusi. Il video e i dati del link vengono eliminati definitivamente quando cancelli il link o alla scadenza. Il servizio non crea backup.",
-        privacyAccess: "Chiunque abbia il link può vedere, scaricare, salvare o ridistribuire il video. I link attivi sono disponibili al gestore del servizio per moderare gli abusi. Condividili solo con persone fidate.",
+        privacyStorage: "I fornitori di rete e il servizio usano il tuo IP pubblico per poco contro gli abusi. Video e dati del link spariscono per sempre quando cancelli il link o scade. Il servizio non tiene backup.",
+        privacyAccess: "Chi ha il link può guardare, scaricare, tenere o girare il video. Il gestore vede i link attivi per moderare gli abusi. Condividi solo con chi ti fidi.",
         compressing: "Compressione per la condivisione…",
         uploading: "Caricamento sicuro…",
-        tooLarge: "Questa registrazione non può restare sotto i 100 MB senza perdere troppa qualità.",
+        tooLarge: "Questa registrazione non sta sotto i 100 MB senza perdere troppa qualità.",
         failed: "Impossibile creare il link temporaneo",
         tourCaption: "Comprimi una registrazione finita su questo Mac e condividila per 1 o 6 ore."
     )

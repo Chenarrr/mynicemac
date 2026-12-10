@@ -175,7 +175,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let de = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Display-Ruhezustand erlauben",
-        allowDisplaySleepCaption: "Hält den Mac wach, während sich das Display nach der üblichen Zeit ausschaltet."
+        allowDisplaySleepCaption: "Der Mac bleibt wach, der Bildschirm geht aber wie gewohnt nach seiner Zeit aus."
     )
 
     static let fr = KeepAwakeDisplaySleepStrings(
@@ -185,7 +185,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let it = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Consenti lo spegnimento dello schermo",
-        allowDisplaySleepCaption: "Mantiene attivo il Mac mentre lo schermo segue il normale timer di stop."
+        allowDisplaySleepCaption: "Il Mac resta sveglio, ma lo schermo si spegne comunque col suo timer di sempre."
     )
 
     static let ja = KeepAwakeDisplaySleepStrings(
@@ -323,10 +323,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Ausgewählte Apps",
         runningAppsAddButton: "App hinzufügen…",
         runningAppsRemoveButton: "Entfernen",
-        runningAppsListCaption: "Wachhalten startet, solange eine dieser Apps geöffnet ist, auch im Hintergrund.",
+        runningAppsListCaption: "Hält wach, sobald eine dieser Apps läuft, auch im Hintergrund.",
         automationActive: "Aktiv, weil eine automatische Bedingung erfüllt ist",
         pauseWhenLockedToggle: "Pausieren, solange der Mac gesperrt ist",
-        pauseWhenLockedCaption: "Im Sperrzustand gelten die normalen Ruhezustandsregeln. Nach dem Entsperren läuft die verbleibende Sitzung weiter."
+        pauseWhenLockedCaption: "Gesperrt gelten die üblichen Ruheregeln; der Rest der Sitzung läuft nach dem Entsperren weiter."
     )
 
     static let fr = KeepAwakeAutomationStrings(
@@ -361,10 +361,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "App selezionate",
         runningAppsAddButton: "Aggiungi app…",
         runningAppsRemoveButton: "Rimuovi",
-        runningAppsListCaption: "Mantieni attivo si avvia mentre una di queste app è aperta, anche in background.",
+        runningAppsListCaption: "Inizia a tenere sveglio appena una di queste app è in esecuzione, anche in background.",
         automationActive: "Attivo perché una condizione automatica è soddisfatta",
         pauseWhenLockedToggle: "Metti in pausa quando il Mac è bloccato",
-        pauseWhenLockedCaption: "Segue le normali regole di stop quando è bloccato e riprende il tempo rimanente dopo lo sblocco."
+        pauseWhenLockedCaption: "Da bloccato valgono le regole di stop di sempre; il resto della sessione riprende allo sblocco."
     )
 
     static let ja = KeepAwakeAutomationStrings(

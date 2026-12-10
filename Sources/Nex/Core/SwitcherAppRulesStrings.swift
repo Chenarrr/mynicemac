@@ -96,7 +96,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Ohne Fenster anzeigen",
         windowsOnly: "Nur mit Fenstern",
         hidden: "Nie anzeigen",
-        caption: "Lege fest, wie jede App erscheint. Apps ohne Regel verwenden die Auswahl darüber."
+        caption: "Leg fest, wie jede App auftaucht. Apps ohne Regel folgen der Wahl oben."
     )
 
     static let fr = SwitcherAppRulesStrings(
@@ -118,7 +118,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Mostra senza finestre",
         windowsOnly: "Solo con finestre",
         hidden: "Non mostrare mai",
-        caption: "Scegli come appare ogni app. Le app senza regola usano l’opzione qui sopra."
+        caption: "Decidi come si mostra ogni app. Le app senza regola seguono la scelta sopra."
     )
 
     static let ja = SwitcherAppRulesStrings(

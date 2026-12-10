@@ -82,7 +82,7 @@ extension ClipboardIgnoredAppsStrings {
         listTitle: "App da saltare",
         addButton: "Aggiungi app…",
         removeButton: "Rimuovi",
-        caption: "Niente di quello che copi in queste app finisce nella cronologia."
+        caption: "Ciò che copi in queste app non entra nella cronologia."
     )
 
     static let ja = ClipboardIgnoredAppsStrings(

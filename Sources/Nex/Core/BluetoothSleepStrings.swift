@@ -87,9 +87,9 @@ extension BluetoothSleepStrings {
 
     static let de = BluetoothSleepStrings(
         pageTitle: "Bluetooth im Ruhezustand",
-        hubDescription: "Schaltet Bluetooth aus, während der Mac schläft, damit Kopfhörer in der Tasche sich nicht mehr verbinden.",
+        hubDescription: "Schaltet Bluetooth im Ruhezustand ab, damit Kopfhörer in der Tasche sich nicht ständig verbinden.",
         enable: "Bluetooth ausschalten, wenn der Mac in den Ruhezustand geht",
-        enableCaption: "Bereits vor dem Ruhezustand ausgeschaltetes Bluetooth bleibt unberührt und beim Aufwachen aus.",
+        enableCaption: "War Bluetooth vor dem Ruhezustand schon aus, lässt Nex es beim Aufwachen aus.",
         restoreToggle: "Bluetooth wieder einschalten, wenn der Mac aufwacht",
         restoreCaption: "Nur wenn Nex es ausgeschaltet hat.",
         unsupported: "Dieser Mac hat keinen Bluetooth-Controller."
@@ -107,9 +107,9 @@ extension BluetoothSleepStrings {
 
     static let it = BluetoothSleepStrings(
         pageTitle: "Bluetooth in stop",
-        hubDescription: "Spegne il Bluetooth mentre il Mac dorme, così le cuffie nello zaino smettono di collegarsi.",
+        hubDescription: "Spegne il Bluetooth durante lo stop, così le cuffie nella borsa non continuano ad agganciarsi.",
         enable: "Spegni il Bluetooth quando il Mac va in stop",
-        enableCaption: "Il Bluetooth già spento prima dello stop resta intoccato e spento alla riattivazione.",
+        enableCaption: "Se il Bluetooth era già spento prima dello stop, Nex lo lascia spento al risveglio.",
         restoreToggle: "Riaccendi il Bluetooth quando il Mac si riattiva",
         restoreCaption: "Solo quando è stato Nex a spegnerlo.",
         unsupported: "Questo Mac non ha un controller Bluetooth."

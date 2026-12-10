@@ -90,7 +90,7 @@ extension RecentCaptureStrings {
 
     static let de = RecentCaptureStrings(
         title: "Letzte Aufnahmen",
-        empty: "Erstelle ein Bildschirmfoto oder speichere eine Aufnahme, um sie hier zu sehen.",
+        empty: "Mach ein Bildschirmfoto oder sichere eine Aufnahme, um sie hier zu sehen.",
         screenshot: "Bildschirmfoto",
         recording: "Aufnahme",
         restore: "Wiederherstellen",
@@ -112,7 +112,7 @@ extension RecentCaptureStrings {
 
     static let it = RecentCaptureStrings(
         title: "Catture recenti",
-        empty: "Cattura una schermata o salva una registrazione per trovarla qui.",
+        empty: "Fai una schermata o salva una registrazione per vederla qui.",
         screenshot: "Schermata",
         recording: "Registrazione",
         restore: "Ripristina",
