@@ -132,7 +132,7 @@ extension ClipboardFeatureStrings {
     static let ko = ClipboardFeatureStrings(
         title: "클립보드",
         enable: "클립보드 기록 저장",
-        caption: "복사한 텍스트를 저장하여 나중에 다시 사용할 수 있습니다. 모든 항목은 로컬에 보관되며 언제든 지울 수 있습니다.",
+        caption: "복사한 것을 보관해 나중에 다시 붙여넣습니다. 이 Mac 밖으로 나가지 않으며 언제든 지울 수 있습니다.",
         localNote: "모든 항목은 이 Mac에만 저장됩니다. 너무 큰 항목은 무시됩니다.",
         skipSensitive: "민감해 보이는 텍스트 건너뛰기",
         skipSensitiveCaption: "암호, 토큰, 키처럼 보이는 짧고 공백 없는 문자열을 저장하지 않습니다.",
@@ -189,8 +189,8 @@ extension ClipboardFeatureStrings {
 
 extension WindowLayoutFeatureStrings {
     static let ko = WindowLayoutFeatureStrings(
-        title: "윈도우 정렬",
-        caption: "윈도우를 화면 구역에 배치하거나 트랙패드 또는 마우스로 이동하고 크기를 조절합니다.",
+        title: "Tiles",
+        caption: "윈도우를 화면 구역에 맞추거나 트랙패드나 마우스로 옮기고 크기를 바꿉니다.",
         showInPanel: "패널에 표시",
         gestureSection: "윈도우 드래그",
         gestureEnable: "드래그로 윈도우 이동 및 크기 조절",
@@ -503,7 +503,7 @@ struct ClipboardFeatureStrings {
     static let enUS = ClipboardFeatureStrings(
         title: "Clipboard",
         enable: "Save clipboard history",
-        caption: "Stores copied text so you can reuse it later. Everything stays local and can be cleared anytime.",
+        caption: "Keeps what you copy so you can paste it again later. It never leaves this Mac and you can wipe it anytime.",
         localNote: "Everything stays on this Mac. Very large items are ignored.",
         skipSensitive: "Skip text that looks sensitive",
         skipSensitiveCaption: "Avoids saving short no-space strings that look like passwords, tokens or keys.",
@@ -560,7 +560,7 @@ struct ClipboardFeatureStrings {
     static let ptBR = ClipboardFeatureStrings(
         title: "Clipboard",
         enable: "Guardar histórico de clipboard",
-        caption: "Guarda textos copiados para reutilizar depois. Tudo fica local e pode ser apagado a qualquer momento.",
+        caption: "Guarda o que você copia para colar de novo depois. Nunca sai deste Mac e pode ser apagado a qualquer hora.",
         localNote: "Tudo fica neste Mac. Itens muito grandes são ignorados.",
         skipSensitive: "Ignorar textos com aparência sensível",
         skipSensitiveCaption: "Evita salvar textos curtos sem espaços que parecem senha, token ou chave.",
@@ -617,7 +617,7 @@ struct ClipboardFeatureStrings {
     static let tr = ClipboardFeatureStrings(
         title: "Pano",
         enable: "Pano geçmişini kaydet",
-        caption: "Kopyalanan metinleri daha sonra yeniden kullanabilmen için saklar. Her şey yerel kalır ve istediğin zaman temizlenebilir.",
+        caption: "Kopyaladıklarını daha sonra yeniden yapıştırmak için saklar. Bu Mac’ten çıkmaz, istediğinde silebilirsin.",
         localNote: "Her şey bu Mac’te kalır. Çok büyük öğeler yok sayılır.",
         skipSensitive: "Hassas görünen metinleri atla",
         skipSensitiveCaption: "Parola, token veya anahtar gibi görünen kısa ve boşluksuz dizeleri kaydetmekten kaçınır.",
@@ -674,7 +674,7 @@ struct ClipboardFeatureStrings {
     static let ru = ClipboardFeatureStrings(
         title: "Буфер обмена",
         enable: "Сохранять историю буфера обмена",
-        caption: "Сохраняет скопированный текст, чтобы вы могли использовать его позже. Всё остаётся локально и может быть очищено в любой момент.",
+        caption: "Хранит скопированное, чтобы вставить его снова. Ничего не покидает этот Mac, всё можно стереть в любой момент.",
         localNote: "Всё остаётся на этом Mac. Слишком большие элементы игнорируются.",
         skipSensitive: "Пропускать текст, похожий на конфиденциальный",
         skipSensitiveCaption: "Не сохраняет короткие строки без пробелов, похожие на пароли, токены или ключи.",
@@ -731,7 +731,7 @@ struct ClipboardFeatureStrings {
     static let es = ClipboardFeatureStrings(
         title: "Portapapeles",
         enable: "Guardar historial del portapapeles",
-        caption: "Guarda el texto copiado para reutilizarlo después. Todo queda local y se puede borrar cuando quieras.",
+        caption: "Guarda lo que copias para volver a pegarlo después. Nunca sale de este Mac y puedes borrarlo cuando quieras.",
         localNote: "Todo se queda en este Mac. Los elementos muy grandes se ignoran.",
         skipSensitive: "Omitir texto que parezca sensible",
         skipSensitiveCaption: "Evita guardar cadenas cortas sin espacios que parezcan contraseñas, tokens o claves.",
@@ -788,7 +788,7 @@ struct ClipboardFeatureStrings {
     static let de = ClipboardFeatureStrings(
         title: "Zwischenablage",
         enable: "Zwischenablageverlauf speichern",
-        caption: "Speichert kopierten Text, damit du ihn später wiederverwenden kannst. Alles bleibt lokal und kann jederzeit gelöscht werden.",
+        caption: "Behält, was du kopierst, um es später erneut einzufügen. Bleibt auf diesem Mac und lässt sich jederzeit löschen.",
         localNote: "Alles bleibt auf diesem Mac. Sehr große Inhalte werden ignoriert.",
         skipSensitive: "Text überspringen, der sensibel wirkt",
         skipSensitiveCaption: "Speichert keine kurzen Zeichenfolgen ohne Leerzeichen, die wie Passwörter, Token oder Schlüssel wirken.",
@@ -845,7 +845,7 @@ struct ClipboardFeatureStrings {
     static let fr = ClipboardFeatureStrings(
         title: "Presse-papiers",
         enable: "Enregistrer l’historique du presse-papiers",
-        caption: "Enregistre le texte copié pour le réutiliser plus tard. Tout reste local et peut être effacé à tout moment.",
+        caption: "Garde ce que vous copiez pour le recoller plus tard. Rien ne quitte ce Mac et vous pouvez tout effacer.",
         localNote: "Tout reste sur ce Mac. Les éléments très volumineux sont ignorés.",
         skipSensitive: "Ignorer le texte qui semble sensible",
         skipSensitiveCaption: "Évite d’enregistrer les courtes chaînes sans espaces qui ressemblent à des mots de passe, jetons ou clés.",
@@ -902,7 +902,7 @@ struct ClipboardFeatureStrings {
     static let it = ClipboardFeatureStrings(
         title: "Appunti",
         enable: "Salva cronologia degli appunti",
-        caption: "Salva il testo copiato per riutilizzarlo in seguito. Tutto resta locale e può essere cancellato in qualsiasi momento.",
+        caption: "Conserva ciò che copi per incollarlo di nuovo. Non lascia mai questo Mac e puoi cancellarlo quando vuoi.",
         localNote: "Tutto resta su questo Mac. Gli elementi molto grandi vengono ignorati.",
         skipSensitive: "Ignora testo che sembra sensibile",
         skipSensitiveCaption: "Evita di salvare stringhe brevi senza spazi che sembrano password, token o chiavi.",
@@ -959,7 +959,7 @@ struct ClipboardFeatureStrings {
     static let ja = ClipboardFeatureStrings(
         title: "クリップボード",
         enable: "クリップボード履歴を保存",
-        caption: "コピーしたテキストを保存して、あとで再利用できます。すべてローカルに保存され、いつでも削除できます。",
+        caption: "コピーしたものを保存して、あとでまたペーストできます。この Mac から出ることはなく、いつでも消せます。",
         localNote: "すべてこのMacに残ります。大きすぎる項目は無視されます。",
         skipSensitive: "機密らしいテキストを無視",
         skipSensitiveCaption: "パスワード、トークン、キーに見える短い空白なしの文字列を保存しません。",
@@ -1016,7 +1016,7 @@ struct ClipboardFeatureStrings {
     static let zhHans = ClipboardFeatureStrings(
         title: "剪贴板",
         enable: "保存剪贴板历史",
-        caption: "保存拷贝过的文本，方便之后再次使用。所有内容都保存在本机，可随时清除。",
+        caption: "保存你拷贝的内容，之后可再次粘贴。它从不离开这台 Mac，随时可以清空。",
         localNote: "一切都保留在这台 Mac 上。特别大的内容会被忽略。",
         skipSensitive: "跳过疑似敏感文本",
         skipSensitiveCaption: "避免保存像密码、令牌或密钥的短文本。",
@@ -1073,7 +1073,7 @@ struct ClipboardFeatureStrings {
     static let zhTW = ClipboardFeatureStrings(
         title: "剪貼簿",
         enable: "儲存剪貼簿紀錄",
-        caption: "儲存複製過的文字，方便之後再次使用。所有內容都會儲存在這台裝置上，並可隨時清除。",
+        caption: "儲存你複製的內容，之後可再次貼上。它從不離開這臺 Mac，隨時可以清空。",
         localNote: "一切都保留在這台 Mac 上。過大的內容會被略過。",
         skipSensitive: "略過可能含有敏感資料的文字",
         skipSensitiveCaption: "避免儲存像是密碼、權杖或金鑰這類較短的文字。",
@@ -1130,7 +1130,7 @@ struct ClipboardFeatureStrings {
     static let zhHK = ClipboardFeatureStrings(
         title: "剪貼簿",
         enable: "儲存剪貼簿記錄",
-        caption: "儲存複製過的文字，方便之後再次使用。所有內容都會儲存在此裝置上，並可隨時清除。",
+        caption: "保存你拷貝的內容，之後可再次粘貼。它從不離開這台 Mac，隨時可以清空。",
         localNote: "一切都保留在這部 Mac 上。過大的內容會被略過。",
         skipSensitive: "略過可能含有敏感資料的文字",
         skipSensitiveCaption: "避免儲存密碼、權杖或密鑰等較短文字。",
@@ -1256,8 +1256,8 @@ struct WindowLayoutFeatureStrings {
     let gapExtraLarge: String
 
     static let enUS = WindowLayoutFeatureStrings(
-        title: "Window layout",
-        caption: "Arrange windows into screen sections or move and resize them with a trackpad or mouse.",
+        title: "Tiles",
+        caption: "Snap windows into parts of the screen, or move and resize them with a trackpad or mouse.",
         showInPanel: "Show in panel",
         gestureSection: "Window dragging",
         gestureEnable: "Move and resize by dragging",
@@ -1327,8 +1327,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let ptBR = WindowLayoutFeatureStrings(
-        title: "Layout de janelas",
-        caption: "Organize janelas em áreas da tela ou mova e redimensione com o trackpad ou mouse.",
+        title: "Tiles",
+        caption: "Encaixe janelas em partes da tela, ou mova e redimensione com trackpad ou mouse.",
         showInPanel: "Mostrar no painel",
         gestureSection: "Arraste de janelas",
         gestureEnable: "Mover e redimensionar por arraste",
@@ -1398,8 +1398,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let tr = WindowLayoutFeatureStrings(
-        title: "Pencere yerleşimi",
-        caption: "Pencereleri ekran bölümlerine yerleştirin veya izleme dörtgeni ya da fareyle taşıyıp yeniden boyutlandırın.",
+        title: "Tiles",
+        caption: "Pencereleri ekranın bölümlerine oturt ya da trackpad veya fareyle taşı ve boyutlandır.",
         showInPanel: "Panelde göster",
         gestureSection: "Pencere sürükleme",
         gestureEnable: "Sürükleyerek taşı ve boyutlandır",
@@ -1469,8 +1469,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let ru = WindowLayoutFeatureStrings(
-        title: "Раскладка окон",
-        caption: "Размещайте окна по областям экрана или перемещайте и меняйте их размер трекпадом или мышью.",
+        title: "Tiles",
+        caption: "Расставляйте окна по частям экрана или двигайте и меняйте их размер трекпадом или мышью.",
         showInPanel: "Показывать в панели",
         gestureSection: "Перетаскивание окон",
         gestureEnable: "Перемещать и менять размер перетаскиванием",
@@ -1540,8 +1540,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let es = WindowLayoutFeatureStrings(
-        title: "Diseño de ventanas",
-        caption: "Organiza ventanas en zonas de la pantalla o muévelas y cambia su tamaño con el trackpad o el ratón.",
+        title: "Tiles",
+        caption: "Encaja ventanas en partes de la pantalla, o muévelas y cambia su tamaño con trackpad o ratón.",
         showInPanel: "Mostrar en el panel",
         gestureSection: "Arrastre de ventanas",
         gestureEnable: "Mover y cambiar tamaño al arrastrar",
@@ -1611,8 +1611,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let de = WindowLayoutFeatureStrings(
-        title: "Fensterlayout",
-        caption: "Ordne Fenster in Bildschirmbereiche ein oder verschiebe und skaliere sie mit Trackpad oder Maus.",
+        title: "Tiles",
+        caption: "Fenster in Bildschirmbereiche einrasten oder mit Trackpad oder Maus verschieben und skalieren.",
         showInPanel: "Im Panel anzeigen",
         gestureSection: "Fenster ziehen",
         gestureEnable: "Durch Ziehen verschieben und skalieren",
@@ -1682,8 +1682,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let fr = WindowLayoutFeatureStrings(
-        title: "Disposition des fenêtres",
-        caption: "Organisez les fenêtres dans des zones de l’écran ou déplacez-les et redimensionnez-les au trackpad ou à la souris.",
+        title: "Tiles",
+        caption: "Placez les fenêtres dans des zones de l’écran, ou déplacez-les et redimensionnez-les au trackpad ou à la souris.",
         showInPanel: "Afficher dans le panneau",
         gestureSection: "Glissement des fenêtres",
         gestureEnable: "Déplacer et redimensionner par glissement",
@@ -1753,8 +1753,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let it = WindowLayoutFeatureStrings(
-        title: "Layout finestre",
-        caption: "Disponi le finestre nelle aree dello schermo oppure spostale e ridimensionale con trackpad o mouse.",
+        title: "Tiles",
+        caption: "Aggancia le finestre a parti dello schermo, o spostale e ridimensionale con trackpad o mouse.",
         showInPanel: "Mostra nel pannello",
         gestureSection: "Trascinamento finestre",
         gestureEnable: "Sposta e ridimensiona trascinando",
@@ -1824,8 +1824,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let ja = WindowLayoutFeatureStrings(
-        title: "ウインドウ配置",
-        caption: "ウインドウを画面の領域に配置したり、トラックパッドやマウスで移動やサイズ変更ができます。",
+        title: "Tiles",
+        caption: "ウインドウを画面の区画にはめ込んだり、トラックパッドやマウスで移動・サイズ変更したりします。",
         showInPanel: "パネルに表示",
         gestureSection: "ウインドウのドラッグ",
         gestureEnable: "ドラッグで移動とサイズ変更",
@@ -1895,8 +1895,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let zhHans = WindowLayoutFeatureStrings(
-        title: "窗口布局",
-        caption: "将窗口排列到屏幕区域，或用触控板或鼠标移动和调整大小。",
+        title: "Tiles",
+        caption: "把窗口吸附到屏幕的各个区域，或用触控板、鼠标移动并调整大小。",
         showInPanel: "在面板中显示",
         gestureSection: "窗口拖动",
         gestureEnable: "拖动以移动和调整大小",
@@ -1966,8 +1966,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let zhTW = WindowLayoutFeatureStrings(
-        title: "視窗排列",
-        caption: "將視窗排列到螢幕區域，或用觸控板或滑鼠移動及調整大小。",
+        title: "Tiles",
+        caption: "把視窗吸附到螢幕的各個區域，或用觸控板、滑鼠移動並調整大小。",
         showInPanel: "在面板中顯示",
         gestureSection: "視窗拖移",
         gestureEnable: "拖移以移動及調整大小",
@@ -2037,8 +2037,8 @@ struct WindowLayoutFeatureStrings {
     )
 
     static let zhHK = WindowLayoutFeatureStrings(
-        title: "視窗排列",
-        caption: "將視窗排列到螢幕區域，或用觸控板或滑鼠移動及調整大小。",
+        title: "Tiles",
+        caption: "把窗口吸附到屏幕的各個區域，或用觸控板、鼠標移動並調整大小。",
         showInPanel: "在面板中顯示",
         gestureSection: "視窗拖動",
         gestureEnable: "拖動以移動及調整大小",
