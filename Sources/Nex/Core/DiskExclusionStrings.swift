@@ -46,7 +46,7 @@ extension DiskExclusionStrings {
         otherDrive: "Outro nome de disco…",
         removeButton: "Remover",
         customPlaceholder: "Nome do disco ou volume",
-        caption: "Os discos nesta lista nunca são desmontados ao ejetar todos os discos."
+        caption: "Ejetar todos os discos pula todos os discos desta lista."
     )
 
     static let tr = DiskExclusionStrings(
@@ -73,7 +73,7 @@ extension DiskExclusionStrings {
         otherDrive: "Otro nombre de disco…",
         removeButton: "Quitar",
         customPlaceholder: "Nombre del disco o volumen",
-        caption: "Los discos de esta lista nunca se expulsan al expulsar todos los discos."
+        caption: "Expulsar todos los discos se salta cada unidad de esta lista."
     )
 
     static let de = DiskExclusionStrings(
@@ -91,7 +91,7 @@ extension DiskExclusionStrings {
         otherDrive: "Autre nom de disque…",
         removeButton: "Retirer",
         customPlaceholder: "Nom du disque ou volume",
-        caption: "Les disques de cette liste ne sont jamais éjectés lors de l’éjection de tous les disques."
+        caption: "Éjecter tous les disques ignore chaque disque de cette liste."
     )
 
     static let it = DiskExclusionStrings(

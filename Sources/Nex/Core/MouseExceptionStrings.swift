@@ -66,13 +66,13 @@ extension MouseExceptionStrings {
         listTitle: "Apps para não mexer",
         addButton: "Adicionar app…",
         removeButton: "Remover",
-        captionSmoothScroll: "Nestes apps a roda continua com os passos normais, para apps que leem a roda do jeito deles, como ferramentas de 3D e design.",
+        captionSmoothScroll: "Nestes apps a roda mantém os passos simples, para apps que tratam a roda do seu jeito, como 3D e design.",
         captionScrollDirection: "Nestes apps a roda mantém o sentido que o macOS dá a ela.",
-        captionNavigation: "Nestes apps os botões laterais continuam fazendo o que eles já fazem.",
-        captionButtonShortcuts: "Nestes apps seus botões extras ficam quietos e o clique chega no app.",
-        captionMiddleClick: "Nestes apps o clique de três dedos continua um clique normal.",
-        captionFocusFollowsMouse: "Nestes apps passar o mouse não muda o foco nem traz a janela para frente.",
-        captionSuperKey: "Enquanto algum destes apps estiver aberto, mesmo em segundo plano, a Super Key pausa e a tecla escolhida funciona normalmente.",
+        captionNavigation: "Nestes apps os botões laterais seguem com a função de sempre.",
+        captionButtonShortcuts: "Nestes apps os botões extras não fazem nada especial; o clique vai direto ao app.",
+        captionMiddleClick: "Nestes apps um clique de três dedos é só um clique.",
+        captionFocusFollowsMouse: "Nestes apps passar o ponteiro nunca muda o foco nem traz janelas à frente.",
+        captionSuperKey: "Enquanto um destes apps estiver rodando, até em segundo plano, a Super Key se afasta e a tecla age normal.",
         pausedSuperKey: "Pausada enquanto um app selecionado está aberto"
     )
 
@@ -108,13 +108,13 @@ extension MouseExceptionStrings {
         listTitle: "Apps que no se tocan",
         addButton: "Añadir app…",
         removeButton: "Quitar",
-        captionSmoothScroll: "En estas apps la rueda mantiene sus pasos normales, para las que la leen a su manera, como las de 3D y diseño.",
+        captionSmoothScroll: "En estas apps la rueda mantiene pasos simples, para las que la manejan a su manera, como 3D y diseño.",
         captionScrollDirection: "En estas apps la rueda mantiene el sentido que le da macOS.",
-        captionNavigation: "En estas apps los botones laterales siguen haciendo lo que ya hacen.",
-        captionButtonShortcuts: "En estas apps tus botones extra se quedan callados y la pulsación llega a la app.",
-        captionMiddleClick: "En estas apps el clic con tres dedos sigue siendo un clic normal.",
-        captionFocusFollowsMouse: "En estas apps pasar el puntero no cambia el foco ni trae la ventana al frente.",
-        captionSuperKey: "Mientras alguna de estas apps esté abierta, incluso en segundo plano, Super Key se pausa y la tecla elegida funciona normalmente.",
+        captionNavigation: "En estas apps los botones laterales conservan su función de siempre.",
+        captionButtonShortcuts: "En estas apps los botones extra no hacen nada especial; la pulsación va directa a la app.",
+        captionMiddleClick: "En estas apps un clic con tres dedos es solo un clic.",
+        captionFocusFollowsMouse: "En estas apps pasar el puntero nunca cambia el foco ni adelanta ventanas.",
+        captionSuperKey: "Mientras una de estas apps esté en marcha, aun en segundo plano, Super Key se aparta y la tecla funciona normal.",
         pausedSuperKey: "En pausa mientras una app seleccionada esté abierta"
     )
 
@@ -136,13 +136,13 @@ extension MouseExceptionStrings {
         listTitle: "Apps à ne pas toucher",
         addButton: "Ajouter une app…",
         removeButton: "Retirer",
-        captionSmoothScroll: "Dans ces apps la molette garde ses crans normaux, pour celles qui la lisent à leur façon, comme les outils 3D et de design.",
+        captionSmoothScroll: "Dans ces apps la molette garde des crans simples, pour celles qui la gèrent à leur manière, comme la 3D et le design.",
         captionScrollDirection: "Dans ces apps la molette garde le sens que macOS lui donne.",
-        captionNavigation: "Dans ces apps les boutons latéraux continuent de faire ce qu’ils y font déjà.",
-        captionButtonShortcuts: "Dans ces apps vos boutons supplémentaires se taisent et l’appui atteint l’app.",
+        captionNavigation: "Dans ces apps les boutons latéraux gardent leur rôle habituel.",
+        captionButtonShortcuts: "Dans ces apps les boutons en plus ne font rien de spécial, l’appui va droit à l’app.",
         captionMiddleClick: "Dans ces apps un clic à trois doigts reste un clic normal.",
-        captionFocusFollowsMouse: "Dans ces apps le survol ne change pas le focus et ne place pas la fenêtre au premier plan.",
-        captionSuperKey: "Tant qu’une de ces apps est ouverte, même en arrière-plan, Super Key est en pause et la touche choisie fonctionne normalement.",
+        captionFocusFollowsMouse: "Dans ces apps le survol ne déplace jamais le focus et n’avance aucune fenêtre.",
+        captionSuperKey: "Tant qu’une de ces apps tourne, même en arrière-plan, Super Key s’efface et la touche agit normalement.",
         pausedSuperKey: "En pause tant qu’une app sélectionnée est ouverte"
     )
 

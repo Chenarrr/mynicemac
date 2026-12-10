@@ -52,7 +52,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Mostrar sem janelas",
         windowsOnly: "Só com janelas",
         hidden: "Nunca mostrar",
-        caption: "Escolha como cada app aparece. Apps sem regra usam a opção acima."
+        caption: "Defina como cada app aparece. Apps sem regra seguem a opção acima."
     )
 
     static let tr = SwitcherAppRulesStrings(
@@ -85,7 +85,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Mostrar sin ventanas",
         windowsOnly: "Solo con ventanas",
         hidden: "No mostrar nunca",
-        caption: "Elige cómo aparece cada app. Las apps sin regla usan la opción anterior."
+        caption: "Decide cómo se muestra cada app. Las que no tienen regla siguen la opción de arriba."
     )
 
     static let de = SwitcherAppRulesStrings(
@@ -107,7 +107,7 @@ extension SwitcherAppRulesStrings {
         showWithoutWindows: "Afficher sans fenêtre",
         windowsOnly: "Avec fenêtres uniquement",
         hidden: "Ne jamais afficher",
-        caption: "Choisissez comment chaque app apparaît. Sans règle, l’app utilise le choix ci-dessus."
+        caption: "Décidez comment chaque app s’affiche. Les apps sans règle suivent le choix du dessus."
     )
 
     static let it = SwitcherAppRulesStrings(

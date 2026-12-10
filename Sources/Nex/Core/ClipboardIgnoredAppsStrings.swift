@@ -61,7 +61,7 @@ extension ClipboardIgnoredAppsStrings {
         listTitle: "Apps que se saltan",
         addButton: "Añadir app…",
         removeButton: "Quitar",
-        caption: "Nada de lo que copies en estas apps se guarda en el historial."
+        caption: "Lo que copies en estas apps no entra en el historial."
     )
 
     static let de = ClipboardIgnoredAppsStrings(
@@ -75,7 +75,7 @@ extension ClipboardIgnoredAppsStrings {
         listTitle: "Apps à ignorer",
         addButton: "Ajouter une app…",
         removeButton: "Retirer",
-        caption: "Rien de ce que vous copiez dans ces apps n’est gardé dans l’historique."
+        caption: "Ce que vous copiez dans ces apps n’entre pas dans l’historique."
     )
 
     static let it = ClipboardIgnoredAppsStrings(

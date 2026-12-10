@@ -47,15 +47,15 @@ extension RecorderShareStrings {
     )
 
     static let ptBR = RecorderShareStrings(
-        caption: "Escolha 1 ou 6 horas. O vídeo final é comprimido neste Mac para ficar abaixo de 100 MB e apagado automaticamente.",
+        caption: "Escolha 1 ou 6 horas. O vídeo é comprimido neste Mac para ficar abaixo de 100 MB e apagado sozinho.",
         privacyData: "O Nex envia somente o vídeo final criado desta gravação, incluindo o áudio que você manteve, e o prazo escolhido. Não envia seu nome, conta nem identificador do aparelho.",
-        privacyStorage: "Os provedores de rede e o serviço processam temporariamente seu IP público para impedir abusos. O vídeo e os metadados do link são apagados definitivamente quando você apagar o link ou o prazo terminar. O serviço não cria backups.",
-        privacyAccess: "Qualquer pessoa com o link pode ver, baixar, salvar ou redistribuir o vídeo. Os links ativos ficam disponíveis ao operador do serviço para moderação de abuso. Compartilhe somente com pessoas de confiança.",
+        privacyStorage: "Provedores de rede e o serviço usam seu IP público por pouco tempo contra abuso. Vídeo e dados do link somem de vez quando você apaga o link ou ele expira. O serviço não guarda backups.",
+        privacyAccess: "Quem tiver o link pode assistir, baixar, salvar ou repassar o vídeo. O operador do serviço vê links ativos para moderar abuso. Compartilhe só com quem você confia.",
         compressing: "Comprimindo para compartilhar…",
         uploading: "Enviando com segurança…",
         tooLarge: "Esta gravação não cabe em 100 MB sem perder qualidade demais.",
         failed: "Não foi possível criar o link temporário",
-        tourCaption: "Comprima uma gravação final neste Mac e compartilhe por 1 ou 6 horas."
+        tourCaption: "Comprima uma gravação pronta neste Mac e compartilhe por 1 ou 6 horas."
     )
 
     static let tr = RecorderShareStrings(
@@ -83,15 +83,15 @@ extension RecorderShareStrings {
     )
 
     static let es = RecorderShareStrings(
-        caption: "Elige 1 o 6 horas. El vídeo final se comprime en este Mac para quedar por debajo de 100 MB y se elimina automáticamente.",
+        caption: "Elige 1 o 6 horas. El vídeo se comprime en este Mac para quedar bajo 100 MB y se borra solo.",
         privacyData: "Nex envía solo el vídeo final creado a partir de esta grabación, incluido el audio que conservaste, y el plazo elegido. No envía tu nombre, cuenta ni identificador del dispositivo.",
-        privacyStorage: "Los proveedores de red y el servicio procesan temporalmente tu IP pública para evitar abusos. El vídeo y los datos del enlace se eliminan para siempre cuando borras el enlace o vence. El servicio no crea copias de seguridad.",
-        privacyAccess: "Cualquiera que tenga el enlace puede ver, descargar, guardar o redistribuir el vídeo. El operador del servicio puede acceder a los enlaces activos para moderar abusos. Compártelos solo con personas de confianza.",
+        privacyStorage: "Los proveedores de red y el servicio usan tu IP pública un momento contra abusos. El vídeo y los datos del enlace se borran del todo cuando eliminas el enlace o caduca. El servicio no guarda copias.",
+        privacyAccess: "Quien tenga el enlace puede ver, bajar, guardar o reenviar el vídeo. El operador del servicio ve los enlaces activos para moderar abusos. Comparte solo con gente de confianza.",
         compressing: "Comprimiendo para compartir…",
         uploading: "Subiendo de forma segura…",
-        tooLarge: "Esta grabación no cabe en 100 MB sin perder demasiada calidad.",
+        tooLarge: "Esta grabación no entra en 100 MB sin perder demasiada calidad.",
         failed: "No se pudo crear el enlace temporal",
-        tourCaption: "Comprime una grabación terminada en este Mac y compártela durante 1 o 6 horas."
+        tourCaption: "Comprime una grabación terminada en este Mac y compártela 1 o 6 horas."
     )
 
     static let de = RecorderShareStrings(
@@ -107,15 +107,15 @@ extension RecorderShareStrings {
     )
 
     static let fr = RecorderShareStrings(
-        caption: "Choisissez 1 ou 6 heures. La vidéo finale est compressée sur ce Mac à moins de 100 Mo, puis supprimée automatiquement.",
+        caption: "Prenez 1 ou 6 heures. La vidéo est compressée sur ce Mac pour rester sous 100 Mo et s’efface toute seule.",
         privacyData: "Nex envoie uniquement la vidéo finale créée à partir de cet enregistrement, avec l’audio conservé, et la durée choisie. Votre nom, compte et identifiant d’appareil ne sont pas envoyés.",
-        privacyStorage: "Les fournisseurs réseau et le service traitent temporairement votre adresse IP publique pour prévenir les abus. La vidéo et les données du lien sont définitivement supprimées quand vous effacez le lien ou à son expiration. Le service ne crée aucune sauvegarde.",
-        privacyAccess: "Toute personne disposant du lien peut voir, télécharger, enregistrer ou redistribuer la vidéo. Les liens actifs sont accessibles à l’opérateur du service pour modérer les abus. Partagez-les uniquement avec des personnes de confiance.",
+        privacyStorage: "Les fournisseurs réseau et le service utilisent brièvement votre IP publique contre les abus. La vidéo et les données du lien disparaissent pour de bon quand vous supprimez le lien ou qu’il expire. Le service ne garde aucune sauvegarde.",
+        privacyAccess: "Qui a le lien peut regarder, télécharger, garder ou transmettre la vidéo. L’opérateur du service voit les liens actifs pour modérer les abus. Ne partagez qu’avec des gens de confiance.",
         compressing: "Compression pour le partage…",
         uploading: "Envoi sécurisé…",
-        tooLarge: "Cet enregistrement ne peut pas tenir sous 100 Mo sans perdre trop de qualité.",
+        tooLarge: "Cet enregistrement ne tient pas sous 100 Mo sans trop perdre en qualité.",
         failed: "Impossible de créer le lien temporaire",
-        tourCaption: "Compressez un enregistrement terminé sur ce Mac et partagez-le pendant 1 ou 6 heures."
+        tourCaption: "Compressez un enregistrement fini sur ce Mac et partagez-le 1 ou 6 heures."
     )
 
     static let it = RecorderShareStrings(

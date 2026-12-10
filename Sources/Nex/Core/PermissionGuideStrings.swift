@@ -78,7 +78,7 @@ extension PermissionGuideStrings {
         waiting: "Esperando a permissão…",
         granted: "Permissão concedida!",
         closeHelp: "Fechar",
-        staleHint: "Já está ativado nessa lista? Essa entrada pertence a uma cópia anterior do app. Recomece para substituí-la.",
+        staleHint: "Já ligado nessa lista? Essa entrada é de uma cópia antiga do app. Recomece para trocar.",
         startOver: "Recomeçar",
         relaunch: "Reabrir para aplicar"
     )
@@ -117,7 +117,7 @@ extension PermissionGuideStrings {
         waiting: "Esperando el permiso…",
         granted: "¡Permiso concedido!",
         closeHelp: "Cerrar",
-        staleHint: "¿Ya está activado en esa lista? Esa entrada pertenece a una copia anterior de la app. Empieza de nuevo para reemplazarla.",
+        staleHint: "¿Ya está activado en esa lista? Esa entrada es de una copia vieja de la app. Empieza de nuevo para cambiarla.",
         startOver: "Empezar de nuevo",
         relaunch: "Reabrir para aplicar"
     )
@@ -143,7 +143,7 @@ extension PermissionGuideStrings {
         waiting: "En attente de l’autorisation…",
         granted: "Autorisation accordée\u{00A0}!",
         closeHelp: "Fermer",
-        staleHint: "Déjà activé dans cette liste\u{00A0}? Cette entrée appartient à une copie précédente de l’app. Recommencez pour la remplacer.",
+        staleHint: "Déjà activé dans cette liste\u{00A0}? Cette entrée vient d’une ancienne copie de l’app. Recommencez pour la remplacer.",
         startOver: "Recommencer",
         relaunch: "Relancer pour appliquer"
     )

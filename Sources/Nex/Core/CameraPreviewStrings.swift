@@ -56,7 +56,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "O acesso à câmera para o Nex está desativado nos Ajustes do Sistema.",
         noCameraMessage: "Nenhuma câmera detectada",
         permName: "Câmera",
-        permExplain: "Mostra a sua câmera somente na janela de prévia, para você conferir como está antes de uma chamada. Nada é gravado nem sai do seu Mac."
+        permExplain: "Um espelho de câmera para se olhar antes de uma chamada. Só a janela de prévia vê a imagem; nada é gravado ou enviado."
     )
 
     static let tr = CameraPreviewFeatureStrings(
@@ -92,7 +92,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "El acceso a la cámara para Nex está desactivado en Ajustes del Sistema.",
         noCameraMessage: "No se detectó ninguna cámara",
         permName: "Cámara",
-        permExplain: "Muestra tu cámara solo en la ventana de vista previa, para que compruebes cómo te ves antes de una llamada. No se graba nada y nada sale de tu Mac."
+        permExplain: "Un espejo de cámara para mirarte antes de una llamada. Solo lo ve la ventana de vista previa; nada se graba ni se envía."
     )
 
     static let de = CameraPreviewFeatureStrings(
@@ -116,7 +116,7 @@ extension CameraPreviewFeatureStrings {
         deniedMessage: "L’accès à la caméra pour Nex est désactivé dans Réglages Système.",
         noCameraMessage: "Aucune caméra détectée",
         permName: "Caméra",
-        permExplain: "Affiche votre caméra uniquement dans la fenêtre d’aperçu, pour vérifier votre apparence avant un appel. Rien n’est enregistré et rien ne quitte votre Mac."
+        permExplain: "Un miroir de caméra pour vous voir avant un appel. Seule la fenêtre d’aperçu l’affiche, rien n’est enregistré ni envoyé."
     )
 
     static let it = CameraPreviewFeatureStrings(

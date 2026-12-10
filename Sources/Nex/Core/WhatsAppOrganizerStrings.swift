@@ -89,7 +89,7 @@ extension WhatsAppOrganizerStrings {
     static let es = WhatsAppOrganizerStrings(
         title: "Organización automática",
         experimental: "Experimental",
-        description: "Mueve las descargas estables de WhatsApp a una carpeta específica y detecta las descargas repetidas exactas.",
+        description: "Lleva las descargas terminadas de WhatsApp a su propia carpeta y detecta descargas repetidas idénticas.",
         enabled: "Organizar automáticamente",
         enabledCaption: "WhatsApp puede volver a descargar un archivo movido. Nex no puede impedir esa descarga, pero sí detectar y descartar una nueva copia idéntica.",
         destination: "Carpeta de destino",
@@ -106,23 +106,23 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "Enviar la nueva copia a la Papelera",
         keepBoth: "Conservar las dos copias",
         replaceExisting: "Reemplazar la copia organizada",
-        duplicateCaption: "Los duplicados se confirman con una huella SHA-256 privada. La copia organizada se vuelve a comprobar antes de descartar otra.",
+        duplicateCaption: "Los duplicados se confirman con una huella SHA-256 privada. La copia guardada se revisa otra vez antes de quitar cualquier otra.",
         organizeNow: "Organizar ahora los archivos disponibles",
         undo: "Deshacer la última organización",
         waiting: "Vigilando Descargas",
         working: "Organizando archivos de WhatsApp…",
         resultFormat: "%1$d movidos · %2$d duplicados · %3$d fallidos",
-        lastRunFormat: "Última organización %@: %d movidos · %d duplicados · %d fallidos",
+        lastRunFormat: "Último orden %@: %d movidos · %d duplicados · %d con fallo",
         neverRun: "Todavía no se ha realizado ninguna organización.",
         notificationTitle: "Organización de WhatsApp",
-        notificationFormat: "%1$d archivos organizados. %2$d descargas duplicadas gestionadas. %3$d fallidos.",
-        privacyNote: "Para reconocer duplicados exactos, los bytes del archivo solo se leen localmente mientras se calcula una huella criptográfica. El contenido y los chats nunca se guardan ni se envían."
+        notificationFormat: "%1$d archivos ordenados. %2$d descargas repetidas resueltas. %3$d con fallo.",
+        privacyNote: "Para hallar duplicados exactos, los bytes se leen solo en este Mac para calcular una huella criptográfica. Contenido y chats nunca se guardan ni se suben."
     )
 
     static let ptBR = WhatsAppOrganizerStrings(
         title: "Organização automática",
         experimental: "Experimental",
-        description: "Move downloads estáveis do WhatsApp para uma pasta dedicada e detecta downloads repetidos idênticos.",
+        description: "Leva downloads concluídos do WhatsApp para uma pasta própria e acha downloads repetidos idênticos.",
         enabled: "Organizar automaticamente",
         enabledCaption: "O WhatsApp pode baixar novamente um arquivo movido. O Nex não impede o download, mas detecta e descarta uma nova cópia idêntica.",
         destination: "Pasta de destino",
@@ -139,17 +139,17 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "Mover a nova cópia para a Lixeira",
         keepBoth: "Manter as duas cópias",
         replaceExisting: "Substituir a cópia organizada",
-        duplicateCaption: "Duplicados são confirmados com um resumo SHA-256 privado. A cópia organizada é verificada antes de outra ser descartada.",
+        duplicateCaption: "Duplicados são confirmados com um resumo SHA-256 privado. A cópia guardada é checada de novo antes de qualquer outra sair.",
         organizeNow: "Organizar agora os arquivos disponíveis",
         undo: "Desfazer a última organização",
         waiting: "Monitorando Downloads",
         working: "Organizando arquivos do WhatsApp…",
         resultFormat: "%1$d movidos · %2$d duplicados · %3$d falharam",
-        lastRunFormat: "Última organização %@: %d movidos · %d duplicados · %d falharam",
+        lastRunFormat: "Última arrumação %@: %d movidos · %d duplicados · %d com falha",
         neverRun: "Nenhuma organização foi executada ainda.",
         notificationTitle: "Organização do WhatsApp",
-        notificationFormat: "%1$d arquivos organizados. %2$d downloads duplicados tratados. %3$d falharam.",
-        privacyNote: "Para identificar duplicados exatos, os bytes do arquivo são lidos localmente apenas durante o cálculo do resumo criptográfico. Conteúdos e conversas nunca são salvos nem enviados."
+        notificationFormat: "%1$d arquivos arrumados. %2$d downloads repetidos resolvidos. %3$d com falha.",
+        privacyNote: "Para achar duplicados exatos, os bytes são lidos só neste Mac para calcular um resumo criptográfico. Conteúdo e conversas nunca são guardados ou enviados."
     )
 
     static let de = WhatsAppOrganizerStrings(
@@ -188,7 +188,7 @@ extension WhatsAppOrganizerStrings {
     static let fr = WhatsAppOrganizerStrings(
         title: "Organisation automatique",
         experimental: "Expérimental",
-        description: "Déplace les téléchargements WhatsApp stables vers un dossier dédié et détecte les téléchargements répétés identiques.",
+        description: "Range les téléchargements WhatsApp terminés dans leur propre dossier et repère les téléchargements identiques répétés.",
         enabled: "Organiser automatiquement",
         enabledCaption: "WhatsApp peut retélécharger un fichier déplacé. Nex ne peut pas empêcher le téléchargement réseau, mais peut détecter et écarter une copie supplémentaire identique.",
         destination: "Dossier de destination",
@@ -205,17 +205,17 @@ extension WhatsAppOrganizerStrings {
         trashDuplicate: "Placer la nouvelle copie dans la Corbeille",
         keepBoth: "Conserver les deux copies",
         replaceExisting: "Remplacer la copie organisée",
-        duplicateCaption: "Les doublons sont confirmés par une empreinte SHA-256 privée. La copie organisée est revérifiée avant qu’une autre copie soit écartée.",
+        duplicateCaption: "Les doublons sont confirmés par une empreinte SHA-256 privée. La copie gardée est revérifiée avant qu’une autre soit retirée.",
         organizeNow: "Organiser les fichiers éligibles maintenant",
         undo: "Annuler la dernière organisation",
         waiting: "Surveillance de Téléchargements",
         working: "Organisation des fichiers WhatsApp…",
         resultFormat: "%1$d déplacés · %2$d doublons · %3$d échecs",
-        lastRunFormat: "Dernière organisation %@\u{00A0}: %d déplacés · %d doublons · %d échecs",
+        lastRunFormat: "Dernier rangement %@\u{00A0}: %d déplacés · %d doublons · %d en échec",
         neverRun: "Aucune organisation effectuée pour le moment.",
         notificationTitle: "Organisation WhatsApp",
-        notificationFormat: "%1$d fichiers organisés. %2$d téléchargements en double traités. %3$d échecs.",
-        privacyNote: "Pour identifier les doublons exacts, les octets des fichiers sont lus localement uniquement pendant le calcul d’une empreinte cryptographique. Les contenus et les discussions ne sont jamais stockés ni envoyés."
+        notificationFormat: "%1$d fichiers rangés. %2$d téléchargements répétés réglés. %3$d en échec.",
+        privacyNote: "Pour trouver les doublons exacts, les octets sont lus seulement sur ce Mac afin de calculer une empreinte cryptographique. Contenus et discussions ne sont jamais gardés ni envoyés."
     )
 
     static let it = WhatsAppOrganizerStrings(

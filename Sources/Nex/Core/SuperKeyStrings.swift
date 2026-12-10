@@ -89,17 +89,17 @@ extension SuperKeyStrings {
 
     static let ptBR = SuperKeyStrings(
         pageTitle: "Tecla super",
-        hubDescription: "Transforma uma tecla na combinação de modificadores que você escolher.",
+        hubDescription: "Faz uma tecla agir como a combinação de modificadores que você escolher.",
         enableToggle: "Usar esta tecla como tecla super",
         enableCaption: "Segure e aperte qualquer tecla. Escolha um ou mais modificadores abaixo.",
-        modifierKeysNote: "Mantenha esta tecla com a ação padrão em Ajustes do Sistema › Teclado › Teclas Modificadoras.",
+        modifierKeysNote: "Deixe esta tecla na ação padrão em Ajustes do Sistema › Teclado › Teclas Modificadoras.",
         sourceKey: "Tecla para segurar",
         capsLockKey: "Caps Lock",
         bothCommandsKey: "Ambas as teclas ⌘",
         rightKeyFormat: "Direita %@",
         holdHint: "Segure",
         soloSection: "Um toque sozinho",
-        soloCaption: "O que um toque rápido faz quando nenhuma outra tecla é apertada.",
+        soloCaption: "O que um toque rápido faz sozinho.",
         soloNothing: "Nada",
         soloCapsLock: "Liga e desliga as maiúsculas",
         soloEscape: "Aperta Escape",
@@ -108,8 +108,8 @@ extension SuperKeyStrings {
         manageButton: "Configurar…",
         soloInputSource: "Trocar fonte de entrada; segure para Caps Lock",
         soloMissionControl: "Mostrar todas as janelas (Mission Control)",
-        mappingForeignMapping: "O mapeamento de outro app usa a tecla selecionada. Remova-o naquele app: sair dele não basta.",
-        mappingSystemRefused: "O macOS recusou o mapeamento de teclas. Reconecte o teclado ou reinicie o Mac e ligue isto de novo."
+        mappingForeignMapping: "Outro app tem um mapeamento nesta tecla. Remova dentro dele; fechar o app não basta.",
+        mappingSystemRefused: "O macOS rejeitou o mapeamento. Reconecte o teclado ou reinicie o Mac e ligue de novo."
     )
 
     static let tr = SuperKeyStrings(
@@ -164,17 +164,17 @@ extension SuperKeyStrings {
 
     static let es = SuperKeyStrings(
         pageTitle: "Tecla súper",
-        hubDescription: "Convierte una tecla en la combinación de modificadores que elijas.",
+        hubDescription: "Hace que una tecla actúe como la combinación de modificadores que elijas.",
         enableToggle: "Usar esta tecla como tecla súper",
-        enableCaption: "Mantenla pulsada y pulsa cualquier tecla. Elige uno o más modificadores abajo.",
-        modifierKeysNote: "Mantén esta tecla con su acción predeterminada en Ajustes del Sistema › Teclado › Teclas de modificación.",
+        enableCaption: "Mantenla y pulsa cualquier tecla. Elige uno o más modificadores abajo.",
+        modifierKeysNote: "Deja esta tecla con su acción por defecto en Ajustes del Sistema › Teclado › Teclas de modificación.",
         sourceKey: "Tecla que mantener pulsada",
         capsLockKey: "Bloq Mayús",
         bothCommandsKey: "Ambas teclas ⌘",
         rightKeyFormat: "Derecha %@",
         holdHint: "Mantén",
         soloSection: "Un toque suelto",
-        soloCaption: "Qué hace un toque rápido cuando no se pulsa ninguna otra tecla.",
+        soloCaption: "Qué hace un toque rápido por sí solo.",
         soloNothing: "Nada",
         soloCapsLock: "Activa y desactiva las mayúsculas",
         soloEscape: "Pulsa Escape",
@@ -183,8 +183,8 @@ extension SuperKeyStrings {
         manageButton: "Configurar…",
         soloInputSource: "Cambiar fuente de entrada; mantener para Bloq Mayús",
         soloMissionControl: "Mostrar todas las ventanas (Mission Control)",
-        mappingForeignMapping: "La reasignación de otra app usa la tecla seleccionada. Elimínala en esa app: salir de ella no basta.",
-        mappingSystemRefused: "macOS rechazó la reasignación de teclas. Vuelve a conectar el teclado o reinicia el Mac y activa esto de nuevo."
+        mappingForeignMapping: "Otra app tiene una reasignación en esta tecla. Quítala dentro de esa app; cerrarla no basta.",
+        mappingSystemRefused: "macOS rechazó la reasignación. Reconecta el teclado o reinicia el Mac y vuelve a activarlo."
     )
 
     static let de = SuperKeyStrings(
@@ -214,27 +214,27 @@ extension SuperKeyStrings {
 
     static let fr = SuperKeyStrings(
         pageTitle: "Touche super",
-        hubDescription: "Transforme une touche en la combinaison de modificateurs de votre choix.",
+        hubDescription: "Fait agir une touche comme la combinaison de modificateurs que vous choisissez.",
         enableToggle: "Utiliser cette touche comme touche Super",
-        enableCaption: "Maintenez-la et appuyez sur n’importe quelle touche. Choisissez un ou plusieurs modificateurs ci-dessous.",
-        modifierKeysNote: "Conservez l’action par défaut de cette touche dans Réglages Système › Clavier › Touches de modification.",
+        enableCaption: "Gardez-la et pressez une autre touche. Choisissez un ou plusieurs modificateurs plus bas.",
+        modifierKeysNote: "Laissez cette touche sur son action par défaut dans Réglages Système › Clavier › Touches de modification.",
         sourceKey: "Touche à maintenir",
         capsLockKey: "Verr. Maj",
         bothCommandsKey: "Les deux touches ⌘",
         rightKeyFormat: "%@ droite",
         holdHint: "Maintenez",
         soloSection: "Un appui seul",
-        soloCaption: "Ce que fait un appui rapide quand aucune autre touche n’est pressée.",
+        soloCaption: "Ce que fait un appui bref à lui seul.",
         soloNothing: "Rien",
         soloCapsLock: "Active et désactive les majuscules",
         soloEscape: "Appuie sur Échap",
         activeNow: "Actif maintenant",
         panelCaptionFormat: "%1$@ maintient %2$@.",
         manageButton: "Configurer…",
-        soloInputSource: "Changer de source d’entrée\u{00A0}; maintenir pour Verr. Maj",
+        soloInputSource: "Change de source d’entrée, maintenir pour Verr. Maj",
         soloMissionControl: "Afficher toutes les fenêtres (Mission Control)",
-        mappingForeignMapping: "Le remappage d’une autre app utilise la touche sélectionnée. Supprimez-le dans cette app\u{00A0}: la quitter ne suffit pas.",
-        mappingSystemRefused: "macOS a refusé le remappage. Rebranchez le clavier ou redémarrez le Mac, puis réactivez ceci."
+        mappingForeignMapping: "Une autre app a un remappage sur cette touche. Retirez-le dans cette app, la quitter ne suffit pas.",
+        mappingSystemRefused: "macOS a rejeté le remappage. Rebranchez le clavier ou redémarrez le Mac, puis réactivez."
     )
 
     static let it = SuperKeyStrings(

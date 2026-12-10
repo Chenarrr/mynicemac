@@ -43,9 +43,9 @@ extension FinderRenameFeatureStrings {
     static let ptBR = FinderRenameFeatureStrings(
         pageTitle: "Atalhos do Finder",
         hubTitle: "Atalho para renomear",
-        hubDescription: "Renomeie o arquivo ou a pasta selecionada com um atalho à sua escolha.",
+        hubDescription: "Renomeie o arquivo ou pasta selecionado com um atalho seu.",
         enableLabel: "Usar um atalho para renomear",
-        caption: "O atalho só funciona no Finder e não interfere em campos de texto. F2 funciona como tecla comum; se ela controlar o brilho, use Fn-F2 ou escolha outro atalho.",
+        caption: "Só age no Finder e nunca em campos de texto. F2 conta como tecla normal; se a sua muda o brilho, use Fn-F2 ou outro atalho.",
         shortcutLabel: "Renomear"
     )
 
@@ -70,9 +70,9 @@ extension FinderRenameFeatureStrings {
     static let es = FinderRenameFeatureStrings(
         pageTitle: "Atajos del Finder",
         hubTitle: "Atajo para renombrar",
-        hubDescription: "Renombra el archivo o la carpeta seleccionada con el atajo que elijas.",
+        hubDescription: "Renombra el archivo o carpeta elegido con un atajo tuyo.",
         enableLabel: "Usar un atajo para renombrar",
-        caption: "El atajo solo funciona en el Finder y no interfiere con los campos de texto. F2 funciona como tecla normal; si controla el brillo, usa Fn-F2 o elige otro atajo.",
+        caption: "Solo actúa en el Finder y nunca en campos de texto. F2 cuenta como tecla normal; si la tuya cambia el brillo, usa Fn-F2 u otro atajo.",
         shortcutLabel: "Renombrar"
     )
 
@@ -88,9 +88,9 @@ extension FinderRenameFeatureStrings {
     static let fr = FinderRenameFeatureStrings(
         pageTitle: "Raccourcis du Finder",
         hubTitle: "Raccourci pour renommer",
-        hubDescription: "Renommez le fichier ou le dossier sélectionné avec le raccourci de votre choix.",
+        hubDescription: "Renommez le fichier ou dossier sélectionné avec un raccourci à vous.",
         enableLabel: "Utiliser un raccourci pour renommer",
-        caption: "Le raccourci agit uniquement dans le Finder et laisse les champs de texte intacts. F2 fonctionne comme une touche normale\u{00A0}; si elle règle la luminosité, utilisez Fn-F2 ou choisissez un autre raccourci.",
+        caption: "N’agit que dans le Finder, jamais dans les champs de texte. F2 compte comme une touche normale. Si la vôtre règle la luminosité, utilisez Fn-F2 ou un autre raccourci.",
         shortcutLabel: "Renommer"
     )
 

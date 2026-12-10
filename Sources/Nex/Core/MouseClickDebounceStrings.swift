@@ -40,10 +40,10 @@ extension MouseClickDebounceStrings {
 
     static let ptBR = MouseClickDebounceStrings(
         title: "Filtro de cliques extras",
-        caption: "Ignora cliques extras rápidos de botões desgastados sem atrasar cliques normais.",
+        caption: "Ignora cliques duplos acidentais de botões gastos sem atrasar os cliques normais.",
         moreOptions: "Mais opções",
         windowLabel: "Janela do filtro",
-        windowCaption: "Um clique repetido dentro deste intervalo é tratado como duplicação acidental."
+        windowCaption: "Um segundo clique dentro deste intervalo conta como duplo acidental."
     )
 
     static let tr = MouseClickDebounceStrings(
@@ -64,10 +64,10 @@ extension MouseClickDebounceStrings {
 
     static let es = MouseClickDebounceStrings(
         title: "Filtro de clics",
-        caption: "Ignora clics extra rápidos de botones desgastados sin retrasar los clics normales.",
+        caption: "Ignora dobles clics accidentales de botones gastados sin frenar los clics normales.",
         moreOptions: "Más opciones",
         windowLabel: "Intervalo del filtro",
-        windowCaption: "Un clic repetido dentro de este intervalo se considera una repetición accidental."
+        windowCaption: "Un segundo clic dentro de este intervalo cuenta como doble accidental."
     )
 
     static let de = MouseClickDebounceStrings(
@@ -80,10 +80,10 @@ extension MouseClickDebounceStrings {
 
     static let fr = MouseClickDebounceStrings(
         title: "Filtre de clics",
-        caption: "Ignore les clics supplémentaires rapides des boutons usés sans retarder les clics normaux.",
+        caption: "Ignore les doubles clics involontaires des boutons usés sans freiner les clics normaux.",
         moreOptions: "Plus d’options",
         windowLabel: "Intervalle du filtre",
-        windowCaption: "Un clic répété dans cet intervalle est considéré comme une répétition accidentelle."
+        windowCaption: "Un second clic dans cet intervalle compte comme un double involontaire."
     )
 
     static let it = MouseClickDebounceStrings(

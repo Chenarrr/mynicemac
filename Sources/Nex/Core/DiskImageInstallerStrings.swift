@@ -64,7 +64,7 @@ extension DiskImageInstallerStrings {
 
     static let ptBR = DiskImageInstallerStrings(
         title: "Instalador de imagens de disco",
-        hubDescription: "Instale o único app de uma imagem de disco e limpe o download",
+        hubDescription: "Instale o app que está na imagem de disco e arrume o download depois",
         promptTitle: "Instalar este app?",
         promptBodyFormat: "%@ será copiado para Aplicativos e a imagem de disco será ejetada.",
         installButton: "Instalar",
@@ -73,8 +73,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ foi instalado, mas não foi possível ejetar a imagem de disco. O download foi mantido.",
         installedKeepingDownloadBodyFormat: "%@ foi instalado e a imagem de disco foi ejetada, mas o download não pôde ir para o Lixo.",
         failedTitle: "Não foi possível instalar",
-        failedBody: "Nada foi alterado. Você ainda pode arrastar o app para Aplicativos.",
-        verificationFailedBody: "Este Mac não conseguiu verificar o app, então nada foi instalado.",
+        failedBody: "Nada mudou. Ainda dá para arrastar o app para Aplicativos.",
+        verificationFailedBody: "O app não pôde ser verificado neste Mac, então não foi instalado.",
         alreadyInstalledBodyFormat: "%@ já está em Aplicativos.",
         trashDownloadOption: "Mover o download para o Lixo",
         revealAppOption: "Mostrar o app em Aplicativos",
@@ -124,7 +124,7 @@ extension DiskImageInstallerStrings {
 
     static let es = DiskImageInstallerStrings(
         title: "Instalador de imágenes de disco",
-        hubDescription: "Instala la única app de una imagen de disco y limpia la descarga",
+        hubDescription: "Instala la app que trae la imagen de disco y ordena la descarga",
         promptTitle: "¿Instalar esta app?",
         promptBodyFormat: "%@ se copiará en Aplicaciones y se expulsará la imagen de disco.",
         installButton: "Instalar",
@@ -133,8 +133,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ se instaló, pero no se pudo expulsar la imagen de disco. La descarga se conservó.",
         installedKeepingDownloadBodyFormat: "%@ se instaló y la imagen de disco se expulsó, pero la descarga no pudo moverse a la Papelera.",
         failedTitle: "No se pudo instalar",
-        failedBody: "No se cambió nada. Todavía puedes arrastrar la app a Aplicaciones.",
-        verificationFailedBody: "Este Mac no pudo verificar la app, así que no se instaló nada.",
+        failedBody: "No cambió nada. Aún puedes arrastrar la app a Aplicaciones.",
+        verificationFailedBody: "No se pudo verificar la app en este Mac, así que no se instaló.",
         alreadyInstalledBodyFormat: "%@ ya está en Aplicaciones.",
         trashDownloadOption: "Mover la descarga a la Papelera",
         revealAppOption: "Mostrar la app en Aplicaciones",
@@ -164,7 +164,7 @@ extension DiskImageInstallerStrings {
 
     static let fr = DiskImageInstallerStrings(
         title: "Installation depuis une image disque",
-        hubDescription: "Installez l’unique app d’une image disque et nettoyez le téléchargement",
+        hubDescription: "Installe l’app contenue dans une image disque puis range le téléchargement",
         promptTitle: "Installer cette app\u{00A0}?",
         promptBodyFormat: "%@ sera copiée dans Applications et l’image disque éjectée.",
         installButton: "Installer",
@@ -173,8 +173,8 @@ extension DiskImageInstallerStrings {
         installedKeepingMountBodyFormat: "%@ est installée, mais l’image disque n’a pas pu être éjectée. Le téléchargement a été conservé.",
         installedKeepingDownloadBodyFormat: "%@ est installée et l’image disque a été éjectée, mais le téléchargement n’a pas pu être placé dans la Corbeille.",
         failedTitle: "Installation impossible",
-        failedBody: "Rien n’a été modifié. Vous pouvez toujours faire glisser l’app vers Applications.",
-        verificationFailedBody: "Ce Mac n’a pas pu vérifier l’app, donc rien n’a été installé.",
+        failedBody: "Rien n’a changé. Vous pouvez encore glisser l’app dans Applications.",
+        verificationFailedBody: "L’app n’a pas pu être vérifiée sur ce Mac, elle n’a donc pas été installée.",
         alreadyInstalledBodyFormat: "%@ se trouve déjà dans Applications.",
         trashDownloadOption: "Placer le téléchargement dans la Corbeille",
         revealAppOption: "Afficher l’app dans Applications",

@@ -317,9 +317,9 @@ struct MetricsTests {
                                                                 triggerIsEnabled: false),
                "a queued clear is invalidated when its setting changes before pasteboard access")
 
-        expect(FeatureStrings.clipboard(.ptBR).shortcutHint.contains("colar no app anterior"),
+        expect(FeatureStrings.clipboard(.ptBR).shortcutHint.contains("colar no app em que você estava"),
                "clipboard shortcut hint exposes row click paste in Portuguese")
-        expect(FeatureStrings.clipboard(.ptBR).shortcutHint.contains("⌘+clique seleciona"),
+        expect(FeatureStrings.clipboard(.ptBR).shortcutHint.contains("⌘+clique pega"),
                "clipboard shortcut hint exposes command click multi-select in Portuguese")
         expect(FeatureStrings.clipboard(.ptBR).clickRowShortcut == "Clique na linha",
                "clipboard visual shortcut exposes row click in Portuguese")

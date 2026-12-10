@@ -94,7 +94,7 @@ extension KillProcessFeatureStrings {
     static let ptBR = KillProcessFeatureStrings(
         pageTitle: "Encerrar Processo",
         browseSubtitle: "Ver e Encerrar",
-        hubDescription: "Pesquise processos em execução e force o encerramento, reinicie ou encerre árvores de processos",
+        hubDescription: "Ache processos em execução e force o fim, reinicie ou encerre árvores inteiras",
         searchPlaceholder: "Filtrar por nome",
         columnProcess: "Processo",
         columnCPU: "CPU",
@@ -103,7 +103,7 @@ extension KillProcessFeatureStrings {
         groupToggle: "Agrupar processos relacionados",
         groupCaption: "Agrupa processos auxiliares sob o app responsável por eles.",
         commandBarToggle: "Mostrar na Barra de Comandos",
-        commandBarCaption: "Adiciona os processos em execução à Barra de Comandos, para encontrá-los e encerrá-los sem abrir os Ajustes.",
+        commandBarCaption: "Lista os processos em execução na Barra de Comandos para achá-los e encerrá-los sem os Ajustes.",
         refreshTooltip: "Atualizar",
         pidLabelFormat: "PID %d",
         processCountFormat: "Processos: %d",
@@ -120,7 +120,7 @@ extension KillProcessFeatureStrings {
         confirmKillAllFormat: "Encerrar todos os processos “%@”?",
         confirmKillTreeFormat: "Encerrar %@ e todos os seus processos filhos?",
         killFailedTitle: "Não foi possível encerrar o processo",
-        killFailedMessage: "O processo pode já ter saído ou exigir privilégios adicionais.",
+        killFailedMessage: "O processo talvez já tenha saído, ou precisa de mais privilégios.",
         adminPromptFormat: "O Nex precisa de acesso de administrador para encerrar “%@”."
     )
 
@@ -193,16 +193,16 @@ extension KillProcessFeatureStrings {
     static let es = KillProcessFeatureStrings(
         pageTitle: "Finalizar Proceso",
         browseSubtitle: "Ver y Finalizar",
-        hubDescription: "Busca procesos en ejecución y fuerza su cierre, reinícialos o finaliza árboles de procesos",
+        hubDescription: "Encuentra procesos en marcha y fuerza su cierre, reinícialos o termina árboles enteros",
         searchPlaceholder: "Filtrar por nombre",
         columnProcess: "Proceso",
         columnCPU: "CPU",
         columnMemory: "Memoria",
         columnPID: "PID",
         groupToggle: "Agrupar procesos relacionados",
-        groupCaption: "Agrupa los procesos auxiliares bajo la app responsable de ellos.",
+        groupCaption: "Pone los procesos auxiliares bajo la app que los lanza.",
         commandBarToggle: "Mostrar en la Barra de Comandos",
-        commandBarCaption: "Añade los procesos en ejecución a la Barra de Comandos, para encontrarlos y finalizarlos sin abrir los Ajustes.",
+        commandBarCaption: "Lista los procesos en marcha en la Barra de Comandos para encontrarlos y terminarlos sin Ajustes.",
         refreshTooltip: "Actualizar",
         pidLabelFormat: "PID %d",
         processCountFormat: "Procesos: %d",
@@ -219,7 +219,7 @@ extension KillProcessFeatureStrings {
         confirmKillAllFormat: "¿Finalizar todos los procesos “%@”?",
         confirmKillTreeFormat: "¿Finalizar %@ y todos sus procesos hijos?",
         killFailedTitle: "No se pudo finalizar el proceso",
-        killFailedMessage: "El proceso puede haber terminado ya o requerir privilegios adicionales.",
+        killFailedMessage: "Puede que el proceso ya haya salido, o necesita más privilegios.",
         adminPromptFormat: "Nex necesita acceso de administrador para finalizar “%@”."
     )
 
@@ -259,16 +259,16 @@ extension KillProcessFeatureStrings {
     static let fr = KillProcessFeatureStrings(
         pageTitle: "Forcer à quitter",
         browseSubtitle: "Parcourir et arrêter",
-        hubDescription: "Recherchez les processus en cours et forcez-les à quitter, redémarrez-les ou arrêtez leurs arborescences",
+        hubDescription: "Trouvez les processus en cours et forcez-les à quitter, relancez-les ou arrêtez des arborescences entières",
         searchPlaceholder: "Filtrer par nom",
         columnProcess: "Processus",
         columnCPU: "CPU",
         columnMemory: "Mémoire",
         columnPID: "PID",
         groupToggle: "Regrouper les processus liés",
-        groupCaption: "Regroupe les processus auxiliaires sous l’app qui en est responsable.",
+        groupCaption: "Range les processus auxiliaires sous l’app qui les lance.",
         commandBarToggle: "Afficher dans la Barre de Commandes",
-        commandBarCaption: "Ajoute les processus en cours à la Barre de Commandes, pour les trouver et les arrêter sans ouvrir les Réglages.",
+        commandBarCaption: "Liste les processus en cours dans la Barre de Commandes pour les trouver et les arrêter sans les Réglages.",
         refreshTooltip: "Actualiser",
         pidLabelFormat: "PID %d",
         processCountFormat: "Processus\u{00A0}: %d",
@@ -285,7 +285,7 @@ extension KillProcessFeatureStrings {
         confirmKillAllFormat: "Arrêter tous les processus «\u{00A0}%@\u{00A0}»\u{00A0}?",
         confirmKillTreeFormat: "Arrêter %@ et tous ses processus enfants\u{00A0}?",
         killFailedTitle: "Impossible d’arrêter le processus",
-        killFailedMessage: "Le processus a peut-être déjà quitté ou nécessite des privilèges supplémentaires.",
+        killFailedMessage: "Le processus est peut-être déjà terminé, ou il lui faut plus de privilèges.",
         adminPromptFormat: "Nex a besoin d’un accès administrateur pour arrêter «\u{00A0}%@\u{00A0}»."
     )
 

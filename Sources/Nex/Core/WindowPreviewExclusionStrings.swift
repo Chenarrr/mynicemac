@@ -43,7 +43,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Pausar nestes apps",
         addButton: "Adicionar app…",
         removeButton: "Remover",
-        caption: "As miniaturas das janelas param enquanto um destes apps está na frente."
+        caption: "As miniaturas de janelas pausam enquanto um destes apps está na frente."
     )
 
     static let tr = WindowPreviewExclusionStrings(
@@ -67,7 +67,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Pausar en estas apps",
         addButton: "Añadir app…",
         removeButton: "Quitar",
-        caption: "Las miniaturas de las ventanas se detienen mientras una de estas apps está en primer plano."
+        caption: "Las miniaturas de ventanas se pausan mientras una de estas apps está delante."
     )
 
     static let de = WindowPreviewExclusionStrings(
@@ -83,7 +83,7 @@ extension WindowPreviewExclusionStrings {
         listTitle: "Mettre en pause dans ces apps",
         addButton: "Ajouter une app…",
         removeButton: "Retirer",
-        caption: "Les aperçus des fenêtres s’arrêtent tant que l’une de ces apps est au premier plan."
+        caption: "Les vignettes de fenêtres se mettent en pause tant que l’une de ces apps est devant."
     )
 
     static let it = WindowPreviewExclusionStrings(

@@ -47,9 +47,9 @@ extension BluetoothSleepStrings {
 
     static let ptBR = BluetoothSleepStrings(
         pageTitle: "Bluetooth ao dormir",
-        hubDescription: "Desliga o Bluetooth enquanto o Mac dorme, para que os fones na mochila parem de se conectar.",
+        hubDescription: "Desliga o Bluetooth durante o repouso, para os fones na bolsa não ficarem se conectando ao Mac.",
         enable: "Desligar o Bluetooth quando o Mac dormir",
-        enableCaption: "O Bluetooth que já estava desligado antes do repouso não é tocado e continua desligado ao acordar.",
+        enableCaption: "Se o Bluetooth já estava desligado antes do repouso, o Nex o deixa assim ao acordar.",
         restoreToggle: "Ligar o Bluetooth de volta quando o Mac acordar",
         restoreCaption: "Apenas quando foi o Nex que o desligou.",
         unsupported: "Este Mac não tem controlador Bluetooth."
@@ -77,9 +77,9 @@ extension BluetoothSleepStrings {
 
     static let es = BluetoothSleepStrings(
         pageTitle: "Bluetooth al reposo",
-        hubDescription: "Apaga el Bluetooth mientras el Mac duerme, para que los auriculares en la mochila dejen de conectarse.",
+        hubDescription: "Apaga el Bluetooth durante el reposo para que los auriculares en tu bolsa no se sigan emparejando.",
         enable: "Apagar el Bluetooth cuando el Mac entre en reposo",
-        enableCaption: "El Bluetooth que ya estaba apagado antes del reposo no se toca y sigue apagado al despertar.",
+        enableCaption: "Si el Bluetooth ya estaba apagado antes del reposo, Nex lo deja así al despertar.",
         restoreToggle: "Volver a encender el Bluetooth cuando el Mac despierte",
         restoreCaption: "Solo cuando fue Nex quien lo apagó.",
         unsupported: "Este Mac no tiene controlador Bluetooth."
@@ -97,9 +97,9 @@ extension BluetoothSleepStrings {
 
     static let fr = BluetoothSleepStrings(
         pageTitle: "Bluetooth en veille",
-        hubDescription: "Coupe le Bluetooth pendant que le Mac dort, pour que les écouteurs rangés dans un sac cessent de s’y connecter.",
+        hubDescription: "Éteint le Bluetooth pendant la veille, pour que les écouteurs dans votre sac arrêtent de s’appairer.",
         enable: "Couper le Bluetooth quand le Mac se met en veille",
-        enableCaption: "Un Bluetooth déjà coupé avant la veille n’est pas touché et reste coupé au réveil.",
+        enableCaption: "Si le Bluetooth était déjà éteint avant la veille, Nex le laisse éteint au réveil.",
         restoreToggle: "Rallumer le Bluetooth au réveil du Mac",
         restoreCaption: "Uniquement si c’est Nex qui l’a coupé.",
         unsupported: "Ce Mac n’a pas de contrôleur Bluetooth."

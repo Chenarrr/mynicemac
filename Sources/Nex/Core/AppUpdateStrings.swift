@@ -112,7 +112,7 @@ extension AppUpdateStrings {
     static let ptBR = AppUpdateStrings(
         pageTitle: "Atualizações de apps",
         hubDescription: "Encontre e instale atualizações dos seus apps",
-        caption: "Procura versões novas dos apps deste Mac e ajuda você a concluir cada atualização pela origem do app.",
+        caption: "Encontra versões mais novas dos seus apps e guia cada atualização a partir da origem de cada um.",
         panelCaption: "Veja quais apps têm versão nova",
         checkNow: "Verificar agora",
         checking: "Verificando",
@@ -120,7 +120,7 @@ extension AppUpdateStrings {
         neverChecked: "Ainda não verificado",
         upToDate: "Nenhuma atualização encontrada",
         partialUpToDate: "Nenhuma atualização encontrada nesta verificação parcial",
-        coverageNote: "Verifica as fontes originais dos apps instalados e um catálogo público. Cada atualização é instalada pela fonte original.",
+        coverageNote: "Olha de onde veio cada app instalado, além de um catálogo público. Cada atualização vem desse mesmo lugar.",
         selectAll: "Selecionar tudo",
         clearSelection: "Limpar",
         updateSelectedFormat: "Atualizar %d",
@@ -135,8 +135,8 @@ extension AppUpdateStrings {
         nextCheckFormat: "Próxima verificação %@",
         notifyToggle: "Avisar quando um app tiver atualização",
         includeStoreToggle: "Incluir apps da App Store",
-        includeStoreCaption: "Consulta as versões da loja usando a região deste Mac. A Apple instala essas atualizações.",
-        packageMissing: "O Homebrew não está instalado, então ainda não dá para atualizar apps por aqui.",
+        includeStoreCaption: "Compara com a loja na região deste Mac. Quem instala essas atualizações é a Apple.",
+        packageMissing: "Sem o Homebrew instalado, ainda não há como atualizar apps por aqui.",
         notificationBodyFormat: "%@ apps têm versão nova.",
         notificationBodyOne: "Um app tem versão nova.",
         showInPanel: "Mostrar no painel",
@@ -147,9 +147,9 @@ extension AppUpdateStrings {
         openApp: "Abrir",
         openAppHint: "Abre o app para que o atualizador dele conclua",
         includeOnlineToggle: "Incluir outros apps instalados",
-        includeOnlineCaption: "Consulta diretamente os desenvolvedores quando possível e usa um catálogo público como complemento. O próprio app instala a atualização.",
+        includeOnlineCaption: "Pergunta direto aos criadores dos apps quando dá e completa com um catálogo público. O atualizador do próprio app faz a instalação.",
         incompleteCheck: "Verificação incompleta",
-        onlineUnavailable: "A verificação online não pôde ser concluída. Os demais resultados continuam visíveis."
+        onlineUnavailable: "Não deu para terminar a checagem online. O resto dos resultados segue na tela."
     )
 
     static let tr = AppUpdateStrings(
@@ -241,7 +241,7 @@ extension AppUpdateStrings {
     static let es = AppUpdateStrings(
         pageTitle: "Actualizaciones de apps",
         hubDescription: "Encuentra e instala actualizaciones de tus apps",
-        caption: "Busca versiones más nuevas de las apps de este Mac y te ayuda a completar cada actualización desde su origen.",
+        caption: "Encuentra versiones nuevas de tus apps y te guía para actualizar cada una desde donde vino.",
         panelCaption: "Mira qué apps tienen una versión más nueva",
         checkNow: "Buscar ahora",
         checking: "Buscando",
@@ -249,7 +249,7 @@ extension AppUpdateStrings {
         neverChecked: "Todavía sin buscar",
         upToDate: "No se encontraron actualizaciones",
         partialUpToDate: "No se encontraron actualizaciones en esta revisión parcial",
-        coverageNote: "Revisa las fuentes originales de las apps instaladas y un catálogo público. Cada actualización se instala desde su fuente original.",
+        coverageNote: "Mira de dónde vino cada app instalada, más un catálogo público. Cada actualización llega desde ese mismo sitio.",
         selectAll: "Seleccionar todo",
         clearSelection: "Limpiar",
         updateSelectedFormat: "Actualizar %d",
@@ -264,8 +264,8 @@ extension AppUpdateStrings {
         nextCheckFormat: "Próxima búsqueda %@",
         notifyToggle: "Avisarme cuando una app tenga actualización",
         includeStoreToggle: "Incluir apps de la App Store",
-        includeStoreCaption: "Consulta las versiones de la tienda usando la región de este Mac. Apple instala estas actualizaciones.",
-        packageMissing: "Homebrew no está instalado, así que todavía no se pueden actualizar apps desde aquí.",
+        includeStoreCaption: "Compara con la tienda de la región de este Mac. Estas actualizaciones las instala Apple.",
+        packageMissing: "Sin Homebrew instalado, aún no hay forma de actualizar apps desde aquí.",
         notificationBodyFormat: "%@ apps tienen una versión más nueva.",
         notificationBodyOne: "Una app tiene una versión más nueva.",
         showInPanel: "Mostrar en el panel",
@@ -276,9 +276,9 @@ extension AppUpdateStrings {
         openApp: "Abrir",
         openAppHint: "Abre la app para que su propio actualizador pueda terminar",
         includeOnlineToggle: "Incluir otras apps instaladas",
-        includeOnlineCaption: "Consulta directamente a los desarrolladores cuando es posible y complementa la búsqueda con un catálogo público. La propia app instala la actualización.",
+        includeOnlineCaption: "Pregunta a los creadores de cada app cuando se puede y completa con un catálogo público. El actualizador de la propia app hace la instalación.",
         incompleteCheck: "Revisión incompleta",
-        onlineUnavailable: "No se pudo completar la revisión en línea. Los demás resultados siguen visibles."
+        onlineUnavailable: "La comprobación en línea no terminó. El resto de resultados sigue a la vista."
     )
 
     static let de = AppUpdateStrings(
@@ -327,15 +327,15 @@ extension AppUpdateStrings {
     static let fr = AppUpdateStrings(
         pageTitle: "Mises à jour des apps",
         hubDescription: "Trouvez et installez les mises à jour de vos apps",
-        caption: "Cherche des versions plus récentes des apps de ce Mac et vous aide à terminer chaque mise à jour depuis sa source d’origine.",
+        caption: "Trouve les versions plus récentes de vos apps et vous guide pour mettre chacune à jour depuis sa provenance.",
         panelCaption: "Voyez quelles apps ont une version plus récente",
         checkNow: "Vérifier maintenant",
         checking: "Vérification",
         lastCheckFormat: "Dernière vérification %@",
         neverChecked: "Pas encore vérifié",
         upToDate: "Aucune mise à jour trouvée",
-        partialUpToDate: "Aucune mise à jour trouvée lors de cette vérification partielle",
-        coverageNote: "Vérifie les sources d’origine des apps installées et un catalogue public. Les mises à jour s’installent depuis leur source d’origine.",
+        partialUpToDate: "Rien de nouveau trouvé lors de cette vérification partielle",
+        coverageNote: "Regarde d’où vient chaque app installée, plus un catalogue public. Chaque mise à jour arrive de ce même endroit.",
         selectAll: "Tout sélectionner",
         clearSelection: "Effacer",
         updateSelectedFormat: "Mettre à jour %d",
@@ -350,8 +350,8 @@ extension AppUpdateStrings {
         nextCheckFormat: "Prochaine vérification %@",
         notifyToggle: "Me prévenir quand une app a une mise à jour",
         includeStoreToggle: "Inclure les apps de l’App Store",
-        includeStoreCaption: "Vérifie les versions du magasin pour la région de ce Mac. Apple installe ces mises à jour.",
-        packageMissing: "Homebrew n’est pas installé, les apps ne peuvent donc pas encore être mises à jour d’ici.",
+        includeStoreCaption: "Compare avec la boutique de la région de ce Mac. C’est Apple qui installe ces mises à jour.",
+        packageMissing: "Sans Homebrew installé, impossible pour l’instant de mettre des apps à jour d’ici.",
         notificationBodyFormat: "%@ apps ont une version plus récente.",
         notificationBodyOne: "Une app a une version plus récente.",
         showInPanel: "Afficher dans le panneau",
@@ -360,11 +360,11 @@ extension AppUpdateStrings {
         includeHomebrewToggle: "Inclure les apps Homebrew",
         onlineBadge: "En ligne",
         openApp: "Ouvrir",
-        openAppHint: "Ouvre l’app pour permettre à son propre outil de mise à jour de terminer",
+        openAppHint: "Lance l’app pour que son propre outil termine la mise à jour",
         includeOnlineToggle: "Inclure les autres apps installées",
-        includeOnlineCaption: "Consulte directement les développeurs lorsque c’est possible, puis complète la recherche avec un catalogue public. L’app installe elle-même la mise à jour.",
+        includeOnlineCaption: "Interroge les éditeurs directement quand c’est possible, puis un catalogue public. L’outil de mise à jour de chaque app fait l’installation.",
         incompleteCheck: "Vérification incomplète",
-        onlineUnavailable: "La vérification en ligne n’a pas pu aboutir. Les autres résultats restent affichés."
+        onlineUnavailable: "La vérification en ligne n’a pas abouti. Le reste des résultats reste visible."
     )
 
     static let it = AppUpdateStrings(

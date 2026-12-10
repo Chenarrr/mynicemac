@@ -155,7 +155,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let ptBR = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Permitir que a tela apague",
-        allowDisplaySleepCaption: "Mantém o Mac acordado enquanto a tela segue o tempo de repouso normal."
+        allowDisplaySleepCaption: "O Mac fica acordado, mas a tela ainda apaga no tempo de sempre."
     )
 
     static let tr = KeepAwakeDisplaySleepStrings(
@@ -170,7 +170,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let es = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Permitir que la pantalla se apague",
-        allowDisplaySleepCaption: "Mantiene el Mac activo mientras la pantalla sigue su temporizador de reposo habitual."
+        allowDisplaySleepCaption: "El Mac sigue despierto, pero la pantalla se apaga con su temporizador de siempre."
     )
 
     static let de = KeepAwakeDisplaySleepStrings(
@@ -180,7 +180,7 @@ extension KeepAwakeDisplaySleepStrings {
 
     static let fr = KeepAwakeDisplaySleepStrings(
         allowDisplaySleep: "Autoriser l’écran à s’éteindre",
-        allowDisplaySleepCaption: "Garde le Mac éveillé pendant que l’écran suit son délai d’extinction habituel."
+        allowDisplaySleepCaption: "Le Mac reste éveillé mais l’écran s’éteint toujours selon son délai habituel."
     )
 
     static let it = KeepAwakeDisplaySleepStrings(
@@ -247,10 +247,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Apps selecionados",
         runningAppsAddButton: "Adicionar app…",
         runningAppsRemoveButton: "Remover",
-        runningAppsListCaption: "O Keep Awake inicia enquanto qualquer um destes apps estiver aberto, mesmo em segundo plano.",
+        runningAppsListCaption: "Começa a manter acordado sempre que um destes apps estiver rodando, até em segundo plano.",
         automationActive: "Ativo porque uma condição automática foi atendida",
         pauseWhenLockedToggle: "Pausar enquanto o Mac estiver bloqueado",
-        pauseWhenLockedCaption: "Segue as regras normais de repouso enquanto estiver bloqueado e retoma o tempo restante após o desbloqueio."
+        pauseWhenLockedCaption: "Bloqueado, valem as regras normais de repouso; o resto da sessão continua depois que você desbloqueia."
     )
 
     static let tr = KeepAwakeAutomationStrings(
@@ -293,7 +293,7 @@ extension KeepAwakeAutomationStrings {
 
     static let es = KeepAwakeAutomationStrings(
         automationSection: "Automatización",
-        automationCaption: "Se inicia cuando se cumple cualquier condición seleccionada.",
+        automationCaption: "Arranca cuando se cumple alguna condición elegida.",
         automationOff: "Desactivado",
         externalDisplayToggle: "Pantalla externa",
         externalDisplayActive: "Activo mientras haya una pantalla externa conectada",
@@ -304,10 +304,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Apps seleccionadas",
         runningAppsAddButton: "Añadir app…",
         runningAppsRemoveButton: "Quitar",
-        runningAppsListCaption: "Keep Awake se activa mientras cualquiera de estas apps esté abierta, incluso en segundo plano.",
+        runningAppsListCaption: "Empieza a mantener activo siempre que una de estas apps esté abierta, aunque sea en segundo plano.",
         automationActive: "Activo porque se cumple una condición automática",
         pauseWhenLockedToggle: "Pausar mientras el Mac esté bloqueado",
-        pauseWhenLockedCaption: "Sigue las reglas de reposo habituales mientras está bloqueado y reanuda el tiempo restante al desbloquearlo."
+        pauseWhenLockedCaption: "Bloqueado, rigen las reglas de reposo de siempre; el resto de la sesión sigue al desbloquear."
     )
 
     static let de = KeepAwakeAutomationStrings(
@@ -342,10 +342,10 @@ extension KeepAwakeAutomationStrings {
         runningAppsListTitle: "Apps sélectionnées",
         runningAppsAddButton: "Ajouter une app…",
         runningAppsRemoveButton: "Retirer",
-        runningAppsListCaption: "Garder éveillé démarre tant que l’une de ces apps est ouverte, même en arrière-plan.",
+        runningAppsListCaption: "Commence à garder éveillé dès qu’une de ces apps tourne, même en arrière-plan.",
         automationActive: "Actif car une condition automatique est remplie",
         pauseWhenLockedToggle: "Suspendre lorsque le Mac est verrouillé",
-        pauseWhenLockedCaption: "Suit les règles de veille habituelles pendant le verrouillage et reprend le temps restant après le déverrouillage."
+        pauseWhenLockedCaption: "Verrouillé, les règles de veille habituelles s’appliquent et le reste de la session reprend au déverrouillage."
     )
 
     static let it = KeepAwakeAutomationStrings(

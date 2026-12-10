@@ -46,7 +46,7 @@ extension RecentCaptureStrings {
 
     static let ptBR = RecentCaptureStrings(
         title: "Capturas recentes",
-        empty: "Faça uma captura de tela ou salve uma gravação para encontrá-la aqui.",
+        empty: "Tire uma captura ou salve uma gravação para vê-la aqui.",
         screenshot: "Captura de tela",
         recording: "Gravação",
         restore: "Restaurar",
@@ -101,7 +101,7 @@ extension RecentCaptureStrings {
 
     static let fr = RecentCaptureStrings(
         title: "Captures récentes",
-        empty: "Prenez une capture ou enregistrez une vidéo pour la retrouver ici.",
+        empty: "Faites une capture ou enregistrez une vidéo pour la voir ici.",
         screenshot: "Capture d’écran",
         recording: "Enregistrement",
         restore: "Restaurer",

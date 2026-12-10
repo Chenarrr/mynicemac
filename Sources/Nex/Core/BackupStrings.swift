@@ -65,12 +65,12 @@ extension BackupFeatureStrings {
 
     static let ptBR = BackupFeatureStrings(
         title: "Backup",
-        description: "Leve sua configuração para outro Mac: exporte todas as preferências para um arquivo e importe lá. O texto das suas notas no Rascunho, o histórico da área de transferência, os itens da área temporária e as permissões do sistema nunca saem deste Mac.",
+        description: "Vai trocar de Mac? Salve todos os ajustes num arquivo e carregue lá. Notas do Rascunho, histórico da área de transferência, itens do Tray e permissões do sistema ficam neste Mac.",
         exportButton: "Exportar configurações…",
         importButton: "Importar configurações…",
         exported: "Backup salvo",
         importConfirmTitle: "Importar estas configurações?",
-        importConfirmBody: "As configurações atuais são substituídas pelas do arquivo e o app reinicia. Nada mais neste Mac é alterado.",
+        importConfirmBody: "Os ajustes do arquivo tomam o lugar dos seus e o Nex reinicia. Nada mais muda neste Mac.",
         importAction: "Importar e reiniciar",
         invalidFile: "Este arquivo não é um backup válido do Nex."
     )
@@ -101,12 +101,12 @@ extension BackupFeatureStrings {
 
     static let es = BackupFeatureStrings(
         title: "Copia de seguridad",
-        description: "Lleva tu configuración a otro Mac: exporta todas las preferencias a un archivo e impórtalo allí. El texto de las notas de Borrador, el historial del portapapeles, los elementos del estante y los permisos del sistema nunca salen de este Mac.",
+        description: "¿Cambias de Mac? Guarda todos tus ajustes en un archivo y cárgalo allí. Notas del Borrador, historial del portapapeles, ítems del Tray y permisos del sistema se quedan en este Mac.",
         exportButton: "Exportar ajustes…",
         importButton: "Importar ajustes…",
         exported: "Copia guardada",
         importConfirmTitle: "¿Importar estos ajustes?",
-        importConfirmBody: "Los ajustes actuales se sustituyen por los del archivo y la app se reinicia. Nada más cambia en este Mac.",
+        importConfirmBody: "Los ajustes del archivo reemplazan los tuyos y Nex se reinicia. Nada más cambia en este Mac.",
         importAction: "Importar y reiniciar",
         invalidFile: "Este archivo no es una copia de seguridad válida de Nex."
     )
@@ -125,12 +125,12 @@ extension BackupFeatureStrings {
 
     static let fr = BackupFeatureStrings(
         title: "Sauvegarde",
-        description: "Emportez votre configuration sur un autre Mac\u{00A0}: exportez toutes les préférences dans un fichier et importez-le là-bas. Le texte de vos notes dans Brouillon, l’historique du presse-papiers, les éléments de l’étagère et les autorisations système ne quittent jamais ce Mac.",
+        description: "Vous changez de Mac\u{00A0}? Enregistrez tous vos réglages dans un fichier et chargez-le là-bas. Notes du Brouillon, historique du presse-papiers, éléments du Tray et autorisations système restent sur ce Mac.",
         exportButton: "Exporter les réglages…",
         importButton: "Importer les réglages…",
         exported: "Sauvegarde enregistrée",
         importConfirmTitle: "Importer ces réglages\u{00A0}?",
-        importConfirmBody: "Les réglages actuels sont remplacés par ceux du fichier et l’app redémarre. Rien d’autre ne change sur ce Mac.",
+        importConfirmBody: "Les réglages du fichier prennent la place des vôtres et Nex redémarre. Rien d’autre ne bouge sur ce Mac.",
         importAction: "Importer et redémarrer",
         invalidFile: "Ce fichier n’est pas une sauvegarde Nex valide."
     )
