@@ -108,7 +108,7 @@ enum CommandBarCurrency {
         formatter.currencyCode = code
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = abs(value) >= 1 || value == 0 ? 2 : 4
-        return formatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f %@", value, code)
+        return formatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f %@", locale: locale, value, code)
     }
 
     static func result(for input: String, rates: [String: Double], locale: Locale = .current) -> Result? {
