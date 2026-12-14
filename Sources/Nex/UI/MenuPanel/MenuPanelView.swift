@@ -383,9 +383,16 @@ struct MenuPanelView: View {
                     }
                     focusedSection = id
                 } label: {
-                    Image(systemName: id.symbolName)
-                        .font(.nex(size: 14, weight: .semibold))
-                        .symbolEffect(.bounce, value: isActive)
+                    Group {
+                        // Keep awake shows the Nex mark, as in the menu bar.
+                        if id == .keepAwake {
+                            BrandMark(width: 13, tint: isActive ? .primary : .secondary.opacity(0.86), dot: isActive ? nil : .secondary.opacity(0.86))
+                        } else {
+                            Image(systemName: id.symbolName)
+                                .font(.nex(size: 14, weight: .semibold))
+                                .symbolEffect(.bounce, value: isActive)
+                        }
+                    }
                         .frame(maxWidth: .infinity)
                         .frame(height: 30)
                         .contentShape(RoundedRectangle(cornerRadius: NexRadius.scaled(8), style: .continuous))
