@@ -36,7 +36,7 @@ enum PanelSectionID: String, CaseIterable, Identifiable, Hashable {
 
     var symbolName: String {
         switch self {
-        case .keepAwake: return "cup.and.saucer.fill"
+        case .keepAwake: return "moon.zzz.fill"
         case .brightness: return "sun.max.fill"
         case .mixer: return "dial.medium.fill"
         case .system: return "gauge.with.dots.needle.67percent"

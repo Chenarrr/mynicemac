@@ -82,7 +82,7 @@ struct KeepAwakeWidget: Widget {
         StaticConfiguration(kind: "com.nex.app.widget.keepawake", provider: StateProvider()) { entry in
             Button(intent: ToggleKeepAwakeIntent(value: !entry.state.keepAwake)) {
                 VStack(spacing: 6) {
-                    Image(systemName: entry.state.keepAwake ? "cup.and.saucer.fill" : "cup.and.saucer").font(.largeTitle)
+                    Image(systemName: entry.state.keepAwake ? "moon.zzz.fill" : "moon.zzz").font(.largeTitle)
                     Text(entry.state.keepAwake ? "Awake" : "Keep awake").font(.headline)
                 }
             }
@@ -116,7 +116,7 @@ struct KeepAwakeControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.nex.app.control.keepawake", provider: Provider()) { on in
             ControlWidgetToggle("Keep Awake", isOn: on, action: ToggleKeepAwakeIntent()) { isOn in
-                Label(isOn ? "On" : "Off", systemImage: "cup.and.saucer")
+                Label(isOn ? "On" : "Off", systemImage: "moon.zzz")
             }
         }
         .displayName("Keep Awake")
